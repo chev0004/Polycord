@@ -195,20 +195,21 @@ export const POST = scopedRoute(async (request: Request) => {
     });
   }
 
-  after(async () => {
-    const row = await getPublicProfileById(profile.id);
-    if (!row) return;
-    const card = discordCardFor(row);
-    const files = [
-      ...(discordCardExtension(card) === 'gif' ? ['base.gif'] : []),
-      ...(card.data.time ? ['clock.png'] : []),
-    ];
-    await Promise.all(
-      files.map((file) =>
-        fetch(new URL(discordCardFilePath(row, file), request.url)),
-      ),
-    );
-  });
+  if (process.env.AWS_LAMBDA_FUNCTION_NAME)
+    after(async () => {
+      const row = await getPublicProfileById(profile.id);
+      if (!row) return;
+      const card = discordCardFor(row);
+      const files = [
+        ...(discordCardExtension(card) === 'gif' ? ['base.gif'] : []),
+        ...(card.data.time ? ['clock.png'] : []),
+      ];
+      await Promise.all(
+        files.map((file) =>
+          fetch(new URL(discordCardFilePath(row, file), request.url)),
+        ),
+      );
+    });
 
   return NextResponse.json({ profileId: profile.id });
 });

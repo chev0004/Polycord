@@ -36,6 +36,7 @@ const { renderDiscordCardBase, renderDiscordCardStill } = await import(
 );
 const { DISCORD_CARDS } = await import('../../src/constants/discordCards');
 const { eq, inArray } = await import('drizzle-orm');
+process.env.AWS_LAMBDA_FUNCTION_NAME = 'discord-card-image-test';
 const { default: sharp } = await import('sharp');
 
 const [member] = await db
