@@ -40,7 +40,11 @@ export type Inventory = {
   bases: Record<Snapshot, string>;
 };
 
-export type Choice = { source: string; text?: Wording };
+export type Choice = {
+  source?: string;
+  sources?: Partial<Record<Locale, string>>;
+  text?: Wording;
+};
 export type Occurrence = {
   id: string;
   key: string;
@@ -283,6 +287,27 @@ export function wordingError(original: string, proposed: string) {
   }
 }
 
+export const lineSource = (choice: Choice | undefined, locale: Locale) =>
+  choice?.sources?.[locale] ?? choice?.source;
+
+export function pickLine(
+  choice: Choice | undefined,
+  locale: Locale,
+  source: string,
+  text?: string,
+): Choice {
+  return {
+    sources: {
+      ...Object.fromEntries(
+        locales.map((line) => [line, lineSource(choice, line)]),
+      ),
+      [locale]: source,
+    },
+    text:
+      text === undefined ? choice?.text : { ...choice?.text, [locale]: text },
+  };
+}
+
 export function wording(
   review: Review,
   finding: Finding,
@@ -290,10 +315,7 @@ export function wording(
 ): Wording {
   const { base, inventory } = review;
   const original = finding.original[base];
-  if (choice?.source === 'keep') return original;
-  const candidate = choiceOptions(inventory, finding, base).find(
-    ({ id }) => id === choice?.source,
-  );
+  const options = choiceOptions(inventory, finding, base);
   const rules = inventory.rules
     .filter(({ keys }) => keys.includes(finding.key))
     .flatMap((rule) =>
@@ -302,11 +324,18 @@ export function wording(
   const result: Wording = {};
   for (const locale of locales) {
     if (original[locale] === undefined) continue;
-    const explicit = choice?.text?.[locale];
+    const source = lineSource(choice, locale);
+    const explicit =
+      source === 'keep'
+        ? original[locale]
+        : source === 'custom'
+          ? choice?.text?.[locale]
+          : undefined;
     if (explicit !== undefined) {
       result[locale] = explicit;
       continue;
     }
+    const candidate = options.find(({ id }) => id === source);
     let message = candidate?.[locale] ?? original[locale];
     for (const rule of rules) {
       if (candidate?.[locale] === undefined)
