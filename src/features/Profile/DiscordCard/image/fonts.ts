@@ -47,13 +47,23 @@ export const loadFigtree = () => {
   return figtree;
 };
 
+const zen = new Map<string, Promise<CardFont[]>>();
+
 export const loadZen = async (text: string): Promise<CardFont[]> => {
   const glyphs = [...new Set(text.replace(/\s/g, ''))].join('');
   if (!glyphs) return [];
-  const files = await googleFonts(
-    `family=Zen+Kaku+Gothic+New:wght@700&text=${encodeURIComponent(glyphs)}`,
-  ).catch(() => []);
-  return files.map((file) => ({ ...file, name: 'Zen' }));
+  const cached =
+    zen.get(glyphs) ??
+    googleFonts(
+      `family=Zen+Kaku+Gothic+New:wght@700&text=${encodeURIComponent(glyphs)}`,
+    )
+      .then((files) => files.map((file) => ({ ...file, name: 'Zen' })))
+      .catch(() => {
+        zen.delete(glyphs);
+        return [];
+      });
+  zen.set(glyphs, cached);
+  return cached;
 };
 
 let mono: Promise<CardFont[]> | undefined;

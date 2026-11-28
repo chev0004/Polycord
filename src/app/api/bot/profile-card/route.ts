@@ -27,11 +27,21 @@ export const GET = scopedRoute(async (request: Request) => {
     );
   }
 
-  return NextResponse.json(
-    {
-      profilePath: `/en/u/${row.profile.id}`,
-      cardPath: discordCardImagePath(row),
+  const cardPath = discordCardImagePath(row);
+  const card = await fetch(new URL(cardPath, request.url));
+  if (!card.ok) {
+    return NextResponse.json(
+      { error: 'Card could not be drawn' },
+      { status: 502, headers: noStore },
+    );
+  }
+
+  return new Response(card.body, {
+    headers: {
+      ...noStore,
+      'Content-Type': `image/${cardPath.split('.').pop()}`,
+      'X-Profile-Path': `/en/u/${row.profile.id}`,
+      'X-Card-Path': cardPath,
     },
-    { headers: noStore },
-  );
+  });
 });
