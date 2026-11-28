@@ -69,3 +69,6 @@ export const discordCardExtension = ({
 
 export const discordCardImagePath = (row: PublicProfileRow, now = new Date()) =>
   `/api/discord-card/${row.profile.id}/${discordCardVersion(row)}/${Math.floor(now.getTime() / 60000)}.${discordCardExtension(discordCardFor(row))}`;
+
+export const discordCardBasePath = (row: PublicProfileRow) =>
+  `/api/discord-card/${row.profile.id}/${discordCardVersion(row)}/base.gif`;

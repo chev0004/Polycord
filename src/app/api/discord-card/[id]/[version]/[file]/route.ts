@@ -8,6 +8,7 @@ import {
   stampDiscordCardClock,
 } from '@/features/Profile/DiscordCard/image/render';
 import {
+  discordCardBasePath,
   discordCardExtension,
   discordCardFor,
   discordCardVersion,
@@ -65,7 +66,7 @@ export const GET = scopedRoute(
 
     const base = await measure('base', async () => {
       const response = await fetch(
-        new URL(`/api/discord-card/${id}/${version}/base.gif`, request.url),
+        new URL(discordCardBasePath(row), request.url),
       );
       return response.ok ? Buffer.from(await response.arrayBuffer()) : null;
     });
