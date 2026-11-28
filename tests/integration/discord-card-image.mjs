@@ -34,6 +34,9 @@ const { discordCardFor, discordCardImagePath } = await import(
 const { renderDiscordCardBase, renderDiscordCardStill } = await import(
   '../../src/features/Profile/DiscordCard/image/render'
 );
+const { CLOCK_FILES } = await import(
+  '../../src/features/Profile/DiscordCard/image/clock'
+);
 const { DISCORD_CARDS } = await import('../../src/constants/discordCards');
 const { eq, inArray } = await import('drizzle-orm');
 process.env.AWS_LAMBDA_FUNCTION_NAME = 'discord-card-image-test';
@@ -80,17 +83,20 @@ const image = (path) => {
   });
 };
 const fetchOnline = globalThis.fetch;
-const cardFetches = [];
+let cardFetches = null;
 globalThis.fetch = (url, init) => {
   if (!String(url).includes('/api/discord-card/'))
     return fetchOnline(url, init);
+  if (!cardFetches) return image(new URL(url).pathname);
   cardFetches.push(new URL(url).pathname);
-  return image(new URL(url).pathname);
+  return new Response();
 };
 const runAfterSave = async () => {
-  cardFetches.length = 0;
+  cardFetches = [];
   for (const task of afterSave.splice(0)) await task();
-  return [...cardFetches];
+  const fetched = cardFetches;
+  cardFetches = null;
+  return fetched;
 };
 const assertAnimation = async (bytes) => {
   const {
@@ -132,13 +138,18 @@ try {
   );
   const served = await pixels(pasted);
   assert.ok(drawn.every((value, at) => Math.abs(value - served[at]) <= 10));
-  const clock = await image(stillPath.replace(/\d+\.png$/, 'clock.png'));
-  assert.equal(clock.status, 200);
-  assert.match(clock.headers.get('x-clock-top'), /^\d+$/);
+  const digit = await image(stillPath.replace(/\d+\.png$/, 'clock-17.png'));
+  assert.equal(digit.status, 200);
+  assert.match(digit.headers.get('x-clock-box'), /^\d+,\d+,\d+,\d+$/);
+  assert.equal(
+    (await image(stillPath.replace(/\d+\.png$/, 'clock-07.png'))).status,
+    404,
+  );
   assert.equal((await image(stillPath.replace(/png$/, 'gif'))).status, 404);
-  assert.deepEqual(await runAfterSave(), [
-    stillPath.replace(/\d+\.png$/, 'clock.png'),
-  ]);
+  assert.deepEqual(
+    await runAfterSave(),
+    CLOCK_FILES.map((file) => stillPath.replace(/\d+\.png$/, file)),
+  );
 
   assert.equal(
     (
@@ -155,10 +166,12 @@ try {
   const supporter = await row();
   assert.equal(discordCardFor(supporter).layout, 'metal');
   const supporterPath = discordCardImagePath(supporter);
-  assert.deepEqual(await runAfterSave(), [
-    supporterPath.replace(/\d+\.gif$/, 'base.gif'),
-    supporterPath.replace(/\d+\.gif$/, 'clock.png'),
-  ]);
+  assert.deepEqual(
+    await runAfterSave(),
+    ['base.gif', ...CLOCK_FILES].map((file) =>
+      supporterPath.replace(/\d+\.gif$/, file),
+    ),
+  );
   assert.match(supporterPath, /\/\d+\.gif$/);
   assert.equal((await image(supporterPath.replace(/gif$/, 'png'))).status, 404);
 

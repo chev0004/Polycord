@@ -3,13 +3,19 @@ import { z } from 'zod';
 import { getPublicProfileById } from '@/db';
 import { scopedRoute } from '@/db/client';
 import {
+  CLOCK_FILES,
+  CLOCK_FRAME,
+  clockBox,
+  clockDigitFiles,
+  clockDigitTime,
   clockStill,
-  decodeClockSheet,
+  decodeClockImage,
   stampClock,
 } from '@/features/Profile/DiscordCard/image/clock';
 import {
   renderDiscordCardBase,
   renderDiscordCardClock,
+  renderDiscordCardDigit,
   renderDiscordCardStill,
 } from '@/features/Profile/DiscordCard/image/render';
 import {
@@ -57,7 +63,7 @@ export const GET = scopedRoute(
       discordCardVersion(row) !== version ||
       !(
         file === 'base.gif' ||
-        (file === 'clock.png' && card.data.time) ||
+        (card.data.time && CLOCK_FILES.includes(file)) ||
         (minute && extension === discordCardExtension(card))
       )
     ) {
@@ -71,11 +77,21 @@ export const GET = scopedRoute(
       return image('image/gif', animation, { 'Server-Timing': header() });
     }
 
-    if (file === 'clock.png') {
-      const { png, top } = await renderDiscordCardClock(card, still, measure);
+    if (file === CLOCK_FRAME) {
+      const png = await renderDiscordCardClock(card, still, measure);
+      return image('image/png', png, { 'Server-Timing': header() });
+    }
+
+    const digitTime = clockDigitTime(file);
+    if (digitTime) {
+      const { png, box } = await renderDiscordCardDigit(
+        card,
+        digitTime,
+        measure,
+      );
       return image('image/png', png, {
         'Server-Timing': header(),
-        'X-Clock-Top': String(top),
+        'X-Clock-Box': box,
       });
     }
 
@@ -98,23 +114,37 @@ export const GET = scopedRoute(
       });
     }
 
-    const [clock, base] = await measure('cached', () =>
-      Promise.all([cached('clock.png'), still ? null : cached('base.gif')]),
+    const [clock, base, digitFiles] = await measure('cached', () =>
+      Promise.all([
+        cached(CLOCK_FRAME),
+        still ? null : cached('base.gif'),
+        Promise.all(clockDigitFiles(card.data.time).map(cached)),
+      ]),
     );
-    if (!clock || (!still && !base)) return notFound();
-    const sheet = await measure('decode', async () =>
-      decodeClockSheet(Buffer.from(await clock.arrayBuffer())),
+    const found = digitFiles.filter((digit) => digit !== null);
+    if (!clock || (!still && !base) || found.length < digitFiles.length)
+      return notFound();
+    const [frame, digits] = await measure('decode', () =>
+      Promise.all([
+        clock.arrayBuffer().then((body) => decodeClockImage(Buffer.from(body))),
+        Promise.all(
+          found.map(async (digit) => ({
+            box: clockBox(digit.headers.get('x-clock-box') ?? ''),
+            pixels: await decodeClockImage(
+              Buffer.from(await digit.arrayBuffer()),
+            ),
+          })),
+        ),
+      ]),
     );
-    const top = Number(clock.headers.get('x-clock-top'));
-    const { time } = card.data;
 
     if (!base) {
-      const png = await measure('compose', () => clockStill(sheet, top, time));
+      const png = await measure('compose', () => clockStill(frame, digits));
       return image('image/png', png, { 'Server-Timing': header() });
     }
     const gif = Buffer.from(await base.arrayBuffer());
     const stamped = await measure('compose', () =>
-      stampClock(gif, sheet, top, time),
+      stampClock(gif, frame, digits),
     );
     return image('image/gif', stamped, { 'Server-Timing': header() });
   },
