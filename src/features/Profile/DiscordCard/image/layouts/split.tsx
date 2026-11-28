@@ -1,5 +1,12 @@
 import { fitSize } from '../measure';
-import { Avatar, Brand, type CardImageProps, Chips, Kicker } from '../parts';
+import {
+  Avatar,
+  Brand,
+  type CardImageProps,
+  Chips,
+  Clock,
+  Kicker,
+} from '../parts';
 
 const RIGHT = 514;
 
@@ -202,7 +209,10 @@ export const SplitImage = ({
             <span style={{ color: '#fff', fontWeight: 600 }}>
               {data.country}
             </span>
-            {data.time ? <span>{` · ${data.time}`}</span> : null}
+            {data.time ? <span> · </span> : null}
+            {data.time ? (
+              <Clock time={data.time} measure={measure} style={{ size: 16 }} />
+            ) : null}
           </span>
         </div>
       </div>

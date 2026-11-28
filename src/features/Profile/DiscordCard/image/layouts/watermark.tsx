@@ -1,4 +1,12 @@
-import { Avatar, Brand, type CardImageProps, Chips, Kicker } from '../parts';
+import {
+  Avatar,
+  Brand,
+  type CardImageProps,
+  Chips,
+  ClockLine,
+  clockLineWidth,
+  Kicker,
+} from '../parts';
 
 export const WatermarkImage = ({
   data,
@@ -8,14 +16,14 @@ export const WatermarkImage = ({
   t,
 }: CardImageProps) => {
   const target = data.targets[active];
-  const footer = [
-    data.availability?.text,
-    [data.country, data.time].filter(Boolean).join(' · '),
-  ].filter((text): text is string => Boolean(text));
-  const footerWidth = footer.reduce(
-    (sum, text) => sum + measure(text, { size: 16 }) + 24,
-    0,
-  );
+  const footerStyle = { size: 16 };
+  const footerWidth =
+    (data.availability
+      ? measure(data.availability.text, footerStyle) + 24
+      : 0) +
+    (data.country || data.time
+      ? clockLineWidth([data.country], data.time, measure, footerStyle) + 24
+      : 0);
 
   return (
     <div
@@ -126,9 +134,15 @@ export const WatermarkImage = ({
           color: palette.soft,
         }}
       >
-        {footer.map((text) => (
-          <span key={text}>{text}</span>
-        ))}
+        {data.availability ? <span>{data.availability.text}</span> : null}
+        {data.country || data.time ? (
+          <ClockLine
+            parts={[data.country]}
+            time={data.time}
+            measure={measure}
+            style={footerStyle}
+          />
+        ) : null}
         <Chips
           tags={data.tags}
           palette={palette}

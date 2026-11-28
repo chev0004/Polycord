@@ -4,6 +4,7 @@ import {
   Brand,
   type CardImageProps,
   Chips,
+  Clock,
   ICONS,
   Kicker,
   Row,
@@ -146,7 +147,13 @@ export const GreetingImage = ({
             >
               {data.country ? <Strong>{data.country}</Strong> : null}
               {data.country && data.time ? <span> · </span> : null}
-              {data.time ? <span>{data.time}</span> : null}
+              {data.time ? (
+                <Clock
+                  time={data.time}
+                  measure={measure}
+                  style={{ size: 17 }}
+                />
+              ) : null}
             </Row>
           ) : null}
         </div>

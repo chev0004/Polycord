@@ -2,7 +2,13 @@ import type { CSSProperties, ReactNode } from 'react';
 import { bezier, type Motion, shifts, slides } from '../animation';
 import { fitSize } from '../measure';
 import type { CardPalette } from '../palette';
-import { Brand, type CardImageProps, Chips, Segments } from '../parts';
+import {
+  Brand,
+  type CardImageProps,
+  Chips,
+  ClockLine,
+  Segments,
+} from '../parts';
 import { addLayer, cropSprite, drawSprite } from '../pixels';
 
 const RIGHT = 550;
@@ -264,11 +270,12 @@ export const CharacterSelectImage = ({
               max={RIGHT - 12 - id}
               small
             />
-            <span>
-              {[data.availability?.text, data.country, data.time]
-                .filter(Boolean)
-                .join(' · ')}
-            </span>
+            <ClockLine
+              parts={[data.availability?.text, data.country]}
+              time={data.time}
+              measure={measure}
+              style={{ size: 14 }}
+            />
           </div>
         </div>
         <div

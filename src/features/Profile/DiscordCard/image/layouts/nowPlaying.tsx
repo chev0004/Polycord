@@ -1,7 +1,14 @@
 import type { ReactNode } from 'react';
 import { DISCORD_CARD_CYCLE, DISCORD_CARD_WIDTH } from '../../types';
 import { ease, layer, type Motion, states } from '../animation';
-import { Avatar, Brand, type CardImageProps, Chips, Kicker } from '../parts';
+import {
+  Avatar,
+  Brand,
+  type CardImageProps,
+  Chips,
+  ClockLine,
+  Kicker,
+} from '../parts';
 import {
   addColumns,
   addLayer,
@@ -274,16 +281,20 @@ export const NowPlayingImage = ({
         </span>
         <span
           style={{
+            display: 'flex',
             flexShrink: 0,
             fontSize: 16,
             color: palette.soft,
             marginTop: 2,
-            whiteSpace: 'nowrap',
             overflow: 'hidden',
-            textOverflow: 'ellipsis',
           }}
         >
-          {[data.handle, data.country, data.time].filter(Boolean).join(' · ')}
+          <ClockLine
+            parts={[data.handle, data.country]}
+            time={data.time}
+            measure={measure}
+            style={{ size: 16 }}
+          />
         </span>
         <div
           style={{
