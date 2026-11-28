@@ -1,117 +1,93 @@
 import sharp from 'sharp';
 import { DISCORD_CARD_HEIGHT, DISCORD_CARD_WIDTH } from '../types';
 import { replaceFirstFrame } from './gif';
-import { changedBox, type Pixels } from './pixels';
+import { type Box, changedBox, cropSprite, type Pixels } from './pixels';
 
 const WIDTH = DISCORD_CARD_WIDTH;
 const HEIGHT = DISCORD_CARD_HEIGHT;
-const TENS = '12345';
-const ONES = '123456789';
 const POSITIONS = [0, 1, 3, 4];
+const DIGITS = ['12', '123456789', '12345', '123456789'];
+
+export type ClockDigit = { box: Box; pixels: Pixels };
 
 export const CLOCK_PLACEHOLDER = '00:00';
 
-export const CLOCK_TIMES = [
-  CLOCK_PLACEHOLDER,
-  ...[...TENS].map((digit) => `${digit}0:${digit}0`),
-  ...[...ONES].map((digit) => `0${digit}:0${digit}`),
+const digitFile = (position: number, digit: string) =>
+  `clock-${position}${digit}.png`;
+
+export const CLOCK_FILES = [
+  'clock.png',
+  ...DIGITS.flatMap((digits, position) =>
+    [...digits].map((digit) => digitFile(position, digit)),
+  ),
 ];
 
-export const encodeClockSheet = async (frame: Pixels, shots: Pixels[]) => {
-  const boxes = shots.flatMap((shot) => changedBox(shot, shots[0]) ?? []);
-  const top = Math.min(HEIGHT, ...boxes.map(({ y }) => y));
-  const height =
-    Math.max(top, ...boxes.map(({ y, height }) => y + height)) - top;
-  const row = WIDTH * 4;
-  const sheet = new Uint8ClampedArray(row * (HEIGHT + shots.length * height));
-  sheet.set(frame);
-  for (const [index, shot] of shots.entries())
-    sheet.set(
-      shot.subarray(top * row, (top + height) * row),
-      (HEIGHT + index * height) * row,
-    );
-  const png = await sharp(sheet, {
-    raw: { width: WIDTH, height: sheet.length / row, channels: 4 },
-  })
+export const clockDigitFiles = (time: string) =>
+  POSITIONS.flatMap((at, position) =>
+    time[at] === '0' ? [] : [digitFile(position, time[at])],
+  );
+
+export const clockDigitTime = (file: string) => {
+  const [, position, digit] = /^clock-(\d)(\d)\.png$/.exec(file) ?? [];
+  if (!DIGITS[Number(position)]?.includes(digit)) return;
+  const time = [...CLOCK_PLACEHOLDER];
+  time[POSITIONS[Number(position)]] = digit;
+  return time.join('');
+};
+
+const png = (pixels: Pixels, width: number, height: number) =>
+  sharp(pixels, { raw: { width, height, channels: 4 } })
     .png()
     .toBuffer();
-  return { png, top };
+
+export const encodeClockFrame = (frame: Pixels) => png(frame, WIDTH, HEIGHT);
+
+export const encodeClockDigit = async (zero: Pixels, shot: Pixels) => {
+  const box = changedBox(shot, zero) ?? { x: 0, y: 0, width: 1, height: 1 };
+  const pair = new Uint8ClampedArray(box.width * box.height * 8);
+  pair.set(cropSprite(zero, WIDTH, box).pixels);
+  pair.set(cropSprite(shot, WIDTH, box).pixels, box.width * box.height * 4);
+  return {
+    png: await png(pair, box.width, box.height * 2),
+    box: [box.x, box.y, box.width, box.height].join(','),
+  };
 };
 
-export const decodeClockSheet = async (png: Buffer) =>
+export const decodeClockImage = async (png: Buffer) =>
   new Uint8ClampedArray(await sharp(png).ensureAlpha().raw().toBuffer());
 
-const splitColumn = (bands: Pixels[], zero: Pixels) => {
-  const columns = new Set<number>();
-  for (const band of bands)
-    for (let at = 0; at < zero.length; at += 4)
-      if (
-        band[at] !== zero[at] ||
-        band[at + 1] !== zero[at + 1] ||
-        band[at + 2] !== zero[at + 2] ||
-        band[at + 3] !== zero[at + 3]
-      )
-        columns.add((at / 4) % WIDTH);
-  const sorted = [...columns].sort((a, b) => a - b);
-  let split = 0;
-  let gap = -1;
-  for (let index = 1; index < sorted.length; index++) {
-    if (sorted[index] - sorted[index - 1] <= gap) continue;
-    gap = sorted[index] - sorted[index - 1];
-    split = (sorted[index] + sorted[index - 1]) / 2;
-  }
-  return split;
+export const clockBox = (header: string): Box => {
+  const [x, y, width, height] = header.split(',').map(Number);
+  return { x, y, width, height };
 };
 
-export const clockFrame = (sheet: Pixels, top: number, time: string) => {
-  const row = WIDTH * 4;
-  const frame = sheet.slice(0, HEIGHT * row);
-  const height = (sheet.length / row - HEIGHT) / CLOCK_TIMES.length;
-  if (!height) return frame;
-  const band = (index: number) =>
-    sheet.subarray(
-      (HEIGHT + index * height) * row,
-      (HEIGHT + (index + 1) * height) * row,
-    );
-  const zero = band(0);
-  const groups = [
-    { bands: [...TENS].map((_, index) => band(1 + index)), positions: [0, 2] },
-    {
-      bands: [...ONES].map((_, index) => band(1 + TENS.length + index)),
-      positions: [1, 3],
-    },
-  ];
-  const change = new Int16Array(zero.length);
-  for (const { bands, positions } of groups) {
-    const split = splitColumn(bands, zero);
-    positions.forEach((position, side) => {
-      const digit = Number(time[POSITIONS[position]]);
-      if (!digit) return;
-      const shown = bands[digit - 1];
-      for (let at = 0; at < zero.length; at++)
-        if ((at >> 2) % WIDTH < split !== Boolean(side))
-          change[at] += shown[at] - zero[at];
-    });
+export const clockFrame = (frame: Pixels, digits: ClockDigit[]) => {
+  const change = new Int16Array(frame.length);
+  for (const { box, pixels } of digits) {
+    const span = box.width * 4;
+    const shown = box.height * span;
+    for (let row = 0; row < box.height; row++) {
+      const start = ((box.y + row) * WIDTH + box.x) * 4;
+      for (let at = 0; at < span; at++)
+        change[start + at] +=
+          pixels[shown + row * span + at] - pixels[row * span + at];
+    }
   }
-  for (let at = 0; at < zero.length; at++)
-    if (change[at]) frame[top * row + at] += change[at];
-  return frame;
+  const live = frame.slice();
+  for (let at = 0; at < change.length; at++)
+    if (change[at]) live[at] += change[at];
+  return live;
 };
 
 export const stampClock = async (
   gif: Buffer,
-  sheet: Pixels,
-  top: number,
-  time: string,
+  frame: Pixels,
+  digits: ClockDigit[],
 ) => {
-  const live = clockFrame(sheet, top, time);
-  const box = changedBox(live, sheet.subarray(0, live.length));
+  const live = clockFrame(frame, digits);
+  const box = changedBox(live, frame);
   return box ? replaceFirstFrame(gif, live, box) : gif;
 };
 
-export const clockStill = (sheet: Pixels, top: number, time: string) =>
-  sharp(clockFrame(sheet, top, time), {
-    raw: { width: WIDTH, height: HEIGHT, channels: 4 },
-  })
-    .png()
-    .toBuffer();
+export const clockStill = (frame: Pixels, digits: ClockDigit[]) =>
+  png(clockFrame(frame, digits), WIDTH, HEIGHT);

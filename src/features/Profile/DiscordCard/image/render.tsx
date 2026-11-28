@@ -13,7 +13,7 @@ import {
   type DiscordCardData,
 } from '../types';
 import { beatAt, cycling, type Motion, resting, type Shot } from './animation';
-import { CLOCK_PLACEHOLDER, CLOCK_TIMES, encodeClockSheet } from './clock';
+import { CLOCK_PLACEHOLDER, encodeClockDigit, encodeClockFrame } from './clock';
 import { loadFigtree, loadMono, loadZen } from './fonts';
 import { encodeAnimation } from './gif';
 import { BleedImage } from './layouts/bleed';
@@ -180,22 +180,36 @@ export const renderDiscordCardStill = async (
   );
 };
 
+const prepareClock = (card: DiscordCard, measure: LoadMeasure) => {
+  const data = { ...card.data, time: CLOCK_PLACEHOLDER };
+  return measure('prepare', async () => ({
+    data,
+    ...(await prepare({ ...card, data })),
+  }));
+};
+
 export const renderDiscordCardClock = async (
   card: DiscordCard,
   still: boolean,
   measure: LoadMeasure = measureLoad,
 ) => {
-  const data = { ...card.data, time: CLOCK_PLACEHOLDER };
-  const { motion, ...stage } = await measure('prepare', () =>
-    prepare({ ...card, data }),
+  const { motion, data, ...stage } = await prepareClock(card, measure);
+  const frame = await measure('draw', async () =>
+    still
+      ? (await motion({ ...stage, data, t, count: 1 })).paint(beatAt(0, 1))
+      : stage.shot({ data }),
   );
-  const shots = await measure('digits', () =>
-    Promise.all(
-      CLOCK_TIMES.map((time) => stage.shot({ data: { ...data, time } })),
-    ),
+  return measure('encode', () => encodeClockFrame(frame));
+};
+
+export const renderDiscordCardDigit = async (
+  card: DiscordCard,
+  time: string,
+  measure: LoadMeasure = measureLoad,
+) => {
+  const { data, shot } = await prepareClock(card, measure);
+  const [zero, digit] = await measure('digits', () =>
+    Promise.all([shot({ data }), shot({ data: { ...data, time } })]),
   );
-  const frame = still
-    ? (await motion({ ...stage, data, t, count: 1 })).paint(beatAt(0, 1))
-    : shots[0];
-  return measure('encode', () => encodeClockSheet(frame, shots));
+  return measure('encode', () => encodeClockDigit(zero, digit));
 };
