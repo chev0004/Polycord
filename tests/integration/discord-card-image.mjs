@@ -103,6 +103,10 @@ try {
   const png = await image(stillPath);
   assert.equal(png.status, 200);
   assert.equal(png.headers.get('content-type'), 'image/png');
+  assert.match(
+    png.headers.get('server-timing'),
+    /^pc_db;dur=[\d.]+, pc_prepare;dur=[\d.]+, pc_draw;dur=[\d.]+, pc_encode;dur=[\d.]+$/,
+  );
   const { format, width, height } = await sharp(
     Buffer.from(await png.arrayBuffer()),
   ).metadata();
@@ -130,6 +134,10 @@ try {
   const response = await image(supporterPath);
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('content-type'), 'image/gif');
+  assert.match(
+    response.headers.get('server-timing'),
+    /^pc_db;dur=[\d.]+, pc_base;dur=[\d.]+, pc_prepare;dur=[\d.]+, pc_placeholder;dur=[\d.]+, pc_live;dur=[\d.]+, pc_frame;dur=[\d.]+$/,
+  );
   assert.equal(
     response.headers.get('cache-control'),
     'public, max-age=31536000, s-maxage=31536000, immutable',

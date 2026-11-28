@@ -46,6 +46,7 @@ assert.equal(missing.headers.get('cache-control'), 'no-store');
 const found = await call('?discordUserId=111');
 assert.equal(found.status, 200);
 assert.equal(found.headers.get('cache-control'), 'no-store');
+assert.match(found.headers.get('server-timing'), /^pc_db;dur=[\d.]+$/);
 assert.deepEqual(await found.json(), {
   profilePath: '/en/u/profile-1',
   cardPath: '/api/discord-card/profile-1/v1/29999999.gif',

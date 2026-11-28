@@ -4,6 +4,7 @@ import { createTranslator } from 'next-intl';
 import type { ComponentType, ReactNode } from 'react';
 import sharp from 'sharp';
 import type { DiscordCardLayout } from '@/constants/discordCards';
+import { type LoadMeasure, measureLoad } from '@/lib/loadTrace';
 import en from '@/locales/en.json';
 import {
   DISCORD_CARD_CYCLE,
@@ -158,18 +159,27 @@ export const renderDiscordCardBase = async (card: DiscordCard) => {
   );
 };
 
-export const renderDiscordCardStill = async (card: DiscordCard) => {
-  const { motion, ...stage } = await prepare(card);
-  const { paint } = await motion({ ...stage, data: card.data, t, count: 1 });
-  return sharp(paint(beatAt(0, 1)), {
-    raw: {
-      width: DISCORD_CARD_WIDTH,
-      height: DISCORD_CARD_HEIGHT,
-      channels: 4,
-    },
-  })
-    .png()
-    .toBuffer();
+export const renderDiscordCardStill = async (
+  card: DiscordCard,
+  measure: LoadMeasure = measureLoad,
+) => {
+  const { motion, ...stage } = await measure('prepare', () => prepare(card));
+  const pixels = await measure('draw', async () =>
+    (await motion({ ...stage, data: card.data, t, count: 1 })).paint(
+      beatAt(0, 1),
+    ),
+  );
+  return measure('encode', () =>
+    sharp(pixels, {
+      raw: {
+        width: DISCORD_CARD_WIDTH,
+        height: DISCORD_CARD_HEIGHT,
+        channels: 4,
+      },
+    })
+      .png()
+      .toBuffer(),
+  );
 };
 
 const PLACEHOLDERS_KEPT = 16;
@@ -178,17 +188,25 @@ const placeholders = new Map<string, Promise<Pixels>>();
 export const stampDiscordCardClock = async (
   base: Buffer,
   card: DiscordCard,
+  measure: LoadMeasure = measureLoad,
 ) => {
   if (!card.data.time) return base;
-  const { shot } = await prepare(card);
+  const { shot } = await measure('prepare', () => prepare(card));
   const data = { ...card.data, time: PLACEHOLDER_TIME };
   const key = JSON.stringify({ ...card, data });
-  const placeholder = placeholders.get(key) ?? shot({ data });
+  const kept = placeholders.get(key);
+  const pending = kept ?? shot({ data });
   placeholders.delete(key);
-  placeholders.set(key, placeholder);
+  placeholders.set(key, pending);
   if (placeholders.size > PLACEHOLDERS_KEPT)
     placeholders.delete(placeholders.keys().next().value as string);
-  const live = await shot();
-  const box = changedBox(live, await placeholder);
-  return box ? replaceFirstFrame(base, live, box) : base;
+  const placeholder = await measure(
+    kept ? 'placeholder_kept' : 'placeholder',
+    () => pending,
+  );
+  const live = await measure('live', () => shot());
+  const box = changedBox(live, placeholder);
+  return box
+    ? measure('frame', () => replaceFirstFrame(base, live, box))
+    : base;
 };
