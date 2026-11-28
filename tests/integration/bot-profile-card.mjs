@@ -7,6 +7,7 @@ mock.module('@/db/client', () => ({ scopedRoute: (handler) => handler }));
 const visible = new Map([
   ['111', { profile: { id: 'profile-1' } }],
   ['333', { profile: { id: 'broken' } }],
+  ['444', { profile: { id: 'still' } }],
 ]);
 const lookups = [];
 mock.module('@/db', () => ({
@@ -15,9 +16,19 @@ mock.module('@/db', () => ({
     return visible.get(discordUserId) ?? null;
   },
 }));
+const extension = (id) => (id === 'still' ? 'png' : 'gif');
 mock.module('@/lib/discordCard', () => ({
+  discordCardFor: (row) => ({ id: row.profile.id }),
+  discordCardExtension: (card) => extension(card.id),
   discordCardImagePath: (row) =>
-    `/api/discord-card/${row.profile.id}/v1/29999999.gif`,
+    `/api/discord-card/${row.profile.id}/v1/29999999.${extension(row.profile.id)}`,
+}));
+const stills = [];
+mock.module('@/features/Profile/DiscordCard/image/render', () => ({
+  renderDiscordCardStill: async (card) => {
+    stills.push(card.id);
+    return Buffer.from([137, 80, 78, 71]);
+  },
 }));
 
 const cards = [];
@@ -71,7 +82,22 @@ const broken = await call('?discordUserId=333');
 assert.equal(broken.status, 502);
 assert.equal(broken.headers.get('cache-control'), 'no-store');
 
-assert.deepEqual(lookups, ['222', '111', '333']);
+const still = await call('?discordUserId=444');
+assert.equal(still.status, 200);
+assert.equal(still.headers.get('cache-control'), 'no-store');
+assert.equal(still.headers.get('content-type'), 'image/png');
+assert.equal(still.headers.get('x-profile-path'), '/en/u/still');
+assert.equal(
+  still.headers.get('x-card-path'),
+  '/api/discord-card/still/v1/29999999.png',
+);
+assert.deepEqual(
+  [...new Uint8Array(await still.arrayBuffer())],
+  [137, 80, 78, 71],
+);
+assert.deepEqual(stills, ['still']);
+
+assert.deepEqual(lookups, ['222', '111', '333', '444']);
 assert.deepEqual(cards, [
   'http://localhost:3000/api/discord-card/profile-1/v1/29999999.gif',
   'http://localhost:3000/api/discord-card/broken/v1/29999999.gif',
