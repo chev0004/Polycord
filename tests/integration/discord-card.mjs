@@ -8,6 +8,8 @@ process.env.DATABASE_URL = url.href;
 process.env.POLYCORD_PREMIUM_USER_IDS = '';
 process.env.POLYCORD_ANALYTICS_DISABLED = 'true';
 mock.module('server-only', () => ({}));
+const nextServer = await import('next/server');
+mock.module('next/server', () => ({ ...nextServer, after: () => {} }));
 let currentUser = null;
 mock.module('@/lib/auth', () => ({
   getActiveUser: async () => currentUser,

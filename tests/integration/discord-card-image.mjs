@@ -8,6 +8,12 @@ process.env.DATABASE_URL = url.href;
 process.env.POLYCORD_PREMIUM_USER_IDS = '';
 process.env.POLYCORD_ANALYTICS_DISABLED = 'true';
 mock.module('server-only', () => ({}));
+const nextServer = await import('next/server');
+const afterSave = [];
+mock.module('next/server', () => ({
+  ...nextServer,
+  after: (task) => afterSave.push(task),
+}));
 let currentUser = null;
 mock.module('@/lib/auth', () => ({
   getActiveUser: async () => currentUser,
@@ -73,10 +79,18 @@ const image = (path) => {
   });
 };
 const fetchOnline = globalThis.fetch;
-globalThis.fetch = (url, init) =>
-  String(url).includes('/api/discord-card/')
-    ? image(new URL(url).pathname)
-    : fetchOnline(url, init);
+const cardFetches = [];
+globalThis.fetch = (url, init) => {
+  if (!String(url).includes('/api/discord-card/'))
+    return fetchOnline(url, init);
+  cardFetches.push(new URL(url).pathname);
+  return image(new URL(url).pathname);
+};
+const runAfterSave = async () => {
+  cardFetches.length = 0;
+  for (const task of afterSave.splice(0)) await task();
+  return [...cardFetches];
+};
 const assertAnimation = async (bytes) => {
   const {
     width,
@@ -112,6 +126,7 @@ try {
   ).metadata();
   assert.deepEqual([format, width, height], ['png', 934, 320]);
   assert.equal((await image(stillPath.replace(/png$/, 'gif'))).status, 404);
+  assert.deepEqual(await runAfterSave(), []);
 
   assert.equal(
     (
@@ -128,6 +143,9 @@ try {
   const supporter = await row();
   assert.equal(discordCardFor(supporter).layout, 'metal');
   const supporterPath = discordCardImagePath(supporter);
+  assert.deepEqual(await runAfterSave(), [
+    supporterPath.replace(/\d+\.gif$/, 'base.gif'),
+  ]);
   assert.match(supporterPath, /\/\d+\.gif$/);
   assert.equal((await image(supporterPath.replace(/gif$/, 'png'))).status, 404);
 

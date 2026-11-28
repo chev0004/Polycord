@@ -1,9 +1,10 @@
-import { NextResponse } from 'next/server';
+import { after, NextResponse } from 'next/server';
 import { isAllowedDiscordCard } from '@/constants/discordCards';
 import {
   deleteProfileForUser,
   deleteVoiceIntroForUser,
   getProfileByDiscordUserId,
+  getPublicProfileById,
   type ProfileTargetLanguageValue,
   upsertProfileForUser,
 } from '@/db';
@@ -18,6 +19,11 @@ import { ANALYTICS_EVENTS } from '@/lib/analytics/events';
 import { localeFromRequest } from '@/lib/analytics/locale';
 import { trackEvent } from '@/lib/analytics/track.server';
 import { getActiveUser } from '@/lib/auth';
+import {
+  discordCardBasePath,
+  discordCardExtension,
+  discordCardFor,
+} from '@/lib/discordCard';
 import { entitlementLimit, hasEntitlement } from '@/lib/entitlements';
 import { isPremiumUser } from '@/lib/entitlements.server';
 
@@ -188,6 +194,12 @@ export const POST = scopedRoute(async (request: Request) => {
       },
     });
   }
+
+  after(async () => {
+    const row = await getPublicProfileById(profile.id);
+    if (row && discordCardExtension(discordCardFor(row)) === 'gif')
+      await fetch(new URL(discordCardBasePath(row), request.url));
+  });
 
   return NextResponse.json({ profileId: profile.id });
 });
