@@ -82,8 +82,10 @@ The first launch indexes the preview fixtures in both languages. Subsequent
 launches reuse the index until its inputs change. In the current section and
 preview language, red marks copy that needs review and green marks verified
 copy. Click copy to inspect its translation key. Double-click to toggle its
-verification in the preview language. Use the arrows beside the wording option
-or press Left or Right while they’re focused to cycle through options. Open
+verification in the preview language. Each language has its own wording option.
+Use its arrows or press Left or Right while they’re focused to cycle through
+options. Type in a wording box to change it; the edit becomes that language’s
+custom wording when you leave the box. Open
 **Inspect accessibility and attributes** for labels and placeholders.
 **Locations** lists every indexed appearance of a line. Verify each line once
 per language across all its locations to unlock the next section. Changing one

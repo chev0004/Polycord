@@ -252,7 +252,17 @@
 
 .lr-wording textarea {
   width: 100%;
+  min-height: 2lh;
   resize: vertical;
+  field-sizing: content;
+}
+
+.lr-line-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 7px;
 }
 
 .lr-wording p,
@@ -336,6 +346,9 @@
 
 .lr-option-picker {
   display: grid;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
   grid-template-columns: 38px minmax(0, 1fr) 38px;
   align-items: center;
   border: 1px solid var(--lr-line);

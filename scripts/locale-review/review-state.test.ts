@@ -10,6 +10,7 @@ import {
   type Finding,
   type Inventory,
   locales,
+  pickLine,
   readCheckpoint,
   shareLines,
   updateWording,
@@ -236,5 +237,34 @@ test('shares choices and rules between snapshots for every line', () => {
   expect(picked.per.now.picks[kept.key]).toEqual({ source: 'keep' });
   expect(picked.per.now.picks[unchanged.key]).toEqual(
     picked.per.develop.picks[unchanged.key],
+  );
+});
+
+test('picks and edits wording separately for each language', () => {
+  const review = readCheckpoint(html, JSON.stringify({ modelContent }));
+  const choose = (choice: ReturnType<typeof pickLine>) =>
+    updateWording(review, {
+      picks: { ...review.per.now.picks, [finding.key]: choice },
+    });
+  const current = review.per.now.picks[finding.key];
+
+  const english = choose(pickLine(current, 'en', 'keep'));
+  expect(wording(english, finding)).toEqual({
+    en: 'Privacy settings',
+    ja: 'プライバシー',
+  });
+
+  const edited = choose(
+    pickLine(current, 'ja', 'custom', 'プライバシーの設定'),
+  );
+  expect(wording(edited, finding)).toEqual({
+    en: 'Public settings',
+    ja: 'プライバシーの設定',
+  });
+
+  const back = pickLine(edited.per.now.picks[finding.key], 'ja', 'codex');
+  expect(wording(choose(back), finding).ja).toBe('プライバシー');
+  expect(wording(choose(pickLine(back, 'ja', 'custom')), finding).ja).toBe(
+    'プライバシーの設定',
   );
 });

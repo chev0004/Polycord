@@ -1,11 +1,13 @@
 import type { Preview } from '@storybook/react';
 import { NextIntlClientProvider } from 'next-intl';
-import { type ReactNode, useEffect } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { fontVariables } from '@/app/fonts';
 import en from '@/locales/en.json';
 import ja from '@/locales/ja.json';
 import { createPreviewBridge, type PreviewWindow } from '../preview';
 import type { Locale } from '../review-state';
+import { relocalize } from '../tags';
 import '@/app/globals.css';
 import '../reviewer.css';
 
@@ -16,22 +18,21 @@ function Fixture({
   children: ReactNode;
   locale: Locale;
 }) {
+  const [messages, setMessages] = useState(locale === 'ja' ? ja : en);
   useEffect(() => {
     const view = window as PreviewWindow;
-    const bridge = createPreviewBridge();
+    const bridge = createPreviewBridge((wording) =>
+      flushSync(() => setMessages(relocalize(locale, wording))),
+    );
     view.localeReview = bridge;
     return () => {
       bridge.dispose();
       delete view.localeReview;
     };
-  }, []);
+  }, [locale]);
 
   return (
-    <NextIntlClientProvider
-      locale={locale}
-      messages={locale === 'ja' ? ja : en}
-      timeZone="UTC"
-    >
+    <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
       <div className={fontVariables} lang={locale}>
         <style>
           {'.ToastTimer--running { animation-play-state: paused !important; }'}

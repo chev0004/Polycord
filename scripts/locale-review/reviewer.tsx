@@ -27,8 +27,10 @@ import {
   choiceOptions,
   type Finding,
   type Locale,
+  lineSource,
   locales,
   type Observation,
+  pickLine,
   previewWording,
   type Review,
   readCheckpoint,
@@ -38,6 +40,7 @@ import {
   updateWording,
   verified,
   verifyLine,
+  type Wording,
   wording,
   wordingError,
 } from './review-state';
@@ -173,112 +176,113 @@ function WordingEditor({
   const choice = review.per[review.base].picks[finding.key];
   const selected = wording(review, finding);
   const original = finding.original[review.base];
-  const [custom, setCustom] = useState<WordingDraft | null>(null);
-  const optionIndex = options.findIndex(
-    ({ id }) => id === (custom ? 'custom' : choice?.source),
-  );
-  const errors = locales.map((locale) =>
-    original[locale] === undefined
-      ? ''
-      : wordingError(
-          original[locale],
-          (custom ?? selected)[locale] ?? original[locale],
-        ),
-  );
+  const [drafts, setDrafts] = useState<Wording>({});
 
-  function stepOption(direction: -1 | 1) {
-    const current = optionIndex < 0 && direction === -1 ? 0 : optionIndex;
-    const next = (current + direction + options.length) % options.length;
-    const source = options[next].id;
-    if (source === 'custom') {
-      setCustom({ ...selected });
-      return;
-    }
-    setCustom(null);
-    onChoose({ source });
+  function stepOption(locale: Locale, direction: -1 | 1) {
+    const index = options.findIndex(
+      ({ id }) => id === lineSource(choice, locale),
+    );
+    const current = index < 0 && direction === -1 ? 0 : index;
+    const { id } =
+      options[(current + direction + options.length) % options.length];
+    onChoose(
+      pickLine(
+        choice,
+        locale,
+        id,
+        id === 'custom'
+          ? (choice?.text?.[locale] ?? selected[locale])
+          : undefined,
+      ),
+    );
+  }
+
+  function commit(locale: Locale) {
+    const draft = drafts[locale];
+    if (draft === undefined) return;
+    setDrafts(({ [locale]: _, ...rest }) => rest);
+    if (draft !== selected[locale])
+      onChoose(pickLine(choice, locale, 'custom', draft));
   }
 
   return (
     <>
       {!finding.noteOnly && (
-        <>
-          <fieldset
-            className="lr-field"
-            onKeyDown={(event) => {
-              if (
-                event.altKey ||
-                event.ctrlKey ||
-                event.metaKey ||
-                (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')
-              )
-                return;
-              event.preventDefault();
-              stepOption(event.key === 'ArrowLeft' ? -1 : 1);
-            }}
-          >
-            <legend>Wording option</legend>
-            <div className="lr-option-picker">
-              <button
-                type="button"
-                aria-label="Previous wording option"
-                disabled={readOnly}
-                onClick={() => stepOption(-1)}
-              >
-                <MdChevronLeft aria-hidden="true" />
-              </button>
-              <span aria-live="polite">
-                {options[optionIndex]?.label ??
-                  choice?.source ??
-                  'Choose wording'}
-              </span>
-              <button
-                type="button"
-                aria-label="Next wording option"
-                disabled={readOnly}
-                onClick={() => stepOption(1)}
-              >
-                <MdChevronRight aria-hidden="true" />
-              </button>
-            </div>
-          </fieldset>
-          <div className="lr-wording">
-            {locales.map((locale, index) => (
-              <section key={locale} lang={locale}>
-                <span className="lr-label">{languages[locale]}</span>
-                {custom && original[locale] !== undefined ? (
+        <div className="lr-wording">
+          {locales.map((locale) => {
+            const text = drafts[locale] ?? selected[locale];
+            const editable = !readOnly && original[locale] !== undefined;
+            const source =
+              drafts[locale] === undefined
+                ? lineSource(choice, locale)
+                : 'custom';
+            const error =
+              original[locale] !== undefined &&
+              wordingError(original[locale], text ?? original[locale]);
+            return (
+              <section key={locale}>
+                <div className="lr-line-head">
+                  <span className="lr-label">{languages[locale]}</span>
+                  <fieldset
+                    className="lr-option-picker"
+                    aria-label={`${languages[locale]} wording option`}
+                    onKeyDown={(event) => {
+                      if (
+                        !editable ||
+                        event.altKey ||
+                        event.ctrlKey ||
+                        event.metaKey ||
+                        (event.key !== 'ArrowLeft' &&
+                          event.key !== 'ArrowRight')
+                      )
+                        return;
+                      event.preventDefault();
+                      stepOption(locale, event.key === 'ArrowLeft' ? -1 : 1);
+                    }}
+                  >
+                    <button
+                      type="button"
+                      aria-label={`Previous ${languages[locale]} wording option`}
+                      disabled={!editable}
+                      onClick={() => stepOption(locale, -1)}
+                    >
+                      <MdChevronLeft aria-hidden="true" />
+                    </button>
+                    <span aria-live="polite">
+                      {options.find(({ id }) => id === source)?.label ??
+                        source ??
+                        'Choose wording'}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label={`Next ${languages[locale]} wording option`}
+                      disabled={!editable}
+                      onClick={() => stepOption(locale, 1)}
+                    >
+                      <MdChevronRight aria-hidden="true" />
+                    </button>
+                  </fieldset>
+                </div>
+                {editable ? (
                   <textarea
-                    aria-label={`Custom ${languages[locale]} wording`}
-                    value={custom[locale] ?? ''}
+                    lang={locale}
+                    aria-label={`${languages[locale]} wording`}
+                    value={text ?? ''}
                     onChange={(event) =>
-                      setCustom({ ...custom, [locale]: event.target.value })
+                      setDrafts({ ...drafts, [locale]: event.target.value })
                     }
+                    onBlur={() => commit(locale)}
                   />
                 ) : (
-                  <p>{selected[locale] ?? 'Unavailable in this snapshot'}</p>
+                  <p lang={locale}>
+                    {selected[locale] ?? 'Unavailable in this snapshot'}
+                  </p>
                 )}
-                {errors[index] && <p className="lr-warning">{errors[index]}</p>}
+                {error && <p className="lr-warning">{error}</p>}
               </section>
-            ))}
-          </div>
-          {choice?.source === 'custom' && !custom && !readOnly && (
-            <button type="button" onClick={() => setCustom({ ...selected })}>
-              Edit custom wording
-            </button>
-          )}
-          {custom && (
-            <button
-              type="button"
-              className="lr-primary"
-              disabled={readOnly || errors.some(Boolean)}
-              onClick={() => {
-                onChoose({ source: 'custom', text: custom });
-                setCustom(null);
-              }}
-            >
-              Apply custom wording
-            </button>
-          )}
-        </>
+            );
+          })}
+        </div>
       )}
       {finding.refs.length > 0 && (
         <details className="lr-detail">
@@ -298,8 +302,6 @@ function WordingEditor({
     </>
   );
 }
-
-type WordingDraft = Partial<Record<Locale, string>>;
 
 function LineStatus({
   review,
@@ -433,6 +435,9 @@ function Workspace({
     () => JSON.stringify(previewWording(review, locale)),
     [review, locale],
   );
+  const latestPreview = useRef(preview);
+  latestPreview.current = preview;
+  const shownPreview = useRef('');
   const proposed = finding && wording(review, finding)[locale];
   const original = finding?.original[base][locale];
   const validWording =
@@ -467,6 +472,7 @@ function Workspace({
     const element = frame.current;
     if (!scene || !element) return;
     const controller = new AbortController();
+    shownPreview.current = latestPreview.current;
     bridge.current = null;
     setLive(undefined);
     setError('');
@@ -487,7 +493,7 @@ function Workspace({
           element,
           scene,
           locale,
-          JSON.parse(preview),
+          JSON.parse(shownPreview.current),
           sceneIndex,
           controller.signal,
           reload,
@@ -545,7 +551,15 @@ function Workspace({
     }
     void open();
     return () => controller.abort();
-  }, [scene, sceneIndex, locale, preview, reload, findingsByKey, mutate]);
+  }, [scene, sceneIndex, locale, reload, findingsByKey, mutate]);
+
+  useEffect(() => {
+    const api = bridge.current;
+    if (reading || !api || !scene || shownPreview.current === preview) return;
+    shownPreview.current = preview;
+    api.rewrite(JSON.parse(preview));
+    setLive(api.inspect(scene, sceneIndex));
+  }, [preview, reading, scene, sceneIndex]);
 
   useEffect(() => {
     bridge.current?.highlight(
