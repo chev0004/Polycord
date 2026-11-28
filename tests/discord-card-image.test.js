@@ -10,10 +10,10 @@ test.skipIf(!process.env.TEST_DATABASE_URL)(
         ['run', 'tests/integration/discord-card-image.mjs'],
         {
           encoding: 'utf8',
-          timeout: 60000,
+          timeout: 180000,
         },
       ),
     ).toContain('discord card image passed');
   },
-  60000,
+  180000,
 );

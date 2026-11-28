@@ -20,8 +20,8 @@ import { localeFromRequest } from '@/lib/analytics/locale';
 import { trackEvent } from '@/lib/analytics/track.server';
 import { getActiveUser } from '@/lib/auth';
 import {
-  discordCardBasePath,
   discordCardExtension,
+  discordCardFilePath,
   discordCardFor,
 } from '@/lib/discordCard';
 import { entitlementLimit, hasEntitlement } from '@/lib/entitlements';
@@ -197,8 +197,17 @@ export const POST = scopedRoute(async (request: Request) => {
 
   after(async () => {
     const row = await getPublicProfileById(profile.id);
-    if (row && discordCardExtension(discordCardFor(row)) === 'gif')
-      await fetch(new URL(discordCardBasePath(row), request.url));
+    if (!row) return;
+    const card = discordCardFor(row);
+    const files = [
+      ...(discordCardExtension(card) === 'gif' ? ['base.gif'] : []),
+      ...(card.data.time ? ['clock.png'] : []),
+    ];
+    await Promise.all(
+      files.map((file) =>
+        fetch(new URL(discordCardFilePath(row, file), request.url)),
+      ),
+    );
   });
 
   return NextResponse.json({ profileId: profile.id });

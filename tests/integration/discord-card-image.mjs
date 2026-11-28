@@ -31,7 +31,7 @@ const { GET } = await import(
 const { discordCardFor, discordCardImagePath } = await import(
   '../../src/lib/discordCard'
 );
-const { renderDiscordCardBase } = await import(
+const { renderDiscordCardBase, renderDiscordCardStill } = await import(
   '../../src/features/Profile/DiscordCard/image/render'
 );
 const { DISCORD_CARDS } = await import('../../src/constants/discordCards');
@@ -119,14 +119,25 @@ try {
   assert.equal(png.headers.get('content-type'), 'image/png');
   assert.match(
     png.headers.get('server-timing'),
-    /^pc_db;dur=[\d.]+, pc_prepare;dur=[\d.]+, pc_draw;dur=[\d.]+, pc_encode;dur=[\d.]+$/,
+    /^pc_db;dur=[\d.]+, pc_cached;dur=[\d.]+, pc_decode;dur=[\d.]+, pc_compose;dur=[\d.]+$/,
   );
-  const { format, width, height } = await sharp(
-    Buffer.from(await png.arrayBuffer()),
-  ).metadata();
+  const pasted = Buffer.from(await png.arrayBuffer());
+  const { format, width, height } = await sharp(pasted).metadata();
   assert.deepEqual([format, width, height], ['png', 934, 320]);
+  const minute = new Date(Number(/(\d+)\.png$/.exec(stillPath)[1]) * 60000);
+  const pixels = (bytes) => sharp(bytes).ensureAlpha().raw().toBuffer();
+  const drawn = await pixels(
+    await renderDiscordCardStill(discordCardFor(still, minute)),
+  );
+  const served = await pixels(pasted);
+  assert.ok(drawn.every((value, at) => Math.abs(value - served[at]) <= 10));
+  const clock = await image(stillPath.replace(/\d+\.png$/, 'clock.png'));
+  assert.equal(clock.status, 200);
+  assert.match(clock.headers.get('x-clock-top'), /^\d+$/);
   assert.equal((await image(stillPath.replace(/png$/, 'gif'))).status, 404);
-  assert.deepEqual(await runAfterSave(), []);
+  assert.deepEqual(await runAfterSave(), [
+    stillPath.replace(/\d+\.png$/, 'clock.png'),
+  ]);
 
   assert.equal(
     (
@@ -145,6 +156,7 @@ try {
   const supporterPath = discordCardImagePath(supporter);
   assert.deepEqual(await runAfterSave(), [
     supporterPath.replace(/\d+\.gif$/, 'base.gif'),
+    supporterPath.replace(/\d+\.gif$/, 'clock.png'),
   ]);
   assert.match(supporterPath, /\/\d+\.gif$/);
   assert.equal((await image(supporterPath.replace(/gif$/, 'png'))).status, 404);
@@ -154,7 +166,7 @@ try {
   assert.equal(response.headers.get('content-type'), 'image/gif');
   assert.match(
     response.headers.get('server-timing'),
-    /^pc_db;dur=[\d.]+, pc_base;dur=[\d.]+, pc_prepare;dur=[\d.]+, pc_placeholder;dur=[\d.]+, pc_live;dur=[\d.]+, pc_frame;dur=[\d.]+$/,
+    /^pc_db;dur=[\d.]+, pc_cached;dur=[\d.]+, pc_decode;dur=[\d.]+, pc_compose;dur=[\d.]+$/,
   );
   assert.equal(
     response.headers.get('cache-control'),
