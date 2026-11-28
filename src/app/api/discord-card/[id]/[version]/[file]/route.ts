@@ -12,15 +12,17 @@ import {
   discordCardFor,
   discordCardVersion,
 } from '@/lib/discordCard';
+import { createServerTiming } from '@/lib/loadTrace';
 
 const notFound = () =>
   NextResponse.json({ error: 'Profile not found' }, { status: 404 });
 
-const image = (type: string, body: Buffer) =>
+const image = (type: string, body: Buffer, timing: string) =>
   new Response(new Uint8Array(body), {
     headers: {
       'Content-Type': type,
       'Cache-Control': 'public, max-age=31536000, s-maxage=31536000, immutable',
+      'Server-Timing': timing,
     },
   });
 
@@ -32,8 +34,11 @@ export const GET = scopedRoute(
     }: { params: Promise<{ id: string; version: string; file: string }> },
   ) => {
     const { id, version, file } = await params;
+    const { measure, header } = createServerTiming();
     const parsed = z.uuid().safeParse(id);
-    const row = parsed.success ? await getPublicProfileById(parsed.data) : null;
+    const row = parsed.success
+      ? await measure('db', () => getPublicProfileById(parsed.data))
+      : null;
     const [, minute, extension] = /^(\d+)\.(gif|png)$/.exec(file) ?? [];
 
     if (
@@ -45,23 +50,27 @@ export const GET = scopedRoute(
       return notFound();
     }
 
-    if (!minute)
-      return image(
-        'image/gif',
-        await renderDiscordCardBase(discordCardFor(row)),
+    if (!minute) {
+      const animation = await measure('animation', () =>
+        renderDiscordCardBase(discordCardFor(row)),
       );
+      return image('image/gif', animation, header());
+    }
 
     const card = discordCardFor(row, new Date(Number(minute) * 60000));
-    if (extension === 'png')
-      return image('image/png', await renderDiscordCardStill(card));
+    if (extension === 'png') {
+      const still = await renderDiscordCardStill(card, measure);
+      return image('image/png', still, header());
+    }
 
-    const base = await fetch(
-      new URL(`/api/discord-card/${id}/${version}/base.gif`, request.url),
-    );
-    if (!base.ok) return notFound();
-    return image(
-      'image/gif',
-      await stampDiscordCardClock(Buffer.from(await base.arrayBuffer()), card),
-    );
+    const base = await measure('base', async () => {
+      const response = await fetch(
+        new URL(`/api/discord-card/${id}/${version}/base.gif`, request.url),
+      );
+      return response.ok ? Buffer.from(await response.arrayBuffer()) : null;
+    });
+    if (!base) return notFound();
+    const stamped = await stampDiscordCardClock(base, card, measure);
+    return image('image/gif', stamped, header());
   },
 );
