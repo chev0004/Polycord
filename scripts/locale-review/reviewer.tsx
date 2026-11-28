@@ -27,6 +27,7 @@ import {
   choiceOptions,
   type Finding,
   type Locale,
+  lineError,
   lineSource,
   locales,
   type Observation,
@@ -42,7 +43,6 @@ import {
   verifyLine,
   type Wording,
   wording,
-  wordingError,
 } from './review-state';
 import { loadReview, saveReview } from './storage';
 
@@ -218,7 +218,7 @@ function WordingEditor({
                 : 'custom';
             const error =
               original[locale] !== undefined &&
-              wordingError(original[locale], text ?? original[locale]);
+              lineError(finding, review.base, locale, text ?? original[locale]);
             return (
               <section key={locale}>
                 <div className="lr-line-head">
@@ -443,7 +443,7 @@ function Workspace({
   const validWording =
     proposed !== undefined &&
     original !== undefined &&
-    !wordingError(original, proposed);
+    !lineError(finding, base, locale, proposed);
   const canVerify = Boolean(occurrence && validWording && canEdit);
 
   const mutate = useCallback(
