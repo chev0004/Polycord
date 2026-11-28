@@ -12,11 +12,13 @@ export type ClockDigit = { box: Box; pixels: Pixels };
 
 export const CLOCK_PLACEHOLDER = '00:00';
 
+export const CLOCK_FRAME = 'clock-frame.png';
+
 const digitFile = (position: number, digit: string) =>
   `clock-${position}${digit}.png`;
 
 export const CLOCK_FILES = [
-  'clock.png',
+  CLOCK_FRAME,
   ...DIGITS.flatMap((digits, position) =>
     [...digits].map((digit) => digitFile(position, digit)),
   ),

@@ -4,6 +4,7 @@ import { getPublicProfileById } from '@/db';
 import { scopedRoute } from '@/db/client';
 import {
   CLOCK_FILES,
+  CLOCK_FRAME,
   clockBox,
   clockDigitFiles,
   clockDigitTime,
@@ -76,7 +77,7 @@ export const GET = scopedRoute(
       return image('image/gif', animation, { 'Server-Timing': header() });
     }
 
-    if (file === 'clock.png') {
+    if (file === CLOCK_FRAME) {
       const png = await renderDiscordCardClock(card, still, measure);
       return image('image/png', png, { 'Server-Timing': header() });
     }
@@ -115,7 +116,7 @@ export const GET = scopedRoute(
 
     const [clock, base, digitFiles] = await measure('cached', () =>
       Promise.all([
-        cached('clock.png'),
+        cached(CLOCK_FRAME),
         still ? null : cached('base.gif'),
         Promise.all(clockDigitFiles(card.data.time).map(cached)),
       ]),
