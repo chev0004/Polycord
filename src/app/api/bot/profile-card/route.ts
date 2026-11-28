@@ -3,6 +3,7 @@ import { getPublicProfileByDiscordUserId } from '@/db';
 import { scopedRoute } from '@/db/client';
 import { botUnauthorized, isBotRequest } from '@/lib/botAuth';
 import { discordCardImagePath } from '@/lib/discordCard';
+import { createServerTiming } from '@/lib/loadTrace';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,7 +20,10 @@ export const GET = scopedRoute(async (request: Request) => {
     );
   }
 
-  const row = await getPublicProfileByDiscordUserId(discordUserId);
+  const { measure, header } = createServerTiming();
+  const row = await measure('db', () =>
+    getPublicProfileByDiscordUserId(discordUserId),
+  );
   if (!row) {
     return NextResponse.json(
       { error: 'Profile not found' },
@@ -32,6 +36,6 @@ export const GET = scopedRoute(async (request: Request) => {
       profilePath: `/en/u/${row.profile.id}`,
       cardPath: discordCardImagePath(row),
     },
-    { headers: noStore },
+    { headers: { ...noStore, 'Server-Timing': header() } },
   );
 });
