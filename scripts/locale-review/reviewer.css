@@ -235,6 +235,12 @@
   font-weight: 550;
 }
 
+.lr-finding-key {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+}
+
 .lr-wording {
   display: grid;
   gap: 1px;

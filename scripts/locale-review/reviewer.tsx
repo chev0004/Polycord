@@ -345,6 +345,7 @@ function Workspace({
   const [sceneSize, setSceneSize] = useState({ width: 0, height: 0 });
   const [live, setLive] = useState<Observation>();
   const [search, setSearch] = useState('');
+  const [copiedKey, setCopiedKey] = useState('');
   const stage = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const bridge = useRef<PreviewBridge | null>(null);
@@ -770,26 +771,38 @@ function Workspace({
           </label>
           {finding && (
             <>
-              <label className="lr-field">
+              <div className="lr-field">
                 Finding
-                <select
-                  aria-label="Finding"
-                  value={finding.key}
-                  onChange={(event) => {
-                    setFinding(event.target.value);
-                    setPlacement('');
-                  }}
-                >
-                  {!qualified.includes(finding) && (
-                    <option value={finding.key}>{finding.key}</option>
-                  )}
-                  {qualified.map(({ key }) => (
-                    <option key={key} value={key}>
-                      {key}
-                    </option>
-                  ))}
-                </select>
-              </label>
+                <div className="lr-finding-key">
+                  <select
+                    aria-label="Finding"
+                    value={finding.key}
+                    onChange={(event) => {
+                      setFinding(event.target.value);
+                      setPlacement('');
+                    }}
+                  >
+                    {!qualified.includes(finding) && (
+                      <option value={finding.key}>{finding.key}</option>
+                    )}
+                    {qualified.map(({ key }) => (
+                      <option key={key} value={key}>
+                        {key}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      navigator.clipboard
+                        .writeText(finding.key)
+                        .then(() => setCopiedKey(finding.key))
+                    }
+                  >
+                    {copiedKey === finding.key ? 'Copied' : 'Copy key'}
+                  </button>
+                </div>
+              </div>
               <WordingEditor
                 key={`${base}:${finding.key}`}
                 finding={finding}
