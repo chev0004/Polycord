@@ -435,6 +435,9 @@ function Workspace({
     () => JSON.stringify(previewWording(review, locale)),
     [review, locale],
   );
+  const latestPreview = useRef(preview);
+  latestPreview.current = preview;
+  const shownPreview = useRef('');
   const proposed = finding && wording(review, finding)[locale];
   const original = finding?.original[base][locale];
   const validWording =
@@ -469,6 +472,7 @@ function Workspace({
     const element = frame.current;
     if (!scene || !element) return;
     const controller = new AbortController();
+    shownPreview.current = latestPreview.current;
     bridge.current = null;
     setLive(undefined);
     setError('');
@@ -489,7 +493,7 @@ function Workspace({
           element,
           scene,
           locale,
-          JSON.parse(preview),
+          JSON.parse(shownPreview.current),
           sceneIndex,
           controller.signal,
           reload,
@@ -547,7 +551,15 @@ function Workspace({
     }
     void open();
     return () => controller.abort();
-  }, [scene, sceneIndex, locale, preview, reload, findingsByKey, mutate]);
+  }, [scene, sceneIndex, locale, reload, findingsByKey, mutate]);
+
+  useEffect(() => {
+    const api = bridge.current;
+    if (reading || !api || !scene || shownPreview.current === preview) return;
+    shownPreview.current = preview;
+    api.rewrite(JSON.parse(preview));
+    setLive(api.inspect(scene, sceneIndex));
+  }, [preview, reading, scene, sceneIndex]);
 
   useEffect(() => {
     bridge.current?.highlight(

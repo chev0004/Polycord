@@ -170,7 +170,9 @@ function privacyScope(scene: Scene) {
   );
 }
 
-export function createPreviewBridge() {
+export function createPreviewBridge(
+  rewrite: (wording: Record<string, string>) => void,
+) {
   let targets = new Map<string, Element>();
   const marked = new Set<Element>();
   let active: Element | undefined;
@@ -298,6 +300,7 @@ export function createPreviewBridge() {
 
   return {
     inspect,
+    rewrite,
     dispose() {
       window.confirm = nativeConfirm;
     },

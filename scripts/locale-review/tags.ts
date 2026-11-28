@@ -20,12 +20,19 @@ export const keysIn = (text: string) =>
 export const clean = (text: string) =>
   text.replace(tag, '').replace(/\s+/g, ' ').trim();
 
-export function localize(messages: Messages, locale: Locale) {
+const sources: Partial<Record<Locale, Messages>> = {};
+
+export function localize(
+  messages: Messages,
+  locale: Locale,
+  override?: Record<string, string>,
+) {
+  sources[locale] ??= messages;
   const params = new URLSearchParams(window.location.search);
   const run = params.get('run') ?? '';
   const trace = params.get('trace') === '1';
   const input = (window.parent as PreviewWindow).localeReviewInputs?.get(run);
-  const wording = input?.locale === locale ? input.wording : {};
+  const wording = override ?? (input?.locale === locale ? input.wording : {});
   const visit = (node: Messages, prefix: string): Messages =>
     Object.fromEntries(
       Object.entries(node).map(([name, value]) => {
@@ -40,3 +47,6 @@ export function localize(messages: Messages, locale: Locale) {
     );
   return visit(messages, '');
 }
+
+export const relocalize = (locale: Locale, wording: Record<string, string>) =>
+  localize(sources[locale] ?? {}, locale, wording);
