@@ -35,7 +35,7 @@ import { WatermarkImage } from './layouts/watermark';
 import { createMeasure } from './measure';
 import { cardPalette } from './palette';
 import type { CardImageProps } from './parts';
-import { changedBox } from './pixels';
+import { changedBox, type Pixels } from './pixels';
 import { staged } from './staging';
 
 const FPS = 25;
@@ -172,16 +172,23 @@ export const renderDiscordCardStill = async (card: DiscordCard) => {
     .toBuffer();
 };
 
+const PLACEHOLDERS_KEPT = 16;
+const placeholders = new Map<string, Promise<Pixels>>();
+
 export const stampDiscordCardClock = async (
   base: Buffer,
   card: DiscordCard,
 ) => {
   if (!card.data.time) return base;
   const { shot } = await prepare(card);
-  const [live, placeholder] = await Promise.all([
-    shot(),
-    shot({ data: { ...card.data, time: PLACEHOLDER_TIME } }),
-  ]);
-  const box = changedBox(live, placeholder);
+  const data = { ...card.data, time: PLACEHOLDER_TIME };
+  const key = JSON.stringify({ ...card, data });
+  const placeholder = placeholders.get(key) ?? shot({ data });
+  placeholders.delete(key);
+  placeholders.set(key, placeholder);
+  if (placeholders.size > PLACEHOLDERS_KEPT)
+    placeholders.delete(placeholders.keys().next().value as string);
+  const live = await shot();
+  const box = changedBox(live, await placeholder);
   return box ? replaceFirstFrame(base, live, box) : base;
 };
