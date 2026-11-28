@@ -1,5 +1,13 @@
 import { fitSize } from '../measure';
-import { Avatar, Brand, type CardImageProps, Chips, Kicker } from '../parts';
+import {
+  Avatar,
+  Brand,
+  type CardImageProps,
+  Chips,
+  ClockLine,
+  clockLineWidth,
+  Kicker,
+} from '../parts';
 
 export const MirrorImage = ({
   data,
@@ -21,14 +29,14 @@ export const MirrorImage = ({
     ),
   );
   const side = (934 - 96 - 72 - center) / 2;
-  const footer = [
-    data.availability?.text,
-    [data.country, data.time].filter(Boolean).join(' · '),
-  ].filter((text): text is string => Boolean(text));
-  const footerWidth = footer.reduce(
-    (sum, text) => sum + measure(text, { size: 15 }) + 18,
-    0,
-  );
+  const footerStyle = { size: 15 };
+  const footerWidth =
+    (data.availability
+      ? measure(data.availability.text, footerStyle) + 18
+      : 0) +
+    (data.country || data.time
+      ? clockLineWidth([data.country], data.time, measure, footerStyle) + 18
+      : 0);
 
   return (
     <div
@@ -169,9 +177,15 @@ export const MirrorImage = ({
           color: palette.subtle,
         }}
       >
-        {footer.map((text) => (
-          <span key={text}>{text}</span>
-        ))}
+        {data.availability ? <span>{data.availability.text}</span> : null}
+        {data.country || data.time ? (
+          <ClockLine
+            parts={[data.country]}
+            time={data.time}
+            measure={measure}
+            style={footerStyle}
+          />
+        ) : null}
         <Chips
           tags={data.tags}
           palette={palette}

@@ -2,7 +2,14 @@ import { DISCORD_CARD_CYCLE } from '../../types';
 import { type Motion, slides } from '../animation';
 import { fitSize, type Measure } from '../measure';
 import { type CardPalette, withAlpha } from '../palette';
-import { Avatar, Brand, type CardImageProps, Chips, Kicker } from '../parts';
+import {
+  Avatar,
+  Brand,
+  type CardImageProps,
+  Chips,
+  ClockLine,
+  Kicker,
+} from '../parts';
 import { clamp, cropSprite, drawSprite } from '../pixels';
 
 const CENTER_X = 744;
@@ -203,18 +210,20 @@ export const OrbitImage = ({
         </span>
         <span
           style={{
+            display: 'flex',
             maxWidth: 540,
             fontSize: 16,
             color: palette.soft,
             marginTop: 4,
-            whiteSpace: 'nowrap',
             overflow: 'hidden',
-            textOverflow: 'ellipsis',
           }}
         >
-          {[data.handle, data.availability?.text, data.country, data.time]
-            .filter(Boolean)
-            .join(' · ')}
+          <ClockLine
+            parts={[data.handle, data.availability?.text, data.country]}
+            time={data.time}
+            measure={measure}
+            style={{ size: 16 }}
+          />
         </span>
         <Chips
           tags={data.tags}

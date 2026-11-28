@@ -1,5 +1,12 @@
 import { fitSize } from '../measure';
-import { Avatar, Brand, type CardImageProps, Chips, Kicker } from '../parts';
+import {
+  Avatar,
+  Brand,
+  type CardImageProps,
+  Chips,
+  ClockLine,
+  Kicker,
+} from '../parts';
 
 export const DiagonalImage = ({
   data,
@@ -136,7 +143,12 @@ export const DiagonalImage = ({
         }}
       >
         {data.availability ? <span>{data.availability.text}</span> : null}
-        <span>{[data.country, data.time].filter(Boolean).join(' · ')}</span>
+        <ClockLine
+          parts={[data.country]}
+          time={data.time}
+          measure={measure}
+          style={{ size: 15 }}
+        />
         <Chips
           tags={data.tags}
           palette={palette}

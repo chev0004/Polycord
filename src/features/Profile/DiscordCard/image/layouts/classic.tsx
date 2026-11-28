@@ -158,7 +158,8 @@ export const ClassicImage = (props: CardImageProps) => {
           <ScheduleRow {...props} />
           <LocationRow
             {...props}
-            currently={(time) => t('currently', { time })}
+            label={t('currently', { time: '' })}
+            measure={measure}
           />
           <Chips
             tags={data.tags}

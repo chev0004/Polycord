@@ -13,8 +13,9 @@ import {
   type DiscordCardData,
 } from '../types';
 import { beatAt, cycling, type Motion, resting, type Shot } from './animation';
+import { CLOCK_PLACEHOLDER, CLOCK_TIMES, encodeClockSheet } from './clock';
 import { loadFigtree, loadMono, loadZen } from './fonts';
-import { encodeAnimation, replaceFirstFrame } from './gif';
+import { encodeAnimation } from './gif';
 import { BleedImage } from './layouts/bleed';
 import {
   CharacterSelectImage,
@@ -36,7 +37,6 @@ import { WatermarkImage } from './layouts/watermark';
 import { createMeasure } from './measure';
 import { cardPalette } from './palette';
 import type { CardImageProps } from './parts';
-import { changedBox, type Pixels } from './pixels';
 import { staged } from './staging';
 
 const FPS = 25;
@@ -72,8 +72,6 @@ const zenText = (data: DiscordCardData) =>
   [data.native, ...data.targets]
     .flatMap(({ script, greeting }) => [script, greeting])
     .join('');
-
-const PLACEHOLDER_TIME = '00:00';
 
 type DiscordCard = {
   layout: DiscordCardLayout;
@@ -144,7 +142,7 @@ const prepare = async ({ layout, data, banner, accent }: DiscordCard) => {
 };
 
 export const renderDiscordCardBase = async (card: DiscordCard) => {
-  const data = { ...card.data, time: card.data.time && PLACEHOLDER_TIME };
+  const data = { ...card.data, time: card.data.time && CLOCK_PLACEHOLDER };
   const { motion, ...stage } = await prepare({ ...card, data });
   const count = Math.max(1, data.targets.length);
   const { paint, continuous } = await motion({ ...stage, data, t, count });
@@ -182,31 +180,22 @@ export const renderDiscordCardStill = async (
   );
 };
 
-const PLACEHOLDERS_KEPT = 16;
-const placeholders = new Map<string, Promise<Pixels>>();
-
-export const stampDiscordCardClock = async (
-  base: Buffer,
+export const renderDiscordCardClock = async (
   card: DiscordCard,
+  still: boolean,
   measure: LoadMeasure = measureLoad,
 ) => {
-  if (!card.data.time) return base;
-  const { shot } = await measure('prepare', () => prepare(card));
-  const data = { ...card.data, time: PLACEHOLDER_TIME };
-  const key = JSON.stringify({ ...card, data });
-  const kept = placeholders.get(key);
-  const pending = kept ?? shot({ data });
-  placeholders.delete(key);
-  placeholders.set(key, pending);
-  if (placeholders.size > PLACEHOLDERS_KEPT)
-    placeholders.delete(placeholders.keys().next().value as string);
-  const placeholder = await measure(
-    kept ? 'placeholder_kept' : 'placeholder',
-    () => pending,
+  const data = { ...card.data, time: CLOCK_PLACEHOLDER };
+  const { motion, ...stage } = await measure('prepare', () =>
+    prepare({ ...card, data }),
   );
-  const live = await measure('live', () => shot());
-  const box = changedBox(live, placeholder);
-  return box
-    ? measure('frame', () => replaceFirstFrame(base, live, box))
-    : base;
+  const shots = await measure('digits', () =>
+    Promise.all(
+      CLOCK_TIMES.map((time) => stage.shot({ data: { ...data, time } })),
+    ),
+  );
+  const frame = still
+    ? (await motion({ ...stage, data, t, count: 1 })).paint(beatAt(0, 1))
+    : shots[0];
+  return measure('encode', () => encodeClockSheet(frame, shots));
 };

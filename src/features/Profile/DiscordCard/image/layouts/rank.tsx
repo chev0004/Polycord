@@ -4,6 +4,7 @@ import {
   Brand,
   type CardImageProps,
   Chips,
+  Clock,
   ICONS,
   Icon,
   Segments,
@@ -185,8 +186,19 @@ export const RankImage = (props: CardImageProps) => {
                 flexShrink: 0,
               }}
             >
-              <span style={{ fontSize: 38, fontWeight: 800, lineHeight: 1 }}>
-                {data.time}
+              <span
+                style={{
+                  display: 'flex',
+                  fontSize: 38,
+                  fontWeight: 800,
+                  lineHeight: 1,
+                }}
+              >
+                <Clock
+                  time={data.time}
+                  measure={measure}
+                  style={{ size: 38, weight: 800 }}
+                />
               </span>
               <span style={{ fontSize: 15, color: palette.subtle }}>
                 {t('localTime', { country: data.country })}

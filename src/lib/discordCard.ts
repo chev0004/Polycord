@@ -45,7 +45,7 @@ export const discordCardFor = (row: PublicProfileRow, now = new Date()) => {
   };
 };
 
-const DISCORD_CARD_DESIGN = 1;
+const DISCORD_CARD_DESIGN = 2;
 
 export const discordCardVersion = (row: PublicProfileRow) => {
   const updated = Math.max(
@@ -57,7 +57,7 @@ export const discordCardVersion = (row: PublicProfileRow) => {
     .update(JSON.stringify([banner, accent, data.avatarUrl]))
     .digest('base64url')
     .slice(0, 8);
-  const design = layout === 'now-playing' ? 2 : DISCORD_CARD_DESIGN;
+  const design = layout === 'now-playing' ? 3 : DISCORD_CARD_DESIGN;
   return `${updated.toString(36)}-${layout}-${look}-${design}`;
 };
 
@@ -67,8 +67,11 @@ export const discordCardExtension = ({
 }: ReturnType<typeof discordCardFor>) =>
   layout === 'now-playing' || data.targets.length > 1 ? 'gif' : 'png';
 
-export const discordCardImagePath = (row: PublicProfileRow, now = new Date()) =>
-  `/api/discord-card/${row.profile.id}/${discordCardVersion(row)}/${Math.floor(now.getTime() / 60000)}.${discordCardExtension(discordCardFor(row))}`;
+export const discordCardFilePath = (row: PublicProfileRow, file: string) =>
+  `/api/discord-card/${row.profile.id}/${discordCardVersion(row)}/${file}`;
 
-export const discordCardBasePath = (row: PublicProfileRow) =>
-  `/api/discord-card/${row.profile.id}/${discordCardVersion(row)}/base.gif`;
+export const discordCardImagePath = (row: PublicProfileRow, now = new Date()) =>
+  discordCardFilePath(
+    row,
+    `${Math.floor(now.getTime() / 60000)}.${discordCardExtension(discordCardFor(row))}`,
+  );

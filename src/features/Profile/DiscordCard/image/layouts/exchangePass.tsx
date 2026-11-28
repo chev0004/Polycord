@@ -6,6 +6,7 @@ import {
   Avatar,
   Brand,
   type CardImageProps,
+  Clock,
   ICONS,
   Icon,
   Kicker,
@@ -230,8 +231,19 @@ export const ExchangePassImage = ({
           style={{ marginBottom: 10 }}
         />
         {data.time ? (
-          <span style={{ fontSize: 44, fontWeight: 800, lineHeight: 1 }}>
-            {data.time}
+          <span
+            style={{
+              display: 'flex',
+              fontSize: 44,
+              fontWeight: 800,
+              lineHeight: 1,
+            }}
+          >
+            <Clock
+              time={data.time}
+              measure={measure}
+              style={{ size: 44, weight: 800 }}
+            />
           </span>
         ) : null}
         <Kicker palette={palette} style={{ fontSize: 12 }}>
