@@ -9,6 +9,7 @@ import {
 import {
   type Finding,
   type Inventory,
+  lineError,
   locales,
   pickLine,
   readCheckpoint,
@@ -185,6 +186,29 @@ test('retains ICU parameters and rich text when editing copy', () => {
   expect(wordingError(original, '<strong>{name}</strong> {count')).toContain(
     'Check',
   );
+});
+
+test('accepts placeholders from the current locale files', () => {
+  const stale: Finding = {
+    ...finding,
+    key: 'Profile.voiceIntroEmptyDescription',
+    original: {
+      develop: { en: 'Record up to 20 seconds.' },
+      now: { en: 'Record up to 20 seconds.' },
+    },
+  };
+  expect(
+    lineError(
+      stale,
+      'now',
+      'en',
+      'Record a short intro up to {seconds} seconds.',
+    ),
+  ).toBe('');
+  expect(lineError(stale, 'now', 'en', 'Record up to 8 seconds.')).toBe('');
+  expect(
+    lineError(stale, 'now', 'en', 'Record up to {max} seconds.'),
+  ).toContain('Preserve');
 });
 
 test('shares choices and rules between snapshots for every line', () => {

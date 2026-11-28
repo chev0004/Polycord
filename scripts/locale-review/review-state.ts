@@ -1,4 +1,6 @@
 import { parse, TYPE } from '@formatjs/icu-messageformat-parser';
+import en from '@/locales/en.json';
+import ja from '@/locales/ja.json';
 import { unusedKeys } from './unused';
 
 export const locales = ['en', 'ja'] as const;
@@ -287,6 +289,33 @@ export function wordingError(original: string, proposed: string) {
   }
 }
 
+const shipped: Record<Locale, unknown> = { en, ja };
+
+function shippedMessage(key: string, locale: Locale) {
+  const message = key
+    .split('.')
+    .reduce(
+      (node, name) => (node as Record<string, unknown> | undefined)?.[name],
+      shipped[locale],
+    );
+  return typeof message === 'string' ? message : undefined;
+}
+
+export function lineError(
+  finding: Finding,
+  base: Snapshot,
+  locale: Locale,
+  proposed: string,
+) {
+  const errors = [
+    finding.original[base][locale],
+    shippedMessage(finding.key, locale),
+  ].flatMap((message) =>
+    message === undefined ? [] : [wordingError(message, proposed)],
+  );
+  return errors.includes('') ? '' : errors[0];
+}
+
 export const lineSource = (choice: Choice | undefined, locale: Locale) =>
   choice?.sources?.[locale] ?? choice?.source;
 
@@ -393,7 +422,7 @@ export function verifyLine(
   if (
     selected === undefined ||
     original === undefined ||
-    wordingError(original, selected)
+    lineError(finding, review.base, locale, selected)
   )
     return review;
   const state = review.per[review.base];
@@ -422,7 +451,12 @@ export function previewWording(review: Review, locale: Locale) {
       if (original === undefined) return [];
       const proposed = wording(review, finding)[locale] ?? original;
       return [
-        [finding.key, wordingError(original, proposed) ? original : proposed],
+        [
+          finding.key,
+          lineError(finding, review.base, locale, proposed)
+            ? original
+            : proposed,
+        ],
       ];
     }),
   );
