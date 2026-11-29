@@ -5,6 +5,7 @@ import { db } from './client';
 import { mapProfileAvailability } from './profiles';
 import {
   analyticsEvents,
+  discordPurchases,
   notifications,
   profileBoosts,
   profiles,
@@ -55,6 +56,7 @@ export const getAccountExportByUserId = async (userId: string) => {
     boosts,
     push,
     analytics,
+    purchases,
   ] = await Promise.all([
     db.select().from(userSettings).where(eq(userSettings.userId, user.id)),
     db.select().from(savedProfiles).where(eq(savedProfiles.userId, user.id)),
@@ -98,6 +100,13 @@ export const getAccountExportByUserId = async (userId: string) => {
       })
       .from(analyticsEvents)
       .where(eq(analyticsEvents.userId, user.id)),
+    db
+      .select({
+        messageId: discordPurchases.messageId,
+        paidUntil: discordPurchases.paidUntil,
+      })
+      .from(discordPurchases)
+      .where(eq(discordPurchases.discordUserId, user.discordUserId)),
   ]);
 
   return {
@@ -161,13 +170,19 @@ export const getAccountExportByUserId = async (userId: string) => {
     profileBoosts: boosts,
     pushSubscriptions: push,
     analyticsEvents: analytics,
+    supporter: {
+      grantedUntil: user.premiumGrantedUntil,
+      discordRole: user.discordSupporterRole,
+      discordPaidUntil: user.discordPaidUntil,
+      discordPurchases: purchases,
+    },
     excluded:
       "Other people's account data, notification actor identities, reports filed by others, internal moderation and abuse records, analytics metadata, and push delivery endpoints and keys are excluded.",
     retention: {
       deleted:
         'Account, profile, target languages, settings, voice introduction, saved-profile links, blocks, reports involving the account, inbox notifications, local subscription mapping, boosts, and push subscriptions are deleted.',
       retainedAfterDeletion:
-        'Analytics events, moderation actions, and suspicious-activity logs remain with account links cleared. Their metadata, notes, anonymous identifiers, or IP addresses can remain. Rate-limit counters, Discord-keyed moderation restrictions, actor names and avatars already recorded in other inboxes, and payment-provider records are not deleted by this operation. This operation does not purge backups.',
+        'Analytics events, moderation actions, and suspicious-activity logs remain with account links cleared. Their metadata, notes, anonymous identifiers, or IP addresses can remain. Rate-limit counters, Discord-keyed moderation restrictions, Discord-keyed Supporter role and purchase records, actor names and avatars already recorded in other inboxes, and payment-provider records are not deleted by this operation. This operation does not purge backups.',
       sessions:
         'Existing sessions stop authorizing requests. A deliberate Discord sign-in can create a new account without restoring deleted data; retained moderation restrictions still apply.',
       discord:
