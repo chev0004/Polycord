@@ -372,6 +372,33 @@ add(
   'features-profile-discordcardpicker',
   [['free', 'Supporter layout teaser', 'desktop', 'DiscordCard.layoutMetal']],
 );
+add(
+  'cards',
+  'Discord cards',
+  '/profile',
+  'features-profile-discordcardpicker',
+  [
+    'Rank',
+    'Split',
+    'Greeting',
+    'Mirror',
+    'Photo',
+    'Watermark',
+    'Bleed',
+    'Diagonal',
+    'CharacterSelect',
+    'ExchangePass',
+    'SplitFlap',
+    'Metal',
+    'Orbit',
+    'NowPlaying',
+  ].map((layout) => [
+    'supporter',
+    `${layout.replace(/\B([A-Z])/g, ' $1')} layout`,
+    'desktop',
+    `DiscordCard.layout${layout}`,
+  ]),
+);
 add('cards', 'Discord cards', '/profile', 'features-profile-profilepage', [
   [
     'with-profile',
