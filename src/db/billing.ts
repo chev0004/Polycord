@@ -4,12 +4,27 @@ import { eq, inArray, or, type SQL, sql } from 'drizzle-orm';
 import { isPremiumDiscordId } from '@/lib/entitlements';
 import { type GrantUnit, grantExpiry } from '@/lib/premiumGrant';
 import { db } from './client';
-import { type User, users } from './schema';
+import {
+  discordPurchases,
+  discordSupporterRoles,
+  type User,
+  users,
+} from './schema';
+
+const DISCORD_EPOCH_MS = 1420070400000;
+
+const isUpcoming = (date: Date | null) =>
+  date !== null && date.getTime() > Date.now();
 
 export const hasActivePremiumGrant = ({
   premiumGrantedUntil,
-}: Pick<User, 'premiumGrantedUntil'>) =>
-  premiumGrantedUntil !== null && premiumGrantedUntil.getTime() > Date.now();
+}: Pick<User, 'premiumGrantedUntil'>) => isUpcoming(premiumGrantedUntil);
+
+export const hasDiscordSupporter = ({
+  discordSupporterRole,
+  discordPaidUntil,
+}: Pick<User, 'discordSupporterRole' | 'discordPaidUntil'>) =>
+  discordSupporterRole || isUpcoming(discordPaidUntil);
 
 export const premiumAccountSql = () => {
   const ids = (process.env.POLYCORD_PREMIUM_USER_IDS ?? '')
@@ -19,12 +34,88 @@ export const premiumAccountSql = () => {
   return or(
     ids.length ? inArray(users.discordUserId, ids) : undefined,
     sql`${users.premiumGrantedUntil} > now()`,
+    eq(users.discordSupporterRole, true),
+    sql`${users.discordPaidUntil} > now()`,
   ) as SQL;
 };
 
 export const isPremiumAccount = (
-  user: Pick<User, 'discordUserId' | 'premiumGrantedUntil'>,
-) => isPremiumDiscordId(user.discordUserId) || hasActivePremiumGrant(user);
+  user: Pick<
+    User,
+    | 'discordUserId'
+    | 'premiumGrantedUntil'
+    | 'discordSupporterRole'
+    | 'discordPaidUntil'
+  >,
+) =>
+  isPremiumDiscordId(user.discordUserId) ||
+  hasActivePremiumGrant(user) ||
+  hasDiscordSupporter(user);
+
+export const discordSupporterState = (discordUserId: string) => ({
+  discordSupporterRole: sql<boolean>`exists (select 1 from ${discordSupporterRoles} where ${eq(discordSupporterRoles.discordUserId, discordUserId)})`,
+  discordPaidUntil: sql<Date | null>`(select max(${discordPurchases.paidUntil}) from ${discordPurchases} where ${eq(discordPurchases.discordUserId, discordUserId)})`,
+});
+
+export const setDiscordSupporterRole = async (
+  discordUserId: string,
+  held: boolean,
+) =>
+  db.transaction(async (tx) => {
+    if (held) {
+      await tx
+        .insert(discordSupporterRoles)
+        .values({ discordUserId })
+        .onConflictDoNothing();
+    } else {
+      await tx
+        .delete(discordSupporterRoles)
+        .where(eq(discordSupporterRoles.discordUserId, discordUserId));
+    }
+    await tx
+      .update(users)
+      .set({ discordSupporterRole: held })
+      .where(eq(users.discordUserId, discordUserId));
+  });
+
+export const replaceDiscordSupporterRoles = async (discordUserIds: string[]) =>
+  db.transaction(async (tx) => {
+    await tx.delete(discordSupporterRoles);
+    if (discordUserIds.length) {
+      await tx
+        .insert(discordSupporterRoles)
+        .values(discordUserIds.map((discordUserId) => ({ discordUserId })))
+        .onConflictDoNothing();
+    }
+    const holds = inArray(users.discordUserId, discordUserIds);
+    await tx
+      .update(users)
+      .set({ discordSupporterRole: holds })
+      .where(or(eq(users.discordSupporterRole, true), holds));
+  });
+
+export const recordDiscordPurchase = async (
+  discordUserId: string,
+  messageId: string,
+) =>
+  db.transaction(async (tx) => {
+    const purchasedAt = new Date(
+      Number(BigInt(messageId) >> BigInt(22)) + DISCORD_EPOCH_MS,
+    );
+    const paidUntil = grantExpiry(purchasedAt, 1, 'months');
+    const recorded = await tx
+      .insert(discordPurchases)
+      .values({ messageId, discordUserId, paidUntil })
+      .onConflictDoNothing()
+      .returning();
+    if (!recorded.length) return;
+    await tx
+      .update(users)
+      .set({
+        discordPaidUntil: sql`greatest(${users.discordPaidUntil}, ${paidUntil.toISOString()})`,
+      })
+      .where(eq(users.discordUserId, discordUserId));
+  });
 
 export const getPremiumAccountByDiscordUserId = async (
   discordUserId: string,
