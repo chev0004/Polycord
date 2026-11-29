@@ -22,6 +22,7 @@ export type Stage = {
   measure: Measure;
   t: (key: string) => string;
   count: number;
+  actives?: number[];
   shot: (shot?: Shot) => Promise<Pixels>;
   sheet: (
     element: ReactElement,
@@ -77,6 +78,16 @@ export const beatAt = (time: number, count: number): Beat => {
 
 export const states = (count: number) => [...Array(count).keys()];
 
+export const eachActive = <T>(
+  stage: Stage,
+  make: (active: number) => Promise<T>,
+) =>
+  Promise.all(
+    states(stage.count).map((active) =>
+      (stage.actives ?? [active]).includes(active) ? make(active) : undefined,
+    ),
+  ) as Promise<T[]>;
+
 export const resting = (paint: Paint): Paint => {
   const stills = new Map<number, Pixels>();
   return (beat) => {
@@ -107,15 +118,8 @@ export const slides = async (
     varies = false,
   }: { name?: string; data?: DiscordCardData; varies?: boolean } = {},
 ) => {
-  const layers = await Promise.all(
-    states(stage.count).map((active) =>
-      layer(
-        stage,
-        name,
-        { data, active },
-        { data, active: varies ? active : 0 },
-      ),
-    ),
+  const layers = await eachActive(stage, (active) =>
+    layer(stage, name, { data, active }, { data, active: varies ? active : 0 }),
   );
   const from = (stage.count === 2 ? -0.4 : 0.4) * em;
 
@@ -130,10 +134,8 @@ export const slides = async (
 
 export const shifts = async (stage: Stage) => {
   const ground = await stage.shot({ lite: true });
-  return Promise.all(
-    states(stage.count).map(async (active) =>
-      difference(await stage.shot({ active, lite: true }), ground),
-    ),
+  return eachActive(stage, async (active) =>
+    difference(await stage.shot({ active, lite: true }), ground),
   );
 };
 

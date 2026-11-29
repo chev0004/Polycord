@@ -31,8 +31,11 @@ const { GET } = await import(
 const { discordCardFor, discordCardImagePath } = await import(
   '../../src/lib/discordCard'
 );
-const { renderDiscordCardBase, renderDiscordCardStill } = await import(
+const { renderDiscordCardPart, renderDiscordCardStill } = await import(
   '../../src/features/Profile/DiscordCard/image/render'
+);
+const { BASE_PARTS, joinFrames } = await import(
+  '../../src/features/Profile/DiscordCard/image/gif'
 );
 const { CLOCK_FILES } = await import(
   '../../src/features/Profile/DiscordCard/image/clock'
@@ -188,7 +191,18 @@ try {
   );
   const stamped = Buffer.from(await response.arrayBuffer());
   assert.equal(await assertAnimation(stamped), 5600);
+  const part = await image(supporterPath.replace(/\d+\.gif$/, 'base-1.bin'));
+  assert.equal(part.status, 200);
+  assert.equal(part.headers.get('content-type'), 'application/octet-stream');
+  assert.equal(
+    (await image(supporterPath.replace(/\d+\.gif$/, 'base-4.bin'))).status,
+    404,
+  );
   const base = await image(supporterPath.replace(/\d+\.gif$/, 'base.gif'));
+  assert.match(
+    base.headers.get('server-timing'),
+    /^pc_db;dur=[\d.]+, pc_parts;dur=[\d.]+$/,
+  );
   assert.notDeepEqual(Buffer.from(await base.arrayBuffer()), stamped);
   assert.equal(
     (await image(supporterPath.replace(/[^/]+\/(\d+\.gif)$/, 'old/$1'))).status,
@@ -196,7 +210,16 @@ try {
   );
   for (const layout of DISCORD_CARDS)
     await assertAnimation(
-      await renderDiscordCardBase({ ...discordCardFor(supporter), layout }),
+      joinFrames(
+        await Promise.all(
+          BASE_PARTS.map((_, part) =>
+            renderDiscordCardPart(
+              { ...discordCardFor(supporter), layout },
+              part,
+            ),
+          ),
+        ),
+      ),
     );
 
   process.env.POLYCORD_PREMIUM_USER_IDS = '';
