@@ -53,6 +53,13 @@ mock.module('@/db', () => ({
   isUserRestricted: (user) => user.bannedAt !== null,
   bumpProfileForUser: async (userId, bumpedAt) =>
     bumps.push([userId, bumpedAt]),
+  isPremiumAccount: (user) => user.id === 'user-3',
+  toCardTheme: (profile, premiumAccount) => ({
+    banner:
+      premiumAccount && profile.id === 'profile-3'
+        ? 'linear-gradient(115deg, #f9a8cf, #7883f5)'
+        : '#c1d5e9',
+  }),
 }));
 mock.module('@/lib/entitlements.server', () => ({
   isPremiumDiscordUser: async (id) => premium.has(id),
@@ -128,6 +135,7 @@ assert.equal(bumped.status, 200);
 assert.equal(bumped.headers.get('cache-control'), 'no-store');
 const bumpedBody = await bumped.json();
 assert.equal(bumpedBody.profilePath, '/en/u/profile-1');
+assert.equal(bumpedBody.cardColor, '#c1d5e9');
 assert.equal(
   new Date(bumpedBody.nextBumpAt).getTime() -
     new Date(bumpedBody.lastBumpedAt).getTime(),
@@ -137,6 +145,7 @@ assert.equal(
 const premiumBump = await call({ discordUserId: '333' });
 assert.equal(premiumBump.status, 200);
 const premiumBody = await premiumBump.json();
+assert.equal(premiumBody.cardColor, '#f9a8cf');
 assert.equal(
   new Date(premiumBody.nextBumpAt).getTime() -
     new Date(premiumBody.lastBumpedAt).getTime(),
