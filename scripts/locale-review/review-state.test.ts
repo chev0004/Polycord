@@ -4,7 +4,7 @@ import {
   indexPlacements,
   outstanding,
   reviewSections,
-  sectionPending,
+  sectionProgress,
 } from './placements';
 import {
   applyJapaneseWording,
@@ -168,11 +168,21 @@ test('unlocks multiple placements with one check per language', () => {
 
   const placements = indexPlacements(catalogue);
   expect(placements.get(finding.key)).toHaveLength(2);
-  expect(sectionPending(review, privacy, [finding], placements)).toBe(true);
+  const note = {
+    ...finding,
+    key: 'Profile.note',
+    area: privacy.name,
+    noteOnly: true,
+  };
+  const progress = (current: Review) =>
+    sectionProgress(current, privacy, [finding, note], placements);
+  expect(progress(review).findings).toEqual([finding, note]);
+  expect(progress(review).total).toBe(1);
+  expect([...progress(review).pending]).toEqual([finding.key]);
   review = verifyLine(review, finding, 'en');
-  expect(sectionPending(review, privacy, [finding], placements)).toBe(true);
+  expect([...progress(review).pending]).toEqual([finding.key]);
   review = verifyLine(review, finding, 'ja');
-  expect(sectionPending(review, privacy, [finding], placements)).toBe(false);
+  expect(progress(review).pending.size).toBe(0);
   expect(verified(verifyLine(review, finding, 'ja'), finding, 'ja')).toBe(true);
   const toggled = verifyLine(review, finding, 'ja', 'toggle');
   expect(verified(toggled, finding, 'ja')).toBe(false);
@@ -191,7 +201,7 @@ test('unlocks multiple placements with one check per language', () => {
   ).toEqual(['ja']);
   expect(verified(updated, finding, 'en')).toBe(true);
   expect(updated.per.develop.picks).toEqual(updated.per.now.picks);
-  expect(sectionPending(updated, privacy, [finding], placements)).toBe(true);
+  expect([...progress(updated).pending]).toEqual([finding.key]);
   const reverted = updateWording(updated, { picks: review.per.now.picks });
   expect(verified(reverted, finding, 'ja')).toBe(false);
 });

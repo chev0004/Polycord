@@ -120,6 +120,65 @@
   color: var(--lr-text);
 }
 
+.lr-controls > label {
+  min-width: 0;
+}
+
+.lr-controls > label select {
+  min-width: 0;
+}
+
+.lr-review-arrows {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) 38px;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.lr-review-arrows select {
+  min-width: 0;
+}
+
+.lr-pending-navigation {
+  margin-bottom: 12px;
+}
+
+.lr-pending-count,
+.lr-browse-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.lr-pending-count {
+  padding-inline: 6px;
+}
+
+.lr-pending-count small {
+  color: var(--lr-muted);
+}
+
+.lr-section-status {
+  color: var(--lr-muted);
+}
+
+:is(
+    .lr-section-status,
+    .lr-controls select,
+    .lr-controls option
+  )[data-verification="verified"] {
+  color: #87dfa8;
+}
+
+:is(
+    .lr-section-status,
+    .lr-controls select,
+    .lr-controls option
+  )[data-verification="pending"] {
+  color: #ffaaa8;
+}
+
 .lr-workspace {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(330px, 390px);
@@ -494,7 +553,7 @@
   }
 
   .lr-responsive {
-    padding-bottom: calc(132px + env(safe-area-inset-bottom));
+    padding-bottom: calc(188px + env(safe-area-inset-bottom));
   }
 
   .lr-app :is(.lr-settings-toggle, .lr-preview-toggle) {
@@ -517,8 +576,19 @@
   }
 
   :is(.lr-settings-toggle, .lr-preview-toggle) small {
-    color: var(--lr-muted);
     text-align: right;
+  }
+
+  .lr-preview-toggle small {
+    color: var(--lr-muted);
+  }
+
+  .lr-pending-navigation {
+    display: none;
+  }
+
+  .lr-review-arrows {
+    grid-template-columns: 48px minmax(0, 1fr) 48px;
   }
 
   .lr-controls,
@@ -676,11 +746,16 @@
     padding-inline: 5px;
   }
 
+  .lr-mobile-bar .lr-language button {
+    padding-inline: 3px;
+    white-space: nowrap;
+  }
+
   .lr-mobile-bar .lr-language button[data-verification]::after {
     display: inline-block;
     width: 7px;
     height: 7px;
-    margin-inline-start: 5px;
+    margin-inline-start: 3px;
     border-radius: 50%;
     background: #ff9f9f;
     content: "";

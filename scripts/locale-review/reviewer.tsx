@@ -1,6 +1,7 @@
 import {
   type Dispatch,
   type FormEvent,
+  type ReactNode,
   type SetStateAction,
   useCallback,
   useEffect,
@@ -20,7 +21,7 @@ import {
   type Placement,
   reviewSections,
   type Scene,
-  sectionPending,
+  sectionProgress,
 } from './placements';
 import type { ReviewStatus } from './preview';
 import {
@@ -353,6 +354,42 @@ function LanguagePicker({
   );
 }
 
+function ReviewArrows({
+  label,
+  previous,
+  next,
+  children,
+}: {
+  label: string;
+  previous?: () => void;
+  next?: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <div className="lr-review-arrows">
+      <button
+        type="button"
+        className="lr-step"
+        aria-label={`Previous ${label}`}
+        disabled={!previous}
+        onClick={previous}
+      >
+        <MdChevronLeft aria-hidden="true" />
+      </button>
+      {children}
+      <button
+        type="button"
+        className="lr-step"
+        aria-label={`Next ${label}`}
+        disabled={!next}
+        onClick={next}
+      >
+        <MdChevronRight aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
+
 function Workspace({
   review,
   setReview,
@@ -376,6 +413,9 @@ function Workspace({
   const [error, setError] = useState('');
   const [browsing, setBrowsing] = useState(false);
   const [browsedSection, setBrowsedSection] = useState(0);
+  const [sectionFilter, setSectionFilter] = useState<
+    'incomplete' | 'completed'
+  >('incomplete');
   const [sceneSize, setSceneSize] = useState({ width: 0, height: 0 });
   const [live, setLive] = useState<Observation>();
   const [search, setSearch] = useState('');
@@ -406,9 +446,14 @@ function Workspace({
     [findings],
   );
   const positions = useMemo(() => indexPlacements(catalogue), [catalogue]);
-  const unlocked = sections.findIndex((section) =>
-    sectionPending(review, section, findings, positions),
+  const progress = useMemo(
+    () =>
+      reviewSections.map((section) =>
+        sectionProgress(review, section, findings, positions),
+      ),
+    [review, findings, positions],
   );
+  const unlocked = progress.findIndex(({ pending }) => pending.size > 0);
   const sectionLimit = unlocked < 0 ? sections.length - 1 : unlocked;
   const reviewSectionIndex = Math.min(
     sectionLimit,
@@ -419,6 +464,21 @@ function Workspace({
   );
   const sectionIndex = browsing ? browsedSection : reviewSectionIndex;
   const section = sections[sectionIndex];
+  const { findings: sectionFindings, pending, total } = progress[sectionIndex];
+  const sectionStatus = total
+    ? `${total - pending.size}/${total} verified`
+    : 'No keys to verify';
+  const status = total ? (pending.size ? 'pending' : 'verified') : undefined;
+  const matchingSections = progress.flatMap(({ pending, total }, index) =>
+    total &&
+    (sectionFilter === 'incomplete' ? pending.size > 0 : pending.size === 0)
+      ? [index]
+      : [],
+  );
+  const previousSection = matchingSections.findLast(
+    (index) => index < sectionIndex,
+  );
+  const nextSection = matchingSections.find((index) => index > sectionIndex);
   const scene =
     sceneOverride ??
     (phone
@@ -430,18 +490,6 @@ function Workspace({
     scene && !section.scenes.includes(scene)
       ? [...section.scenes, scene]
       : section.scenes;
-  const sectionId = section.id;
-  const sectionFindings = useMemo(
-    () =>
-      findings.filter(
-        (finding) =>
-          findingSection(finding) === sectionId ||
-          positions
-            .get(finding.key)
-            ?.some(({ scene }) => scene.sectionId === sectionId),
-      ),
-    [findings, positions, sectionId],
-  );
   const reviewStatusByKey = useMemo(
     () =>
       new Map<string, ReviewStatus>(
@@ -653,12 +701,12 @@ function Workspace({
     setSearch('');
   }
 
-  function moveSection(id: string) {
+  function moveSection(id: string, keepSettingsOpen = false) {
     const index = sections.findIndex((item) => item.id === id);
-    if (!browsing && index > sectionLimit) return;
     resetSection();
-    setSettingsOpen(false);
-    if (browsing) {
+    if (!keepSettingsOpen) setSettingsOpen(false);
+    if (browsing || index > sectionLimit) {
+      setBrowsing(true);
       setBrowsedSection(index);
       return;
     }
@@ -743,25 +791,66 @@ function Workspace({
     : sectionFindings;
   const previousFinding = finding && qualified[qualified.indexOf(finding) - 1];
   const nextFinding = finding && qualified[qualified.indexOf(finding) + 1];
+  const findingIndex = finding ? sectionFindings.indexOf(finding) : -1;
+  const previousPending = sectionFindings.findLast(
+    ({ key }, index) => index < findingIndex && pending.has(key),
+  );
+  const nextPending = sectionFindings.find(
+    ({ key }, index) => index > findingIndex && pending.has(key),
+  );
 
-  function openFinding(key: string) {
+  function openFinding(key: string, pendingLocale?: Locale) {
     if (phone && document.activeElement instanceof HTMLTextAreaElement)
       document.activeElement.blur();
     setFinding(key);
     setPlacement('');
-    if (phone && !live?.occurrences.some((item) => item.key === key)) {
-      const location = positions
+    const language = pendingLocale ?? locale;
+    if (language !== locale) setLocale(language);
+    if (
+      (phone || pendingLocale) &&
+      (language !== locale ||
+        !live?.occurrences.some((item) => item.key === key))
+    ) {
+      const locations = positions
         .get(key)
-        ?.find(
+        ?.filter(
           ({ scene: item, rendered }) =>
-            item.sectionId === section.id && rendered[locale],
+            item.sectionId === section.id && rendered[language],
         );
+      const viewport = scene?.viewport ?? (phone ? 'mobile' : 'desktop');
+      const location =
+        locations?.find(({ scene: item }) => item === scene) ??
+        locations?.find(({ scene: item }) => item.viewport === viewport) ??
+        locations?.[0];
       if (location) {
         setScene(location.scene);
         setPlacement(location.id);
       }
     }
   }
+
+  function openPending(target: Finding) {
+    const language = locales.find(
+      (language) => language !== locale && !verified(review, target, language),
+    );
+    openFinding(
+      target.key,
+      verified(review, target, locale) ? language : locale,
+    );
+  }
+
+  const pendingNavigation = (
+    <ReviewArrows
+      label="unverified key"
+      previous={previousPending && (() => openPending(previousPending))}
+      next={nextPending && (() => openPending(nextPending))}
+    >
+      <span className="lr-pending-count">
+        Unverified keys{' '}
+        <small>{pending.size ? `${pending.size} left` : 'None left'}</small>
+      </span>
+    </ReviewArrows>
+  );
 
   function switchMobileView(view: typeof mobileView) {
     if (document.activeElement instanceof HTMLTextAreaElement)
@@ -779,7 +868,9 @@ function Workspace({
         onClick={() => setSettingsOpen(!settingsOpen)}
       >
         <span>Review settings</span>
-        <small>{section.name}</small>
+        <small className="lr-section-status" data-verification={status}>
+          {sectionIndex + 1} of {sections.length} · {sectionStatus}
+        </small>
       </button>
       <div
         className="lr-controls"
@@ -790,20 +881,57 @@ function Workspace({
           Section
           <select
             aria-label="Section"
+            data-verification={status}
             value={section.id}
             onChange={(event) => moveSection(event.target.value)}
           >
-            {sections.map((item, index) => (
-              <option
-                key={item.id}
-                value={item.id}
-                disabled={!browsing && index > sectionLimit}
-              >
-                {item.name}
-              </option>
-            ))}
+            {sections.map((item, index) => {
+              const { pending, total } = progress[index];
+              const label = total
+                ? pending.size
+                  ? `${total - pending.size}/${total} verified`
+                  : 'Complete'
+                : 'No keys to verify';
+              return (
+                <option
+                  key={item.id}
+                  value={item.id}
+                  data-verification={
+                    total ? (pending.size ? 'pending' : 'verified') : undefined
+                  }
+                >
+                  {index + 1}. {item.name} · {label}
+                </option>
+              );
+            })}
           </select>
         </label>
+        <ReviewArrows
+          label={`${sectionFilter} section`}
+          previous={
+            previousSection === undefined
+              ? undefined
+              : () => moveSection(sections[previousSection].id, true)
+          }
+          next={
+            nextSection === undefined
+              ? undefined
+              : () => moveSection(sections[nextSection].id, true)
+          }
+        >
+          <select
+            aria-label="Jump between sections"
+            value={sectionFilter}
+            onChange={(event) =>
+              setSectionFilter(
+                event.target.value === 'completed' ? 'completed' : 'incomplete',
+              )
+            }
+          >
+            <option value="incomplete">Incomplete sections</option>
+            <option value="completed">Completed sections</option>
+          </select>
+        </ReviewArrows>
         <label>
           Snapshot
           <select
@@ -828,18 +956,35 @@ function Workspace({
         >
           Next section
         </button>
-        <button
-          type="button"
-          aria-pressed={browsing}
-          onClick={() => {
-            resetSection();
-            setBrowsedSection(reviewSectionIndex);
-            setBrowsing(!browsing);
-          }}
-        >
-          {browsing ? 'Return to review' : 'Browse inventory'}
-        </button>
+        {!browsing && (
+          <button
+            type="button"
+            onClick={() => {
+              resetSection();
+              setBrowsedSection(reviewSectionIndex);
+              setBrowsing(true);
+              setSettingsOpen(false);
+            }}
+          >
+            Browse inventory
+          </button>
+        )}
       </div>
+      {browsing && (
+        <div className="lr-status lr-browse-status">
+          <span>Read-only browsing</span>
+          <button
+            type="button"
+            onClick={() => {
+              resetSection();
+              setBrowsing(false);
+              setSettingsOpen(false);
+            }}
+          >
+            Return to review
+          </button>
+        </div>
+      )}
       {error && (
         <p className="lr-status lr-warning" role="alert">
           {error}
@@ -972,7 +1117,11 @@ function Workspace({
         <aside className="lr-inspector" aria-label="Copy and placements">
           <div className="lr-inspector-head">
             <h2>Copy and placements</h2>
-            <small>{sectionFindings.length} findings</small>
+            <small>
+              {findingIndex >= 0
+                ? `Key ${findingIndex + 1} of ${sectionFindings.length}`
+                : `${sectionFindings.length} findings`}
+            </small>
           </div>
           <label className="lr-field">
             Find a key
@@ -1034,6 +1183,7 @@ function Workspace({
                   </button>
                 </div>
               </div>
+              <div className="lr-pending-navigation">{pendingNavigation}</div>
               <WordingEditor
                 key={`${base}:${finding.key}`}
                 finding={finding}
@@ -1295,6 +1445,7 @@ function Workspace({
             <MdChevronRight aria-hidden="true" />
           </button>
         </div>
+        {finding && pendingNavigation}
       </nav>
     </div>
   );
