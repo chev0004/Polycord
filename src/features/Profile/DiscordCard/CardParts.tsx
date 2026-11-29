@@ -120,17 +120,34 @@ export const FitText = ({
 
 const TOP_OFFSET = 0.19;
 const DESCENT_ALLOWANCE = 0.08;
-const DESCENT_GAP = 6;
+const DESCENT_GAP = 13;
+const BASELINE = 0.938;
+const LABEL_CLEARANCE = 9;
+const MAX_EXTENT = 210;
+
+const inkBottom = (
+  context: CanvasRenderingContext2D,
+  left: number,
+  width: number,
+) => {
+  const { data } = context.getImageData(left, 0, width, context.canvas.height);
+  const last = data.findLastIndex(
+    (value, index) => index % 4 === 3 && value > 127,
+  );
+  return Math.ceil((last + 1) / (4 * width));
+};
 
 export const FitLines = ({
   max,
   bottom,
+  label,
   vars,
   className,
   children,
 }: {
   max: number;
   bottom: number;
+  label: string;
   vars: (bottom: number) => Record<string, string>;
   className?: string;
   children: string;
@@ -171,25 +188,37 @@ export const FitLines = ({
       const size = wrapped ? double : single;
       const lines = wrapped && split ? split.pair : [children];
       const { fontWeight, fontFamily } = getComputedStyle(element);
-      const context = document.createElement('canvas').getContext('2d');
-      if (context) context.font = `${fontWeight} ${size}px ${fontFamily}`;
-      const overhang =
-        (context?.measureText(lines.at(-1) ?? '').actualBoundingBoxDescent ??
-          0) -
-        DESCENT_ALLOWANCE * size;
-      element.style.fontSize = `${size}px`;
-      for (const [name, value] of Object.entries(
-        vars(
-          (lines.length - TOP_OFFSET) * size +
-            (overhang > 0 ? overhang + DESCENT_GAP : 0),
-        ),
-      ))
+      const baseline = (lines.length - 1 - TOP_OFFSET + BASELINE) * size;
+      const under = parent.querySelector(label) as HTMLElement;
+      const context = document
+        .createElement('canvas')
+        .getContext('2d', { willReadFrequently: true });
+      let descent = 0;
+      let covered = 0;
+      if (context) {
+        context.canvas.width = parent.offsetWidth;
+        context.canvas.height = parent.offsetHeight;
+        context.font = `${fontWeight} ${size}px ${fontFamily}`;
+        context.letterSpacing = getComputedStyle(element).letterSpacing;
+        context.fillText(lines.at(-1) ?? '', element.offsetLeft, baseline);
+        descent = inkBottom(context, 0, context.canvas.width) - baseline;
+        covered = inkBottom(context, under.offsetLeft, under.offsetWidth);
+      }
+      const overhang = descent - DESCENT_ALLOWANCE * size;
+      const extent = Math.max(
+        (lines.length - TOP_OFFSET) * size +
+          (overhang > 0 ? overhang + DESCENT_GAP : 0),
+        covered + LABEL_CLEARANCE,
+      );
+      const scale = Math.min(1, MAX_EXTENT / extent);
+      element.style.fontSize = `${size * scale}px`;
+      for (const [name, value] of Object.entries(vars(extent * scale)))
         parent.style.setProperty(name, value);
       setLines(lines);
     };
     fit();
     document.fonts?.ready.then(fit);
-  }, [max, bottom, vars, children]);
+  }, [max, bottom, label, vars, children]);
 
   return (
     <div ref={ref} className={className}>
