@@ -40,9 +40,11 @@ const Section = ({
 const Rules = ({ title, keys }: { title: string; keys: string[] }) => {
   const t = useTranslations('Advertise');
   return (
-    <div className="rounded-panel border border-primary-darker bg-background-darker p-5">
-      <h3 className="font-bold text-foreground text-lg">{title}</h3>
-      <ul className="mt-3 flex list-disc flex-col gap-2 pl-5 text-[15px] text-muted leading-relaxed">
+    <div>
+      <h3 className="font-semibold text-[11px] text-subtle uppercase tracking-[0.06em]">
+        {title}
+      </h3>
+      <ul className="mt-3 flex list-disc flex-col gap-2 pl-5 text-[15px] text-muted leading-relaxed marker:text-primary">
         {keys.map((key) => (
           <li key={key}>{t(key)}</li>
         ))}
@@ -141,6 +143,21 @@ const Preview = ({ tier }: { tier: SponsorTier }) => (
         </div>
       ))}
     </div>
+  </div>
+);
+
+const ClearArea = () => (
+  <div
+    aria-hidden
+    className="relative mx-auto aspect-[4/5] w-48 rounded-xl border border-primary-dark border-dashed bg-background-main"
+  >
+    <span className="absolute top-0 right-0 h-[9.6%] w-[37%] rounded-tr-xl rounded-bl-md border-primary-dark border-b border-l border-dashed bg-primary-darker">
+      <SponsoredLabel />
+    </span>
+    <span className="absolute inset-x-4 bottom-4 flex flex-col gap-1.5">
+      <span className="h-3 w-3/4 rounded bg-primary-darker" />
+      <span className="h-3 w-1/2 rounded bg-primary-darker" />
+    </span>
   </div>
 );
 
@@ -270,9 +287,12 @@ export const AdvertisePage = ({
         </Section>
 
         <Section title={t('rulesTitle')}>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid items-center gap-6 rounded-panel border border-primary-darker bg-background-darker p-5 sm:grid-cols-[auto_1fr] sm:p-6 lg:grid-cols-[auto_1fr_1fr]">
+            <ClearArea />
             <Rules title={t('imageRulesTitle')} keys={IMAGE_RULES} />
-            <Rules title={t('contentRulesTitle')} keys={CONTENT_RULES} />
+            <div className="border-primary-darker border-t pt-6 sm:col-span-2 lg:col-span-1 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
+              <Rules title={t('contentRulesTitle')} keys={CONTENT_RULES} />
+            </div>
           </div>
         </Section>
 
