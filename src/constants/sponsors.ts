@@ -30,6 +30,7 @@ export type DiscoverySponsor = {
   id: string;
   url: string;
   alt: string;
+  lang: string;
   image: string;
 };
 

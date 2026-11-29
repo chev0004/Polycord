@@ -32,8 +32,9 @@ export const listLiveSponsors = () =>
       id: sponsors.id,
       tier: sponsors.tier,
       url: sponsors.url,
-      altEn: sponsors.altEn,
-      altJa: sponsors.altJa,
+      alt: sponsors.alt,
+      altLanguage: sponsors.altLanguage,
+      altTranslations: sponsors.altTranslations,
     })
     .from(sponsors)
     .where(live())

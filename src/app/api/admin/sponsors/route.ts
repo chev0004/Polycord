@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import { isValidLanguageCode } from '@/constants/languages';
 import {
   SPONSOR_IMAGE_MAX_BYTES,
   SPONSOR_TIERS,
@@ -10,14 +11,18 @@ import { scopedRoute } from '@/db/client';
 import { authorizeOwner, getStaffRole } from '@/lib/admin';
 import { getCurrentUser } from '@/lib/auth';
 import { inspectSponsorImage } from '@/lib/sponsorMedia';
+import { locales } from '@/utils/locales';
+
+const altText = z.string().trim().min(1).max(200);
 
 const sponsorSchema = z
   .object({
     tier: z.enum(SPONSOR_TIERS),
     name: z.string().trim().min(1).max(80),
     url: z.url({ protocol: /^https$/ }),
-    altEn: z.string().trim().min(1).max(200),
-    altJa: z.string().trim().min(1).max(200),
+    alt: altText,
+    altLanguage: z.string().refine(isValidLanguageCode),
+    altTranslations: z.partialRecord(z.enum(locales), altText),
     startsAt: z.coerce.date(),
     endsAt: z.coerce.date(),
   })
@@ -52,9 +57,15 @@ export const POST = scopedRoute(async (request: Request) => {
   if (error) return error;
 
   const form = await request.formData().catch(() => null);
-  const body = sponsorSchema.safeParse(
-    Object.fromEntries(form?.entries() ?? []),
-  );
+  const fields = Object.fromEntries(form?.entries() ?? []);
+  const body = sponsorSchema.safeParse({
+    ...fields,
+    altTranslations: Object.fromEntries(
+      locales.flatMap((code) =>
+        fields[`alt-${code}`] ? [[code, fields[`alt-${code}`]]] : [],
+      ),
+    ),
+  });
   if (!form || !body.success)
     return NextResponse.json({ error: 'Invalid request' }, { status: 400 });
 
