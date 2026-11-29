@@ -302,6 +302,13 @@
       "when": 1795945746745,
       "tag": "0042_sponsor_alt_language",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1795994376754,
+      "tag": "0043_discord_supporter",
+      "breakpoints": true
     }
   ]
 }

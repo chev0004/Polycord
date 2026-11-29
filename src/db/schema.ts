@@ -99,6 +99,10 @@ export const users = pgTable(
       (): AnyPgColumn => users.id,
       { onDelete: 'set null' },
     ),
+    discordSupporterRole: boolean('discord_supporter_role')
+      .default(false)
+      .notNull(),
+    discordPaidUntil: timestamp('discord_paid_until', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -135,6 +139,22 @@ export const moderationRestrictions = pgTable('moderation_restrictions', {
   suspendedUntil: timestamp('suspended_until', { withTimezone: true }),
   hiddenByModeration: boolean('hidden_by_moderation').default(false).notNull(),
 }).enableRLS();
+
+export const discordSupporterRoles = pgTable('discord_supporter_roles', {
+  discordUserId: varchar('discord_user_id', { length: 32 }).primaryKey(),
+}).enableRLS();
+
+export const discordPurchases = pgTable(
+  'discord_purchases',
+  {
+    messageId: varchar('message_id', { length: 32 }).primaryKey(),
+    discordUserId: varchar('discord_user_id', { length: 32 }).notNull(),
+    paidUntil: timestamp('paid_until', { withTimezone: true }).notNull(),
+  },
+  (table) => [
+    index('discord_purchases_discord_user_id_idx').on(table.discordUserId),
+  ],
+).enableRLS();
 
 export const profiles = pgTable(
   'profiles',
