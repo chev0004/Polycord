@@ -21,10 +21,11 @@ export const LEGAL_DOCUMENT_IDS: LegalDocumentId[] = [
 export const LEGAL_CANONICAL_LOCALE = 'en';
 
 const LAST_UPDATED = '2026-11-26';
+const SUPPORTER_UPDATED = '2026-11-29';
 
 const en: Record<LegalDocumentId, LegalDocumentContent> = {
   terms: {
-    lastUpdated: LAST_UPDATED,
+    lastUpdated: SUPPORTER_UPDATED,
     intro:
       'These terms are an agreement between you and the individual who operates Polycord, called "we" or "us" here. Polycord is a language-exchange service for discovering language partners, made up of this website and the Polycord Discord app. Polycord Supporter is its optional paid subscription. These terms cover all three. By signing in or browsing public profiles you agree to them. We have kept the language plain on purpose, but it is still a binding agreement.',
     sections: [
@@ -81,7 +82,10 @@ const en: Record<LegalDocumentId, LegalDocumentContent> = {
       {
         heading: 'Supporter and payments',
         paragraphs: [
-          'Polycord Supporter is an optional paid subscription that adds the features listed in Settings. It is not currently available to buy, and Polycord does not take payments. If Supporter has been granted to your account, Settings shows when it ends.',
+          'Polycord Supporter is an optional paid subscription that adds the features listed in Settings. It is sold only as the Polycord Supporter subscription tier in the Polycord Discord server, for US$2.99 a month. We are the seller. You check out in Discord, which collects the payment on our behalf under its own terms. We do not take payments on this website and never receive your card or bank details.',
+          'You must join the Polycord Discord server to subscribe, and Supporter applies to the Polycord account that signs in with the same Discord account. The subscription renews each month until you cancel it in Discord under User Settings > Subscriptions. Deleting your Polycord account does not cancel it.',
+          'You have Supporter while you hold the tier role, including during a free trial. Each purchase or renewal also gives you one calendar month of Supporter from its date. If you leave the server or are removed from it, Discord cancels your next renewal, and you keep Supporter until that paid month ends. A free trial adds no paid month, and rejoining the server adds no time.',
+          'If Settings does not show a purchase, message the moderators in the Polycord Discord server with the date shown in your Discord billing details. If we give your account Supporter without charge, Settings shows when it ends.',
         ],
       },
       {
@@ -105,7 +109,7 @@ const en: Record<LegalDocumentId, LegalDocumentContent> = {
     ],
   },
   privacy: {
-    lastUpdated: '2026-11-28',
+    lastUpdated: SUPPORTER_UPDATED,
     intro:
       'Polycord is run by an individual operator, called "we" in this policy. It explains what we collect, why, and the control you have over it. We try to collect as little as we need to run a language-partner discovery service, and we never sell your personal data.',
     sections: [
@@ -125,7 +129,7 @@ const en: Record<LegalDocumentId, LegalDocumentContent> = {
           'Profile data you choose to add: languages, proficiency, country, timezone, availability, bio, tags, card styling, and voice introductions.',
           'Usage data: product events, timestamps, locale, and limited feature metadata. Events from signed-in users can be linked to their account.',
           'Service data: saved profiles, blocks, reports, moderation records, notifications, preferences, and technical logs, including IP addresses for abuse prevention.',
-          'If you enable browser push notifications, we store your browser subscription endpoint and delivery keys. For Supporter, we store when your Supporter access ends.',
+          'If you enable browser push notifications, we store your browser subscription endpoint and delivery keys. For Supporter, we store when your Supporter access ends and the details listed under Supporter purchases.',
         ],
       },
       {
@@ -159,6 +163,13 @@ const en: Record<LegalDocumentId, LegalDocumentContent> = {
         ],
       },
       {
+        heading: 'Supporter purchases',
+        paragraphs: [
+          'Supporter is bought in Discord, which handles your payment under its own privacy policy. We never receive your card or bank details.',
+          'The Polycord Discord app watches the Supporter tier role and the purchase and renewal messages in the Polycord Discord server. It sends polycord.net the Discord ID of the member, whether they hold the role, and details of each purchase or renewal. We keep whether you hold the role, the ID of each purchase message, which shows when it was sent, and the date each paid month ends. We keep these under your Discord ID even if you have no Polycord account, so Supporter applies when you sign in. If we add a missed purchase by hand, we use the date from your Discord billing details.',
+        ],
+      },
+      {
         heading: 'Cookies and browser storage',
         paragraphs: [
           'We use cookies to keep you signed in, to secure the Discord sign-in, and to remember your language. Your other preferences are stored with your account. Session storage in your browser keeps unsaved profile, settings, and onboarding drafts and your place in discovery until the tab is closed.',
@@ -174,13 +185,13 @@ const en: Record<LegalDocumentId, LegalDocumentContent> = {
         heading: 'Data retention',
         paragraphs: [
           'Deleting your account removes your account, profile, settings, voice introduction, saved profiles, blocks, reports involving you, inbox notifications, boosts, and push subscriptions, and stops your existing sessions.',
-          'Analytics events, moderation actions, and abuse-prevention logs remain with the link to your account cleared, and their metadata, notes, or IP addresses can remain. Rate-limit counters, your display name and avatar in notifications already delivered to other members, payment-provider records, and backups are not removed by deletion. If your account has a moderation restriction, your Discord ID and that restriction are kept to prevent ban evasion.',
+          'Analytics events, moderation actions, and abuse-prevention logs remain with the link to your account cleared, and their metadata, notes, or IP addresses can remain. Rate-limit counters, your display name and avatar in notifications already delivered to other members, payment-provider records, and backups are not removed by deletion. Your Supporter role status and purchase records stay under your Discord ID, so paid time still applies if you sign in again. If your account has a moderation restriction, your Discord ID and that restriction are kept to prevent ban evasion.',
         ],
       },
       {
         heading: 'Export and deletion',
         paragraphs: [
-          'You can download your account, complete profile, settings, voice introduction, saved profiles, blocks, submitted reports, inbox state, boosts, push registrations, and account-linked activity as JSON from Settings. The export leaves out other people’s private data and delivery credentials. You can also delete your account there. For access, correction, deletion, or restriction requests beyond those controls, message the moderators in the Polycord Discord server, linked at the bottom of every page.',
+          'You can download your account, complete profile, settings, voice introduction, saved profiles, blocks, submitted reports, inbox state, boosts, push registrations, Supporter records, and account-linked activity as JSON from Settings. The export leaves out other people’s private data and delivery credentials. You can also delete your account there. For access, correction, deletion, or restriction requests beyond those controls, message the moderators in the Polycord Discord server, linked at the bottom of every page.',
         ],
       },
       {
