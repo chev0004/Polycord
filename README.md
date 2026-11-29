@@ -86,8 +86,10 @@ verification in the preview language. Each language has its own wording option.
 Use its arrows or press Left or Right while they’re focused to cycle through
 options. Type in a wording box to change it; the edit becomes that language’s
 custom wording when you leave the box. Open
-**Inspect accessibility and attributes** for labels and placeholders. Use
-**Zoom** to enlarge small copy; the preview scrolls to the selected location.
+**Inspect accessibility and attributes** for labels and placeholders. Hold
+Ctrl and scroll over the preview to zoom it around the cursor; **Fit** resets
+it. The arrows beside **Finding** step through the section’s keys, and
+**Locations** includes a preview for every Discord card layout.
 **Interact with preview** passes clicks to the fixture, for example to open a
 card preview, and **Resume inspection** reloads it for review.
 **Locations** lists every indexed appearance of a line. Verify each line once

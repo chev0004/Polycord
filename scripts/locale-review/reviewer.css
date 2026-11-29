@@ -200,6 +200,14 @@
 .lr-stage[data-zoomed] .lr-frame-box {
   flex-shrink: 0;
   max-width: none;
+  margin-inline: auto;
+}
+
+.lr-zoom {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--lr-muted);
 }
 
 .lr-frame-box iframe {
@@ -247,8 +255,15 @@
 
 .lr-finding-key {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: 38px minmax(0, 1fr) 38px auto;
   gap: 6px;
+}
+
+.lr-app .lr-step {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font-size: 20px;
 }
 
 .lr-wording {

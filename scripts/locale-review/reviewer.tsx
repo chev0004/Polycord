@@ -614,15 +614,64 @@ function Workspace({
   }
 
   const width = scene ? widths[scene.viewport] : widths.desktop;
-  const scale =
-    zoom ||
-    Math.min(1, sceneSize.width / width, sceneSize.height / height) ||
-    1;
+  const fit =
+    Math.min(1, sceneSize.width / width, sceneSize.height / height) || 1;
+  const scale = zoom || fit;
+
+  useEffect(() => {
+    const area = stage.current;
+    const view = frame.current;
+    if (!area || !view || reading) return;
+    const controller = new AbortController();
+    const zoomAt = (event: WheelEvent, x: number, y: number) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      const next = Math.min(
+        4,
+        Math.max(fit, scale * Math.exp(-event.deltaY / 500)),
+      );
+      const left = (area.scrollLeft + x) / scale;
+      const top = (area.scrollTop + y) / scale;
+      flushSync(() => setZoom(next > fit ? next : 0));
+      area.scrollLeft = left * next - x;
+      area.scrollTop = top * next - y;
+    };
+    const options = { passive: false, signal: controller.signal };
+    area.addEventListener(
+      'wheel',
+      (event) => {
+        const box = area.getBoundingClientRect();
+        zoomAt(event, event.clientX - box.left, event.clientY - box.top);
+      },
+      options,
+    );
+    view.contentWindow?.addEventListener(
+      'wheel',
+      (event) => {
+        const box = area.getBoundingClientRect();
+        const frameBox = view.getBoundingClientRect();
+        zoomAt(
+          event,
+          frameBox.left - box.left + event.clientX * scale,
+          frameBox.top - box.top + event.clientY * scale,
+        );
+      },
+      options,
+    );
+    return () => controller.abort();
+  }, [fit, scale, reading]);
   const qualified = search
     ? sectionFindings.filter(({ key }) =>
         key.toLowerCase().includes(search.toLowerCase()),
       )
     : sectionFindings;
+  const previousFinding = finding && qualified[qualified.indexOf(finding) - 1];
+  const nextFinding = finding && qualified[qualified.indexOf(finding) + 1];
+
+  function openFinding(key: string) {
+    setFinding(key);
+    setPlacement('');
+  }
 
   return (
     <>
@@ -731,24 +780,14 @@ function Workspace({
             >
               {interactive ? 'Resume inspection' : 'Interact with preview'}
             </button>
-            <label>
-              Zoom
-              <select
-                aria-label="Zoom"
-                value={zoom}
-                disabled={!scene}
-                onChange={(event) => {
-                  flushSync(() => setZoom(Number(event.target.value)));
-                  bridge.current?.highlight(activePlacement);
-                }}
-              >
-                {[0, 1, 1.5, 2].map((level) => (
-                  <option key={level} value={level}>
-                    {level ? `${level * 100}%` : 'Fit'}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <span className="lr-zoom">
+              {zoom ? `${Math.round(zoom * 100)}%` : 'Ctrl + scroll to zoom'}
+              {zoom > 0 && (
+                <button type="button" onClick={() => setZoom(0)}>
+                  Fit
+                </button>
+              )}
+            </span>
           </div>
           {!reading && !interactive && textStatuses.size > 0 && (
             <div className="lr-review-legend">
@@ -807,13 +846,21 @@ function Workspace({
               <div className="lr-field">
                 Finding
                 <div className="lr-finding-key">
+                  <button
+                    type="button"
+                    className="lr-step"
+                    aria-label="Previous finding"
+                    disabled={!previousFinding}
+                    onClick={() =>
+                      previousFinding && openFinding(previousFinding.key)
+                    }
+                  >
+                    <MdChevronLeft aria-hidden="true" />
+                  </button>
                   <select
                     aria-label="Finding"
                     value={finding.key}
-                    onChange={(event) => {
-                      setFinding(event.target.value);
-                      setPlacement('');
-                    }}
+                    onChange={(event) => openFinding(event.target.value)}
                   >
                     {!qualified.includes(finding) && (
                       <option value={finding.key}>{finding.key}</option>
@@ -824,6 +871,15 @@ function Workspace({
                       </option>
                     ))}
                   </select>
+                  <button
+                    type="button"
+                    className="lr-step"
+                    aria-label="Next finding"
+                    disabled={!nextFinding}
+                    onClick={() => nextFinding && openFinding(nextFinding.key)}
+                  >
+                    <MdChevronRight aria-hidden="true" />
+                  </button>
                   <button
                     type="button"
                     onClick={() =>
