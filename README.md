@@ -89,7 +89,8 @@ custom wording when you leave the box. Open
 **Inspect accessibility and attributes** for labels and placeholders. Hold
 Ctrl and scroll over the preview to zoom it around the cursor; **Fit** resets
 it. The arrows beside **Finding** step through the section’s keys, and
-**Locations** includes a preview for every Discord card layout.
+**Locations** includes a preview for every Discord card layout. Clicking a
+card layout in the preview opens that layout’s preview.
 **Interact with preview** passes clicks to the fixture, for example to open a
 card preview, and **Resume inspection** reloads it for review.
 **Locations** lists every indexed appearance of a line. Verify each line once

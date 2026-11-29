@@ -513,10 +513,28 @@ function Workspace({
             return;
           event.preventDefault();
           event.stopImmediatePropagation();
-          const occurrence = api.occurrenceAt(
-            event.target as Element,
-            observed,
-          );
+          const target = event.target as Element;
+          const control = target.closest('button, a, [role="button"]');
+          const opener = control && api.occurrenceAt(control, observed);
+          const opened =
+            event.type === 'click' &&
+            opener &&
+            positions
+              .get(opener.key)
+              ?.find(
+                ({ scene: item, rendered }) =>
+                  item.id !== scene.id &&
+                  rendered[locale] &&
+                  item.open?.length === 1 &&
+                  item.open[0] === opener.key,
+              );
+          if (opened) {
+            if (findingsByKey.has(opener.key)) setFinding(opener.key);
+            setScene(opened.scene);
+            setPlacement(opened.id);
+            return;
+          }
+          const occurrence = api.occurrenceAt(target, observed);
           if (!occurrence) return;
           const clicked = findingsByKey.get(occurrence.key);
           if (!clicked) return;
@@ -554,7 +572,7 @@ function Workspace({
     }
     void open();
     return () => controller.abort();
-  }, [scene, sceneIndex, locale, reload, findingsByKey, mutate]);
+  }, [scene, sceneIndex, locale, reload, findingsByKey, positions, mutate]);
 
   useEffect(() => {
     const api = bridge.current;

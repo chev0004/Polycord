@@ -370,14 +370,8 @@ add(
   'Discord cards',
   '/profile',
   'features-profile-discordcardpicker',
-  [['free', 'Supporter layout teaser', 'desktop', 'DiscordCard.layoutMetal']],
-);
-add(
-  'cards',
-  'Discord cards',
-  '/profile',
-  'features-profile-discordcardpicker',
   [
+    'Classic',
     'Rank',
     'Split',
     'Greeting',
@@ -398,6 +392,13 @@ add(
     'desktop',
     `DiscordCard.layout${layout}`,
   ]),
+);
+add(
+  'cards',
+  'Discord cards',
+  '/profile',
+  'features-profile-discordcardpicker',
+  [['free', 'Supporter layout teaser', 'desktop', 'DiscordCard.layoutMetal']],
 );
 add('cards', 'Discord cards', '/profile', 'features-profile-profilepage', [
   [
