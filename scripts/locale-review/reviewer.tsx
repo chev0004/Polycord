@@ -10,7 +10,8 @@ import {
 } from 'react';
 import { flushSync } from 'react-dom';
 import { MdChevronLeft, MdChevronRight } from 'react-icons/md';
-import { height, loadScene, widths } from './frames';
+import type { PreviewEvent } from './frame-messages';
+import { height, loadScene, type PreviewConnection, widths } from './frames';
 import {
   type Catalogue,
   findingSection,
@@ -21,7 +22,7 @@ import {
   type Scene,
   sectionPending,
 } from './placements';
-import type { PreviewBridge, ReviewStatus } from './preview';
+import type { ReviewStatus } from './preview';
 import {
   available,
   type Choice,
@@ -389,7 +390,9 @@ function Workspace({
   const frame = useRef<HTMLIFrameElement>(null);
   const spare = useRef<HTMLIFrameElement>(null);
   const [front, setFront] = useState(0);
-  const bridge = useRef<PreviewBridge | null>(null);
+  const bridge = useRef<PreviewConnection | null>(null);
+  const zoomFromPreview =
+    useRef<(event: Extract<PreviewEvent, { type: 'zoom' }>) => void>(null);
   const canEdit = !browsing && !reading && !interactive && !error;
   const interaction = useRef({ inspect: !interactive, canEdit });
   interaction.current = { inspect: !interactive, canEdit };
@@ -545,8 +548,46 @@ function Workspace({
     }
     async function open() {
       if (!sceneIndex || !element || !scene) return;
+      function onEvent(event: PreviewEvent) {
+        if (controller.signal.aborted) return;
+        if (event.type === 'zoom') {
+          zoomFromPreview.current?.(event);
+          return;
+        }
+        if (!interaction.current.inspect || !scene) return;
+        const { opener, occurrence, double } = event;
+        if (opener && !double) {
+          const opened = positions
+            .get(opener.key)
+            ?.find(
+              ({ scene: item, rendered }) =>
+                item.id !== scene.id &&
+                rendered[locale] &&
+                item.open?.length === 1 &&
+                item.open[0] === opener.key,
+            );
+          if (opened) {
+            if (findingsByKey.has(opener.key)) setFinding(opener.key);
+            setScene(opened.scene);
+            setPlacement(opened.id);
+            return;
+          }
+        }
+        if (!occurrence) return;
+        const clicked = findingsByKey.get(occurrence.key);
+        if (!clicked) return;
+        setFinding(clicked.key);
+        setPlacement(occurrence.id);
+        if (
+          double &&
+          interaction.current.canEdit &&
+          occurrence.surface === 'Text' &&
+          !clicked.noteOnly
+        )
+          mutate((current) => verifyLine(current, clicked, locale, 'toggle'));
+      }
       try {
-        const api = await loadScene(
+        const { api, observed } = await loadScene(
           element,
           scene,
           locale,
@@ -554,67 +595,11 @@ function Workspace({
           sceneIndex,
           controller.signal,
           reload,
+          onEvent,
         );
-        if (!api || controller.signal.aborted) return;
+        if (controller.signal.aborted) return;
         bridge.current = api;
-        const observed = api.inspect(scene, sceneIndex);
         setLive(observed);
-        const inspectCopy = (event: MouseEvent) => {
-          if (
-            !interaction.current.inspect ||
-            (event.target as Node | null)?.nodeType !== Node.ELEMENT_NODE
-          )
-            return;
-          event.preventDefault();
-          event.stopImmediatePropagation();
-          const target = event.target as Element;
-          const control = target.closest('button, a, [role="button"]');
-          const opener = control && api.occurrenceAt(control, observed);
-          const opened =
-            event.type === 'click' &&
-            opener &&
-            positions
-              .get(opener.key)
-              ?.find(
-                ({ scene: item, rendered }) =>
-                  item.id !== scene.id &&
-                  rendered[locale] &&
-                  item.open?.length === 1 &&
-                  item.open[0] === opener.key,
-              );
-          if (opened) {
-            if (findingsByKey.has(opener.key)) setFinding(opener.key);
-            setScene(opened.scene);
-            setPlacement(opened.id);
-            return;
-          }
-          const occurrence = api.occurrenceAt(target, observed);
-          if (!occurrence) return;
-          const clicked = findingsByKey.get(occurrence.key);
-          if (!clicked) return;
-          setFinding(clicked.key);
-          setPlacement(occurrence.id);
-          if (
-            event.type === 'dblclick' &&
-            interaction.current.canEdit &&
-            occurrence.surface === 'Text' &&
-            !clicked.noteOnly
-          ) {
-            element?.contentDocument?.getSelection()?.removeAllRanges();
-            mutate((current) => verifyLine(current, clicked, locale, 'toggle'));
-          }
-        };
-        const options = { capture: true, signal: controller.signal };
-        element.contentDocument?.addEventListener(
-          'click',
-          inspectCopy,
-          options,
-        );
-        element.contentDocument?.addEventListener(
-          'dblclick',
-          inspectCopy,
-          options,
-        );
       } catch (error) {
         if (!controller.signal.aborted)
           setError(
@@ -633,11 +618,20 @@ function Workspace({
 
   useEffect(() => {
     const api = bridge.current;
-    if (reading || !api || !scene || shownPreview.current === preview) return;
+    if (reading || !api || shownPreview.current === preview) return;
     shownPreview.current = preview;
-    api.rewrite(JSON.parse(preview));
-    setLive(api.inspect(scene, sceneIndex));
-  }, [preview, reading, scene, sceneIndex]);
+    function current() {
+      return bridge.current === api && shownPreview.current === preview;
+    }
+    void api.rewrite(JSON.parse(preview)).then(
+      (observation) => {
+        if (current()) setLive(observation);
+      },
+      (error: Error) => {
+        if (current()) setError(error.message);
+      },
+    );
+  }, [preview, reading]);
 
   const activePlacement =
     !reading && !interactive ? selectedPlacement?.id : undefined;
@@ -647,9 +641,9 @@ function Workspace({
   }, [activePlacement, previewHidden]);
 
   useEffect(() => {
-    bridge.current?.markReview(
-      !reading && !interactive ? textStatuses : undefined,
-    );
+    if (reading) return;
+    bridge.current?.setInspecting(!interactive);
+    bridge.current?.markReview(interactive ? undefined : textStatuses);
   }, [interactive, textStatuses, reading]);
 
   function resetSection() {
@@ -709,13 +703,8 @@ function Workspace({
     const view = frame.current;
     if (!area || !view || reading) return;
     const controller = new AbortController();
-    const zoomAt = (event: WheelEvent, x: number, y: number) => {
-      if (!event.ctrlKey) return;
-      event.preventDefault();
-      const next = Math.min(
-        4,
-        Math.max(fit, scale * Math.exp(-event.deltaY / 500)),
-      );
+    const zoomAt = (delta: number, x: number, y: number) => {
+      const next = Math.min(4, Math.max(fit, scale * Math.exp(-delta / 500)));
       const left = (area.scrollLeft + x) / scale;
       const top = (area.scrollTop + y) / scale;
       flushSync(() => setZoom(next > fit ? next : 0));
@@ -726,25 +715,26 @@ function Workspace({
     area.addEventListener(
       'wheel',
       (event) => {
+        if (!event.ctrlKey) return;
+        event.preventDefault();
         const box = area.getBoundingClientRect();
-        zoomAt(event, event.clientX - box.left, event.clientY - box.top);
+        zoomAt(event.deltaY, event.clientX - box.left, event.clientY - box.top);
       },
       options,
     );
-    view.contentWindow?.addEventListener(
-      'wheel',
-      (event) => {
-        const box = area.getBoundingClientRect();
-        const frameBox = view.getBoundingClientRect();
-        zoomAt(
-          event,
-          frameBox.left - box.left + event.clientX * scale,
-          frameBox.top - box.top + event.clientY * scale,
-        );
-      },
-      options,
-    );
-    return () => controller.abort();
+    zoomFromPreview.current = ({ x, y, delta }) => {
+      const box = area.getBoundingClientRect();
+      const frameBox = view.getBoundingClientRect();
+      zoomAt(
+        delta,
+        frameBox.left - box.left + x * scale,
+        frameBox.top - box.top + y * scale,
+      );
+    };
+    return () => {
+      controller.abort();
+      zoomFromPreview.current = null;
+    };
   }, [fit, scale, reading]);
   const qualified = search
     ? sectionFindings.filter(({ key }) =>

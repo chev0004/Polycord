@@ -1,4 +1,3 @@
-import type { PreviewWindow } from './preview';
 import type { Locale } from './review-state';
 
 export type Messages = { [key: string]: string | Messages };
@@ -29,10 +28,8 @@ export function localize(
 ) {
   sources[locale] ??= messages;
   const params = new URLSearchParams(window.location.search);
-  const run = params.get('run') ?? '';
   const trace = params.get('trace') === '1';
-  const input = (window.parent as PreviewWindow).localeReviewInputs?.get(run);
-  const wording = override ?? (input?.locale === locale ? input.wording : {});
+  const wording = override ?? {};
   const visit = (node: Messages, prefix: string): Messages =>
     Object.fromEntries(
       Object.entries(node).map(([name, value]) => {
