@@ -7,6 +7,7 @@ import {
   sectionPending,
 } from './placements';
 import {
+  applyJapaneseWording,
   type Finding,
   type Inventory,
   lineError,
@@ -79,6 +80,30 @@ test('imports packed checkpoint choices as locale keys in both snapshots', () =>
   });
   expect(review.per.develop.checks).toEqual({});
   expect(review.per.now.checks).toEqual({});
+});
+
+test('applies Japanese wording updates without clearing English verification', () => {
+  let review = readCheckpoint(html, JSON.stringify(modelContent));
+  review = verifyLine(verifyLine(review, finding, 'en'), finding, 'ja');
+  const layoutKey = 'DiscordCard.layoutSplit';
+  const updated = applyJapaneseWording(review, {
+    id: 'test',
+    area: 'Discord cards',
+    ja: { [finding.key]: '公開プロフィールの設定', [layoutKey]: '見開き' },
+  });
+  const layout = updated.inventory.issues.find(({ key }) => key === layoutKey);
+  expect(layout?.area).toBe('Discord cards');
+  for (const base of ['now', 'develop'] as const) {
+    const snapshot = { ...updated, base };
+    expect(wording(snapshot, finding).en).toBe(
+      wording({ ...review, base }, finding).en,
+    );
+    expect(wording(snapshot, finding).ja).toBe('公開プロフィールの設定');
+    expect(verified(snapshot, finding, 'en')).toBe(true);
+    expect(verified(snapshot, finding, 'ja')).toBe(false);
+    if (layout)
+      expect(wording(snapshot, layout)).toEqual({ en: 'Split', ja: '見開き' });
+  }
 });
 
 test('unlocks multiple placements with one check per language', () => {

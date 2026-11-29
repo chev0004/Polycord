@@ -66,6 +66,12 @@ const server = Bun.serve({
     const path = decodeURIComponent(new URL(request.url).pathname);
     if (path === '/placements.json' && !indexed)
       return new Response(null, { status: 503 });
+    if (path === '/review-wording.json') {
+      const update = Bun.file(join(cache, 'review-wording.json'));
+      return (await update.exists())
+        ? new Response(update)
+        : new Response(null, { status: 204 });
+    }
     const file =
       path === '/placements.json'
         ? index

@@ -1,7 +1,11 @@
-import type { Inventory, Review } from './review-state';
+import {
+  applyJapaneseWording,
+  type Inventory,
+  type JapaneseWordingUpdate,
+  type Review,
+} from './review-state';
 import { unusedKeys } from './unused';
 
-type Progress = Omit<Review, 'inventory'>;
 let database: Promise<IDBDatabase> | undefined;
 let savedInventory: Inventory | undefined;
 
@@ -49,22 +53,56 @@ function legacyReview(): Review | null {
 }
 
 export async function loadReview(): Promise<Review | null> {
-  const db = await open();
+  const [db, update] = await Promise.all([open(), readWordingUpdate()]);
   return new Promise((resolve, reject) => {
-    const transaction = db.transaction('review');
+    const transaction = db.transaction(
+      'review',
+      update ? 'readwrite' : 'readonly',
+    );
     const store = transaction.objectStore('review');
     const inventory = store.get('inventory');
     const progress = store.get('progress');
-    transaction.oncomplete = () => {
+    const updateKey = update && `wording-update:${update.id}`;
+    const applied = updateKey ? store.get(updateKey) : undefined;
+    let result: Review | null = null;
+    let updateError: unknown;
+    const latest = applied ?? progress;
+    latest.onsuccess = () => {
       if (!inventory.result || !progress.result) {
-        resolve(legacyReview());
+        result = legacyReview();
         return;
       }
-      savedInventory = inventory.result as Inventory;
-      resolve({ inventory: savedInventory, ...(progress.result as Progress) });
+      const saved: Review = { inventory: inventory.result, ...progress.result };
+      result = saved;
+      if (!update || !updateKey || applied?.result) return;
+      try {
+        result = applyJapaneseWording(saved, update);
+        const { inventory: adjusted, ...choices } = result;
+        store.put(adjusted, 'inventory');
+        store.put(choices, 'progress');
+        store.put(true, updateKey);
+      } catch (error) {
+        updateError = error;
+        transaction.abort();
+      }
     };
-    transaction.onabort = () => reject(transaction.error);
+    transaction.oncomplete = () => {
+      savedInventory = result?.inventory;
+      resolve(result);
+    };
+    transaction.onabort = () => reject(updateError ?? transaction.error);
   });
+}
+
+async function readWordingUpdate(): Promise<JapaneseWordingUpdate | null> {
+  try {
+    const response = await fetch('/review-wording.json', { cache: 'no-store' });
+    if (response.status !== 200) return null;
+    const update = (await response.json()) as JapaneseWordingUpdate;
+    return update.id && update.area && update.ja ? update : null;
+  } catch {
+    return null;
+  }
 }
 
 export async function saveReview({ inventory, ...progress }: Review) {
