@@ -965,7 +965,7 @@
     "productAnalyticsDescription": "Help improve Polycord by sharing usage events linked to your account. Turning this off stops future product analytics while signed in.",
     "appLanguagePlaceholder": "Select app language",
     "exportDataLabel": "Export account data",
-    "exportDataDescription": "Download your account, complete profile, settings, voice introduction, saved links, blocks, submitted reports, inbox state, boosts, push registrations, and account-linked activity as JSON. Other people's private data and delivery credentials are excluded.",
+    "exportDataDescription": "Download your account, complete profile, settings, voice introduction, saved links, blocks, submitted reports, inbox state, boosts, push registrations, Supporter records, and account-linked activity as JSON. Other people's private data and delivery credentials are excluded.",
     "exportDataButton": "Download data",
     "exportingData": "Preparing export...",
     "exportDataSuccess": "Account export downloaded.",
@@ -977,7 +977,7 @@
     "cancelDeleteAccount": "Cancel",
     "deleteAccountConfirmationLabel": "Type DELETE to confirm",
     "deleteAccountConfirmationPlaceholder": "DELETE",
-    "deleteAccountRetentionNote": "Account, profile, settings, voice, saved links, blocks, reports, inbox, local billing, boosts, and push registrations are deleted. Analytics, moderation and abuse logs remain with account links cleared; metadata, notes and IP addresses may remain. Rate limits, Discord moderation restrictions, actor details in other inboxes, payment-provider records and backups are not purged by this action.",
+    "deleteAccountRetentionNote": "Account, profile, settings, voice, saved links, blocks, reports, inbox, local billing, boosts, and push registrations are deleted. Analytics, moderation and abuse logs remain with account links cleared; metadata, notes and IP addresses may remain. Rate limits, Discord moderation restrictions, Discord Supporter records, actor details in other inboxes, payment-provider records and backups are not purged by this action.",
     "deleteAccountError": "Account could not be deleted. Please try again.",
     "premiumGranted": "Granted",
     "premiumGrantEnds": "Grant ends {date}"
