@@ -17,7 +17,7 @@ const splitIntoColumns = <T,>(items: T[], columnCount: number) => {
   ).filter((column) => column.length > 0);
 };
 
-const SkeletonCard = () => (
+export const SkeletonCard = () => (
   <article className="mb-6 flex w-full flex-col gap-4 rounded-2xl bg-background-dark shadow-lg">
     <div className="-mb-2 h-16 rounded-t-2xl bg-primary-darker" />
     <div className="-mt-10 flex flex-col gap-4 px-5 pb-5">
