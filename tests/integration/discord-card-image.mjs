@@ -171,7 +171,7 @@ try {
   const supporterPath = discordCardImagePath(supporter);
   assert.deepEqual(
     await runAfterSave(),
-    ['base.gif', ...CLOCK_FILES].map((file) =>
+    [...BASE_PARTS, ...CLOCK_FILES].map((file) =>
       supporterPath.replace(/\d+\.gif$/, file),
     ),
   );
@@ -198,12 +198,23 @@ try {
     (await image(supporterPath.replace(/\d+\.gif$/, 'base-4.bin'))).status,
     404,
   );
-  const base = await image(supporterPath.replace(/\d+\.gif$/, 'base.gif'));
-  assert.match(
-    base.headers.get('server-timing'),
-    /^pc_db;dur=[\d.]+, pc_parts;dur=[\d.]+$/,
+  const base = joinFrames(
+    await Promise.all(
+      BASE_PARTS.map(async (file) =>
+        Buffer.from(
+          await (
+            await image(supporterPath.replace(/\d+\.gif$/, file))
+          ).arrayBuffer(),
+        ),
+      ),
+    ),
   );
-  assert.notDeepEqual(Buffer.from(await base.arrayBuffer()), stamped);
+  assert.equal(await assertAnimation(base), 5600);
+  assert.notDeepEqual(base, stamped);
+  assert.equal(
+    (await image(supporterPath.replace(/\d+\.gif$/, 'base.gif'))).status,
+    404,
+  );
   assert.equal(
     (await image(supporterPath.replace(/[^/]+\/(\d+\.gif)$/, 'old/$1'))).status,
     404,

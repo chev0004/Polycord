@@ -66,7 +66,6 @@ export const GET = scopedRoute(
       !card ||
       discordCardVersion(row) !== version ||
       !(
-        file === 'base.gif' ||
         BASE_PARTS.includes(file) ||
         (card.data.time && CLOCK_FILES.includes(file)) ||
         (minute && extension === discordCardExtension(card))
@@ -90,21 +89,18 @@ export const GET = scopedRoute(
       });
     }
 
-    if (file === 'base.gif') {
-      const parts = await measure('parts', () =>
-        Promise.all(BASE_PARTS.map(cached)),
-      );
+    const animation = async () => {
+      const parts = await Promise.all(BASE_PARTS.map(cached));
       const found = parts.filter((response) => response !== null);
-      if (found.length < parts.length) return notFound();
-      const frames = await Promise.all(
-        found.map(
-          async (response) => new Uint8Array(await response.arrayBuffer()),
+      if (found.length < parts.length) return null;
+      return joinFrames(
+        await Promise.all(
+          found.map(
+            async (response) => new Uint8Array(await response.arrayBuffer()),
+          ),
         ),
       );
-      return image('image/gif', joinFrames(frames), {
-        'Server-Timing': header(),
-      });
-    }
+    };
 
     if (file === CLOCK_FRAME) {
       const png = await renderDiscordCardClock(card, still, measure);
@@ -129,17 +125,15 @@ export const GET = scopedRoute(
         const png = await renderDiscordCardStill(card, measure);
         return image('image/png', png, { 'Server-Timing': header() });
       }
-      const base = await measure('base', () => cached('base.gif'));
-      if (!base) return notFound();
-      return image('image/gif', Buffer.from(await base.arrayBuffer()), {
-        'Server-Timing': header(),
-      });
+      const gif = await measure('cached', animation);
+      if (!gif) return notFound();
+      return image('image/gif', gif, { 'Server-Timing': header() });
     }
 
     const [clock, base, digitFiles] = await measure('cached', () =>
       Promise.all([
         cached(CLOCK_FRAME),
-        still ? null : cached('base.gif'),
+        still ? null : animation(),
         Promise.all(clockDigitFiles(card.data.time).map(cached)),
       ]),
     );
@@ -164,9 +158,8 @@ export const GET = scopedRoute(
       const png = await measure('compose', () => clockStill(frame, digits));
       return image('image/png', png, { 'Server-Timing': header() });
     }
-    const gif = Buffer.from(await base.arrayBuffer());
     const stamped = await measure('compose', () =>
-      stampClock(gif, frame, digits),
+      stampClock(base, frame, digits),
     );
     return image('image/gif', stamped, { 'Server-Timing': header() });
   },
