@@ -827,6 +827,7 @@ export const SupporterOtherSources: Story = {
               ...user,
               premium: {
                 configured: true,
+                discord: false,
                 grantedUntil: new Date(
                   Date.now() + 86400000 * 30,
                 ).toISOString(),
@@ -846,6 +847,44 @@ export const SupporterOtherSources: Story = {
     await expect(
       canvas.getByText(/won't end Supporter while another source is active/),
     ).toBeInTheDocument();
+  },
+};
+
+const discordSupporter = {
+  initial: {
+    ...moderationSnapshot,
+    users: moderationSnapshot.users.map((user) =>
+      user.id === 'ryan'
+        ? { ...user, premium: { configured: false, discord: true } }
+        : user,
+    ),
+  },
+};
+
+export const SupporterViaDiscord: Story = {
+  args: discordSupporter,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByText('Supporter via Discord.'),
+    ).toBeInTheDocument();
+    await expect(
+      canvas.getByText('No complimentary Supporter.'),
+    ).toBeInTheDocument();
+    await expect(
+      canvas.getAllByText('Supporter', { selector: 'span' }),
+    ).not.toHaveLength(0);
+    await expect(canvas.queryByRole('button', { name: 'Revoke' })).toBeNull();
+  },
+};
+
+export const SupporterViaDiscordMobile: Story = {
+  args: discordSupporter,
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    fireEvent.click(await canvas.findByRole('button', { name: /Ryan Mercer/ }));
+    await expect(await canvas.findByText('Via Discord')).toBeInTheDocument();
   },
 };
 
