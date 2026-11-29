@@ -321,6 +321,38 @@ function LineStatus({
   );
 }
 
+function LanguagePicker({
+  locale,
+  onChange,
+  reviewed,
+}: {
+  locale: Locale;
+  onChange: (locale: Locale) => void;
+  reviewed?: Record<Locale, boolean>;
+}) {
+  return (
+    <fieldset className="lr-language" aria-label="Preview language">
+      {locales.map((language) => (
+        <button
+          type="button"
+          key={language}
+          aria-pressed={locale === language}
+          aria-label={
+            reviewed &&
+            `${languages[language]}, ${reviewed[language] ? 'verified' : 'needs review'}`
+          }
+          data-verification={
+            reviewed && (reviewed[language] ? 'verified' : 'pending')
+          }
+          onClick={() => onChange(language)}
+        >
+          {languages[language]}
+        </button>
+      ))}
+    </fieldset>
+  );
+}
+
 function Workspace({
   review,
   setReview,
@@ -348,6 +380,12 @@ function Workspace({
   const [live, setLive] = useState<Observation>();
   const [search, setSearch] = useState('');
   const [copiedKey, setCopiedKey] = useState('');
+  const [mobileView, setMobileView] = useState<'review' | 'preview'>('review');
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [previewOptionsOpen, setPreviewOptionsOpen] = useState(false);
+  const [phone, setPhone] = useState(
+    () => window.matchMedia('(max-width: 850px)').matches,
+  );
   const stage = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const spare = useRef<HTMLIFrameElement>(null);
@@ -379,7 +417,12 @@ function Workspace({
   );
   const sectionIndex = browsing ? browsedSection : reviewSectionIndex;
   const section = sections[sectionIndex];
-  const scene = sceneOverride ?? section.scenes[0];
+  const scene =
+    sceneOverride ??
+    (phone
+      ? section.scenes.find(({ viewport }) => viewport === 'mobile')
+      : undefined) ??
+    section.scenes[0];
   const sceneIndex = scene && catalogue.scenes[scene.id]?.[locale];
   const previewScenes =
     scene && !section.scenes.includes(scene)
@@ -450,6 +493,8 @@ function Workspace({
     original !== undefined &&
     !lineError(finding, base, locale, proposed);
   const canVerify = Boolean(occurrence && validWording && canEdit);
+  const currentVerified = finding && verified(review, finding, locale);
+  const canAdvance = !browsing && sectionIndex < sectionLimit;
 
   const mutate = useCallback(
     (change: (current: Review) => Review) => {
@@ -459,6 +504,13 @@ function Workspace({
     },
     [base, setReview],
   );
+
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 850px)');
+    const update = () => setPhone(query.matches);
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
 
   useEffect(() => {
     const element = stage.current;
@@ -590,9 +642,10 @@ function Workspace({
 
   const activePlacement =
     !reading && !interactive ? selectedPlacement?.id : undefined;
+  const previewHidden = phone && mobileView === 'review';
   useEffect(() => {
-    bridge.current?.highlight(activePlacement);
-  }, [activePlacement]);
+    if (!previewHidden) bridge.current?.highlight(activePlacement);
+  }, [activePlacement, previewHidden]);
 
   useEffect(() => {
     bridge.current?.markReview(
@@ -611,6 +664,7 @@ function Workspace({
     const index = sections.findIndex((item) => item.id === id);
     if (!browsing && index > sectionLimit) return;
     resetSection();
+    setSettingsOpen(false);
     if (browsing) {
       setBrowsedSection(index);
       return;
@@ -624,6 +678,7 @@ function Workspace({
   function openPlacement(placement: Placement) {
     setScene(placement.scene);
     setPlacement(placement.id);
+    if (phone) switchMobileView('preview');
     if (!placement.rendered[locale]) {
       const supported = locales.find(
         (language) => placement.rendered[language],
@@ -639,8 +694,16 @@ function Workspace({
 
   const width = scene ? widths[scene.viewport] : widths.desktop;
   const fit =
-    Math.min(1, sceneSize.width / width, sceneSize.height / height) || 1;
+    Math.min(
+      1,
+      sceneSize.width / width,
+      phone ? 1 : sceneSize.height / height,
+    ) || 1;
   const scale = zoom || fit;
+  const previewHeight =
+    phone && scene?.viewport === 'mobile' && sceneSize.height > 0
+      ? Math.round(sceneSize.height / fit)
+      : height;
 
   useEffect(() => {
     const area = stage.current;
@@ -693,13 +756,47 @@ function Workspace({
   const nextFinding = finding && qualified[qualified.indexOf(finding) + 1];
 
   function openFinding(key: string) {
+    if (phone && document.activeElement instanceof HTMLTextAreaElement)
+      document.activeElement.blur();
     setFinding(key);
     setPlacement('');
+    if (phone && !live?.occurrences.some((item) => item.key === key)) {
+      const location = positions
+        .get(key)
+        ?.find(
+          ({ scene: item, rendered }) =>
+            item.sectionId === section.id && rendered[locale],
+        );
+      if (location) {
+        setScene(location.scene);
+        setPlacement(location.id);
+      }
+    }
+  }
+
+  function switchMobileView(view: typeof mobileView) {
+    if (document.activeElement instanceof HTMLTextAreaElement)
+      document.activeElement.blur();
+    setMobileView(view);
   }
 
   return (
-    <>
-      <div className="lr-controls">
+    <div className="lr-responsive" data-mobile-view={mobileView}>
+      <button
+        type="button"
+        className="lr-settings-toggle"
+        aria-controls="locale-review-settings"
+        aria-expanded={settingsOpen}
+        onClick={() => setSettingsOpen(!settingsOpen)}
+      >
+        <span>Review settings</span>
+        <small>{section.name}</small>
+      </button>
+      <div
+        className="lr-controls"
+        id="locale-review-settings"
+        data-mobile-open={settingsOpen}
+      >
         <label>
           Section
           <select
@@ -737,7 +834,7 @@ function Workspace({
         </label>
         <button
           type="button"
-          disabled={browsing || sectionIndex >= sectionLimit}
+          disabled={!canAdvance}
           onClick={() => moveSection(sections[sectionIndex + 1].id)}
         >
           Next section
@@ -761,7 +858,21 @@ function Workspace({
       )}
       <div className="lr-workspace">
         <section className="lr-preview" aria-label="Polycord preview">
-          <div className="lr-preview-controls">
+          <button
+            type="button"
+            className="lr-preview-toggle"
+            aria-controls="locale-review-preview-options"
+            aria-expanded={previewOptionsOpen}
+            onClick={() => setPreviewOptionsOpen(!previewOptionsOpen)}
+          >
+            <span>Preview options</span>
+            <small>{scene?.state}</small>
+          </button>
+          <div
+            className="lr-preview-controls"
+            id="locale-review-preview-options"
+            data-mobile-open={previewOptionsOpen}
+          >
             <label>
               Preview
               <select
@@ -781,18 +892,9 @@ function Workspace({
                 ))}
               </select>
             </label>
-            <fieldset className="lr-language" aria-label="Preview language">
-              {locales.map((language) => (
-                <button
-                  type="button"
-                  key={language}
-                  aria-pressed={locale === language}
-                  onClick={() => setLocale(language)}
-                >
-                  {languages[language]}
-                </button>
-              ))}
-            </fieldset>
+            <div className="lr-desktop-language">
+              <LanguagePicker locale={locale} onChange={setLocale} />
+            </div>
             <button
               type="button"
               aria-pressed={interactive}
@@ -812,13 +914,36 @@ function Workspace({
                 </button>
               )}
             </span>
+            <fieldset className="lr-touch-zoom" aria-label="Preview zoom">
+              <button
+                type="button"
+                aria-label="Zoom out"
+                disabled={scale <= fit}
+                onClick={() => setZoom(Math.max(fit, scale / 1.25))}
+              >
+                −
+              </button>
+              <button type="button" onClick={() => setZoom(0)}>
+                Fit
+              </button>
+              <button
+                type="button"
+                aria-label="Zoom in"
+                disabled={scale >= 4}
+                onClick={() => setZoom(Math.min(4, scale * 1.25))}
+              >
+                +
+              </button>
+            </fieldset>
           </div>
           {!reading && !interactive && textStatuses.size > 0 && (
             <div className="lr-review-legend">
               <span data-locale-review-status="pending">Needs review</span>
               <span data-locale-review-status="verified">Verified</span>
               {!browsing && (
-                <span>Double-click copy to toggle verification</span>
+                <span className="lr-pointer-tip">
+                  Double-click copy to toggle verification
+                </span>
               )}
             </div>
           )}
@@ -833,7 +958,7 @@ function Workspace({
                 className="lr-frame-box"
                 style={{
                   width: width * scale,
-                  height: zoom ? height * scale : undefined,
+                  height: zoom || phone ? previewHeight * scale : undefined,
                 }}
               >
                 {[0, 1].map((slot) => (
@@ -843,7 +968,7 @@ function Workspace({
                     title="Polycord fixture"
                     style={{
                       width,
-                      height,
+                      height: previewHeight,
                       transform: `scale(${scale})`,
                       visibility: slot === front ? undefined : 'hidden',
                     }}
@@ -876,7 +1001,7 @@ function Workspace({
                 <div className="lr-finding-key">
                   <button
                     type="button"
-                    className="lr-step"
+                    className="lr-step lr-desktop-step"
                     aria-label="Previous finding"
                     disabled={!previousFinding}
                     onClick={() =>
@@ -901,7 +1026,7 @@ function Workspace({
                   </select>
                   <button
                     type="button"
-                    className="lr-step"
+                    className="lr-step lr-desktop-step"
                     aria-label="Next finding"
                     disabled={!nextFinding}
                     onClick={() => nextFinding && openFinding(nextFinding.key)}
@@ -950,8 +1075,8 @@ function Workspace({
                   </div>
                   <button
                     type="button"
-                    className="lr-primary"
-                    disabled={!canVerify || verified(review, finding, locale)}
+                    className="lr-primary lr-desktop-verify"
+                    disabled={!canVerify || currentVerified}
                     onClick={verify}
                   >
                     Verify this line in{' '}
@@ -1110,13 +1235,86 @@ function Workspace({
           </details>
         </aside>
       </div>
-    </>
+      <nav className="lr-mobile-bar" aria-label="Mobile review controls">
+        <div className="lr-mobile-actions">
+          <LanguagePicker
+            locale={locale}
+            onChange={setLocale}
+            reviewed={
+              finding && !finding.noteOnly
+                ? {
+                    en: verified(review, finding, 'en'),
+                    ja: verified(review, finding, 'ja'),
+                  }
+                : undefined
+            }
+          />
+          {mobileView === 'preview' && finding && !finding.noteOnly ? (
+            <button
+              type="button"
+              className="lr-primary"
+              disabled={!canVerify || currentVerified}
+              onClick={verify}
+            >
+              {currentVerified
+                ? 'Verified'
+                : `Verify ${locale === 'en' ? 'English' : 'Japanese'}`}
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={!canAdvance}
+              onClick={() => moveSection(sections[sectionIndex + 1].id)}
+            >
+              Next section
+            </button>
+          )}
+        </div>
+        <div className="lr-mobile-navigation">
+          <button
+            type="button"
+            className="lr-step"
+            aria-label="Previous finding"
+            disabled={!previousFinding}
+            onClick={() => previousFinding && openFinding(previousFinding.key)}
+          >
+            <MdChevronLeft aria-hidden="true" />
+          </button>
+          <fieldset className="lr-mobile-views" aria-label="Open view">
+            <button
+              type="button"
+              aria-pressed={mobileView === 'review'}
+              onClick={() => switchMobileView('review')}
+            >
+              Review
+            </button>
+            <button
+              type="button"
+              aria-pressed={mobileView === 'preview'}
+              onClick={() => switchMobileView('preview')}
+            >
+              Preview
+            </button>
+          </fieldset>
+          <button
+            type="button"
+            className="lr-step"
+            aria-label="Next finding"
+            disabled={!nextFinding}
+            onClick={() => nextFinding && openFinding(nextFinding.key)}
+          >
+            <MdChevronRight aria-hidden="true" />
+          </button>
+        </div>
+      </nav>
+    </div>
   );
 }
 
 export function LocaleReviewer() {
   const [review, setReview] = useState<Review | null>(null);
   const [importing, setImporting] = useState(false);
+  const [filesOpen, setFilesOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [storageError, setStorageError] = useState('');
   const [catalogue, setCatalogue] = useState<Catalogue>();
@@ -1167,18 +1365,33 @@ export function LocaleReviewer() {
           <h1>Visual locale review</h1>
         </div>
         {review && (
-          <div>
-            <button type="button" onClick={() => setImporting(!importing)}>
-              {importing ? 'Close import' : 'Import checkpoint'}
-            </button>
+          <>
             <button
               type="button"
-              disabled={!catalogue}
-              onClick={() => catalogue && exportReview(review, catalogue)}
+              className="lr-files-toggle"
+              aria-controls="locale-review-files"
+              aria-expanded={filesOpen}
+              onClick={() => setFilesOpen(!filesOpen)}
             >
-              Export review
+              Files
             </button>
-          </div>
+            <div
+              className="lr-file-actions"
+              id="locale-review-files"
+              data-mobile-open={filesOpen || importing}
+            >
+              <button type="button" onClick={() => setImporting(!importing)}>
+                {importing ? 'Close import' : 'Import checkpoint'}
+              </button>
+              <button
+                type="button"
+                disabled={!catalogue}
+                onClick={() => catalogue && exportReview(review, catalogue)}
+              >
+                Export review
+              </button>
+            </div>
+          </>
         )}
       </header>
       {storageError && (
