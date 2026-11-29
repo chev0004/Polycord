@@ -26,6 +26,7 @@ import {
   MAX_STACK_PAGES,
 } from '@/features/Discovery/discoveryUrlState';
 import { entitlementLimit } from '@/lib/entitlements';
+import { premiumAccountSql } from './billing';
 import { db } from './client';
 import { discoveryAvailability } from './discoveryAvailability';
 import { discoverySearch } from './discoverySearch';
@@ -44,15 +45,8 @@ const SEARCH_TAG_SUGGESTIONS = 8;
 const TAG_CACHE_SIZE = 64;
 const TAG_CACHE_MS = 60000;
 
-const premiumDiscordIds = () =>
-  (process.env.POLYCORD_PREMIUM_USER_IDS ?? '')
-    .split(',')
-    .map((id) => id.trim())
-    .filter(Boolean);
-
-const playableVoiceIntro = () => {
-  const ids = premiumDiscordIds();
-  return and(
+const playableVoiceIntro = () =>
+  and(
     sql`${profiles.voiceIntroSeconds} > 0`,
     sql`exists (select 1 from voice_intros where user_id = ${profiles.userId})`,
     or(
@@ -60,11 +54,9 @@ const playableVoiceIntro = () => {
         profiles.voiceIntroSeconds,
         entitlementLimit('profile.voiceIntroSeconds', false),
       ),
-      ids.length ? inArray(users.discordUserId, ids) : undefined,
-      sql`${users.premiumGrantedUntil} > now()`,
+      premiumAccountSql(),
     ),
   );
-};
 
 const discoverable = () =>
   and(publiclyVisible(), isNotNull(profiles.lastBumpedAt));
@@ -277,11 +269,6 @@ export const listDiscoveryPage = async (
     viewer,
     viewerUserId,
   );
-  const premiumIds = premiumDiscordIds();
-  const premium = or(
-    premiumIds.length ? inArray(users.discordUserId, premiumIds) : undefined,
-    sql`${users.premiumGrantedUntil} > now()`,
-  );
   const bumped = sql`${profiles.lastBumpedAt} desc nulls last, ${users.displayName} asc, ${profiles.id} asc`;
   const name = sql`${users.displayName} asc, ${profiles.id} asc`;
   const order = {
@@ -291,7 +278,7 @@ export const listDiscoveryPage = async (
     'name-desc': sql`${users.displayName} desc, ${profiles.id} asc`,
     'overlap-desc': sql`${overlap} desc, ${bumped}`,
   }[state.sortValue];
-  const boosted = sql`${profiles.boostedUntil} > now() and (${premium} or ${users.isSynthetic})`;
+  const boosted = sql`${profiles.boostedUntil} > now() and (${premiumAccountSql()} or ${users.isSynthetic})`;
   const boostOrder = sql`${profiles.boostedUntil} desc, ${profiles.id} asc`;
   const interleaved = state.sortValue === 'bumped-desc';
   const searching = Boolean(state.searchQuery.trim());
