@@ -427,7 +427,7 @@ export const SaveError: Story = {
 };
 
 export const SupporterTabFree: Story = {
-  args: { premium: false },
+  args: { premium: false, inviteUrl: 'https://discord.gg/polycord' },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -441,11 +441,11 @@ export const SupporterTabFree: Story = {
     expect(canvas.getAllByText('No')).toHaveLength(4);
 
     expect(
-      canvas.getByText("Supporter isn't available to buy right now."),
+      canvas.getByText('$2.99 a month in the Polycord Discord server.'),
     ).toBeInTheDocument();
     expect(
-      canvas.queryByRole('button', { name: 'Upgrade' }),
-    ).not.toBeInTheDocument();
+      canvas.getByRole('link', { name: 'Subscribe in Discord' }),
+    ).toHaveAttribute('href', 'https://discord.gg/polycord');
     expect(
       canvas.queryByRole('link', { name: 'Manage in Discord' }),
     ).not.toBeInTheDocument();
@@ -467,7 +467,7 @@ export const SupporterTabSupporter: Story = {
     expect(canvas.getByText('Complimentary Supporter')).toBeInTheDocument();
     expect(canvas.getByText('Bump cooldown')).toBeInTheDocument();
     expect(
-      canvas.queryByText("Supporter isn't available to buy right now."),
+      canvas.queryByRole('link', { name: 'Subscribe in Discord' }),
     ).not.toBeInTheDocument();
   },
 };
@@ -625,7 +625,23 @@ export const SupporterGranted: Story = {
 
 export const SupporterExpired: Story = {
   ...SupporterTabFree,
-  args: { premium: false },
+};
+
+export const MobileSupporterTabFree: Story = {
+  args: { premium: false, inviteUrl: 'https://discord.gg/polycord' },
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await fireEvent.click(
+      await canvas.findByRole('button', { name: /^Supporter/ }),
+    );
+    await expect(
+      await canvas.findByRole('link', { name: 'Subscribe in Discord' }),
+    ).toBeInTheDocument();
+    expect(
+      canvas.queryByRole('link', { name: 'Manage in Discord' }),
+    ).not.toBeInTheDocument();
+  },
 };
 
 export const MobileSupporterGranted: Story = {
@@ -789,7 +805,7 @@ export const SupporterLegacyLink: Story = {
     const canvas = within(canvasElement);
     await expect(await canvas.findByText('Bump cooldown')).toBeInTheDocument();
     expect(
-      canvas.getByText("Supporter isn't available to buy right now."),
+      canvas.getByText('$2.99 a month in the Polycord Discord server.'),
     ).toBeInTheDocument();
   },
 };

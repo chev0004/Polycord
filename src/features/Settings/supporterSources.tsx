@@ -51,6 +51,27 @@ export const ManageInDiscord = () => {
   );
 };
 
+export const SupporterOffer = ({ inviteUrl }: { inviteUrl?: string }) => {
+  const t = useTranslations('Settings');
+  return (
+    <div className="flex flex-col items-center justify-between gap-3 sm:flex-row">
+      <p className="text-[12px] text-subtle max-sm:text-center">
+        {t('premiumOfferNote')}
+      </p>
+      {inviteUrl ? (
+        <a
+          href={inviteUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-control bg-primary px-4 font-semibold text-on-primary text-sm transition-colors hover:bg-primary-light focus:outline-none focus-visible:bg-primary-light max-sm:w-full"
+        >
+          {t('premiumSubscribeButton')}
+        </a>
+      ) : null}
+    </div>
+  );
+};
+
 export const SupporterSources = ({
   discord,
   grantedUntil,

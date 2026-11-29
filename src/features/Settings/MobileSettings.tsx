@@ -30,7 +30,11 @@ import { signInHref } from '@/features/Navigation/signIn';
 import { useToastStack } from '@/hooks/useToast';
 import { CompareTable } from './CompareTable';
 import { type SettingsFormValues, settingsSchema } from './schema';
-import { type DiscordSupporter, SupporterSources } from './supporterSources';
+import {
+  type DiscordSupporter,
+  SupporterOffer,
+  SupporterSources,
+} from './supporterSources';
 
 export const SettingsGroup = ({ children }: { children: ReactNode }) => (
   <div className="overflow-hidden rounded-3xl bg-background-dark">
@@ -132,6 +136,7 @@ type MobileSettingsProps = {
   userDisplayName: string;
   premiumGrantedUntil?: string;
   discordSupporter?: DiscordSupporter;
+  inviteUrl?: string;
   options: Record<ChoiceField, { label: string; value: string }[]>;
   blockedUsers?: ReactNode;
   pushStatus: 'idle' | 'denied' | 'unsupported' | 'error';
@@ -160,6 +165,7 @@ export const MobileSettings = ({
   userDisplayName,
   premiumGrantedUntil,
   discordSupporter,
+  inviteUrl,
   options,
   blockedUsers,
   pushStatus,
@@ -546,11 +552,7 @@ export const MobileSettings = ({
               </p>
             </div>
             <CompareTable />
-            {premium ? null : (
-              <p className="text-center text-subtle text-xs">
-                {t('premiumUnavailableNote')}
-              </p>
-            )}
+            {premium ? null : <SupporterOffer inviteUrl={inviteUrl} />}
           </SettingsPushPage>
         ) : (
           <div className="flex flex-col px-4">

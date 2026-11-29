@@ -32,6 +32,7 @@ import {
 import {
   type DiscordSupporter,
   ManageInDiscord,
+  SupporterOffer,
   SupporterSources,
   useSupporterSources,
 } from './supporterSources';
@@ -50,6 +51,7 @@ export type SettingsPageProps = {
   premium?: boolean;
   premiumGrantedUntil?: string;
   discordSupporter?: DiscordSupporter;
+  inviteUrl?: string;
   userAvatarUrl?: string;
   userDisplayName: string;
 };
@@ -129,6 +131,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   premium = false,
   premiumGrantedUntil,
   discordSupporter,
+  inviteUrl = process.env.NEXT_PUBLIC_DISCORD_INVITE_URL,
   userAvatarUrl,
   userDisplayName,
   userId,
@@ -332,6 +335,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
         userDisplayName={userDisplayName}
         premiumGrantedUntil={premiumGrantedUntil}
         discordSupporter={discordSupporter}
+        inviteUrl={inviteUrl}
         options={{
           applicationLanguage: localizedLanguageOptions,
           timeFormat: timeFormatOptions,
@@ -595,11 +599,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 
               <CompareTable />
 
-              {premium ? null : (
-                <p className="text-[12px] text-subtle">
-                  {t('premiumUnavailableNote')}
-                </p>
-              )}
+              {premium ? null : <SupporterOffer inviteUrl={inviteUrl} />}
             </SectionCard>
           )}
 
