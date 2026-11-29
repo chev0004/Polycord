@@ -15,6 +15,7 @@ import {
   PREMIUM_CARD_THEMES,
 } from '@/features/Discovery/cardTheme';
 import { CLOCK_FILES } from '@/features/Profile/DiscordCard/image/clock';
+import { BASE_PARTS } from '@/features/Profile/DiscordCard/image/gif';
 import { profileSchema } from '@/features/Profile/schema';
 import { ANALYTICS_EVENTS } from '@/lib/analytics/events';
 import { localeFromRequest } from '@/lib/analytics/locale';
@@ -202,7 +203,7 @@ export const POST = scopedRoute(async (request: Request) => {
       if (!row) return;
       const card = discordCardFor(row);
       const files = [
-        ...(discordCardExtension(card) === 'gif' ? ['base.gif'] : []),
+        ...(discordCardExtension(card) === 'gif' ? BASE_PARTS : []),
         ...(card.data.time ? CLOCK_FILES : []),
       ];
       await Promise.all(
