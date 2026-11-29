@@ -287,7 +287,11 @@ export async function runDeploy(deploy, name) {
   } catch (error) {
     console.error(
       `${name} deployment failed:`,
-      error instanceof assert.AssertionError ? error.message : error.name,
+      error instanceof assert.AssertionError
+        ? error.message
+        : [error.name, error.stack?.match(/scripts[/][\w.-]+:\d+:\d+/)?.[0]]
+            .filter(Boolean)
+            .join(' at '),
     );
     process.exitCode = 1;
   }

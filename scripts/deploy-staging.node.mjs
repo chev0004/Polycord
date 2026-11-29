@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, test } from 'node:test';
 import { evidence } from './ci-evidence.mjs';
+import { runDeploy } from './deploy-netlify.mjs';
 import { deployStaging } from './deploy-staging.mjs';
 
 const siteId = '694f7324-d2b5-43b5-9de4-ae33e0b927ee';
@@ -332,5 +333,19 @@ test('refuses an owner deploy without evidence, from a dirty checkout or off the
   assert.equal(
     calls.some(({ path }) => path),
     false,
+  );
+});
+
+test('reports where an unexpected error was thrown without its message', async (t) => {
+  const logged = t.mock.method(console, 'error', () => {});
+  await runDeploy(async () => {
+    throw new TypeError('secret-value');
+  }, 'Staging');
+  process.exitCode = undefined;
+  const [label, detail] = logged.mock.calls[0].arguments;
+  assert.equal(label, 'Staging deployment failed:');
+  assert.match(
+    detail,
+    /^TypeError at scripts[/]deploy-staging\.node\.mjs:\d+:\d+$/,
   );
 });
