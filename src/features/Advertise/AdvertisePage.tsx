@@ -13,6 +13,7 @@ import {
   type SponsorTier,
 } from '@/constants/sponsors';
 import type { AudienceGroup, AudienceTotals } from '@/db/audience';
+import { SkeletonCard } from '@/features/Discovery/ProfileGridSkeleton';
 
 const IMAGE_RULES = [
   'imageRule1',
@@ -87,24 +88,59 @@ const Groups = ({
   ) : null;
 };
 
+const SponsoredLabel = () => {
+  const t = useTranslations('Discovery');
+  return (
+    <span className="absolute top-1.5 right-1.5 rounded-full bg-black/60 px-1.5 py-0.5 font-semibold text-[8px] text-foreground uppercase tracking-wide">
+      {t('sponsored')}
+    </span>
+  );
+};
+
+const MiniCard = () => (
+  <div className="[zoom:0.36] [&_.skeleton-shimmer::after]:hidden">
+    <SkeletonCard />
+  </div>
+);
+
 const Preview = ({ tier }: { tier: SponsorTier }) => (
   <div
     aria-hidden
-    className="flex flex-col gap-2 rounded-2xl bg-background-main p-3"
+    className="mx-auto flex h-72 w-full max-w-[440px] flex-col gap-2 overflow-hidden rounded-2xl bg-background-main p-3"
   >
     {tier === 'banner' ? (
-      <span className="block aspect-[8/1] rounded-md bg-primary" />
+      <>
+        <div className="flex gap-1.5">
+          {['w-10', 'w-14', 'w-8', 'w-12', 'w-9'].map((width) => (
+            <span
+              key={width}
+              className={`h-3 rounded-full bg-primary-darker ${width}`}
+            />
+          ))}
+        </div>
+        <span className="h-5 shrink-0 rounded-md border border-primary-darker" />
+        <span className="relative mb-1 block aspect-[8/1] shrink-0 rounded-lg bg-primary">
+          <SponsoredLabel />
+        </span>
+      </>
     ) : null}
-    <span className="grid grid-cols-3 items-start gap-2">
-      {[0, 1, 2, 3, 4, 5].map((slot) => (
-        <span
-          key={slot}
-          className={`block aspect-[4/5] rounded-md ${
-            tier === 'card' && slot === 4 ? 'bg-primary' : 'bg-background-dark'
-          }`}
-        />
+    <div
+      className={`grid grid-cols-3 items-start gap-2 ${tier === 'card' ? '-mt-14' : ''}`}
+    >
+      {[0, 1, 2].map((column) => (
+        <div key={column} className="flex flex-col">
+          <MiniCard />
+          {tier === 'card' && column === 1 ? (
+            <span className="relative mb-2 block aspect-[4/5] rounded-xl bg-primary">
+              <SponsoredLabel />
+            </span>
+          ) : (
+            <MiniCard />
+          )}
+          <MiniCard />
+        </div>
       ))}
-    </span>
+    </div>
   </div>
 );
 
