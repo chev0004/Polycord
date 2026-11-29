@@ -363,9 +363,16 @@ export function createPreviewBridge(
         );
         if (occurrence) return occurrence;
       }
-      return observation.occurrences.find(
-        ({ id }) => targets.get(id) === element,
-      );
+      for (
+        let node: Element | null = element;
+        node;
+        node = node.parentElement
+      ) {
+        const occurrence = observation.occurrences.find(
+          ({ id }) => targets.get(id) === node,
+        );
+        if (occurrence) return occurrence;
+      }
     },
   };
 }
