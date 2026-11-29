@@ -188,6 +188,9 @@ export const hasGrant = (user: ModUser) =>
   user.premium.grantedUntil !== undefined &&
   new Date(user.premium.grantedUntil).getTime() > Date.now();
 
+export const hasSupporterSource = (user: ModUser) =>
+  hasGrant(user) || user.premium.discord;
+
 export const SupporterChip = () => {
   const t = useTranslations('Admin');
   return (
@@ -254,7 +257,7 @@ export const UserChips = ({
     {user.role ? <StaffChip role={user.role} /> : null}
     <RestrictionChips user={user} />
     {user.warnings > 0 ? <WarnChip count={user.warnings} /> : null}
-    {showSupporter && hasGrant(user) ? <SupporterChip /> : null}
+    {showSupporter && hasSupporterSource(user) ? <SupporterChip /> : null}
   </>
 );
 

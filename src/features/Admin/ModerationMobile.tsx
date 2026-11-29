@@ -68,6 +68,7 @@ import {
   EmptyState,
   HistoryList,
   hasGrant,
+  hasSupporterSource,
   ProtectedNotice,
   ReasonBadge,
   ReportStack,
@@ -1171,7 +1172,7 @@ const StatusChips = ({
   user.role ||
   hasStatusChips(user) ||
   user.warnings > 0 ||
-  (showSupporter && hasGrant(user)) ? (
+  (showSupporter && hasSupporterSource(user)) ? (
     <div className="flex flex-wrap gap-1.5 [&>span]:h-[26px] [&>span]:px-2.5 [&>span]:text-xs">
       <UserChips user={user} showSupporter={showSupporter} />
     </div>
@@ -1277,6 +1278,8 @@ const ProfileFacts = ({
             'factSupporter',
             hasGrant(user) && user.premium.grantedUntil ? (
               t('factSupporterUntil', { date: date(user.premium.grantedUntil) })
+            ) : user.premium.discord ? (
+              t('factSupporterDiscord')
             ) : (
               <span className="text-muted">{t('factSupporterNone')}</span>
             ),

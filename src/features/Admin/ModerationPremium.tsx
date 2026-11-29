@@ -138,9 +138,12 @@ export const PremiumPanel = ({
   const t = useTranslations('Admin');
   const { date, time } = useModFormat();
   const grant = useGrant(store, user);
-  const { grantedUntil, configured } = user.premium;
+  const { grantedUntil, configured, discord } = user.premium;
   const { granted, busy } = grant;
-  const otherSources = configured ? [t('premiumConfigured')] : [];
+  const otherSources = [
+    ...(discord ? [t('premiumDiscord')] : []),
+    ...(configured ? [t('premiumConfigured')] : []),
+  ];
 
   return (
     <div className="flex flex-col gap-3">

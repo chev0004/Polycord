@@ -22,7 +22,9 @@ const later = hour(-720);
 
 const extras: Record<string, Partial<ModUser>> = {
   liam: { bannedAt: hour(30), hidden: true },
-  haruka: { premium: { configured: true, grantedUntil: later } },
+  haruka: {
+    premium: { configured: true, discord: true, grantedUntil: later },
+  },
   mina: {
     profile: {
       bio: 'Mina Park is here to practise languages.',

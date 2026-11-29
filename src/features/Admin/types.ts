@@ -69,6 +69,7 @@ export type ModUser = {
   premium: {
     grantedUntil?: string;
     configured: boolean;
+    discord: boolean;
   };
   profile?: {
     bio: string;
