@@ -3,7 +3,9 @@ import {
   bumpProfileForUser,
   getModerationRestrictionByDiscordId,
   getPublicProfileByDiscordUserId,
+  isPremiumAccount,
   isUserRestricted,
+  toCardTheme,
 } from '@/db';
 import { scopedRoute } from '@/db/client';
 import { getBumpCooldown } from '@/features/Profile/bumpProfile';
@@ -83,6 +85,10 @@ export const POST = scopedRoute(async (request: Request) => {
         bumpedAt,
       ).nextBumpAt.toISOString(),
       profilePath: `/en/u/${row.profile.id}`,
+      cardColor: toCardTheme(
+        row.profile,
+        isPremiumAccount(row.user),
+      ).banner.match(/#[0-9a-f]{6}/i)?.[0],
     },
     { headers: noStore },
   );

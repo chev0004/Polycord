@@ -81,7 +81,7 @@ type ProfileWithUser = {
   user: User;
 };
 
-const toCardTheme = (profile: Profile, premium: boolean): CardTheme => {
+export const toCardTheme = (profile: Profile, premium: boolean): CardTheme => {
   let theme: CardTheme | undefined;
 
   if (profile.cardColor === CUSTOM_CARD_THEME_ID) {
