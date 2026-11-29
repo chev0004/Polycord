@@ -623,6 +623,13 @@ function Workspace({
         key.toLowerCase().includes(search.toLowerCase()),
       )
     : sectionFindings;
+  const previousFinding = finding && qualified[qualified.indexOf(finding) - 1];
+  const nextFinding = finding && qualified[qualified.indexOf(finding) + 1];
+
+  function openFinding(key: string) {
+    setFinding(key);
+    setPlacement('');
+  }
 
   return (
     <>
@@ -807,13 +814,21 @@ function Workspace({
               <div className="lr-field">
                 Finding
                 <div className="lr-finding-key">
+                  <button
+                    type="button"
+                    className="lr-step"
+                    aria-label="Previous finding"
+                    disabled={!previousFinding}
+                    onClick={() =>
+                      previousFinding && openFinding(previousFinding.key)
+                    }
+                  >
+                    <MdChevronLeft aria-hidden="true" />
+                  </button>
                   <select
                     aria-label="Finding"
                     value={finding.key}
-                    onChange={(event) => {
-                      setFinding(event.target.value);
-                      setPlacement('');
-                    }}
+                    onChange={(event) => openFinding(event.target.value)}
                   >
                     {!qualified.includes(finding) && (
                       <option value={finding.key}>{finding.key}</option>
@@ -824,6 +839,15 @@ function Workspace({
                       </option>
                     ))}
                   </select>
+                  <button
+                    type="button"
+                    className="lr-step"
+                    aria-label="Next finding"
+                    disabled={!nextFinding}
+                    onClick={() => nextFinding && openFinding(nextFinding.key)}
+                  >
+                    <MdChevronRight aria-hidden="true" />
+                  </button>
                   <button
                     type="button"
                     onClick={() =>
