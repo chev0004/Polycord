@@ -13,8 +13,15 @@ import {
   type SponsorTier,
 } from '@/constants/sponsors';
 import type { AudienceGroup, AudienceTotals } from '@/db/audience';
+import { SkeletonCard } from '@/features/Discovery/ProfileGridSkeleton';
 
-const IMAGE_RULES = ['imageRule1', 'imageRule2', 'imageRule3', 'imageRule4'];
+const IMAGE_RULES = [
+  'imageRule1',
+  'imageRule2',
+  'imageRule3',
+  'imageRule4',
+  'imageRule5',
+];
 const CONTENT_RULES = ['contentRule1', 'contentRule2', 'contentRule3'];
 
 const Section = ({
@@ -33,9 +40,11 @@ const Section = ({
 const Rules = ({ title, keys }: { title: string; keys: string[] }) => {
   const t = useTranslations('Advertise');
   return (
-    <div className="rounded-panel border border-primary-darker bg-background-darker p-5">
-      <h3 className="font-bold text-foreground text-lg">{title}</h3>
-      <ul className="mt-3 flex list-disc flex-col gap-2 pl-5 text-[15px] text-muted leading-relaxed">
+    <div>
+      <h3 className="font-semibold text-[11px] text-subtle uppercase tracking-[0.06em]">
+        {title}
+      </h3>
+      <ul className="mt-3 flex list-disc flex-col gap-2 pl-5 text-[15px] text-muted leading-relaxed marker:text-primary">
         {keys.map((key) => (
           <li key={key}>{t(key)}</li>
         ))}
@@ -81,23 +90,73 @@ const Groups = ({
   ) : null;
 };
 
+const SponsoredLabel = () => {
+  const t = useTranslations('Discovery');
+  return (
+    <span className="absolute top-1.5 right-1.5 rounded-full bg-black/60 px-1.5 py-0.5 font-semibold text-[8px] text-foreground uppercase tracking-wide">
+      {t('sponsored')}
+    </span>
+  );
+};
+
+const MiniCard = () => (
+  <div className="[zoom:0.36] [&_.skeleton-shimmer::after]:hidden">
+    <SkeletonCard />
+  </div>
+);
+
 const Preview = ({ tier }: { tier: SponsorTier }) => (
   <div
     aria-hidden
-    className="flex flex-col gap-2 rounded-2xl bg-background-main p-3"
+    className="mx-auto flex h-72 w-full max-w-[440px] flex-col gap-2 overflow-hidden rounded-2xl bg-background-main p-3"
   >
     {tier === 'banner' ? (
-      <span className="block aspect-[8/1] rounded-md bg-primary" />
+      <>
+        <div className="flex gap-1.5">
+          {['w-10', 'w-14', 'w-8', 'w-12', 'w-9'].map((width) => (
+            <span
+              key={width}
+              className={`h-3 rounded-full bg-primary-darker ${width}`}
+            />
+          ))}
+        </div>
+        <span className="h-5 shrink-0 rounded-md border border-primary-darker" />
+        <span className="relative mb-1 block aspect-[8/1] shrink-0 rounded-lg bg-primary">
+          <SponsoredLabel />
+        </span>
+      </>
     ) : null}
-    <span className="grid grid-cols-3 items-start gap-2">
-      {[0, 1, 2, 3, 4, 5].map((slot) => (
-        <span
-          key={slot}
-          className={`block aspect-[4/5] rounded-md ${
-            tier === 'card' && slot === 4 ? 'bg-primary' : 'bg-background-dark'
-          }`}
-        />
+    <div
+      className={`grid grid-cols-3 items-start gap-2 ${tier === 'card' ? '-mt-14' : ''}`}
+    >
+      {[0, 1, 2].map((column) => (
+        <div key={column} className="flex flex-col">
+          <MiniCard />
+          {tier === 'card' && column === 1 ? (
+            <span className="relative mb-2 block aspect-[4/5] rounded-xl bg-primary">
+              <SponsoredLabel />
+            </span>
+          ) : (
+            <MiniCard />
+          )}
+          <MiniCard />
+        </div>
       ))}
+    </div>
+  </div>
+);
+
+const ClearArea = () => (
+  <div
+    aria-hidden
+    className="relative mx-auto aspect-[4/5] w-48 rounded-xl border border-primary-dark border-dashed bg-background-main"
+  >
+    <span className="absolute top-0 right-0 h-[9.6%] w-[37%] rounded-tr-xl rounded-bl-md border-primary-dark border-b border-l border-dashed bg-primary-darker">
+      <SponsoredLabel />
+    </span>
+    <span className="absolute inset-x-4 bottom-4 flex flex-col gap-1.5">
+      <span className="h-3 w-3/4 rounded bg-primary-darker" />
+      <span className="h-3 w-1/2 rounded bg-primary-darker" />
     </span>
   </div>
 );
@@ -166,7 +225,7 @@ export const AdvertisePage = ({
           {t('title')}
         </h1>
         <p className="mt-3 max-w-2xl text-[15px] text-muted leading-relaxed">
-          {t('intro')}
+          {t('intro', { days: SPONSOR_BOOKING_DAYS })}
         </p>
 
         <Section title={t('audienceTitle')}>
@@ -228,9 +287,12 @@ export const AdvertisePage = ({
         </Section>
 
         <Section title={t('rulesTitle')}>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid items-center gap-6 rounded-panel border border-primary-darker bg-background-darker p-5 sm:grid-cols-[auto_1fr] sm:p-6 lg:grid-cols-[auto_1fr_1fr]">
+            <ClearArea />
             <Rules title={t('imageRulesTitle')} keys={IMAGE_RULES} />
-            <Rules title={t('contentRulesTitle')} keys={CONTENT_RULES} />
+            <div className="border-primary-darker border-t pt-6 sm:col-span-2 lg:col-span-1 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
+              <Rules title={t('contentRulesTitle')} keys={CONTENT_RULES} />
+            </div>
           </div>
         </Section>
 
