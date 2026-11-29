@@ -47,8 +47,8 @@ export const Default: Story = {
     await expect(canvas.getByText('4,720+')).toBeInTheDocument();
     await expect(canvas.getAllByText('Japanese')).toHaveLength(2);
     await expect(canvas.getByText('42%')).toBeInTheDocument();
-    await expect(canvas.getByText('$50 per 30 days')).toBeInTheDocument();
-    await expect(canvas.getByText('$100 per 30 days')).toBeInTheDocument();
+    await expect(canvas.getByText('$5 per 30 days')).toBeInTheDocument();
+    await expect(canvas.getByText('$10 per 30 days')).toBeInTheDocument();
     await expect(
       canvas.getByText(
         'Images: 2400 × 300 from 768px wide, 1200 × 300 on phones',

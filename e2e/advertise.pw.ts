@@ -65,8 +65,8 @@ test('the advertise page shows grouped audience totals, placements and prices', 
     await expect(countryList.getByText('Iceland')).toBeVisible();
     await expect(page.getByText('Public profiles')).toBeVisible();
 
-    await expect(page.getByText('$50 per 30 days')).toBeVisible();
-    await expect(page.getByText('$100 per 30 days')).toBeVisible();
+    await expect(page.getByText('$5 per 30 days')).toBeVisible();
+    await expect(page.getByText('$10 per 30 days')).toBeVisible();
     await expect(page.getByText('Image: 1080 × 1350')).toBeVisible();
     await expect(
       page.getByText('No dating, adult content or gambling.'),
@@ -83,7 +83,7 @@ test('the advertise page shows grouped audience totals, placements and prices', 
         name: 'Discordで語学を学ぶ人たちに届ける',
       }),
     ).toBeVisible();
-    await expect(page.getByText('30日間で$50')).toBeVisible();
+    await expect(page.getByText('30日間で$5')).toBeVisible();
     await expect(page.getByText('タガログ語')).toBeVisible();
     await expect(page.getByText('エスペラント')).toHaveCount(0);
   } finally {
