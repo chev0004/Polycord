@@ -1288,7 +1288,7 @@
     "imageRule2": "掲載枠のサイズちょうど",
     "imageRule3": "文字サイズは48px以上",
     "imageRule4": "右上の400 × 130pxは「スポンサー」ラベル用に空ける",
-    "imageRule5": "英語と日本語の代替テキスト",
+    "imageRule5": "広告と同じ言語の代替テキスト",
     "contentRulesTitle": "広告の内容",
     "contentRule1": "13歳以上の利用者に適した内容",
     "contentRule2": "出会い系、アダルト、ギャンブルは掲載不可",

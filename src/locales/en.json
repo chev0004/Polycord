@@ -1288,7 +1288,7 @@
     "imageRule2": "Exactly the placement's size.",
     "imageRule3": "Text at least 48px tall.",
     "imageRule4": "Top-right 400 × 130px left clear for the Sponsored label.",
-    "imageRule5": "Alt text in English and Japanese.",
+    "imageRule5": "Alt text in the ad's language.",
     "contentRulesTitle": "Content",
     "contentRule1": "Suitable for ages 13 and up.",
     "contentRule2": "No dating, adult content or gambling.",
