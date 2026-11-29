@@ -350,6 +350,8 @@ function Workspace({
   const [copiedKey, setCopiedKey] = useState('');
   const stage = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
+  const spare = useRef<HTMLIFrameElement>(null);
+  const [front, setFront] = useState(0);
   const bridge = useRef<PreviewBridge | null>(null);
   const canEdit = !browsing && !reading && !interactive && !error;
   const interaction = useRef({ inspect: !interactive, canEdit });
@@ -472,7 +474,7 @@ function Workspace({
   }, [scene]);
 
   useEffect(() => {
-    const element = frame.current;
+    const element = spare.current;
     if (!scene || !element) return;
     const controller = new AbortController();
     shownPreview.current = latestPreview.current;
@@ -486,6 +488,7 @@ function Workspace({
       setError(
         'This preview location is unavailable in the selected language.',
       );
+      setFront((slot) => 1 - slot);
       setReading(false);
       return;
     }
@@ -567,7 +570,10 @@ function Workspace({
             error instanceof Error ? error.message : 'Preview failed to load.',
           );
       } finally {
-        if (!controller.signal.aborted) setReading(false);
+        if (!controller.signal.aborted) {
+          setFront((slot) => 1 - slot);
+          setReading(false);
+        }
       }
     }
     void open();
@@ -830,15 +836,19 @@ function Workspace({
                   height: zoom ? height * scale : undefined,
                 }}
               >
-                <iframe
-                  ref={frame}
-                  title="Polycord fixture"
-                  style={{
-                    width,
-                    height,
-                    transform: `scale(${scale})`,
-                  }}
-                />
+                {[0, 1].map((slot) => (
+                  <iframe
+                    key={slot}
+                    ref={slot === front ? frame : spare}
+                    title="Polycord fixture"
+                    style={{
+                      width,
+                      height,
+                      transform: `scale(${scale})`,
+                      visibility: slot === front ? undefined : 'hidden',
+                    }}
+                  />
+                ))}
               </div>
             </div>
           ) : (
