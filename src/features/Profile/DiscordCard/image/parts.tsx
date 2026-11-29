@@ -7,6 +7,7 @@ export type CardImageProps = {
   data: DiscordCardData;
   active: number;
   lit?: number;
+  ink?: (left?: number, width?: number) => number;
   palette: CardPalette;
   measure: Measure;
   t: (key: string, values?: Record<string, string>) => string;
