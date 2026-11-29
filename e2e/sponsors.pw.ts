@@ -96,8 +96,13 @@ test('owners book sponsors that free visitors see and Supporters never do', asyn
       await panel.getByRole('button', { name: tier, exact: true }).click();
       await panel.getByLabel('Sponsor name').fill(`kumo ${tier}`);
       await panel.getByLabel('Link').fill(SPONSOR_URL);
-      await panel.getByLabel('Alt text (English)').fill(`kumo ${tier} ad`);
-      await panel.getByLabel('Alt text (Japanese)').fill(`kumo ${tier} 広告`);
+      await panel
+        .getByLabel('Alt text', { exact: true })
+        .fill(`kumo ${tier} ad`);
+      if (tier === 'Banner')
+        await panel
+          .getByLabel('Alt text in Japanese (optional)')
+          .fill(`kumo ${tier} 広告`);
       await panel.getByLabel('First day').fill(localDate(-1));
       await panel.getByLabel('Last day').fill(localDate(30));
       for (const [label, file] of images)
@@ -130,8 +135,8 @@ test('owners book sponsors that free visitors see and Supporters never do', asyn
         tier: 'banner',
         name: 'Second banner',
         url: SPONSOR_URL,
-        altEn: 'Second',
-        altJa: 'Second',
+        alt: 'Second',
+        altLanguage: 'en',
         startsAt: new Date(Date.now() + 86_400_000).toISOString(),
         endsAt: new Date(Date.now() + 2 * 86_400_000).toISOString(),
         image: {
@@ -194,10 +199,12 @@ test('owners book sponsors that free visitors see and Supporters never do', asyn
     ).newPage();
     await phone.goto('/ja');
     await expect(phone.getByText('スポンサー', { exact: true })).toHaveCount(2);
-    await expect(sponsored(phone).first().locator('img')).toHaveAttribute(
-      'alt',
-      'kumo Banner 広告',
-    );
+    const phoneBanner = sponsored(phone).first().locator('img');
+    await expect(phoneBanner).toHaveAttribute('alt', 'kumo Banner 広告');
+    await expect(phoneBanner).toHaveAttribute('lang', 'ja');
+    const phoneCard = sponsored(phone).last().locator('img');
+    await expect(phoneCard).toHaveAttribute('alt', 'kumo Card ad');
+    await expect(phoneCard).toHaveAttribute('lang', 'en');
     await phone.getByRole('button', { name: 'さらにパートナーを表示' }).click();
     await expect(phone.locator('article')).toHaveCount(12);
     await expect(sponsored(phone)).toHaveCount(2);

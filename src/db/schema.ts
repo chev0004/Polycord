@@ -16,6 +16,7 @@ import {
   varchar,
 } from 'drizzle-orm/pg-core';
 import type { DiscordCardLayout } from '@/constants/discordCards';
+import type { locales } from '@/utils/locales';
 
 export const proficiencyLevelEnum = pgEnum('proficiency_level', [
   'beginner',
@@ -679,8 +680,12 @@ export const sponsors = pgTable(
     tier: sponsorTierEnum('tier').notNull(),
     name: varchar('name', { length: 80 }).notNull(),
     url: text('url').notNull(),
-    altEn: varchar('alt_en', { length: 200 }).notNull(),
-    altJa: varchar('alt_ja', { length: 200 }).notNull(),
+    alt: varchar('alt', { length: 200 }).notNull(),
+    altLanguage: varchar('alt_language', { length: 16 }).notNull(),
+    altTranslations: jsonb('alt_translations')
+      .$type<Partial<Record<(typeof locales)[number], string>>>()
+      .default({})
+      .notNull(),
     image: text('image').notNull(),
     imageType: varchar('image_type', { length: 32 }).notNull(),
     phoneImage: text('phone_image'),

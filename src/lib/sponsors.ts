@@ -20,12 +20,22 @@ export const loadDiscoverySponsors = async (
 ): Promise<DiscoverySponsors | null> => {
   if (user && (await isPremiumUser(user))) return null;
   const live = await listLiveSponsors();
-  const toSponsor = ({ id, url, altEn, altJa }: (typeof live)[number]) => ({
+  const toSponsor = ({
     id,
     url,
-    alt: locale === 'ja' ? altJa : altEn,
-    image: imageUrl(id, 'image'),
-  });
+    alt,
+    altLanguage,
+    altTranslations,
+  }: (typeof live)[number]) => {
+    const translation = altTranslations[locale as keyof typeof altTranslations];
+    return {
+      id,
+      url,
+      alt: translation ?? alt,
+      lang: translation ? locale : altLanguage,
+      image: imageUrl(id, 'image'),
+    };
+  };
   const banner = live.find(({ tier }) => tier === 'banner');
   return {
     banner: banner

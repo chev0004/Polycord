@@ -63,6 +63,7 @@ export const SponsoredCard = ({ sponsor }: { sponsor: DiscoverySponsor }) => (
       <Image
         src={sponsor.image}
         alt={sponsor.alt}
+        lang={sponsor.lang}
         {...SPONSOR_IMAGE_SIZES.card}
         sizes="(min-width: 1024px) 377px, 460px"
         className="block aspect-[4/5] h-auto w-full"
@@ -97,6 +98,7 @@ export const SponsorBanner = ({ sponsor }: { sponsor: DiscoveryBanner }) => {
         <img
           {...phone}
           alt={sponsor.alt}
+          lang={sponsor.lang}
           className="block aspect-[4/1] h-auto w-full md:aspect-[8/1]"
         />
       </picture>
