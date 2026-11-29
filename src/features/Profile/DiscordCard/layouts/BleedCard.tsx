@@ -12,7 +12,7 @@ import '../bleed.css';
 
 const nameVars = (bottom: number) => ({
   '--dc-bl-name-bottom': `${bottom}px`,
-  '--dc-bl-learn': `${Math.max(136, 306 - bottom)}px`,
+  '--dc-bl-learn': `${306 - bottom}px`,
 });
 
 export const BleedCard = ({ data, active }: DiscordCardLayoutProps) => {

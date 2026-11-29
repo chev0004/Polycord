@@ -45,7 +45,7 @@ export const BleedImage = ({
 }: CardImageProps) => {
   const target = data.targets[active];
   const name = fitLines(measure, data.native.script);
-  const learn = Math.max(136, 306 - name.bottom);
+  const learn = 306 - name.bottom;
   const fit = (text: string) =>
     fitSize(measure, text, { size: learn, weight: 900, spacing: -0.04 }, 600);
   const tallest = Math.max(0, ...data.targets.map((item) => fit(item.name)));
@@ -96,7 +96,7 @@ export const BleedImage = ({
             flexDirection: 'column',
             position: 'absolute',
             left: 36,
-            bottom: -34,
+            bottom: -Math.min(34, learn / 4),
             height: tallest + 15.6,
           }}
         >
