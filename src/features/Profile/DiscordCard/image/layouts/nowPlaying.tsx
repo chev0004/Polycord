@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { DISCORD_CARD_CYCLE, DISCORD_CARD_WIDTH } from '../../types';
-import { ease, layer, type Motion, states } from '../animation';
+import { eachActive, ease, layer, type Motion, states } from '../animation';
 import {
   Avatar,
   Brand,
@@ -56,7 +56,7 @@ const shine = (frame: Pixels, radius: number) => {
   }
 };
 
-const loopFor = (count: number) => {
+export const nowPlayingLoop = (count: number) => {
   if (count < 2) return SPIN;
   const cycle = count * DISCORD_CARD_CYCLE;
   const drift = (loop: number) =>
@@ -68,24 +68,22 @@ const loopFor = (count: number) => {
 
 export const nowPlayingMotion: Motion = async (stage) => {
   const { count } = stage;
-  const loop = loopFor(count);
+  const loop = nowPlayingLoop(count);
   const turns = Math.round(loop / SPIN);
   const record = await stage.shot();
   const base = record.slice();
   shine(base, RECORD);
   const page = (index: number) => Math.floor(index / PAGE);
-  const rows = await Promise.all(
-    states(count).map(async (active) => {
-      const previous = (active + count - 1) % count;
-      return {
-        settled: await layer(stage, 'rows', { active }, {}),
-        turning:
-          count > 1 && page(previous) === page(active)
-            ? await layer(stage, 'rows', { active, lit: previous }, {})
-            : undefined,
-      };
-    }),
-  );
+  const rows = await eachActive(stage, async (active) => {
+    const previous = (active + count - 1) % count;
+    return {
+      settled: await layer(stage, 'rows', { active }, {}),
+      turning:
+        count > 1 && page(previous) === page(active)
+          ? await layer(stage, 'rows', { active, lit: previous }, {})
+          : undefined,
+    };
+  });
   const bar = await layer(stage, 'bar');
 
   return {

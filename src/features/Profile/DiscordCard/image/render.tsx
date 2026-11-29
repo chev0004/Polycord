@@ -12,7 +12,14 @@ import {
   DISCORD_CARD_WIDTH,
   type DiscordCardData,
 } from '../types';
-import { beatAt, cycling, type Motion, resting, type Shot } from './animation';
+import {
+  beatAt,
+  cycling,
+  type Motion,
+  resting,
+  type Shot,
+  states,
+} from './animation';
 import { CLOCK_PLACEHOLDER, encodeClockDigit, encodeClockFrame } from './clock';
 import { loadFigtree, loadMono, loadZen } from './fonts';
 import { BASE_PARTS, encodeFrames } from './gif';
@@ -27,7 +34,11 @@ import { ExchangePassImage } from './layouts/exchangePass';
 import { GreetingImage } from './layouts/greeting';
 import { MetalImage, metalMotion } from './layouts/metal';
 import { MirrorImage } from './layouts/mirror';
-import { NowPlayingImage, nowPlayingMotion } from './layouts/nowPlaying';
+import {
+  NowPlayingImage,
+  nowPlayingLoop,
+  nowPlayingMotion,
+} from './layouts/nowPlaying';
 import { OrbitImage, orbitMotion } from './layouts/orbit';
 import { PhotoImage } from './layouts/photo';
 import { RankImage, rankMotion } from './layouts/rank';
@@ -141,6 +152,9 @@ const prepare = async ({ layout, data, banner, accent }: DiscordCard) => {
   return { motion, palette, measure, sheet, shot };
 };
 
+const loopOf = (layout: DiscordCardLayout, count: number) =>
+  layout === 'now-playing' ? nowPlayingLoop(count) : count * DISCORD_CARD_CYCLE;
+
 export const renderDiscordCardPart = async (
   card: DiscordCard,
   part: number,
@@ -151,16 +165,21 @@ export const renderDiscordCardPart = async (
     prepare({ ...card, data }),
   );
   const count = Math.max(1, data.targets.length);
-  const { paint, continuous } = await measure('motion', () =>
-    motion({ ...stage, data, t, count }),
-  );
-  const loop = continuous ?? count * DISCORD_CARD_CYCLE;
-  const draw = continuous ? paint : resting(paint);
+  const loop = loopOf(card.layout, count);
   const frames = Math.round((loop * FPS) / 1000);
   const start = (index: number) => Math.round((index * loop) / frames);
   const size = Math.ceil(frames / BASE_PARTS.length);
   const from = part * size;
   const to = Math.min(frames, from + size);
+  const actives = new Set<number>();
+  for (const index of [0, ...states(to).slice(Math.max(0, from - 1))]) {
+    const { active, previous } = beatAt(start(index), count);
+    actives.add(active).add(previous);
+  }
+  const { paint, continuous } = await measure('motion', () =>
+    motion({ ...stage, data, t, count, actives: [...actives] }),
+  );
+  const draw = continuous ? paint : resting(paint);
   return measure('encode', async () =>
     encodeFrames(
       frames,
