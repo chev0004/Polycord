@@ -44,6 +44,9 @@ type Story = StoryObj<typeof AdvertisePage>;
 export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    await expect(
+      canvas.getByText(/booked 30 days at a time\./),
+    ).toBeInTheDocument();
     await expect(canvas.getByText('4,720+')).toBeInTheDocument();
     await expect(canvas.getAllByText('Japanese')).toHaveLength(2);
     await expect(canvas.getByText('42%')).toBeInTheDocument();
@@ -52,6 +55,11 @@ export const Default: Story = {
     await expect(
       canvas.getByText(
         'Images: 2400 × 300 from 768px wide, 1200 × 300 on phones',
+      ),
+    ).toBeInTheDocument();
+    await expect(
+      canvas.getByText(
+        'Top-right 400 × 130px left clear for the Sponsored label.',
       ),
     ).toBeInTheDocument();
     await expect(
@@ -65,7 +73,7 @@ export const NotEnoughProfiles: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      canvas.getByText(/Audience numbers appear here once/),
+      canvas.getByText(/Audience numbers will be posted here/),
     ).toBeInTheDocument();
     await expect(canvas.queryByText('Public profiles')).toBeNull();
   },

@@ -14,7 +14,13 @@ import {
 } from '@/constants/sponsors';
 import type { AudienceGroup, AudienceTotals } from '@/db/audience';
 
-const IMAGE_RULES = ['imageRule1', 'imageRule2', 'imageRule3', 'imageRule4'];
+const IMAGE_RULES = [
+  'imageRule1',
+  'imageRule2',
+  'imageRule3',
+  'imageRule4',
+  'imageRule5',
+];
 const CONTENT_RULES = ['contentRule1', 'contentRule2', 'contentRule3'];
 
 const Section = ({
@@ -166,7 +172,7 @@ export const AdvertisePage = ({
           {t('title')}
         </h1>
         <p className="mt-3 max-w-2xl text-[15px] text-muted leading-relaxed">
-          {t('intro')}
+          {t('intro', { days: SPONSOR_BOOKING_DAYS })}
         </p>
 
         <Section title={t('audienceTitle')}>
