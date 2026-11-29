@@ -3,11 +3,13 @@ import {
   type Inventory,
   type JapaneseWordingUpdate,
   type Review,
+  type SharedReview,
 } from './review-state';
 import { unusedKeys } from './unused';
 
 let database: Promise<IDBDatabase> | undefined;
 let savedInventory: Inventory | undefined;
+let savedShared: SharedReview | undefined;
 
 function open() {
   database ??= new Promise<IDBDatabase>((resolve, reject) => {
@@ -52,7 +54,10 @@ function legacyReview(): Review | null {
   }
 }
 
-export async function loadReview(): Promise<Review | null> {
+export async function loadReview(): Promise<{
+  review: Review | null;
+  shared: SharedReview | undefined;
+}> {
   const [db, update] = await Promise.all([open(), readWordingUpdate()]);
   return new Promise((resolve, reject) => {
     const transaction = db.transaction(
@@ -61,6 +66,7 @@ export async function loadReview(): Promise<Review | null> {
     );
     const store = transaction.objectStore('review');
     const inventory = store.get('inventory');
+    const shared = store.get('shared');
     const progress = store.get('progress');
     const updateKey = update && `wording-update:${update.id}`;
     const applied = updateKey ? store.get(updateKey) : undefined;
@@ -88,7 +94,8 @@ export async function loadReview(): Promise<Review | null> {
     };
     transaction.oncomplete = () => {
       savedInventory = result?.inventory;
-      resolve(result);
+      savedShared = shared.result;
+      resolve({ review: result, shared: savedShared });
     };
     transaction.onabort = () => reject(updateError ?? transaction.error);
   });
@@ -105,15 +112,20 @@ async function readWordingUpdate(): Promise<JapaneseWordingUpdate | null> {
   }
 }
 
-export async function saveReview({ inventory, ...progress }: Review) {
+export async function saveReview(
+  { inventory, ...progress }: Review,
+  shared?: SharedReview,
+) {
   const db = await open();
   return new Promise<void>((resolve, reject) => {
     const transaction = db.transaction('review', 'readwrite');
     const store = transaction.objectStore('review');
     if (inventory !== savedInventory) store.put(inventory, 'inventory');
+    if (shared && shared !== savedShared) store.put(shared, 'shared');
     store.put(progress, 'progress');
     transaction.oncomplete = () => {
       savedInventory = inventory;
+      savedShared = shared;
       resolve();
     };
     transaction.onabort = () => reject(transaction.error);

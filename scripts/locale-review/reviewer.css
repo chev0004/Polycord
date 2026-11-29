@@ -410,6 +410,12 @@
   padding: 8px 24px;
 }
 
+.lr-sync-status {
+  display: block;
+  padding: 6px 16px;
+  color: var(--lr-muted);
+}
+
 .lr-import {
   display: grid;
   gap: 14px;

@@ -65,6 +65,7 @@ export type Review = {
   base: Snapshot;
   per: Record<Snapshot, SnapshotReview>;
 };
+export type SharedReview = { revision: number; review: Review | null };
 
 const sources: Record<string, string> = {
   C: 'codex',

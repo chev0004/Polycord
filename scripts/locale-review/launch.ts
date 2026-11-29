@@ -1,6 +1,7 @@
 import { mkdir } from 'node:fs/promises';
 import { extname, isAbsolute, join, relative, resolve } from 'node:path';
 import { allScenes } from './placements';
+import { sharedReviewFile } from './shared-review';
 
 const cache = resolve('.locale-review');
 const output = join(cache, 'storybook');
@@ -9,6 +10,7 @@ const stamp = join(cache, 'fingerprint');
 const sceneFile = join(cache, 'scenes.json');
 const options = process.argv.slice(2);
 const port = 6014;
+const reviewSync = sharedReviewFile(join(cache, 'shared-review.json'));
 
 async function fingerprint() {
   const hash = new Bun.CryptoHasher('sha256');
@@ -64,6 +66,7 @@ const server = Bun.serve({
   port,
   async fetch(request) {
     const path = decodeURIComponent(new URL(request.url).pathname);
+    if (path === '/review-sync') return reviewSync(request);
     if (path === '/placements.json' && !indexed)
       return new Response(null, { status: 503 });
     if (path === '/review-wording.json') {

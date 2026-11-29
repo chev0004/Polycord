@@ -22,6 +22,7 @@ import {
   wording,
   wordingError,
 } from './review-state';
+import { mergeReview } from './sync-review';
 import { clean, keysIn, tagKey } from './tags';
 
 const finding: Finding = {
@@ -104,6 +105,37 @@ test('applies Japanese wording updates without clearing English verification', (
     if (layout)
       expect(wording(snapshot, layout)).toEqual({ en: 'Split', ja: '見開き' });
   }
+});
+
+test('merges concurrent edits to different languages without losing reviews', () => {
+  const base = readCheckpoint(html, JSON.stringify(modelContent));
+  const local = updateWording(base, {
+    picks: {
+      [finding.key]: pickLine(
+        base.per.now.picks[finding.key],
+        'ja',
+        'custom',
+        '公開範囲',
+      ),
+    },
+  });
+  const remote = updateWording(base, {
+    picks: {
+      [finding.key]: pickLine(
+        base.per.now.picks[finding.key],
+        'en',
+        'custom',
+        'Visibility',
+      ),
+    },
+  });
+  const shared = mergeReview(base, local, verifyLine(remote, finding, 'en'));
+  expect(wording(shared, finding)).toEqual({
+    en: 'Visibility',
+    ja: '公開範囲',
+  });
+  expect(verified(shared, finding, 'en')).toBe(true);
+  expect(verified(shared, finding, 'ja')).toBe(false);
 });
 
 test('unlocks multiple placements with one check per language', () => {

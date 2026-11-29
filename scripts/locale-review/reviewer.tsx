@@ -37,7 +37,6 @@ import {
   type Review,
   readCheckpoint,
   type Snapshot,
-  shareLines,
   snapshots,
   updateWording,
   verified,
@@ -45,7 +44,7 @@ import {
   type Wording,
   wording,
 } from './review-state';
-import { loadReview, saveReview } from './storage';
+import { connectReview } from './sync-review';
 
 const languages = { en: 'English', ja: '日本語' };
 type SetReview = Dispatch<SetStateAction<Review | null>>;
@@ -139,8 +138,8 @@ function CheckpointImport({
       <h2>{existing ? 'Replace checkpoint' : 'Open your saved review'}</h2>
       <p>
         {existing
-          ? 'Importing replaces the choices and clears verification in this browser.'
-          : 'Choose the live review HTML and its matching progress JSON from the checkpoint.'}
+          ? 'Importing replaces the shared choices and clears verification on all devices.'
+          : 'A shared review opens here automatically. You can also import a saved checkpoint.'}
       </p>
       <label>
         Live review HTML
@@ -1312,26 +1311,35 @@ function Workspace({
 }
 
 export function LocaleReviewer() {
-  const [review, setReview] = useState<Review | null>(null);
+  const [review, showReview] = useState<Review | null>(null);
   const [importing, setImporting] = useState(false);
   const [filesOpen, setFilesOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [storageError, setStorageError] = useState('');
+  const [syncStatus, setSyncStatus] = useState('');
   const [catalogue, setCatalogue] = useState<Catalogue>();
   const [catalogueError, setCatalogueError] = useState('');
+  const session = useRef<ReturnType<typeof connectReview> | null>(null);
+  const setReview = useCallback<SetReview>(
+    (update) => session.current?.edit(update),
+    [],
+  );
   useEffect(() => {
-    void loadReview().then(
-      (saved) => {
-        setReview(saved && shareLines(saved));
-        setImporting(!saved);
+    let opened = false;
+    const connection = connectReview({
+      onReview: (next) => {
+        showReview(next);
+        if (next && !opened) setImporting(false);
+        opened = Boolean(next);
+      },
+      onReady: (next) => {
+        setImporting(!next);
         setLoading(false);
       },
-      () => {
-        setStorageError('This browser could not open the saved review.');
-        setImporting(true);
-        setLoading(false);
-      },
-    );
+      onStatus: setSyncStatus,
+      onStorageError: setStorageError,
+    });
+    session.current = connection;
     void fetch('/placements.json')
       .then(async (response) => {
         if (!response.ok) throw new Error(String(response.status));
@@ -1342,20 +1350,11 @@ export function LocaleReviewer() {
           'The preview index could not be opened. Restart the locale reviewer to rebuild it.',
         ),
       );
+    return () => {
+      connection.close();
+      session.current = null;
+    };
   }, []);
-  useEffect(() => {
-    if (!review) return;
-    void saveReview(review).then(
-      () => {
-        setStorageError('');
-      },
-      () => {
-        setStorageError(
-          'This browser could not save the review. Export your work before closing.',
-        );
-      },
-    );
-  }, [review]);
 
   return (
     <main className="lr-app">
@@ -1394,6 +1393,7 @@ export function LocaleReviewer() {
           </>
         )}
       </header>
+      {syncStatus && <output className="lr-sync-status">{syncStatus}</output>}
       {storageError && (
         <p className="lr-status lr-warning" role="alert">
           {storageError}
