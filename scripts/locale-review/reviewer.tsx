@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { flushSync } from 'react-dom';
 import { MdChevronLeft, MdChevronRight } from 'react-icons/md';
 import { height, loadScene, widths } from './frames';
 import {
@@ -337,6 +338,7 @@ function Workspace({
   const [findingKey, setFinding] = useState('');
   const [placementId, setPlacement] = useState('');
   const [interactive, setInteractive] = useState(false);
+  const [zoom, setZoom] = useState(0);
   const [reload, setReload] = useState(0);
   const [reading, setReading] = useState(true);
   const [error, setError] = useState('');
@@ -562,11 +564,11 @@ function Workspace({
     setLive(api.inspect(scene, sceneIndex));
   }, [preview, reading, scene, sceneIndex]);
 
+  const activePlacement =
+    !reading && !interactive ? selectedPlacement?.id : undefined;
   useEffect(() => {
-    bridge.current?.highlight(
-      !reading && !interactive ? selectedPlacement?.id : undefined,
-    );
-  }, [interactive, reading, selectedPlacement?.id]);
+    bridge.current?.highlight(activePlacement);
+  }, [activePlacement]);
 
   useEffect(() => {
     bridge.current?.markReview(
@@ -613,7 +615,9 @@ function Workspace({
 
   const width = scene ? widths[scene.viewport] : widths.desktop;
   const scale =
-    Math.min(1, sceneSize.width / width, sceneSize.height / height) || 1;
+    zoom ||
+    Math.min(1, sceneSize.width / width, sceneSize.height / height) ||
+    1;
   const qualified = search
     ? sectionFindings.filter(({ key }) =>
         key.toLowerCase().includes(search.toLowerCase()),
@@ -727,6 +731,24 @@ function Workspace({
             >
               {interactive ? 'Resume inspection' : 'Interact with preview'}
             </button>
+            <label>
+              Zoom
+              <select
+                aria-label="Zoom"
+                value={zoom}
+                disabled={!scene}
+                onChange={(event) => {
+                  flushSync(() => setZoom(Number(event.target.value)));
+                  bridge.current?.highlight(activePlacement);
+                }}
+              >
+                {[0, 1, 1.5, 2].map((level) => (
+                  <option key={level} value={level}>
+                    {level ? `${level * 100}%` : 'Fit'}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
           {!reading && !interactive && textStatuses.size > 0 && (
             <div className="lr-review-legend">
@@ -738,8 +760,19 @@ function Workspace({
             </div>
           )}
           {scene ? (
-            <div className="lr-stage" ref={stage} aria-busy={reading}>
-              <div className="lr-frame-box" style={{ width: width * scale }}>
+            <div
+              className="lr-stage"
+              ref={stage}
+              aria-busy={reading}
+              data-zoomed={zoom > 0 || undefined}
+            >
+              <div
+                className="lr-frame-box"
+                style={{
+                  width: width * scale,
+                  height: zoom ? height * scale : undefined,
+                }}
+              >
                 <iframe
                   ref={frame}
                   title="Polycord fixture"
