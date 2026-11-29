@@ -426,21 +426,24 @@ export function verifyLine(
   )
     return review;
   const state = review.per[review.base];
-  const line = { ...state.checks[finding.key] };
-  if (mode === 'toggle' && line[locale] === selected) delete line[locale];
-  else line[locale] = selected;
+  const unverify =
+    mode === 'toggle' && state.checks[finding.key]?.[locale] === selected;
+  const checks = { ...state.checks };
+  for (const same of review.inventory.issues) {
+    if (
+      wording(review, same)[locale] !== selected ||
+      same.original[review.base][locale] === undefined ||
+      lineError(same, review.base, locale, selected)
+    )
+      continue;
+    const line = { ...checks[same.key] };
+    if (unverify) delete line[locale];
+    else line[locale] = selected;
+    checks[same.key] = line;
+  }
   return mirror({
     ...review,
-    per: {
-      ...review.per,
-      [review.base]: {
-        ...state,
-        checks: {
-          ...state.checks,
-          [finding.key]: line,
-        },
-      },
-    },
+    per: { ...review.per, [review.base]: { ...state, checks } },
   });
 }
 

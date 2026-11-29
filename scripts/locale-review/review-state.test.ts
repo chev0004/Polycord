@@ -12,6 +12,7 @@ import {
   lineError,
   locales,
   pickLine,
+  type Review,
   readCheckpoint,
   shareLines,
   updateWording,
@@ -291,4 +292,39 @@ test('picks and edits wording separately for each language', () => {
   expect(wording(choose(pickLine(back, 'ja', 'custom')), finding).ja).toBe(
     'プライバシーの設定',
   );
+});
+
+test('verifies identical wording on every key at once', () => {
+  const speaks: Finding = {
+    ...finding,
+    key: 'DiscordCard.speaks',
+    original: {
+      develop: { en: 'Speaks', ja: '母語' },
+      now: { en: 'Speaks', ja: '母語' },
+    },
+    options: {},
+  };
+  const native: Finding = {
+    ...speaks,
+    key: 'DiscordCard.native',
+    original: {
+      develop: { en: 'Native', ja: 'ネイティブ' },
+      now: { en: 'Native', ja: 'ネイティブ' },
+    },
+    options: { codex: { ja: '母語' } },
+  };
+  const empty = { picks: {}, terms: {}, checks: {}, section: '' };
+  const review: Review = {
+    inventory: { ...inventory, rules: [], issues: [speaks, native] },
+    base: 'now',
+    per: {
+      develop: empty,
+      now: { ...empty, picks: { [native.key]: { source: 'codex' } } },
+    },
+  };
+  const checked = verifyLine(review, speaks, 'ja');
+  expect(verified(checked, native, 'ja')).toBe(true);
+  expect(verified(checked, native, 'en')).toBe(false);
+  const cleared = verifyLine(checked, native, 'ja', 'toggle');
+  expect(verified(cleared, speaks, 'ja')).toBe(false);
 });
