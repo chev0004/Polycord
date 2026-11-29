@@ -8,8 +8,8 @@ export const SPONSOR_LIMITS: Record<SponsorTier, number> = {
 };
 
 export const SPONSOR_PRICES_USD: Record<SponsorTier, number> = {
-  card: 50,
-  banner: 100,
+  card: 5,
+  banner: 10,
 };
 
 export const SPONSOR_BOOKING_DAYS = 30;
