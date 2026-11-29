@@ -31,6 +31,11 @@ const eventSchema = z.discriminatedUnion('type', [
   }),
 ]);
 
+const DISCORD_EPOCH_MS = 1420070400000;
+
+const messageDate = (messageId: string) =>
+  new Date(Number(BigInt(messageId) >> BigInt(22)) + DISCORD_EPOCH_MS);
+
 const apply = (event: z.infer<typeof eventSchema>) => {
   switch (event.type) {
     case 'role':
@@ -38,7 +43,10 @@ const apply = (event: z.infer<typeof eventSchema>) => {
     case 'members':
       return replaceDiscordSupporterRoles(event.discordUserIds);
     case 'purchase':
-      return recordDiscordPurchase(event.discordUserId, event.messageId);
+      return recordDiscordPurchase({
+        ...event,
+        purchasedAt: messageDate(event.messageId),
+      });
   }
 };
 

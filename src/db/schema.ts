@@ -60,6 +60,7 @@ export const moderationActionEnum = pgEnum('moderation_action', [
   'premium_revoke',
   'ip_block',
   'ip_unblock',
+  'premium_purchase',
 ]);
 
 export const grantUnitEnum = pgEnum('grant_unit', ['weeks', 'months', 'years']);
@@ -147,7 +148,8 @@ export const discordSupporterRoles = pgTable('discord_supporter_roles', {
 export const discordPurchases = pgTable(
   'discord_purchases',
   {
-    messageId: varchar('message_id', { length: 32 }).primaryKey(),
+    id: uuid('id').defaultRandom().primaryKey(),
+    messageId: varchar('message_id', { length: 32 }).unique(),
     discordUserId: varchar('discord_user_id', { length: 32 }).notNull(),
     paidUntil: timestamp('paid_until', { withTimezone: true }).notNull(),
   },

@@ -18,6 +18,7 @@ export const LOG_ACTIONS = [
   'revoke',
   'premium_grant',
   'premium_revoke',
+  'premium_purchase',
   'ip_block',
   'ip_unblock',
 ] as const;
@@ -70,6 +71,7 @@ export type ModUser = {
     grantedUntil?: string;
     configured: boolean;
     discord: boolean;
+    discordPaidUntil?: string;
   };
   profile?: {
     bio: string;

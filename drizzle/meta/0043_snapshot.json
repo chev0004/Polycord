@@ -1,5 +1,5 @@
 {
-  "id": "48b9d8db-7729-4420-9ef5-e8b72c3ffbee",
+  "id": "8c603c0d-f848-4079-97ac-57e816c63f49",
   "prevId": "4780800b-764d-492a-8dee-912341335ace",
   "version": "7",
   "dialect": "postgresql",
@@ -125,11 +125,18 @@
       "name": "discord_purchases",
       "schema": "",
       "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
         "message_id": {
           "name": "message_id",
           "type": "varchar(32)",
-          "primaryKey": true,
-          "notNull": true
+          "primaryKey": false,
+          "notNull": false
         },
         "discord_user_id": {
           "name": "discord_user_id",
@@ -163,7 +170,15 @@
       },
       "foreignKeys": {},
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
+      "uniqueConstraints": {
+        "discord_purchases_message_id_unique": {
+          "name": "discord_purchases_message_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "message_id"
+          ]
+        }
+      },
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": true
@@ -2930,7 +2945,8 @@
         "premium_grant",
         "premium_revoke",
         "ip_block",
-        "ip_unblock"
+        "ip_unblock",
+        "premium_purchase"
       ]
     },
     "public.notification_kind": {

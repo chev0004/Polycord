@@ -1,7 +1,10 @@
+ALTER TYPE "public"."moderation_action" ADD VALUE 'premium_purchase';--> statement-breakpoint
 CREATE TABLE "discord_purchases" (
-	"message_id" varchar(32) PRIMARY KEY NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"message_id" varchar(32),
 	"discord_user_id" varchar(32) NOT NULL,
-	"paid_until" timestamp with time zone NOT NULL
+	"paid_until" timestamp with time zone NOT NULL,
+	CONSTRAINT "discord_purchases_message_id_unique" UNIQUE("message_id")
 );
 --> statement-breakpoint
 ALTER TABLE "discord_purchases" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint

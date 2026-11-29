@@ -11,8 +11,6 @@ import {
   users,
 } from './schema';
 
-const DISCORD_EPOCH_MS = 1420070400000;
-
 const isUpcoming = (date: Date | null) =>
   date !== null && date.getTime() > Date.now();
 
@@ -94,14 +92,16 @@ export const replaceDiscordSupporterRoles = async (discordUserIds: string[]) =>
       .where(or(eq(users.discordSupporterRole, true), holds));
   });
 
-export const recordDiscordPurchase = async (
-  discordUserId: string,
-  messageId: string,
-) =>
+export const recordDiscordPurchase = async ({
+  discordUserId,
+  purchasedAt,
+  messageId,
+}: {
+  discordUserId: string;
+  purchasedAt: Date;
+  messageId?: string;
+}) =>
   db.transaction(async (tx) => {
-    const purchasedAt = new Date(
-      Number(BigInt(messageId) >> BigInt(22)) + DISCORD_EPOCH_MS,
-    );
     const paidUntil = grantExpiry(purchasedAt, 1, 'months');
     const recorded = await tx
       .insert(discordPurchases)
