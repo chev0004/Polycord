@@ -1,7 +1,9 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { type FormEvent, useEffect, useState } from 'react';
+import { Combobox } from '@/components/Form/Combobox';
+import { getLanguageName, languageOptions } from '@/constants/languages';
 import {
   SPONSOR_IMAGE_SIZES,
   SPONSOR_IMAGE_TYPES,
@@ -10,6 +12,8 @@ import {
   type SponsorImageSlot,
   type SponsorTier,
 } from '@/constants/sponsors';
+import { searchOptions } from '@/lib/searchOptions';
+import { locales } from '@/utils/locales';
 import {
   ActionError,
   durationTile,
@@ -116,7 +120,9 @@ const SponsorForm = ({
   mobile: boolean;
 }) => {
   const t = useTranslations('Admin');
+  const locale = useLocale();
   const [tier, setTier] = useState<SponsorTier>('card');
+  const [altLanguage, setAltLanguage] = useState('en');
   const [images, setImages] = useState<Record<string, File | null>>({});
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<Failure | null>(null);
@@ -128,6 +134,7 @@ const SponsorForm = ({
     const start = new Date(`${data.get('start')}T00:00`);
     const end = new Date(`${data.get('end')}T00:00`);
     data.set('tier', tier);
+    data.set('altLanguage', altLanguage);
     data.set('startsAt', start.toISOString());
     data.set('endsAt', new Date(end.getTime() + DAY_MS).toISOString());
     for (const [key, file] of Object.entries(images))
@@ -175,8 +182,36 @@ const SponsorForm = ({
           pattern="https://.*"
           label={t('sponsorUrl')}
         />
-        <TextField name="altEn" maxLength={200} label={t('sponsorAltEn')} />
-        <TextField name="altJa" maxLength={200} label={t('sponsorAltJa')} />
+        <TextField name="alt" maxLength={200} label={t('sponsorAlt')} />
+        <div className="flex flex-col gap-1.5">
+          <label
+            htmlFor="sponsor-alt-language"
+            className="font-semibold text-[11px] text-subtle uppercase tracking-[0.06em]"
+          >
+            {t('sponsorAltLanguage')}
+          </label>
+          <Combobox
+            id="sponsor-alt-language"
+            value={altLanguage}
+            onValueChange={setAltLanguage}
+            options={languageOptions(locale)}
+            filter={searchOptions}
+            className="!h-10 !rounded-full !px-3.5 [&_input]:!text-sm"
+          />
+        </div>
+        {locales
+          .filter((code) => code !== altLanguage)
+          .map((code) => (
+            <TextField
+              key={code}
+              name={`alt-${code}`}
+              required={false}
+              maxLength={200}
+              label={t('sponsorAltTranslation', {
+                language: getLanguageName(code, locale),
+              })}
+            />
+          ))}
         <TextField name="start" type="date" label={t('sponsorStart')} />
         <TextField name="end" type="date" label={t('sponsorEnd')} />
         <ImageField
