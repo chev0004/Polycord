@@ -15,7 +15,7 @@ import {
 import { beatAt, cycling, type Motion, resting, type Shot } from './animation';
 import { CLOCK_PLACEHOLDER, encodeClockDigit, encodeClockFrame } from './clock';
 import { loadFigtree, loadMono, loadZen } from './fonts';
-import { encodeAnimation } from './gif';
+import { BASE_PARTS, encodeFrames } from './gif';
 import { BleedImage } from './layouts/bleed';
 import {
   CharacterSelectImage,
@@ -141,19 +141,34 @@ const prepare = async ({ layout, data, banner, accent }: DiscordCard) => {
   return { motion, palette, measure, sheet, shot };
 };
 
-export const renderDiscordCardBase = async (card: DiscordCard) => {
+export const renderDiscordCardPart = async (
+  card: DiscordCard,
+  part: number,
+  measure: LoadMeasure = measureLoad,
+) => {
   const data = { ...card.data, time: card.data.time && CLOCK_PLACEHOLDER };
-  const { motion, ...stage } = await prepare({ ...card, data });
+  const { motion, ...stage } = await measure('prepare', () =>
+    prepare({ ...card, data }),
+  );
   const count = Math.max(1, data.targets.length);
-  const { paint, continuous } = await motion({ ...stage, data, t, count });
+  const { paint, continuous } = await measure('motion', () =>
+    motion({ ...stage, data, t, count }),
+  );
   const loop = continuous ?? count * DISCORD_CARD_CYCLE;
   const draw = continuous ? paint : resting(paint);
   const frames = Math.round((loop * FPS) / 1000);
   const start = (index: number) => Math.round((index * loop) / frames);
-  return encodeAnimation(
-    frames,
-    (index) => draw(beatAt(start(index), count)),
-    (index) => start(index + 1) - start(index),
+  const size = Math.ceil(frames / BASE_PARTS.length);
+  const from = part * size;
+  const to = Math.min(frames, from + size);
+  return measure('encode', async () =>
+    encodeFrames(
+      frames,
+      (index) => draw(beatAt(start(index), count)),
+      (index) => start(index + 1) - start(index),
+      from,
+      to,
+    ),
   );
 };
 

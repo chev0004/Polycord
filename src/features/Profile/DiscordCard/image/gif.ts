@@ -268,36 +268,53 @@ const control = (clear: number, delay: number[]) =>
     0,
   ]);
 
-export const encodeAnimation = (
+const DOT = { x: 0, y: 0, width: 1, height: 1 };
+
+export const BASE_PARTS = [0, 1, 2, 3].map((part) => `base-${part}.bin`);
+
+export const encodeFrames = (
   count: number,
   paint: (index: number) => Pixels,
   delay: (index: number) => number,
+  from = 0,
+  to = count,
 ) => {
   const first = paint(0);
   const table = levels(first);
   const shown = new Uint16Array(WIDTH * HEIGHT).fill(CLEAR);
-  const frames = [{ ...image(snap(first, table, shown, FULL), FULL), time: 0 }];
-  let previous = first;
-  let time = delay(0);
+  let previous = from ? paint(from - 1) : first;
+  if (from) snap(previous, table, shown, FULL);
+  let time = 0;
+  for (let index = 0; index < from; index++) time += delay(index);
+  const frames: (ReturnType<typeof image> & { time: number })[] = [];
 
-  for (let index = 1; index < count; time += delay(index++)) {
+  for (let index = from; index < to; time += delay(index++)) {
     const next = paint(index);
-    const box = next !== previous && changedBox(next, previous);
+    const box =
+      index === from
+        ? index
+          ? (changedBox(next, previous) ?? DOT)
+          : FULL
+        : next !== previous && changedBox(next, previous);
     previous = next;
     if (box)
       frames.push({ ...image(snap(next, table, shown, box), box), time });
   }
 
   const centiseconds = (ms: number) => Math.round(ms / 10);
-  const parts = frames.flatMap(({ bytes, clear, time: start }, at) => [
-    control(
-      clear,
-      word(centiseconds(frames[at + 1]?.time ?? time) - centiseconds(start)),
-    ),
-    bytes,
-  ]);
+  return Buffer.concat(
+    frames.flatMap(({ bytes, clear, time: start }, at) => [
+      control(
+        clear,
+        word(centiseconds(frames[at + 1]?.time ?? time) - centiseconds(start)),
+      ),
+      bytes,
+    ]),
+  );
+};
 
-  return Buffer.concat([
+export const joinFrames = (parts: Uint8Array[]) =>
+  Buffer.concat([
     Buffer.from('GIF89a', 'ascii'),
     Uint8Array.from([...word(WIDTH), ...word(HEIGHT), 0, 0, 0]),
     Uint8Array.from([
@@ -314,7 +331,6 @@ export const encodeAnimation = (
     ...parts,
     Uint8Array.from([0x3b]),
   ]);
-};
 
 const FIRST_CONTROL = 13 + 19;
 

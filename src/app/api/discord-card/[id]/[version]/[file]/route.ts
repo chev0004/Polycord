@@ -13,9 +13,13 @@ import {
   stampClock,
 } from '@/features/Profile/DiscordCard/image/clock';
 import {
-  renderDiscordCardBase,
+  BASE_PARTS,
+  joinFrames,
+} from '@/features/Profile/DiscordCard/image/gif';
+import {
   renderDiscordCardClock,
   renderDiscordCardDigit,
+  renderDiscordCardPart,
   renderDiscordCardStill,
 } from '@/features/Profile/DiscordCard/image/render';
 import {
@@ -63,6 +67,7 @@ export const GET = scopedRoute(
       discordCardVersion(row) !== version ||
       !(
         file === 'base.gif' ||
+        BASE_PARTS.includes(file) ||
         (card.data.time && CLOCK_FILES.includes(file)) ||
         (minute && extension === discordCardExtension(card))
       )
@@ -70,11 +75,35 @@ export const GET = scopedRoute(
       return notFound();
     }
 
-    if (file === 'base.gif') {
-      const animation = await measure('animation', () =>
-        renderDiscordCardBase(card),
+    const cached = async (name: string) => {
+      const response = await fetch(
+        new URL(discordCardFilePath(row, name), request.url),
       );
-      return image('image/gif', animation, { 'Server-Timing': header() });
+      return response.ok ? response : null;
+    };
+
+    const part = BASE_PARTS.indexOf(file);
+    if (part >= 0) {
+      const frames = await renderDiscordCardPart(card, part, measure);
+      return image('application/octet-stream', frames, {
+        'Server-Timing': header(),
+      });
+    }
+
+    if (file === 'base.gif') {
+      const parts = await measure('parts', () =>
+        Promise.all(BASE_PARTS.map(cached)),
+      );
+      const found = parts.filter((response) => response !== null);
+      if (found.length < parts.length) return notFound();
+      const frames = await Promise.all(
+        found.map(
+          async (response) => new Uint8Array(await response.arrayBuffer()),
+        ),
+      );
+      return image('image/gif', joinFrames(frames), {
+        'Server-Timing': header(),
+      });
     }
 
     if (file === CLOCK_FRAME) {
@@ -94,13 +123,6 @@ export const GET = scopedRoute(
         'X-Clock-Box': box,
       });
     }
-
-    const cached = async (name: string) => {
-      const response = await fetch(
-        new URL(discordCardFilePath(row, name), request.url),
-      );
-      return response.ok ? response : null;
-    };
 
     if (!card.data.time) {
       if (still) {
