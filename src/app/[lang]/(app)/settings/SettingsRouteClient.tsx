@@ -6,6 +6,7 @@ import { BlockedUsers } from '@/features/Settings/BlockedUsers';
 import {
   type SettingsFormValues,
   SettingsPage,
+  type SettingsPageProps,
 } from '@/features/Settings/SettingsPage';
 import { SessionExpiredError } from '@/lib/formErrors';
 import { isLocale, localizePath } from '@/utils/localePaths';
@@ -32,6 +33,7 @@ type SettingsRouteClientProps = {
   owner?: boolean;
   premium?: boolean;
   premiumGrantedUntil?: string;
+  discordSupporter?: SettingsPageProps['discordSupporter'];
   userAvatarUrl?: string;
   userDisplayName: string;
 };
@@ -77,6 +79,7 @@ export const SettingsRouteClient = ({
   owner = false,
   premium = false,
   premiumGrantedUntil,
+  discordSupporter,
   userAvatarUrl,
   userDisplayName,
 }: SettingsRouteClientProps) => {
@@ -139,6 +142,7 @@ export const SettingsRouteClient = ({
       }
       premium={premium}
       premiumGrantedUntil={premiumGrantedUntil}
+      discordSupporter={discordSupporter}
     />
   );
 };

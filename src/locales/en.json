@@ -866,7 +866,6 @@
     "updateDiscordButton": "Update Connection",
     "premiumMembershipLabel": "Supporter Membership",
     "premiumMembershipDescription": "You are on the Free plan. Compare plans in the Supporter tab.",
-    "premiumMembershipDescriptionPremium": "Polycord Supporter is active.",
     "manageSubscriptionButton": "Manage Subscription",
     "viewPlansButton": "View plans",
     "premiumTitle": "Supporter",
@@ -979,7 +978,11 @@
     "deleteAccountConfirmationPlaceholder": "DELETE",
     "deleteAccountRetentionNote": "Account, profile, settings, voice, saved links, blocks, reports, inbox, local billing, boosts, and push registrations are deleted. Analytics, moderation and abuse logs remain with account links cleared; metadata, notes and IP addresses may remain. Rate limits, Discord moderation restrictions, Discord Supporter records, actor details in other inboxes, payment-provider records and backups are not purged by this action.",
     "deleteAccountError": "Account could not be deleted. Please try again.",
-    "premiumGranted": "Granted",
+    "supporterViaDiscord": "Supporter via Discord",
+    "supporterDiscordBilling": "Change or cancel it in Discord under User Settings > Subscriptions.",
+    "supporterDiscordEnds": "Access ends {date}",
+    "supporterComplimentary": "Complimentary Supporter",
+    "manageInDiscordButton": "Manage in Discord",
     "premiumGrantEnds": "Grant ends {date}"
   },
   "Analytics": {

@@ -866,7 +866,6 @@
     "updateDiscordButton": "連携を更新",
     "premiumMembershipLabel": "サポーターメンバーシップ",
     "premiumMembershipDescription": "現在は無料プランです。サポータータブでプランを比較できます。",
-    "premiumMembershipDescriptionPremium": "Polycord サポーターが有効です。",
     "manageSubscriptionButton": "サブスクリプションを管理",
     "viewPlansButton": "プランを見る",
     "premiumTitle": "サポーター",
@@ -979,7 +978,11 @@
     "deleteAccountConfirmationPlaceholder": "DELETE",
     "deleteAccountRetentionNote": "アカウント、プロフィール、設定、音声、保存済みリンク、ブロック、通報、受信トレイ、ローカルの請求情報、ブースト、プッシュ登録を削除します。分析、モデレーション、不正対策のログはアカウントへの参照を解除して残り、メタデータ、メモ、IPアドレスが残る場合があります。この操作ではレート制限、Discord IDに紐づく制限、Discordのサポーター記録、他の受信トレイに記録済みの送信者情報、決済事業者の記録、バックアップは消去しません。",
     "deleteAccountError": "アカウントを削除できませんでした。もう一度お試しください。",
-    "premiumGranted": "付与済み",
+    "supporterViaDiscord": "Discord経由のサポーター",
+    "supporterDiscordBilling": "変更や解約はDiscordの「ユーザー設定」>「サブスクリプション」から行えます。",
+    "supporterDiscordEnds": "利用期限: {date}",
+    "supporterComplimentary": "無償サポーター",
+    "manageInDiscordButton": "Discordで管理",
     "premiumGrantEnds": "付与期限: {date}"
   },
   "Analytics": {
