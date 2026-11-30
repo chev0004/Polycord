@@ -10,6 +10,11 @@ import {
 } from '../parts';
 
 const TOP_OFFSET = 0.19;
+const DESCENT_LINE = 0.174;
+const DESCENT_GAP = 13;
+const LABEL_LEFT = 40;
+const LABEL_CLEARANCE = 9;
+const MAX_EXTENT = 210;
 const BASE = 210;
 
 const fitLines = (measure: Measure, text: string) => {
@@ -32,20 +37,69 @@ const fitLines = (measure: Measure, text: string) => {
     : 0;
   const lines = double > single && split ? split.pair : [text];
   const size = double > single ? double : single;
-  const overhang = /[gjpqy]/.test(lines.at(-1) ?? '') ? 0.12 * size + 6 : 0;
-  return { lines, size, bottom: (lines.length - TOP_OFFSET) * size + overhang };
+  return { lines, size };
+};
+
+export const BleedName = ({
+  data,
+  palette,
+  measure,
+  scale = 1,
+}: Pick<CardImageProps, 'data' | 'palette' | 'measure'> & {
+  scale?: number;
+}) => {
+  const { lines, size } = fitLines(measure, data.native.script);
+
+  return (
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        position: 'absolute',
+        left: -10,
+        top: -TOP_OFFSET * size * scale,
+        fontFamily: 'Zen',
+        fontWeight: 700,
+        fontSize: size * scale,
+        lineHeight: 1,
+        letterSpacing: '-0.04em',
+        whiteSpace: 'nowrap',
+        color: palette.primary,
+      }}
+    >
+      {lines.map((line) => (
+        <span key={line}>{line}</span>
+      ))}
+    </div>
+  );
 };
 
 export const BleedImage = ({
   data,
   active,
+  ink = () => 0,
   palette,
   measure,
   t,
 }: CardImageProps) => {
   const target = data.targets[active];
-  const name = fitLines(measure, data.native.script);
-  const learn = Math.max(136, 306 - name.bottom);
+  const { lines, size } = fitLines(measure, data.native.script);
+  const label = t('nativeWith', { language: data.native.name });
+  const covered = ink(
+    LABEL_LEFT,
+    Math.ceil(
+      measure(label.toUpperCase(), { size: 13, weight: 700, spacing: 0.12 }),
+    ),
+  );
+  const overhang = ink() - (lines.length - DESCENT_LINE) * size;
+  const extent = Math.max(
+    (lines.length - TOP_OFFSET) * size +
+      (overhang > 0 ? overhang + DESCENT_GAP : 0),
+    covered + LABEL_CLEARANCE,
+  );
+  const scale = Math.min(1, MAX_EXTENT / extent);
+  const bottom = extent * scale;
+  const learn = 306 - bottom;
   const fit = (text: string) =>
     fitSize(measure, text, { size: learn, weight: 900, spacing: -0.04 }, 600);
   const tallest = Math.max(0, ...data.targets.map((item) => fit(item.name)));
@@ -62,31 +116,17 @@ export const BleedImage = ({
         overflow: 'hidden',
       }}
     >
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          position: 'absolute',
-          left: -10,
-          top: -TOP_OFFSET * name.size,
-          fontFamily: 'Zen',
-          fontWeight: 700,
-          fontSize: name.size,
-          lineHeight: 1,
-          letterSpacing: '-0.04em',
-          whiteSpace: 'nowrap',
-          color: palette.primary,
-        }}
-      >
-        {name.lines.map((line) => (
-          <span key={line}>{line}</span>
-        ))}
-      </div>
+      <BleedName
+        data={data}
+        palette={palette}
+        measure={measure}
+        scale={scale}
+      />
       <Kicker
         palette={palette}
-        style={{ position: 'absolute', left: 40, top: name.bottom - 8 }}
+        style={{ position: 'absolute', left: LABEL_LEFT, top: bottom - 8 }}
       >
-        {t('nativeWith', { language: data.native.name })}
+        {label}
       </Kicker>
       {target ? (
         <div
@@ -96,7 +136,7 @@ export const BleedImage = ({
             flexDirection: 'column',
             position: 'absolute',
             left: 36,
-            bottom: -34,
+            bottom: -Math.min(34, learn / 4),
             height: tallest + 15.6,
           }}
         >

@@ -622,6 +622,7 @@ const bleedName = async (canvasElement: HTMLElement) => {
   const script = card.querySelector('.dc-bl-ja') as HTMLElement;
   const label = card.querySelector('.dc-bl-nl') as HTMLElement;
   return {
+    card,
     script,
     label,
     size: () =>
@@ -677,6 +678,24 @@ export const ShortNativeScript: Story = {
     await expect(size()).toBe(210);
     await expect(script.querySelectorAll('br')).toHaveLength(0);
     await expect(Math.round(label.offsetTop)).toBeGreaterThanOrEqual(162);
+  },
+};
+
+export const DescenderNativeScript: Story = {
+  args: {
+    data: build({
+      primaryLanguage: 'en',
+      targetLanguages: [{ language: 'ja', level: Proficiency.ADVANCED }],
+    }),
+  },
+  play: async ({ canvasElement }) => {
+    const { card, label } = await bleedName(canvasElement);
+    const learning = card.querySelector('.dc-bl-cy .dc-on .dc-k') as Element;
+
+    await waitFor(() => expect(label.offsetTop).toBeGreaterThan(180));
+    await expect(label.getBoundingClientRect().bottom).toBeLessThan(
+      learning.getBoundingClientRect().top,
+    );
   },
 };
 

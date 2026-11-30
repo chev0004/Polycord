@@ -12,7 +12,7 @@ import '../bleed.css';
 
 const nameVars = (bottom: number) => ({
   '--dc-bl-name-bottom': `${bottom}px`,
-  '--dc-bl-learn': `${Math.max(136, 306 - bottom)}px`,
+  '--dc-bl-learn': `${306 - bottom}px`,
 });
 
 export const BleedCard = ({ data, active }: DiscordCardLayoutProps) => {
@@ -24,7 +24,13 @@ export const BleedCard = ({ data, active }: DiscordCardLayoutProps) => {
       <BrandName
         style={{ position: 'absolute', right: 36, bottom: 12, fontSize: 12 }}
       />
-      <FitLines className="dc-bl-ja" max={640} bottom={170} vars={nameVars}>
+      <FitLines
+        className="dc-bl-ja"
+        max={640}
+        bottom={170}
+        label=".dc-bl-nl"
+        vars={nameVars}
+      >
         {data.native.script}
       </FitLines>
       <span className="dc-k dc-bl-nl">

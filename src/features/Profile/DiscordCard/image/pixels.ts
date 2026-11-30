@@ -13,6 +13,14 @@ export type Sprite = { width: number; height: number; pixels: Pixels };
 
 export const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
+export const inkBottom = (pixels: Pixels, left = 0, width = WIDTH) => {
+  const last = pixels.findLastIndex((value, index) => {
+    const x = ((index >> 2) % WIDTH) - left;
+    return index % 4 === 3 && value > 127 && x >= 0 && x < width;
+  });
+  return Math.ceil((last + 1) / (4 * WIDTH));
+};
+
 export const changedBox = (to: Pixels, from: Pixels): Box | undefined => {
   const next = new Uint32Array(to.buffer, to.byteOffset, to.length / 4);
   const last = new Uint32Array(from.buffer, from.byteOffset, from.length / 4);

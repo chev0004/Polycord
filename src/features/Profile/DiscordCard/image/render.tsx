@@ -23,7 +23,7 @@ import {
 import { CLOCK_PLACEHOLDER, encodeClockDigit, encodeClockFrame } from './clock';
 import { loadFigtree, loadMono, loadZen } from './fonts';
 import { BASE_PARTS, encodeFrames } from './gif';
-import { BleedImage } from './layouts/bleed';
+import { BleedImage, BleedName } from './layouts/bleed';
 import {
   CharacterSelectImage,
   characterSelectMotion,
@@ -48,6 +48,7 @@ import { WatermarkImage } from './layouts/watermark';
 import { createMeasure } from './measure';
 import { cardPalette } from './palette';
 import type { CardImageProps } from './parts';
+import { inkBottom } from './pixels';
 import { staged } from './staging';
 
 const FPS = 25;
@@ -125,6 +126,17 @@ const prepare = async ({ layout, data, banner, accent }: DiscordCard) => {
     );
   };
 
+  const name =
+    layout === 'bleed'
+      ? await sheet(
+          <BleedName data={data} palette={palette} measure={measure} />,
+          DISCORD_CARD_WIDTH,
+          DISCORD_CARD_HEIGHT,
+        )
+      : undefined;
+  const ink =
+    name && ((left?: number, width?: number) => inkBottom(name, left, width));
+
   const shots = new Map<string, ReturnType<typeof sheet>>();
   const shot = (options: Shot = {}) => {
     const key = JSON.stringify(options);
@@ -136,6 +148,7 @@ const prepare = async ({ layout, data, banner, accent }: DiscordCard) => {
             data={options.data ?? data}
             active={options.active ?? 0}
             lit={options.lit}
+            ink={ink}
             palette={palette}
             measure={measure}
             t={t}
