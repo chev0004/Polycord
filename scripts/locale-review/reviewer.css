@@ -400,6 +400,12 @@
   font-size: 12px;
 }
 
+.lr-desktop-verify {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
 .lr-warning {
   color: #ff9f9f;
 }
@@ -742,8 +748,19 @@
     grid-template-columns: 48px minmax(0, 1fr) 48px;
   }
 
+  .lr-mobile-actions[data-verification] {
+    grid-template-columns:
+      minmax(136px, 1fr) minmax(61px, 0.5fr)
+      minmax(85px, 0.7fr);
+  }
+
   .lr-mobile-bar button {
     padding-inline: 5px;
+  }
+
+  .lr-mobile-actions[data-verification] > button {
+    padding-inline: 1px;
+    white-space: nowrap;
   }
 
   .lr-mobile-bar .lr-language button {

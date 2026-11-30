@@ -41,7 +41,9 @@ import {
   type Snapshot,
   snapshots,
   updateWording,
+  verifiableWording,
   verified,
+  verifyBothLines,
   verifyLine,
   type Wording,
   wording,
@@ -536,14 +538,22 @@ function Workspace({
   const latestPreview = useRef(preview);
   latestPreview.current = preview;
   const shownPreview = useRef('');
-  const proposed = finding && wording(review, finding)[locale];
-  const original = finding?.original[base][locale];
-  const validWording =
-    proposed !== undefined &&
-    original !== undefined &&
-    !lineError(finding, base, locale, proposed);
-  const canVerify = Boolean(occurrence && validWording && canEdit);
-  const currentVerified = finding && verified(review, finding, locale);
+  const canVerify = Boolean(
+    finding &&
+      occurrence &&
+      canEdit &&
+      verifiableWording(review, finding, locale) !== undefined,
+  );
+  const verifiedLanguages =
+    finding && !finding.noteOnly
+      ? {
+          en: verified(review, finding, 'en'),
+          ja: verified(review, finding, 'ja'),
+        }
+      : undefined;
+  const currentVerified = verifiedLanguages?.[locale];
+  const showMobileVerification =
+    mobileView === 'preview' && Boolean(verifiedLanguages);
   const canAdvance = !browsing && sectionIndex < sectionLimit;
 
   const mutate = useCallback(
@@ -732,6 +742,26 @@ function Workspace({
     if (finding && canVerify)
       mutate((current) => verifyLine(current, finding, locale));
   }
+
+  const verifyBothButton = (
+    <button
+      type="button"
+      disabled={
+        !finding ||
+        !canVerify ||
+        (verifiedLanguages?.en && verifiedLanguages.ja) ||
+        locales.some(
+          (language) =>
+            verifiableWording(review, finding, language) === undefined,
+        )
+      }
+      onClick={() =>
+        finding && mutate((current) => verifyBothLines(current, finding))
+      }
+    >
+      Verify both
+    </button>
+  );
 
   const width = scene ? widths[scene.viewport] : widths.desktop;
   const fit =
@@ -1212,15 +1242,18 @@ function Workspace({
                       />
                     ))}
                   </div>
-                  <button
-                    type="button"
-                    className="lr-primary lr-desktop-verify"
-                    disabled={!canVerify || currentVerified}
-                    onClick={verify}
-                  >
-                    Verify this line in{' '}
-                    {locale === 'en' ? 'English' : 'Japanese'}
-                  </button>
+                  <div className="lr-desktop-verify">
+                    <button
+                      type="button"
+                      className="lr-primary"
+                      disabled={!canVerify || currentVerified}
+                      onClick={verify}
+                    >
+                      Verify this line in{' '}
+                      {locale === 'en' ? 'English' : 'Japanese'}
+                    </button>
+                    {verifyBothButton}
+                  </div>
                   {occurrence?.surface === 'Browser confirmation' && (
                     <button
                       type="button"
@@ -1375,30 +1408,32 @@ function Workspace({
         </aside>
       </div>
       <nav className="lr-mobile-bar" aria-label="Mobile review controls">
-        <div className="lr-mobile-actions">
+        <div
+          className="lr-mobile-actions"
+          data-verification={showMobileVerification || undefined}
+        >
           <LanguagePicker
             locale={locale}
             onChange={setLocale}
-            reviewed={
-              finding && !finding.noteOnly
-                ? {
-                    en: verified(review, finding, 'en'),
-                    ja: verified(review, finding, 'ja'),
-                  }
-                : undefined
-            }
+            reviewed={verifiedLanguages}
           />
-          {mobileView === 'preview' && finding && !finding.noteOnly ? (
-            <button
-              type="button"
-              className="lr-primary"
-              disabled={!canVerify || currentVerified}
-              onClick={verify}
-            >
-              {currentVerified
-                ? 'Verified'
-                : `Verify ${locale === 'en' ? 'English' : 'Japanese'}`}
-            </button>
+          {showMobileVerification ? (
+            <>
+              <button
+                type="button"
+                className="lr-primary"
+                disabled={!canVerify || currentVerified}
+                aria-label={
+                  currentVerified
+                    ? 'Verified'
+                    : `Verify ${locale === 'en' ? 'English' : 'Japanese'}`
+                }
+                onClick={verify}
+              >
+                {currentVerified ? 'Verified' : 'Verify'}
+              </button>
+              {verifyBothButton}
+            </>
           ) : (
             <button
               type="button"

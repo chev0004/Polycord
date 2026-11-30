@@ -468,12 +468,11 @@ export function verified(review: Review, finding: Finding, locale: Locale) {
   );
 }
 
-export function verifyLine(
+export function verifiableWording(
   review: Review,
   finding: Finding,
   locale: Locale,
-  mode: 'verify' | 'toggle' = 'verify',
-): Review {
+) {
   const selected = wording(review, finding)[locale];
   const original = finding.original[review.base][locale];
   if (
@@ -481,7 +480,31 @@ export function verifyLine(
     original === undefined ||
     lineError(finding, review.base, locale, selected)
   )
+    return undefined;
+  return selected;
+}
+
+export function verifyBothLines(review: Review, finding: Finding): Review {
+  if (
+    !locales.every(
+      (locale) => verifiableWording(review, finding, locale) !== undefined,
+    )
+  )
     return review;
+  return locales.reduce(
+    (current, locale) => verifyLine(current, finding, locale),
+    review,
+  );
+}
+
+export function verifyLine(
+  review: Review,
+  finding: Finding,
+  locale: Locale,
+  mode: 'verify' | 'toggle' = 'verify',
+): Review {
+  const selected = verifiableWording(review, finding, locale);
+  if (selected === undefined) return review;
   const state = review.per[review.base];
   const unverify =
     mode === 'toggle' && state.checks[finding.key]?.[locale] === selected;

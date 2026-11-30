@@ -18,6 +18,7 @@ import {
   shareLines,
   updateWording,
   verified,
+  verifyBothLines,
   verifyLine,
   wording,
   wordingError,
@@ -181,7 +182,7 @@ test('unlocks multiple placements with one check per language', () => {
   expect([...progress(review).pending]).toEqual([finding.key]);
   review = verifyLine(review, finding, 'en');
   expect([...progress(review).pending]).toEqual([finding.key]);
-  review = verifyLine(review, finding, 'ja');
+  review = verifyBothLines(review, finding);
   expect(progress(review).pending.size).toBe(0);
   expect(verified(verifyLine(review, finding, 'ja'), finding, 'ja')).toBe(true);
   const toggled = verifyLine(review, finding, 'ja', 'toggle');
@@ -204,6 +205,27 @@ test('unlocks multiple placements with one check per language', () => {
   expect([...progress(updated).pending]).toEqual([finding.key]);
   const reverted = updateWording(updated, { picks: review.per.now.picks });
   expect(verified(reverted, finding, 'ja')).toBe(false);
+});
+
+test('verifies both languages in one update when both wordings are valid', () => {
+  const review = readCheckpoint(html, JSON.stringify(modelContent));
+  const invalid = updateWording(review, {
+    picks: {
+      [finding.key]: pickLine(
+        review.per[review.base].picks[finding.key],
+        'ja',
+        'custom',
+        '{invalid}',
+      ),
+    },
+  });
+  expect(verifyBothLines(invalid, finding)).toBe(invalid);
+  const checked = verifyBothLines(review, finding);
+  for (const locale of locales)
+    expect(verified(checked, finding, locale)).toBe(true);
+  expect(checked.per.develop.checks[finding.key]).toEqual(
+    checked.per.now.checks[finding.key],
+  );
 });
 
 test('preserves packed checkpoint indexing when removing unused keys', () => {
