@@ -26,7 +26,7 @@ test('japanese policies use an accurate english fallback', async ({
     page.getByText(/agreement between you and the individual who operates/),
   ).toBeVisible();
   await expect(
-    page.getByText(/sold only as the Polycord Supporter subscription tier/),
+    page.getByText(/as an app subscription in the Polycord Discord app/),
   ).toBeVisible();
   await expect(
     page.getByText(/By signing in with Discord, you confirm that you meet/),
