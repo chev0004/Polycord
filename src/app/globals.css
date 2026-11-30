@@ -1,6 +1,9 @@
 /** biome-ignore-all lint/suspicious/noUnknownAtRules: Tailwind */
 
 @import "@/features/Inbox/style.css";
+@import "@fontsource/zen-kaku-gothic-new/400.css";
+@import "@fontsource/zen-kaku-gothic-new/500.css";
+@import "@fontsource/zen-kaku-gothic-new/700.css";
 
 @tailwind base;
 @tailwind components;
