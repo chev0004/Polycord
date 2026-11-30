@@ -1,7 +1,11 @@
+import { fileURLToPath } from 'node:url';
+
 /** @type {import('postcss-load-config').Config} */
 const config = {
   plugins: {
-    './scripts/postcss-japanese-font.cjs': {},
+    [fileURLToPath(
+      new URL('./scripts/postcss-japanese-font.cjs', import.meta.url),
+    )]: {},
     tailwindcss: {},
   },
 };
