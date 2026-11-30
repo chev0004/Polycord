@@ -502,6 +502,11 @@ export const ShortBio: Story = {
     };
     return <ProfileCard {...args} profile={profile} />;
   },
+  play: async ({ canvasElement }) => {
+    await expect(
+      canvasElement.querySelector('.rounded-profile-details'),
+    ).toHaveStyle({ borderRadius: '12px' });
+  },
 };
 
 export const CountryName: Story = {

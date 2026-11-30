@@ -4,7 +4,7 @@ export const measureCornerRadii = (discover: boolean) => {
     { inner: 'rounded-list-item', shell: '.rounded-list' },
     { inner: 'rounded-b-inbox-row', shell: '.InboxPopover', edge: 'bottom' },
     { inner: 'rounded-t-profile-banner', shell: 'article', edge: 'top' },
-    { inner: 'rounded-b-profile-details', shell: 'article', edge: 'bottom' },
+    { inner: 'rounded-profile-details', shell: 'article', edge: 'bottom' },
     {
       inner: 'lg:rounded-settings-nav-item',
       shell: 'nav',

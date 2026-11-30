@@ -81,12 +81,12 @@ const radiusStories: Record<
     radius: 'rounded-list-item',
   },
   'components-inbox--single-entry-corners': { radius: 'rounded-b-inbox-row' },
-  'discovery-profilecard--free-slate': { radius: 'rounded-b-profile-details' },
+  'discovery-profilecard--free-slate': { radius: 'rounded-profile-details' },
   'discovery-profilecard--boosted-preview': {
     radius: 'rounded-t-profile-banner',
   },
   'discovery-profilecard--boosted-mobile': {
-    radius: 'rounded-b-profile-details',
+    radius: 'rounded-profile-details',
   },
   'features-settings-settingspage--default': {
     radius: 'lg:rounded-settings-nav-item',
