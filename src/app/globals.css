@@ -1,6 +1,9 @@
 /** biome-ignore-all lint/suspicious/noUnknownAtRules: Tailwind */
 
 @import "@/features/Inbox/style.css";
+@import "@fontsource/zen-kaku-gothic-new/400.css";
+@import "@fontsource/zen-kaku-gothic-new/500.css";
+@import "@fontsource/zen-kaku-gothic-new/700.css";
 
 @tailwind base;
 @tailwind components;
@@ -470,6 +473,15 @@
   }
 }
 /* biome-ignore-end lint/complexity/noImportantStyles: reduced motion must override component animations */
+
+[lang="zh"] {
+  font-family: ui-sans-serif, system-ui, sans-serif;
+}
+
+.font-figtree[lang="zh"],
+.font-figtree [lang="zh"] {
+  font-family: var(--font-Figtree);
+}
 
 body.mdr-open .ToastViewport {
   right: min(460px, 100vw);

@@ -36,6 +36,7 @@
   "dependencies": {
     "@commitlint/cli": "^20.1.0",
     "@commitlint/config-conventional": "^20.0.0",
+    "@fontsource/zen-kaku-gothic-new": "^5.3.1",
     "@hookform/resolvers": "^5.2.2",
     "@tanstack/react-virtual": "^3.13.12",
     "drizzle-orm": "^0.45.2",

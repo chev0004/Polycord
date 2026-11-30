@@ -29,6 +29,7 @@ import {
 } from '@/constants/languages';
 import { useLanguageDisplay } from '@/features/Settings/LanguageDisplay';
 import { useTimeFormat } from '@/features/Settings/TimeFormat';
+import { chineseLang } from '@/utils/chineseLang';
 import { AvailabilityRow } from './AvailabilityRow';
 import {
   deriveCardAccent,
@@ -65,6 +66,7 @@ export const MobileNameCopy = ({
       className="-my-1.5 flex max-w-full items-center gap-2 self-start py-1.5 text-left"
     >
       <span
+        lang={chineseLang(name)}
         className={`truncate font-figtree transition-colors duration-200 ${
           big ? 'font-bold text-2xl' : 'font-semibold text-[19px]'
         } ${copied ? 'text-discord-blue-light' : 'text-foreground active:text-primary-light'}`}
@@ -221,7 +223,10 @@ export const MobileProfileSheet = ({
               />
             ) : (
               <>
-                <p className="truncate font-bold font-figtree text-2xl">
+                <p
+                  lang={chineseLang(profile.displayName)}
+                  className="truncate font-bold font-figtree text-2xl"
+                >
                   {profile.displayName}
                 </p>
                 <p className="mt-0.5 text-muted text-xs">
@@ -306,7 +311,10 @@ export const MobileProfileSheet = ({
           {profile.about ? (
             <div>
               <SheetLabel>{t('descriptionLabel')}</SheetLabel>
-              <p className="whitespace-pre-wrap break-words font-light text-[15px] text-soft leading-normal">
+              <p
+                lang={chineseLang(profile.about)}
+                className="whitespace-pre-wrap break-words font-light text-[15px] text-soft leading-normal"
+              >
                 {profile.about}
               </p>
             </div>

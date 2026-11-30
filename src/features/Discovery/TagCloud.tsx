@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { MdCheck, MdClose, MdExpandMore } from 'react-icons/md';
+import { chineseLang } from '@/utils/chineseLang';
 import { type DiscoveryTagCount, MAX_SELECTED_TAGS } from './discoveryTags';
 
 export type AppliedFilter = {
@@ -143,6 +144,7 @@ export const TagCloud = ({
           <button
             key={filter.key}
             type="button"
+            lang={chineseLang(filter.label)}
             onClick={filter.onRemove}
             aria-label={t('removeFilter', { label: filter.label })}
             className="inline-flex items-center gap-1 rounded-full border border-primary bg-primary px-[13px] py-1.5 font-semibold text-[13px] text-on-primary focus-visible:bg-primary-light"
@@ -190,6 +192,7 @@ export const TagCloud = ({
               }`}
             >
               <span
+                lang={chineseLang(tag)}
                 className={`whitespace-nowrap text-[13px] ${
                   collapsible
                     ? active

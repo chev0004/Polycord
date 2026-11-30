@@ -1,4 +1,7 @@
 import type { Config } from 'tailwindcss';
+import defaultTheme from 'tailwindcss/defaultTheme';
+
+const japanese = '"Zen Kaku Japanese"';
 
 export default {
   content: [
@@ -63,9 +66,10 @@ export default {
         row: '6px',
       },
       fontFamily: {
-        zen: ['var(--font-Zen)'],
-        figtree: ['var(--font-Figtree)'],
-        dm: ['var(--font-DM)'],
+        sans: [japanese, ...defaultTheme.fontFamily.sans],
+        zen: [japanese, 'var(--font-Zen)'],
+        figtree: ['var(--font-Figtree)', japanese],
+        dm: ['var(--font-DM)', japanese],
       },
       fontWeight: {
         light: 'var(--font-light)',
