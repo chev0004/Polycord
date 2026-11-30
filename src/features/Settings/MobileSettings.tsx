@@ -136,7 +136,9 @@ type MobileSettingsProps = {
   userDisplayName: string;
   premiumGrantedUntil?: string;
   discordSupporter?: DiscordSupporter;
+  discordApp?: DiscordSupporter;
   inviteUrl?: string;
+  storeUrl?: string;
   options: Record<ChoiceField, { label: string; value: string }[]>;
   blockedUsers?: ReactNode;
   pushStatus: 'idle' | 'denied' | 'unsupported' | 'error';
@@ -165,7 +167,9 @@ export const MobileSettings = ({
   userDisplayName,
   premiumGrantedUntil,
   discordSupporter,
+  discordApp,
   inviteUrl,
+  storeUrl,
   options,
   blockedUsers,
   pushStatus,
@@ -541,6 +545,7 @@ export const MobileSettings = ({
                 <div className="py-1.5">
                   <SupporterSources
                     discord={discordSupporter}
+                    app={discordApp}
                     grantedUntil={premiumGrantedUntil}
                   />
                 </div>
@@ -552,7 +557,9 @@ export const MobileSettings = ({
               </p>
             </div>
             <CompareTable />
-            {premium ? null : <SupporterOffer inviteUrl={inviteUrl} />}
+            {premium ? null : (
+              <SupporterOffer inviteUrl={inviteUrl} storeUrl={storeUrl} />
+            )}
           </SettingsPushPage>
         ) : (
           <div className="flex flex-col px-4">

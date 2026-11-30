@@ -51,7 +51,9 @@ export type SettingsPageProps = {
   premium?: boolean;
   premiumGrantedUntil?: string;
   discordSupporter?: DiscordSupporter;
+  discordApp?: DiscordSupporter;
   inviteUrl?: string;
+  storeUrl?: string;
   userAvatarUrl?: string;
   userDisplayName: string;
 };
@@ -131,7 +133,9 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   premium = false,
   premiumGrantedUntil,
   discordSupporter,
+  discordApp,
   inviteUrl = process.env.NEXT_PUBLIC_DISCORD_INVITE_URL,
+  storeUrl = process.env.NEXT_PUBLIC_DISCORD_STORE_URL,
   userAvatarUrl,
   userDisplayName,
   userId,
@@ -140,6 +144,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   const currentLocale = useLocale();
   const supporterSources = useSupporterSources(
     discordSupporter,
+    discordApp,
     premiumGrantedUntil,
   );
   const [activeSection, setActiveSection] = useState<SectionId>('account');
@@ -335,7 +340,9 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
         userDisplayName={userDisplayName}
         premiumGrantedUntil={premiumGrantedUntil}
         discordSupporter={discordSupporter}
+        discordApp={discordApp}
         inviteUrl={inviteUrl}
+        storeUrl={storeUrl}
         options={{
           applicationLanguage: localizedLanguageOptions,
           timeFormat: timeFormatOptions,
@@ -459,7 +466,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                 }
               >
                 {premium ? (
-                  discordSupporter ? (
+                  discordSupporter || discordApp ? (
                     <ManageInDiscord />
                   ) : null
                 ) : (
@@ -592,6 +599,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                 <div className="rounded-xl bg-background-darker px-4 py-3.5">
                   <SupporterSources
                     discord={discordSupporter}
+                    app={discordApp}
                     grantedUntil={premiumGrantedUntil}
                   />
                 </div>
@@ -599,7 +607,9 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 
               <CompareTable />
 
-              {premium ? null : <SupporterOffer inviteUrl={inviteUrl} />}
+              {premium ? null : (
+                <SupporterOffer inviteUrl={inviteUrl} storeUrl={storeUrl} />
+              )}
             </SectionCard>
           )}
 
