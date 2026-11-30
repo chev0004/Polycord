@@ -166,6 +166,59 @@ export const SearchAndSelectWithKeyboard: Story = {
   },
 };
 
+export const AcceptExistingSuggestionsWithTab: Story = {
+  play: async ({ canvasElement }) => {
+    const input = within(canvasElement).getByRole('combobox');
+    const options = body(canvasElement);
+
+    await userEvent.type(input, 'ru');
+    await options.findByRole('option', { name: /^Rugby/ });
+    await userEvent.tab();
+
+    await expect(selectedTags(canvasElement)).toEqual(['Anime', 'Rugby']);
+    await expect(input).toHaveFocus();
+    await expect(input).toHaveValue('');
+
+    await userEvent.type(input, 'ru');
+    const ruby = await options.findByRole('option', { name: /^Ruby/ });
+    await userEvent.keyboard('{ArrowDown}');
+    await expect(ruby).toHaveAttribute('aria-selected', 'true');
+    await userEvent.tab();
+
+    await expect(selectedTags(canvasElement)).toEqual([
+      'Anime',
+      'Rugby',
+      'Ruby',
+    ]);
+    await expect(input).toHaveFocus();
+    await expect(input).toHaveValue('');
+    await expect(options.queryByRole('listbox')).toBeNull();
+  },
+};
+
+export const TabNavigatesWithoutSelection: Story = {
+  play: async ({ canvasElement }) => {
+    const input = within(canvasElement).getByRole('combobox');
+    const options = body(canvasElement);
+
+    await userEvent.click(input);
+    await options.findByRole('option', { name: /^Gaming/ });
+    await userEvent.tab({ shift: true });
+
+    await expect(input).not.toHaveFocus();
+    await expect(selectedTags(canvasElement)).toEqual(['Anime']);
+
+    await userEvent.type(input, 'Brand new');
+    await options.findByRole('option', { name: 'Create tag "Brand new"' });
+    await userEvent.tab();
+
+    await expect(input).not.toHaveFocus();
+    await expect(input).toHaveValue('Brand new');
+    await expect(selectedTags(canvasElement)).toEqual(['Anime']);
+    await expect(options.queryByRole('listbox')).toBeNull();
+  },
+};
+
 export const SelectWithClick: Story = {
   play: async ({ canvasElement }) => {
     await userEvent.type(within(canvasElement).getByRole('combobox'), 'rub');
