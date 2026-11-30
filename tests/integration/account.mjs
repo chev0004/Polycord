@@ -115,6 +115,11 @@ try {
     .values({ userId: other.id, kind: 'copy', actorName: identity.name })
     .returning();
   await db.insert(schema.profileBoosts).values({ userId: user.id });
+  await db.insert(schema.discordPurchases).values({
+    messageId: identity.id,
+    discordUserId: identity.id,
+    paidUntil: new Date('2090-12-18T12:00:00Z'),
+  });
   await db.insert(schema.pushSubscriptions).values({
     userId: user.id,
     endpoint: `https://example.com/${randomUUID()}`,
@@ -191,6 +196,9 @@ try {
   assert.equal('subscription' in exported, false);
   for (const key of ['profileBoosts', 'pushSubscriptions', 'analyticsEvents'])
     assert.equal(exported[key].length, 1);
+  assert.deepEqual(exported.supporter.discordPurchases, [
+    { messageId: identity.id, paidUntil: '2090-12-18T12:00:00.000Z' },
+  ]);
   for (const secret of [
     'Confidential',
     'secret-delivery',
@@ -384,6 +392,9 @@ try {
   await db
     .delete(schema.moderationRestrictions)
     .where(eq(schema.moderationRestrictions.discordUserId, identity.id));
+  await db
+    .delete(schema.discordPurchases)
+    .where(eq(schema.discordPurchases.discordUserId, identity.id));
   await db
     .delete(schema.rateLimitCounters)
     .where(eq(schema.rateLimitCounters.subject, `user:${originalId}`));

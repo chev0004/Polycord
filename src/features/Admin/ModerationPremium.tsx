@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { MdWorkspacePremium } from 'react-icons/md';
+import { DatePicker, dayKey } from '@/components/DatePicker';
 import { NumberStepper } from '@/components/Form';
 import {
   GRANT_MAX,
@@ -10,6 +11,8 @@ import {
   type GrantUnit,
   grantExpiry,
   isValidGrant,
+  isValidPurchaseDay,
+  purchaseExpiry,
 } from '@/lib/premiumGrant';
 import {
   ActionError,
@@ -23,27 +26,11 @@ import {
 import type { ModUser } from './types';
 import { isReauthError, type ModerationStore } from './useModeration';
 
-export const useGrant = (
-  store: ModerationStore,
-  user: ModUser,
-  onDone?: () => void,
-) => {
-  const [amount, setAmount] = useState('1');
-  const [unit, setUnit] = useState<GrantUnit>('months');
-  const [busy, setBusy] = useState<'grant' | 'revoke' | null>(null);
+const usePremiumChange = <Kind extends string>(onDone?: () => void) => {
+  const [busy, setBusy] = useState<Kind | null>(null);
   const [error, setError] = useState<'failed' | 'reauth' | null>(null);
-  const { grantedUntil } = user.premium;
-  const granted = hasGrant(user);
-  const valid = isValidGrant(Number(amount), unit);
-  const until = valid
-    ? grantExpiry(
-        granted && grantedUntil ? new Date(grantedUntil) : new Date(),
-        Number(amount),
-        unit,
-      )
-    : null;
 
-  const run = async (kind: 'grant' | 'revoke', change: () => Promise<void>) => {
+  const run = async (kind: Kind, change: () => Promise<void>) => {
     setBusy(kind);
     setError(null);
     try {
@@ -56,6 +43,30 @@ export const useGrant = (
     }
   };
 
+  return { busy, error, clearError: () => setError(null), run };
+};
+
+export const useGrant = (
+  store: ModerationStore,
+  user: ModUser,
+  onDone?: () => void,
+) => {
+  const [amount, setAmount] = useState('1');
+  const [unit, setUnit] = useState<GrantUnit>('months');
+  const { busy, error, clearError, run } = usePremiumChange<'grant' | 'revoke'>(
+    onDone,
+  );
+  const { grantedUntil } = user.premium;
+  const granted = hasGrant(user);
+  const valid = isValidGrant(Number(amount), unit);
+  const until = valid
+    ? grantExpiry(
+        granted && grantedUntil ? new Date(grantedUntil) : new Date(),
+        Number(amount),
+        unit,
+      )
+    : null;
+
   return {
     amount,
     setAmount,
@@ -63,7 +74,7 @@ export const useGrant = (
     setUnit,
     busy,
     error,
-    clearError: () => setError(null),
+    clearError,
     granted,
     valid,
     until,
@@ -128,6 +139,63 @@ export const GrantFields = ({
   );
 };
 
+export const usePurchase = (
+  store: ModerationStore,
+  user: ModUser,
+  onDone?: () => void,
+) => {
+  const [today] = useState(() => new Date());
+  const [day, setDay] = useState(today);
+  const { busy, error, clearError, run } = usePremiumChange<'purchase'>(onDone);
+  const purchasedOn = dayKey(day);
+
+  return {
+    today,
+    day,
+    setDay,
+    busy,
+    error,
+    clearError,
+    until: isValidPurchaseDay(purchasedOn) ? purchaseExpiry(purchasedOn) : null,
+    add: () => run('purchase', () => store.addPurchase(user.id, purchasedOn)),
+  };
+};
+
+export const PurchaseFields = ({
+  purchase,
+  mobile = false,
+}: {
+  purchase: ReturnType<typeof usePurchase>;
+  mobile?: boolean;
+}) => {
+  const t = useTranslations('Admin');
+  const { date } = useModFormat();
+  const { until } = purchase;
+  return (
+    <div className="flex flex-col items-start gap-1.5">
+      <span className="font-medium text-[13px] text-soft">
+        {t('purchaseDate')}
+      </span>
+      <DatePicker
+        value={purchase.day}
+        onChange={purchase.setDay}
+        today={purchase.today}
+        label={t('purchaseDate')}
+      />
+      <span
+        className={`text-[12.5px] ${until ? 'text-muted' : 'text-red-500'}`}
+      >
+        {until
+          ? t('purchaseUntil', { date: date(until.toISOString()) })
+          : t('purchaseEnded')}
+      </span>
+      {purchase.error ? (
+        <ActionError mobile={mobile} reauth={purchase.error === 'reauth'} />
+      ) : null}
+    </div>
+  );
+};
+
 export const PremiumPanel = ({
   store,
   user,
@@ -138,9 +206,19 @@ export const PremiumPanel = ({
   const t = useTranslations('Admin');
   const { date, time } = useModFormat();
   const grant = useGrant(store, user);
-  const { grantedUntil, configured } = user.premium;
+  const purchase = usePurchase(store, user);
+  const { grantedUntil, configured, discord, discordPaidUntil } = user.premium;
   const { granted, busy } = grant;
-  const otherSources = configured ? [t('premiumConfigured')] : [];
+  const otherSources = [
+    ...(discord
+      ? [
+          discordPaidUntil
+            ? t('premiumDiscordUntil', { date: date(discordPaidUntil) })
+            : t('premiumDiscord'),
+        ]
+      : []),
+    ...(configured ? [t('premiumConfigured')] : []),
+  ];
 
   return (
     <div className="flex flex-col gap-3">
@@ -198,6 +276,18 @@ export const PremiumPanel = ({
         {busy === 'grant' ? <Spinner /> : null}
         {t(granted ? 'replacePremium' : 'grantPremium')}
       </button>
+      <div className="flex flex-col gap-3 border-line border-t pt-3">
+        <PurchaseFields purchase={purchase} />
+        <button
+          type="button"
+          disabled={!purchase.until || purchase.busy !== null}
+          onClick={purchase.add}
+          className={`${modButton()} justify-center self-start`}
+        >
+          {purchase.busy ? <Spinner /> : null}
+          {t('addPurchase')}
+        </button>
+      </div>
     </div>
   );
 };

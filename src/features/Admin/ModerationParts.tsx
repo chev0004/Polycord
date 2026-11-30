@@ -119,6 +119,7 @@ export const ACTION_TONE: Record<LogAction, string> = {
   revoke: 'bg-primary-dark',
   premium_grant: 'bg-discord-yellow',
   premium_revoke: 'bg-primary-dark',
+  premium_purchase: 'bg-discord-yellow',
   ip_block: 'bg-red-400',
   ip_unblock: 'bg-primary-dark',
 };
@@ -135,7 +136,9 @@ export const useLogLabel = () => {
           ? t('premiumGrantedUntil', { date: date(entry.expiresAt) })
           : entry.action === 'premium_revoke' && entry.expiresAt
             ? t('premiumRevokedFrom', { date: date(entry.expiresAt) })
-            : t(`action_${entry.action}`);
+            : entry.action === 'premium_purchase' && entry.expiresAt
+              ? t('premiumPurchaseUntil', { date: date(entry.expiresAt) })
+              : t(`action_${entry.action}`);
 };
 
 const chipBase =
@@ -187,6 +190,9 @@ export const WarnChip = ({ count }: { count: number }) => {
 export const hasGrant = (user: ModUser) =>
   user.premium.grantedUntil !== undefined &&
   new Date(user.premium.grantedUntil).getTime() > Date.now();
+
+export const hasSupporterSource = (user: ModUser) =>
+  hasGrant(user) || user.premium.discord;
 
 export const SupporterChip = () => {
   const t = useTranslations('Admin');
@@ -254,7 +260,7 @@ export const UserChips = ({
     {user.role ? <StaffChip role={user.role} /> : null}
     <RestrictionChips user={user} />
     {user.warnings > 0 ? <WarnChip count={user.warnings} /> : null}
-    {showSupporter && hasGrant(user) ? <SupporterChip /> : null}
+    {showSupporter && hasSupporterSource(user) ? <SupporterChip /> : null}
   </>
 );
 

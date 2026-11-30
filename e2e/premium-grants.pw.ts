@@ -201,6 +201,26 @@ test('owners grant and revoke complimentary Supporter for real and dummy account
     });
     expect(await premiumCard(memberContext, `${prefix} Dummy`)).toBeFalsy();
 
+    const today = new Date().toISOString().slice(0, 10);
+    const addPurchase = (context: BrowserContext, purchasedOn: string) =>
+      grant(context, { userId: member.id, purchasedOn });
+    expect((await addPurchase(modContext, today)).status()).toBe(403);
+    for (const invalid of ['2020-01-01', '2999-01-01', 'yesterday'])
+      expect((await addPurchase(ownerContext, invalid)).status()).toBe(400);
+    const added = await addPurchase(ownerContext, today);
+    expect(added.status()).toBe(200);
+    const addedBody = await added.json();
+    expect(addedBody.users[0].premium).toMatchObject({ discord: true });
+    expect(addedBody.log[0]).toMatchObject({
+      action: 'premium_purchase',
+      userId: member.id,
+      staffId: owner.id,
+      expiresAt: addedBody.users[0].premium.discordPaidUntil,
+    });
+    expect(await premiumCard(memberContext, `${prefix} Member`)).toBe(true);
+    await sql`delete from discord_purchases where discord_user_id = ${member.discordUserId}`;
+    await sql`update users set discord_paid_until = null where id = ${member.id}`;
+
     const ownerPage = await ownerContext.newPage();
     await ownerPage.setViewportSize({ width: 1280, height: 900 });
     await ownerPage.goto('/en/admin');
@@ -234,6 +254,15 @@ test('owners grant and revoke complimentary Supporter for real and dummy account
     await expect(
       ownerPage.getByText('No complimentary Supporter.'),
     ).toBeVisible();
+    await ownerPage
+      .getByRole('button', { name: 'Add Discord purchase' })
+      .click();
+    await expect(
+      ownerPage.getByText(/^Supporter via Discord, paid until/),
+    ).toBeVisible();
+    await expect(
+      ownerPage.getByText(/^Added Discord purchase, Supporter until/),
+    ).toHaveCount(2);
 
     const modPage = await modContext.newPage();
     await modPage.goto('/en/admin');
@@ -249,6 +278,7 @@ test('owners grant and revoke complimentary Supporter for real and dummy account
     ).toHaveCount(0);
   } finally {
     for (const context of contexts) await context.close();
+    await sql`delete from discord_purchases where discord_user_id = ${`${prefix}-member`}`;
     await sql`delete from users where id in ${sql(accounts.map((account) => account.id))}`;
     await sql.end();
   }

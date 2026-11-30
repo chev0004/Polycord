@@ -32,7 +32,11 @@ import {
 import type { DiscoveryProfile } from '@/features/Discovery/ProfileCard';
 import type { CurrentUser } from '@/lib/auth-session';
 import { entitlementLimit } from '@/lib/entitlements';
-import { isPremiumAccount, premiumAccountSql } from './billing';
+import {
+  discordSupporterState,
+  isPremiumAccount,
+  premiumAccountSql,
+} from './billing';
 import { db } from './client';
 import { getModerationRestrictionByDiscordId } from './moderation';
 import { isBlockedEitherWay } from './safety';
@@ -292,10 +296,12 @@ const attachTargetLanguages = async (
 export const upsertDiscordUser = async (currentUser: CurrentUser) => {
   const values = toUserValues(currentUser);
   const restriction = await getModerationRestrictionByDiscordId(currentUser.id);
+  const supporter = discordSupporterState(currentUser.id);
   const [user] = await db
     .insert(users)
     .values({
       ...values,
+      ...supporter,
       bannedAt: restriction?.bannedAt,
       suspendedUntil: restriction?.suspendedUntil,
     })
@@ -305,6 +311,7 @@ export const upsertDiscordUser = async (currentUser: CurrentUser) => {
         discordUsername: values.discordUsername,
         displayName: values.displayName,
         avatarUrl: values.avatarUrl,
+        ...supporter,
         updatedAt: new Date(),
       },
     })

@@ -4,6 +4,7 @@ import {
   getPrivacySettingsByDiscordUserId,
   getUserSettingsByDiscordUserId,
   hasActivePremiumGrant,
+  hasDiscordSupporter,
 } from '@/db';
 import { isOwner } from '@/lib/admin';
 import { getCurrentUser } from '@/lib/auth';
@@ -62,6 +63,15 @@ async function SettingsRoute({
         premiumGrantedUntil={
           account && hasActivePremiumGrant(account)
             ? account.premiumGrantedUntil?.toISOString()
+            : undefined
+        }
+        discordSupporter={
+          account && hasDiscordSupporter(account)
+            ? {
+                endsAt: account.discordSupporterRole
+                  ? undefined
+                  : account.discordPaidUntil?.toISOString(),
+              }
             : undefined
         }
         userAvatarUrl={user.avatarUrl}

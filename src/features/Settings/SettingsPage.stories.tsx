@@ -427,7 +427,7 @@ export const SaveError: Story = {
 };
 
 export const SupporterTabFree: Story = {
-  args: { premium: false },
+  args: { premium: false, inviteUrl: 'https://discord.gg/polycord' },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -441,10 +441,13 @@ export const SupporterTabFree: Story = {
     expect(canvas.getAllByText('No')).toHaveLength(4);
 
     expect(
-      canvas.getByText("Supporter isn't available to buy right now."),
+      canvas.getByText('$2.99 a month in the Polycord Discord server.'),
     ).toBeInTheDocument();
     expect(
-      canvas.queryByRole('button', { name: 'Upgrade' }),
+      canvas.getByRole('link', { name: 'Subscribe in Discord' }),
+    ).toHaveAttribute('href', 'https://discord.gg/polycord');
+    expect(
+      canvas.queryByRole('link', { name: 'Manage in Discord' }),
     ).not.toBeInTheDocument();
   },
 };
@@ -461,10 +464,10 @@ export const SupporterTabSupporter: Story = {
         canvas.getByText('Your plan: everything below is included.'),
       ).toBeInTheDocument(),
     );
-    expect(canvas.getAllByText('Granted')).not.toHaveLength(0);
+    expect(canvas.getByText('Complimentary Supporter')).toBeInTheDocument();
     expect(canvas.getByText('Bump cooldown')).toBeInTheDocument();
     expect(
-      canvas.queryByText("Supporter isn't available to buy right now."),
+      canvas.queryByRole('link', { name: 'Subscribe in Discord' }),
     ).not.toBeInTheDocument();
   },
 };
@@ -609,17 +612,36 @@ export const SupporterGranted: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await fireEvent.click(canvas.getByRole('button', { name: 'Supporter' }));
-    await expect(await canvas.findByText('Granted')).toBeInTheDocument();
+    await expect(
+      await canvas.findByText('Complimentary Supporter'),
+    ).toBeInTheDocument();
     expect(canvas.getByText(/Grant ends/)).toBeInTheDocument();
+    expect(canvas.queryByText('Supporter via Discord')).not.toBeInTheDocument();
     expect(
-      canvas.queryByRole('button', { name: 'Upgrade' }),
+      canvas.queryByRole('link', { name: 'Manage in Discord' }),
     ).not.toBeInTheDocument();
   },
 };
 
 export const SupporterExpired: Story = {
   ...SupporterTabFree,
-  args: { premium: false },
+};
+
+export const MobileSupporterTabFree: Story = {
+  args: { premium: false, inviteUrl: 'https://discord.gg/polycord' },
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await fireEvent.click(
+      await canvas.findByRole('button', { name: /^Supporter/ }),
+    );
+    await expect(
+      await canvas.findByRole('link', { name: 'Subscribe in Discord' }),
+    ).toBeInTheDocument();
+    expect(
+      canvas.queryByRole('link', { name: 'Manage in Discord' }),
+    ).not.toBeInTheDocument();
+  },
 };
 
 export const MobileSupporterGranted: Story = {
@@ -630,11 +652,112 @@ export const MobileSupporterGranted: Story = {
     await fireEvent.click(
       await canvas.findByRole('button', { name: /^Supporter/ }),
     );
-    await expect(await canvas.findByText('Granted')).toBeInTheDocument();
+    await expect(
+      await canvas.findByText('Complimentary Supporter'),
+    ).toBeInTheDocument();
     expect(canvas.getByText(/Grant ends/)).toBeInTheDocument();
     expect(
-      canvas.queryByRole('button', { name: 'Upgrade' }),
+      canvas.queryByRole('link', { name: 'Manage in Discord' }),
     ).not.toBeInTheDocument();
+  },
+};
+
+export const SupporterViaDiscord: Story = {
+  args: { premium: true, discordSupporter: {} },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await fireEvent.click(canvas.getByRole('button', { name: 'Supporter' }));
+    await expect(
+      await canvas.findByText('Supporter via Discord'),
+    ).toBeInTheDocument();
+    expect(
+      canvas.getByRole('link', { name: 'Manage in Discord' }),
+    ).toHaveAttribute(
+      'href',
+      'https://support.discord.com/hc/articles/4415163187607',
+    );
+    expect(
+      canvas.queryByText('Complimentary Supporter'),
+    ).not.toBeInTheDocument();
+    expect(canvas.queryByText(/Grant ends/)).not.toBeInTheDocument();
+  },
+};
+
+export const MobileSupporterViaDiscord: Story = {
+  ...SupporterViaDiscord,
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await fireEvent.click(
+      await canvas.findByRole('button', { name: /^Supporter/ }),
+    );
+    await expect(
+      await canvas.findByText('Supporter via Discord'),
+    ).toBeInTheDocument();
+    expect(
+      canvas.getByRole('link', { name: 'Manage in Discord' }),
+    ).toBeInTheDocument();
+    expect(
+      canvas.queryByText('Complimentary Supporter'),
+    ).not.toBeInTheDocument();
+  },
+};
+
+export const SupporterViaDiscordEnding: Story = {
+  args: {
+    premium: true,
+    discordSupporter: { endsAt: '2099-12-18T12:00:00Z' },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await fireEvent.click(canvas.getByRole('button', { name: 'Supporter' }));
+    await expect(await canvas.findByText(/Access ends/)).toBeInTheDocument();
+  },
+};
+
+export const SupporterViaDiscordAndGrant: Story = {
+  args: {
+    premium: true,
+    discordSupporter: {},
+    premiumGrantedUntil: '2099-12-31T12:00:00Z',
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    expect(canvas.getByText(/Supporter via Discord/)).toBeInTheDocument();
+    expect(
+      canvas.getByText(/Complimentary Supporter.*Grant ends/),
+    ).toBeInTheDocument();
+    expect(
+      canvas.getByRole('link', { name: 'Manage in Discord' }),
+    ).toBeInTheDocument();
+    await fireEvent.click(canvas.getByRole('button', { name: 'Supporter' }));
+    await expect(
+      await canvas.findByText('Supporter via Discord'),
+    ).toBeInTheDocument();
+    expect(canvas.getByText('Complimentary Supporter')).toBeInTheDocument();
+    expect(canvas.getByText(/Grant ends/)).toBeInTheDocument();
+    expect(
+      canvas.getByRole('link', { name: 'Manage in Discord' }),
+    ).toBeInTheDocument();
+  },
+};
+
+export const MobileSupporterViaDiscordAndGrant: Story = {
+  ...SupporterViaDiscordAndGrant,
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await fireEvent.click(
+      await canvas.findByRole('button', { name: /^Supporter/ }),
+    );
+    await expect(
+      await canvas.findByText('Supporter via Discord'),
+    ).toBeInTheDocument();
+    expect(canvas.getByText('Complimentary Supporter')).toBeInTheDocument();
+    expect(canvas.getByText(/Grant ends/)).toBeInTheDocument();
+    expect(
+      canvas.getByRole('link', { name: 'Manage in Discord' }),
+    ).toBeInTheDocument();
   },
 };
 
@@ -645,7 +768,7 @@ export const SupporterGrantedJapanese: Story = {
     const canvas = within(canvasElement);
     await fireEvent.click(canvas.getByRole('button', { name: 'サポーター' }));
     await expect(
-      await canvas.findByText('\u4ed8\u4e0e\u6e08\u307f'),
+      await canvas.findByText('\u7121\u511f\u30b5\u30dd\u30fc\u30bf\u30fc'),
     ).toBeInTheDocument();
     expect(canvas.getByText(/\u4ed8\u4e0e\u671f\u9650/)).toBeInTheDocument();
   },
@@ -660,7 +783,7 @@ export const MobileSupporterGrantedJapanese: Story = {
       await canvas.findByRole('button', { name: /^サポーター/ }),
     );
     await expect(
-      await canvas.findByText('\u4ed8\u4e0e\u6e08\u307f'),
+      await canvas.findByText('\u7121\u511f\u30b5\u30dd\u30fc\u30bf\u30fc'),
     ).toBeInTheDocument();
     expect(canvas.getByText(/\u4ed8\u4e0e\u671f\u9650/)).toBeInTheDocument();
   },
@@ -682,7 +805,7 @@ export const SupporterLegacyLink: Story = {
     const canvas = within(canvasElement);
     await expect(await canvas.findByText('Bump cooldown')).toBeInTheDocument();
     expect(
-      canvas.getByText("Supporter isn't available to buy right now."),
+      canvas.getByText('$2.99 a month in the Polycord Discord server.'),
     ).toBeInTheDocument();
   },
 };

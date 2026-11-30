@@ -26,6 +26,19 @@ export const grantExpiry = (from: Date, amount: number, unit: GrantUnit) => {
   return until;
 };
 
+export const purchaseDate = (day: string) => new Date(`${day}T23:59:59.999Z`);
+
+export const purchaseExpiry = (day: string) =>
+  grantExpiry(purchaseDate(day), 1, 'months');
+
+export const isValidPurchaseDay = (day: string) =>
+  purchaseExpiry(day).getTime() > Date.now() &&
+  day <= new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+
+export const premiumPurchaseSchema = z
+  .object({ userId: z.uuid(), purchasedOn: z.iso.date() })
+  .refine(({ purchasedOn }) => isValidPurchaseDay(purchasedOn));
+
 export const premiumGrantSchema = z
   .object({
     userId: z.uuid(),

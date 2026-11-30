@@ -29,6 +29,13 @@ import {
   settingsDraftSchema,
   settingsSchema,
 } from './schema';
+import {
+  type DiscordSupporter,
+  ManageInDiscord,
+  SupporterOffer,
+  SupporterSources,
+  useSupporterSources,
+} from './supporterSources';
 
 export type { SettingsFormValues };
 
@@ -43,6 +50,8 @@ export type SettingsPageProps = {
   owner?: boolean;
   premium?: boolean;
   premiumGrantedUntil?: string;
+  discordSupporter?: DiscordSupporter;
+  inviteUrl?: string;
   userAvatarUrl?: string;
   userDisplayName: string;
 };
@@ -99,7 +108,7 @@ const SettingRow = ({
   children,
 }: {
   label: string;
-  description: string;
+  description: React.ReactNode;
   children: React.ReactNode;
 }) => (
   <div className="flex flex-col items-start justify-between gap-4 rounded-xl bg-background-darker px-4 py-3.5 transition-colors hover:bg-background-main sm:flex-row sm:items-center sm:gap-6">
@@ -121,12 +130,18 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   owner = false,
   premium = false,
   premiumGrantedUntil,
+  discordSupporter,
+  inviteUrl = process.env.NEXT_PUBLIC_DISCORD_INVITE_URL,
   userAvatarUrl,
   userDisplayName,
   userId,
 }) => {
   const t = useTranslations('Settings');
   const currentLocale = useLocale();
+  const supporterSources = useSupporterSources(
+    discordSupporter,
+    premiumGrantedUntil,
+  );
   const [activeSection, setActiveSection] = useState<SectionId>('account');
   const [blockedOpen, setBlockedOpen] = useState(false);
   const [exportStatus, setExportStatus] = useState<
@@ -319,6 +334,8 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
         userAvatarUrl={userAvatarUrl}
         userDisplayName={userDisplayName}
         premiumGrantedUntil={premiumGrantedUntil}
+        discordSupporter={discordSupporter}
+        inviteUrl={inviteUrl}
         options={{
           applicationLanguage: localizedLanguageOptions,
           timeFormat: timeFormatOptions,
@@ -431,20 +448,20 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                 label={t('premiumMembershipLabel')}
                 description={
                   premium
-                    ? premiumGrantedUntil
-                      ? t('premiumGrantEnds', {
-                          date: new Date(
-                            premiumGrantedUntil,
-                          ).toLocaleDateString(currentLocale),
-                        })
-                      : t('premiumMembershipDescriptionPremium')
+                    ? supporterSources.map((source) => (
+                        <span key={source.id} className="block">
+                          {[source.title, source.detail]
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </span>
+                      ))
                     : t('premiumMembershipDescription')
                 }
               >
                 {premium ? (
-                  <span className="text-sm text-subtle">
-                    {t('premiumGranted')}
-                  </span>
+                  discordSupporter ? (
+                    <ManageInDiscord />
+                  ) : null
                 ) : (
                   <Button
                     variant="outline"
@@ -573,28 +590,16 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
             >
               {premium ? (
                 <div className="rounded-xl bg-background-darker px-4 py-3.5">
-                  <span className="font-bold text-[26px] text-foreground tracking-[-0.01em]">
-                    {t('premiumGranted')}
-                  </span>
-                  {premiumGrantedUntil ? (
-                    <p className="mt-0.5 text-[12.5px] text-subtle">
-                      {t('premiumGrantEnds', {
-                        date: new Date(premiumGrantedUntil).toLocaleDateString(
-                          currentLocale,
-                        ),
-                      })}
-                    </p>
-                  ) : null}
+                  <SupporterSources
+                    discord={discordSupporter}
+                    grantedUntil={premiumGrantedUntil}
+                  />
                 </div>
               ) : null}
 
               <CompareTable />
 
-              {premium ? null : (
-                <p className="text-[12px] text-subtle">
-                  {t('premiumUnavailableNote')}
-                </p>
-              )}
+              {premium ? null : <SupporterOffer inviteUrl={inviteUrl} />}
             </SectionCard>
           )}
 
