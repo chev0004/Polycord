@@ -76,7 +76,7 @@ export const NotificationEntry: React.FC<NotificationEntryProps> = ({
     <div
       {...props}
       style={style}
-      className={`InboxRow relative flex items-center gap-3 rounded-row bg-background-main py-3 pr-2 pl-[18px] text-foreground transition-colors duration-150 hover:bg-[#1f2022] ${last ? 'rounded-b-[14px]' : ''} ${className}`}
+      className={`InboxRow relative flex items-center gap-3 rounded-t-row bg-background-main py-3 pr-2 pl-[18px] text-foreground transition-colors duration-150 hover:bg-[#1f2022] ${last ? 'rounded-b-inbox-row' : 'rounded-b-row'} ${className}`}
     >
       {notification.read ? null : (
         <span

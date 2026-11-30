@@ -426,11 +426,11 @@ export const ProfileCard = ({
   const boostedVisible = showBoostedBadge && profile.boosted && !boostExpired;
 
   const cardClassName = [
-    'relative flex w-full flex-col gap-4 rounded-3xl bg-background-dark p-5 transition-[top] duration-200',
+    'relative flex w-full flex-col gap-4 rounded-panel bg-background-dark p-5 transition-[top] duration-200',
     (opensProfile || opensSheet) && 'group/card cursor-pointer',
     boostedVisible && 'mt-3',
     isPreview
-      ? 'mb-0 border border-line shadow-none'
+      ? 'mb-0 border border-line shadow-none [--profile-card-border:1px]'
       : `mb-6 shadow-lg ${
           isPopoverOpen || isMenuOpen
             ? '-top-1 shadow-xl'
@@ -451,7 +451,7 @@ export const ProfileCard = ({
       >
         <div className="-mx-5 -mt-5 relative h-[84px] flex-shrink-0">
           <div
-            className="flex h-16 items-center justify-end rounded-t-3xl px-2.5"
+            className="flex h-16 items-center justify-end rounded-t-profile-banner px-2.5"
             style={{ background: theme.banner }}
           >
             <div className="flex items-center gap-1.5">
@@ -752,7 +752,7 @@ export const ProfileCard = ({
 
         <ProfileVoiceChip profile={profile} />
 
-        <div className="flex h-full flex-col gap-4 rounded-3xl bg-background-darker p-4">
+        <div className="flex h-full flex-col gap-4 rounded-t-panel rounded-b-profile-details bg-background-darker p-4">
           {(profile.tags.length > 0 || isPreview) && (
             <section className="flex flex-col gap-2">
               <span className="font-semibold text-[11px] text-subtle uppercase tracking-wide">

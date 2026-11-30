@@ -38,7 +38,7 @@ type TagAutocompleteProps = {
 };
 
 const optionClasses =
-  'flex min-h-10 w-full items-center justify-between gap-2 rounded-full px-3 text-left text-foreground text-sm transition-colors duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] data-[highlighted]:bg-background-main data-[highlighted]:text-primary-light max-md:min-h-11';
+  'flex min-h-10 w-full items-center justify-between gap-2 rounded-list-item px-3 text-left text-foreground text-sm transition-colors duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] data-[highlighted]:bg-background-main data-[highlighted]:text-primary-light max-md:min-h-11';
 
 const statusClasses = 'px-3 py-2.5 text-sm text-subtle';
 

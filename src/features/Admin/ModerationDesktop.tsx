@@ -819,7 +819,7 @@ const FilterSelect = ({
         onChange(optionValue);
         setOpen(false);
       }}
-      className={`flex h-[38px] w-full items-center justify-between gap-2.5 rounded-full px-3 text-left text-sm hover:bg-background-main ${value === optionValue ? 'text-primary-light' : 'text-foreground'}`}
+      className={`flex h-[38px] w-full items-center justify-between gap-2.5 rounded-menu-item px-3 text-left text-sm hover:bg-background-main ${value === optionValue ? 'text-primary-light' : 'text-foreground'}`}
     >
       {optionLabel}
       {value === optionValue ? <MdCheck size={18} /> : null}
@@ -849,7 +849,7 @@ const FilterSelect = ({
           side="bottom"
           align="start"
           sideOffset={6}
-          className="PopoverContent PopoverStill z-50 min-w-[220px] rounded-[18px] border border-gray-500/50 bg-background-dark p-1.5 font-figtree shadow-lg"
+          className="PopoverContent PopoverStill z-50 min-w-[220px] rounded-menu border border-gray-500/50 bg-background-dark p-1.5 font-figtree shadow-lg"
         >
           {item('', label)}
           <div className="my-1 h-px bg-line" />

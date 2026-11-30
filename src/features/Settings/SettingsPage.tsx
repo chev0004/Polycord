@@ -398,7 +398,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
         className="grid min-w-0 items-start gap-6 lg:grid-cols-[232px_minmax(0,1fr)]"
       >
         <aside className="lg:sticky lg:top-6">
-          <nav className="flex flex-col gap-3.5 rounded-3xl bg-background-dark p-4 shadow-xl">
+          <nav className="flex flex-col gap-3.5 rounded-panel bg-background-dark p-4 shadow-xl">
             <div className="hidden items-center gap-3 border-line border-b px-1.5 pt-1 pb-3.5 lg:flex">
               <Avatar avatarUrl={userAvatarUrl} size="sm" />
               <div className="min-w-0">
@@ -416,7 +416,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                     type="button"
                     onClick={() => jumpToSection(section.id)}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`flex items-center rounded-full px-3 py-2.5 text-left font-medium text-[14px] transition-colors focus:outline-none focus-visible:bg-background-main ${
+                    className={`flex items-center rounded-full px-3 py-2.5 text-left font-medium text-[14px] transition-colors focus:outline-none focus-visible:bg-background-main lg:rounded-settings-nav-item ${
                       isActive
                         ? 'bg-primary-darker text-primary-light'
                         : 'text-muted hover:bg-background-main hover:text-foreground focus-visible:text-foreground'

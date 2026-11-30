@@ -302,7 +302,7 @@ export const LiveUpdate: Story = {
 };
 
 const entryCorners = (element: HTMLElement) => {
-  const entry = element.closest('[class*="rounded-row"]') as HTMLElement;
+  const entry = element.closest('.InboxRow') as HTMLElement;
   const style = getComputedStyle(entry);
   return [style.borderTopLeftRadius, style.borderBottomLeftRadius];
 };
@@ -336,9 +336,9 @@ export const LastEntryCorners: Story = {
 
     await expect(entryCorners(first)).toEqual(['6px', '6px']);
     await expect(entryCorners(middle)).toEqual(['6px', '6px']);
-    await expect(entryCorners(last)).toEqual(['6px', '14px']);
+    await expect(entryCorners(last)).toEqual(['6px', '9px']);
 
-    const lastEntry = last.closest('[class*="rounded-row"]') as HTMLElement;
+    const lastEntry = last.closest('.InboxRow') as HTMLElement;
     await userEvent.click(
       within(lastEntry).getByRole('button', { name: 'Delete' }),
     );
@@ -347,7 +347,7 @@ export const LastEntryCorners: Story = {
         portal.queryByText('Mina Park copied your username'),
       ).not.toBeInTheDocument(),
     );
-    await expect(entryCorners(middle)).toEqual(['6px', '14px']);
+    await expect(entryCorners(middle)).toEqual(['6px', '9px']);
   },
 };
 
@@ -361,7 +361,7 @@ export const SingleEntryCorners: Story = {
     const portal = await openInbox(canvasElement);
     await expect(
       entryCorners(await portal.findByText('A guest viewed your profile')),
-    ).toEqual(['6px', '14px']);
+    ).toEqual(['6px', '9px']);
   },
 };
 
@@ -378,7 +378,7 @@ export const LastEntryCornersWithUpsell: Story = {
     const portal = await openInbox(canvasElement);
     const entries = await portal.findAllByText('A user copied your username');
     await expect(entryCorners(entries[0])).toEqual(['6px', '6px']);
-    await expect(entryCorners(entries[1])).toEqual(['6px', '14px']);
+    await expect(entryCorners(entries[1])).toEqual(['6px', '9px']);
   },
 };
 
