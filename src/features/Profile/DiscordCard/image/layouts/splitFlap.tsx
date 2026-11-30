@@ -271,7 +271,12 @@ export const SplitFlapImage = ({
         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
           <Avatar data={data} size={64} fontSize={24} />
           <div
-            style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              minWidth: 0,
+              maxWidth: 142,
+            }}
           >
             <span
               style={{
