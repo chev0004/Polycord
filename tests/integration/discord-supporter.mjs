@@ -9,9 +9,12 @@ process.env.POLYCORD_PREMIUM_USER_IDS = '';
 process.env.POLYCORD_BOT_KEY = 'bot-test-key';
 mock.module('server-only', () => ({}));
 const { db } = await import('../../src/db/client');
-const { discordPurchases, discordSupporterRoles, users } = await import(
-  '../../src/db/schema'
-);
+const {
+  discordAppSubscriptions,
+  discordPurchases,
+  discordSupporterRoles,
+  users,
+} = await import('../../src/db/schema');
 const {
   extendPremiumGrant,
   isPremiumAccount,
@@ -61,6 +64,22 @@ const purchase = (discordUserId, date) =>
   });
 const members = (...discordUserIds) =>
   report({ type: 'members', discordUserIds });
+let entitlements = 0;
+const entitlementId = () =>
+  String(10n ** 18n + BigInt(run) * 1000n + BigInt(entitlements++));
+const subscribe = (discordUserId, id, endsAt = null) =>
+  report({ type: 'subscription', entitlementId: id, discordUserId, endsAt });
+const refund = (id) =>
+  report({ type: 'subscription_removed', entitlementId: id });
+const subscriptions = (...list) =>
+  report({
+    type: 'subscriptions',
+    subscriptions: list.map(([discordUserId, id, endsAt = null]) => ({
+      entitlementId: id,
+      discordUserId,
+      endsAt,
+    })),
+  });
 
 const signUp = (id) => upsertDiscordUser({ id, name: 'Supporter test' });
 const state = async (id) => {
@@ -74,9 +93,17 @@ const state = async (id) => {
     premium: isPremiumAccount(user),
     role: user.discordSupporterRole,
     paidUntil: user.discordPaidUntil?.toISOString() ?? null,
+    app: user.discordAppSubscribed,
+    appUntil: user.discordAppUntil?.toISOString() ?? null,
   };
 };
-const none = { premium: false, role: false, paidUntil: null };
+const none = {
+  premium: false,
+  role: false,
+  paidUntil: null,
+  app: false,
+  appUntil: null,
+};
 
 try {
   const trial = discordId();
@@ -101,6 +128,15 @@ try {
     { type: 'members' },
     { type: 'purchase', discordUserId: trial },
     { type: 'purchase', discordUserId: trial, messageId: 'abc' },
+    { type: 'subscription', discordUserId: trial, entitlementId: '1' },
+    {
+      type: 'subscription',
+      discordUserId: trial,
+      entitlementId: '1',
+      endsAt: 'soon',
+    },
+    { type: 'subscription_removed', entitlementId: 'abc' },
+    { type: 'subscriptions', subscriptions: [{ discordUserId: trial }] },
   ]) {
     const response = await send(body);
     assert.equal(response.status, 400, JSON.stringify(body));
@@ -110,11 +146,7 @@ try {
 
   await role(trial, true);
   await role(trial, true);
-  assert.deepEqual(await state(trial), {
-    premium: true,
-    role: true,
-    paidUntil: null,
-  });
+  assert.deepEqual(await state(trial), { ...none, premium: true, role: true });
   await role(trial, false);
   assert.deepEqual(await state(trial), none);
 
@@ -123,8 +155,8 @@ try {
   await role(buyer, true);
   await role(buyer, false);
   assert.deepEqual(await state(buyer), {
+    ...none,
     premium: true,
-    role: false,
     paidUntil: december,
   });
   await role(buyer, true);
@@ -142,8 +174,7 @@ try {
 
   await purchase(lapsed, '2020-01-31T12:00:00.000Z');
   assert.deepEqual(await state(lapsed), {
-    premium: false,
-    role: false,
+    ...none,
     paidUntil: '2020-02-29T12:00:00.000Z',
   });
 
@@ -159,7 +190,7 @@ try {
   await purchase(early, '2090-11-18T12:00:00.000Z');
   await role(early, true);
   await signUp(early);
-  const paidEarly = { premium: true, role: true, paidUntil: december };
+  const paidEarly = { ...none, premium: true, role: true, paidUntil: december };
   assert.deepEqual(await state(early), paidEarly);
   await signUp(early);
   assert.deepEqual(await state(early), paidEarly);
@@ -181,11 +212,72 @@ try {
   assert.deepEqual(await state(early), { ...paidEarly, role: false });
   assert.deepEqual(await db.select().from(discordSupporterRoles), []);
 
+  const subscriber = discordId();
+  const unsigned = discordId();
+  const both = discordId();
+  await signUp(subscriber);
+  await signUp(both);
+  const first = entitlementId();
+  await subscribe(subscriber, first);
+  await subscribe(subscriber, first);
+  const active = { ...none, premium: true, app: true };
+  assert.deepEqual(await state(subscriber), active);
+  await subscribe(subscriber, first, '2090-12-18T12:00:00.000Z');
+  const cancelled = { ...none, premium: true, appUntil: december };
+  assert.deepEqual(await state(subscriber), cancelled);
+  await subscribe(subscriber, first, '2020-12-18T12:00:00+00:00');
+  assert.deepEqual(await state(subscriber), {
+    ...none,
+    appUntil: '2020-12-18T12:00:00.000Z',
+  });
+  await subscribe(subscriber, first);
+  await refund(first);
+  assert.deepEqual(await state(subscriber), none);
+  await refund(first);
+
+  await purchase(both, '2090-11-18T12:00:00.000Z');
+  await role(both, true);
+  const bothApp = entitlementId();
+  await subscribe(both, bothApp);
+  await role(both, false);
+  await refund(bothApp);
+  assert.deepEqual(await state(both), {
+    ...none,
+    premium: true,
+    paidUntil: december,
+  });
+  const { id: bothId } = await getUserByDiscordId(both);
+  await extendPremiumGrant(bothId, 1, 'months', buyerAccount.id);
+  await subscribe(both, bothApp);
+  await revokePremiumGrant(bothId);
+  assert.equal((await state(both)).app, true);
+
+  const unsignedApp = entitlementId();
+  await subscribe(unsigned, unsignedApp, '2090-12-18T12:00:00.000Z');
+  await signUp(unsigned);
+  assert.deepEqual(await state(unsigned), cancelled);
+  const { id: unsignedId } = await getUserByDiscordId(unsigned);
+  await deleteAccountByUserId(unsignedId);
+  await signUp(unsigned);
+  assert.deepEqual(await state(unsigned), cancelled);
+
+  const second = entitlementId();
+  await subscriptions([subscriber, second], [subscriber, second]);
+  assert.deepEqual(await state(subscriber), active);
+  assert.deepEqual(await state(unsigned), none);
+  assert.equal((await state(both)).app, false);
+  await subscriptions();
+  assert.deepEqual(await state(subscriber), none);
+  assert.deepEqual(await db.select().from(discordAppSubscriptions), []);
+
   console.log('discord supporter passed');
 } finally {
   await db.delete(users).where(inArray(users.discordUserId, discordIds));
   await db
     .delete(discordPurchases)
     .where(inArray(discordPurchases.discordUserId, discordIds));
+  await db
+    .delete(discordAppSubscriptions)
+    .where(inArray(discordAppSubscriptions.discordUserId, discordIds));
   await db.$client.end();
 }
