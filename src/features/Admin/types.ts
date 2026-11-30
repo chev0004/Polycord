@@ -72,6 +72,8 @@ export type ModUser = {
     configured: boolean;
     discord: boolean;
     discordPaidUntil?: string;
+    discordApp: boolean;
+    discordAppUntil?: string;
   };
   profile?: {
     bio: string;

@@ -187,6 +187,7 @@ const mockSupporterApi = () => {
               premium: {
                 configured: false,
                 discord: purchase,
+                discordApp: false,
                 discordPaidUntil: purchase ? expiresAt : undefined,
                 grantedUntil:
                   method === 'POST' && !purchase ? expiresAt : undefined,
@@ -836,6 +837,7 @@ export const SupporterOtherSources: Story = {
               premium: {
                 configured: true,
                 discord: false,
+                discordApp: false,
                 grantedUntil: new Date(
                   Date.now() + 86400000 * 30,
                 ).toISOString(),
@@ -863,7 +865,10 @@ const discordSupporter = {
     ...moderationSnapshot,
     users: moderationSnapshot.users.map((user) =>
       user.id === 'ryan'
-        ? { ...user, premium: { configured: false, discord: true } }
+        ? {
+            ...user,
+            premium: { configured: false, discord: true, discordApp: false },
+          }
         : user,
     ),
   },
@@ -874,7 +879,7 @@ export const SupporterViaDiscord: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      await canvas.findByText('Supporter via Discord.'),
+      await canvas.findByText('Supporter via Discord server.'),
     ).toBeInTheDocument();
     await expect(
       canvas.getByText('No complimentary Supporter.'),
@@ -896,6 +901,58 @@ export const SupporterViaDiscordMobile: Story = {
   },
 };
 
+const discordAppSupporter = (discordAppUntil?: string) => ({
+  initial: {
+    ...moderationSnapshot,
+    users: moderationSnapshot.users.map((user) =>
+      user.id === 'ryan'
+        ? {
+            ...user,
+            premium: {
+              configured: false,
+              discord: false,
+              discordApp: true,
+              discordAppUntil,
+            },
+          }
+        : user,
+    ),
+  },
+});
+
+export const SupporterViaDiscordApp: Story = {
+  args: discordAppSupporter(),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByText('Supporter via Discord app.'),
+    ).toBeInTheDocument();
+    await expect(
+      canvas.getByText('No complimentary Supporter.'),
+    ).toBeInTheDocument();
+  },
+};
+
+export const SupporterViaDiscordAppEnding: Story = {
+  args: discordAppSupporter('2099-12-18T12:00:00Z'),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByText(/^Supporter via Discord app, ends/),
+    ).toBeInTheDocument();
+  },
+};
+
+export const SupporterViaDiscordAppMobile: Story = {
+  args: discordAppSupporter(),
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    fireEvent.click(await canvas.findByRole('button', { name: /Ryan Mercer/ }));
+    await expect(await canvas.findByText('Via Discord')).toBeInTheDocument();
+  },
+};
+
 export const MissedPurchase: Story = {
   beforeEach: mockSupporterApi,
   play: async ({ canvasElement }) => {
@@ -906,7 +963,7 @@ export const MissedPurchase: Story = {
     await expect(canvas.getByText(/^Supporter until/)).toBeInTheDocument();
     fireEvent.click(add);
     await expect(
-      await canvas.findByText(/^Supporter via Discord, paid until/),
+      await canvas.findByText(/^Supporter via Discord server, paid until/),
     ).toBeInTheDocument();
     await expect(premiumFetch).toHaveBeenCalledWith('POST', {
       userId: 'ryan',

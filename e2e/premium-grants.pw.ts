@@ -258,7 +258,7 @@ test('owners grant and revoke complimentary Supporter for real and dummy account
       .getByRole('button', { name: 'Add Discord purchase' })
       .click();
     await expect(
-      ownerPage.getByText(/^Supporter via Discord, paid until/),
+      ownerPage.getByText(/^Supporter via Discord server, paid until/),
     ).toBeVisible();
     await expect(
       ownerPage.getByText(/^Added Discord purchase, Supporter until/),
