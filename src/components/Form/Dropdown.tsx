@@ -392,7 +392,7 @@ export const Dropdown = React.forwardRef<HTMLButtonElement, DropdownProps>(
                       }
                     }}
                     placeholder={searchPlaceholder}
-                    className="h-[38px] w-full rounded-full border border-line bg-background-darker pr-3.5 pl-[34px] text-foreground text-sm placeholder-subtle outline-none transition-colors duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-line-strong focus:border-line-strong focus:outline-none"
+                    className="h-[38px] w-full rounded-list-item border border-line bg-background-darker pr-3.5 pl-[34px] text-foreground text-sm placeholder-subtle outline-none transition-colors duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-line-strong focus:border-line-strong focus:outline-none"
                   />
                 </div>
               </div>

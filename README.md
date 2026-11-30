@@ -254,7 +254,13 @@ Regression coverage uses an isolated localhost PostgreSQL database via `TEST_DAT
 | `bun run gen:locales` | Generate locale output used by the app/tooling. |
 | `bun run storybook` | Start Storybook on port 6006. |
 | `bun run build-storybook` | Build the static Storybook output. |
+| `bun run test:storybook` | Run Storybook interactions and check concentric corners. |
 | `bun run prepare` | Install Husky Git hooks. |
+
+Storybook CI checks the rendered spacing and radii of known concentric pairs.
+Set `STORYBOOK_RADIUS_AUDIT=1` when running `bun run test:storybook` to print
+additional candidates from the states the stories render. Review those candidates
+for design intent before treating them as regressions.
 
 ## Profile Privacy And Blocking
 

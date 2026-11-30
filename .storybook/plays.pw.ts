@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, type Page, test } from '@playwright/test';
 import { MINIMAL_VIEWPORTS } from '@storybook/addon-viewport';
+import { measureCornerRadii } from './corner-radii';
 
 type PlayWindow = Window & {
   __STORYBOOK_ADDONS_CHANNEL__?: {
@@ -55,6 +56,75 @@ const play = async (page: Page) =>
     await page.waitForFunction(() => (window as PlayWindow).__result)
   ).jsonValue();
 
+const radiusStories: Record<
+  string,
+  { radius: string; open?: boolean; query?: string }
+> = {
+  'discovery-sortmenu--default': { radius: 'rounded-menu-item' },
+  'components-form-select--with-value': {
+    radius: 'rounded-list-item',
+    open: true,
+  },
+  'components-form-dropdown--with-value': {
+    radius: 'rounded-list-item',
+    open: true,
+  },
+  'components-form-dropdown--searchable': {
+    radius: 'rounded-list-item',
+    open: true,
+  },
+  'components-form-combobox--long-list': {
+    radius: 'rounded-list-item',
+    query: 'japan',
+  },
+  'features-profile-tagautocomplete--popular-on-focus': {
+    radius: 'rounded-list-item',
+  },
+  'components-inbox--single-entry-corners': { radius: 'rounded-b-inbox-row' },
+  'discovery-profilecard--free-slate': { radius: 'rounded-b-profile-details' },
+  'discovery-profilecard--boosted-preview': {
+    radius: 'rounded-t-profile-banner',
+  },
+  'discovery-profilecard--boosted-mobile': {
+    radius: 'rounded-b-profile-details',
+  },
+  'features-settings-settingspage--default': {
+    radius: 'lg:rounded-settings-nav-item',
+  },
+};
+
+const checkCornerRadii = async (page: Page, id: string) => {
+  const required = radiusStories[id];
+  if (required?.open) await page.getByRole('combobox').click();
+  if (required?.query) await page.getByRole('combobox').fill(required.query);
+  if (required) {
+    await expect
+      .poll(
+        async () => {
+          const { counts, failures } = await page.evaluate(
+            measureCornerRadii,
+            false,
+          );
+          return counts[required.radius]
+            ? failures
+            : [`Missing ${required.radius} corner pair`];
+        },
+        { message: `Concentric corner radii in ${id}` },
+      )
+      .toEqual([]);
+  }
+
+  const discover = process.env.STORYBOOK_RADIUS_AUDIT === '1';
+  const { failures, candidates } = await page.evaluate(
+    measureCornerRadii,
+    discover,
+  );
+  expect(failures, `Concentric corner radii in ${id}`).toEqual([]);
+  if (candidates.length) {
+    console.log(`[Radius audit] ${id}\n${candidates.join('\n')}`);
+  }
+};
+
 test.beforeEach(async ({ context }) => {
   await context.route('**/*', (route) => {
     const file = join(root, new URL(route.request().url()).pathname);
@@ -65,13 +135,38 @@ test.beforeEach(async ({ context }) => {
   await context.addInitScript(listen);
 });
 
+test('reports a new corner pair and rejects a known mismatch', async ({
+  page,
+}) => {
+  await page.setContent(`
+    <style>
+      main { width: 120px; padding: 7px; border-radius: 18px; background: #ddd; }
+      div { height: 38px; border-radius: 11px; background: #aaa; }
+      .mismatch { border-radius: 15px; }
+    </style>
+    <main class="rounded-menu"><div class="rounded-menu-item mismatch"></div></main>
+    <main><div class="mismatch"></div></main>
+    <main><div></div></main>
+  `);
+
+  const { failures, candidates } = await page.evaluate(
+    measureCornerRadii,
+    true,
+  );
+  expect(failures).toHaveLength(4);
+  expect(candidates).toHaveLength(4);
+  expect([...failures, ...candidates]).toEqual(
+    Array(8).fill(expect.stringContaining('15px, expected 11.0px')),
+  );
+});
+
 for (const { id } of Object.values(entries).filter(
   ({ type }) => type === 'story',
 )) {
   test(id, async ({ context, page }) => {
     const url = `/iframe.html?id=${id}&viewMode=story`;
     await page.goto(url);
-    let result = await play(page);
+    const result = await play(page);
     const viewport = await page.evaluate(
       () => (window as PlayWindow).__viewport,
     );
@@ -83,8 +178,11 @@ for (const { id } of Object.values(entries).filter(
         height: Number.parseInt(height, 10),
       });
       await phone.goto(url);
-      result = await play(phone);
+      expect(await play(phone)).toBe('passed');
+      await checkCornerRadii(phone, id);
+    } else {
+      expect(result).toBe('passed');
+      await checkCornerRadii(page, id);
     }
-    expect(result).toBe('passed');
   });
 }
