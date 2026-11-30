@@ -1,7 +1,10 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import {
+  recordDiscordAppSubscription,
   recordDiscordPurchase,
+  removeDiscordAppSubscription,
+  replaceDiscordAppSubscriptions,
   replaceDiscordSupporterRoles,
   setDiscordSupporterRole,
 } from '@/db';
@@ -13,6 +16,12 @@ export const dynamic = 'force-dynamic';
 const noStore = { 'Cache-Control': 'no-store' };
 
 const snowflake = z.string().regex(/^\d{1,20}$/);
+
+const subscription = z.object({
+  entitlementId: snowflake,
+  discordUserId: snowflake,
+  endsAt: z.iso.datetime({ offset: true }).nullable(),
+});
 
 const eventSchema = z.discriminatedUnion('type', [
   z.object({
@@ -29,7 +38,26 @@ const eventSchema = z.discriminatedUnion('type', [
     discordUserId: snowflake,
     messageId: snowflake,
   }),
+  subscription.extend({ type: z.literal('subscription') }),
+  z.object({
+    type: z.literal('subscription_removed'),
+    entitlementId: snowflake,
+  }),
+  z.object({
+    type: z.literal('subscriptions'),
+    subscriptions: z.array(subscription),
+  }),
 ]);
+
+const toSubscription = ({
+  entitlementId,
+  discordUserId,
+  endsAt,
+}: z.infer<typeof subscription>) => ({
+  entitlementId,
+  discordUserId,
+  endsAt: endsAt ? new Date(endsAt) : null,
+});
 
 const DISCORD_EPOCH_MS = 1420070400000;
 
@@ -47,6 +75,14 @@ const apply = (event: z.infer<typeof eventSchema>) => {
         ...event,
         purchasedAt: messageDate(event.messageId),
       });
+    case 'subscription':
+      return recordDiscordAppSubscription(toSubscription(event));
+    case 'subscription_removed':
+      return removeDiscordAppSubscription(event.entitlementId);
+    case 'subscriptions':
+      return replaceDiscordAppSubscriptions(
+        event.subscriptions.map(toSubscription),
+      );
   }
 };
 

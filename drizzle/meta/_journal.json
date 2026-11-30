@@ -309,6 +309,13 @@
       "when": 1795995064354,
       "tag": "0043_discord_supporter",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1796000543842,
+      "tag": "0044_discord_app_subscriptions",
+      "breakpoints": true
     }
   ]
 }
