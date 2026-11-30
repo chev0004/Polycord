@@ -792,30 +792,36 @@ function Workspace({
   const previousFinding = finding && qualified[qualified.indexOf(finding) - 1];
   const nextFinding = finding && qualified[qualified.indexOf(finding) + 1];
   const findingIndex = finding ? sectionFindings.indexOf(finding) : -1;
+  const pendingKeys = new Set(
+    sectionFindings
+      .filter(
+        ({ key, original }) =>
+          original[base][locale] !== undefined &&
+          reviewStatusByKey.get(key) === 'pending',
+      )
+      .map(({ key }) => key),
+  );
   const previousPending = sectionFindings.findLast(
-    ({ key }, index) => index < findingIndex && pending.has(key),
+    ({ key }, index) => index < findingIndex && pendingKeys.has(key),
   );
   const nextPending = sectionFindings.find(
-    ({ key }, index) => index > findingIndex && pending.has(key),
+    ({ key }, index) => index > findingIndex && pendingKeys.has(key),
   );
 
-  function openFinding(key: string, pendingLocale?: Locale) {
+  function openFinding(key: string, locate = false) {
     if (phone && document.activeElement instanceof HTMLTextAreaElement)
       document.activeElement.blur();
     setFinding(key);
     setPlacement('');
-    const language = pendingLocale ?? locale;
-    if (language !== locale) setLocale(language);
     if (
-      (phone || pendingLocale) &&
-      (language !== locale ||
-        !live?.occurrences.some((item) => item.key === key))
+      (phone || locate) &&
+      !live?.occurrences.some((item) => item.key === key)
     ) {
       const locations = positions
         .get(key)
         ?.filter(
           ({ scene: item, rendered }) =>
-            item.sectionId === section.id && rendered[language],
+            item.sectionId === section.id && rendered[locale],
         );
       const viewport = scene?.viewport ?? (phone ? 'mobile' : 'desktop');
       const location =
@@ -829,25 +835,19 @@ function Workspace({
     }
   }
 
-  function openPending(target: Finding) {
-    const language = locales.find(
-      (language) => language !== locale && !verified(review, target, language),
-    );
-    openFinding(
-      target.key,
-      verified(review, target, locale) ? language : locale,
-    );
-  }
-
   const pendingNavigation = (
     <ReviewArrows
-      label="unverified key"
-      previous={previousPending && (() => openPending(previousPending))}
-      next={nextPending && (() => openPending(nextPending))}
+      label={`unverified ${locale === 'en' ? 'English' : 'Japanese'} key`}
+      previous={
+        previousPending && (() => openFinding(previousPending.key, true))
+      }
+      next={nextPending && (() => openFinding(nextPending.key, true))}
     >
       <span className="lr-pending-count">
-        Unverified keys{' '}
-        <small>{pending.size ? `${pending.size} left` : 'None left'}</small>
+        Unverified{' '}
+        <small>
+          {languages[locale]} · {pendingKeys.size} left
+        </small>
       </span>
     </ReviewArrows>
   );
