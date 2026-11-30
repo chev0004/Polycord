@@ -1284,7 +1284,7 @@ const ProfileFacts = ({
             'factSupporter',
             hasGrant(user) && user.premium.grantedUntil ? (
               t('factSupporterUntil', { date: date(user.premium.grantedUntil) })
-            ) : user.premium.discord ? (
+            ) : user.premium.discord || user.premium.discordApp ? (
               t('factSupporterDiscord')
             ) : (
               <span className="text-muted">{t('factSupporterNone')}</span>

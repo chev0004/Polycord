@@ -444,11 +444,57 @@ export const SupporterTabFree: Story = {
       canvas.getByText('$2.99 a month in the Polycord Discord server.'),
     ).toBeInTheDocument();
     expect(
-      canvas.getByRole('link', { name: 'Subscribe in Discord' }),
+      canvas.getByRole('link', { name: 'Subscribe in server' }),
     ).toHaveAttribute('href', 'https://discord.gg/polycord');
+    expect(
+      canvas.queryByRole('link', { name: 'Subscribe in app' }),
+    ).not.toBeInTheDocument();
     expect(
       canvas.queryByRole('link', { name: 'Manage in Discord' }),
     ).not.toBeInTheDocument();
+  },
+};
+
+const storeUrl =
+  'https://discord.com/application-directory/1512510508174147725/store';
+
+export const SupporterTabFreeWithStore: Story = {
+  args: {
+    premium: false,
+    inviteUrl: 'https://discord.gg/polycord',
+    storeUrl,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    fireEvent.click(canvas.getByRole('button', { name: 'Supporter' }));
+    await expect(
+      await canvas.findByText(
+        "$2.99 a month in the Polycord Discord server or the Polycord app's store.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      canvas.getByRole('link', { name: 'Subscribe in server' }),
+    ).toHaveAttribute('href', 'https://discord.gg/polycord');
+    expect(
+      canvas.getByRole('link', { name: 'Subscribe in app' }),
+    ).toHaveAttribute('href', storeUrl);
+  },
+};
+
+export const MobileSupporterTabFreeWithStore: Story = {
+  ...SupporterTabFreeWithStore,
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await fireEvent.click(
+      await canvas.findByRole('button', { name: /^Supporter/ }),
+    );
+    await expect(
+      await canvas.findByRole('link', { name: 'Subscribe in app' }),
+    ).toHaveAttribute('href', storeUrl);
+    expect(
+      canvas.getByRole('link', { name: 'Subscribe in server' }),
+    ).toBeInTheDocument();
   },
 };
 
@@ -467,7 +513,7 @@ export const SupporterTabSupporter: Story = {
     expect(canvas.getByText('Complimentary Supporter')).toBeInTheDocument();
     expect(canvas.getByText('Bump cooldown')).toBeInTheDocument();
     expect(
-      canvas.queryByRole('link', { name: 'Subscribe in Discord' }),
+      canvas.queryByRole('link', { name: 'Subscribe in server' }),
     ).not.toBeInTheDocument();
   },
 };
@@ -616,7 +662,9 @@ export const SupporterGranted: Story = {
       await canvas.findByText('Complimentary Supporter'),
     ).toBeInTheDocument();
     expect(canvas.getByText(/Grant ends/)).toBeInTheDocument();
-    expect(canvas.queryByText('Supporter via Discord')).not.toBeInTheDocument();
+    expect(
+      canvas.queryByText('Supporter via Discord server'),
+    ).not.toBeInTheDocument();
     expect(
       canvas.queryByRole('link', { name: 'Manage in Discord' }),
     ).not.toBeInTheDocument();
@@ -636,7 +684,7 @@ export const MobileSupporterTabFree: Story = {
       await canvas.findByRole('button', { name: /^Supporter/ }),
     );
     await expect(
-      await canvas.findByRole('link', { name: 'Subscribe in Discord' }),
+      await canvas.findByRole('link', { name: 'Subscribe in server' }),
     ).toBeInTheDocument();
     expect(
       canvas.queryByRole('link', { name: 'Manage in Discord' }),
@@ -668,7 +716,7 @@ export const SupporterViaDiscord: Story = {
     const canvas = within(canvasElement);
     await fireEvent.click(canvas.getByRole('button', { name: 'Supporter' }));
     await expect(
-      await canvas.findByText('Supporter via Discord'),
+      await canvas.findByText('Supporter via Discord server'),
     ).toBeInTheDocument();
     expect(
       canvas.getByRole('link', { name: 'Manage in Discord' }),
@@ -692,7 +740,7 @@ export const MobileSupporterViaDiscord: Story = {
       await canvas.findByRole('button', { name: /^Supporter/ }),
     );
     await expect(
-      await canvas.findByText('Supporter via Discord'),
+      await canvas.findByText('Supporter via Discord server'),
     ).toBeInTheDocument();
     expect(
       canvas.getByRole('link', { name: 'Manage in Discord' }),
@@ -732,7 +780,7 @@ export const SupporterViaDiscordAndGrant: Story = {
     ).toBeInTheDocument();
     await fireEvent.click(canvas.getByRole('button', { name: 'Supporter' }));
     await expect(
-      await canvas.findByText('Supporter via Discord'),
+      await canvas.findByText('Supporter via Discord server'),
     ).toBeInTheDocument();
     expect(canvas.getByText('Complimentary Supporter')).toBeInTheDocument();
     expect(canvas.getByText(/Grant ends/)).toBeInTheDocument();
@@ -751,13 +799,90 @@ export const MobileSupporterViaDiscordAndGrant: Story = {
       await canvas.findByRole('button', { name: /^Supporter/ }),
     );
     await expect(
-      await canvas.findByText('Supporter via Discord'),
+      await canvas.findByText('Supporter via Discord server'),
     ).toBeInTheDocument();
     expect(canvas.getByText('Complimentary Supporter')).toBeInTheDocument();
     expect(canvas.getByText(/Grant ends/)).toBeInTheDocument();
     expect(
       canvas.getByRole('link', { name: 'Manage in Discord' }),
     ).toBeInTheDocument();
+  },
+};
+
+export const SupporterViaDiscordApp: Story = {
+  args: { premium: true, discordApp: {}, storeUrl },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    expect(canvas.getByText(/Supporter via Discord app/)).toBeInTheDocument();
+    await fireEvent.click(canvas.getByRole('button', { name: 'Supporter' }));
+    await expect(
+      await canvas.findByText('Supporter via Discord app'),
+    ).toBeInTheDocument();
+    expect(
+      canvas.getByRole('link', { name: 'Manage in Discord' }),
+    ).toBeInTheDocument();
+    expect(
+      canvas.queryByText('Complimentary Supporter'),
+    ).not.toBeInTheDocument();
+    expect(
+      canvas.queryByRole('link', { name: 'Subscribe in app' }),
+    ).not.toBeInTheDocument();
+    expect(
+      canvas.queryByRole('link', { name: 'Subscribe in server' }),
+    ).not.toBeInTheDocument();
+  },
+};
+
+export const MobileSupporterViaDiscordApp: Story = {
+  ...SupporterViaDiscordApp,
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await fireEvent.click(
+      await canvas.findByRole('button', { name: /^Supporter/ }),
+    );
+    await expect(
+      await canvas.findByText('Supporter via Discord app'),
+    ).toBeInTheDocument();
+    expect(
+      canvas.getByRole('link', { name: 'Manage in Discord' }),
+    ).toBeInTheDocument();
+    expect(
+      canvas.queryByRole('link', { name: 'Subscribe in app' }),
+    ).not.toBeInTheDocument();
+  },
+};
+
+export const SupporterViaDiscordAppEnding: Story = {
+  args: {
+    premium: true,
+    discordApp: { endsAt: '2099-12-18T12:00:00Z' },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await fireEvent.click(canvas.getByRole('button', { name: 'Supporter' }));
+    await expect(
+      await canvas.findByText('Supporter via Discord app'),
+    ).toBeInTheDocument();
+    expect(canvas.getByText(/Access ends/)).toBeInTheDocument();
+  },
+};
+
+export const SupporterViaServerAndApp: Story = {
+  args: { premium: true, discordSupporter: {}, discordApp: {} },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await fireEvent.click(canvas.getByRole('button', { name: 'Supporter' }));
+    await expect(
+      await canvas.findByText('Supporter via Discord server'),
+    ).toBeInTheDocument();
+    expect(canvas.getByText('Supporter via Discord app')).toBeInTheDocument();
+    expect(
+      canvas.getAllByRole('link', { name: 'Manage in Discord' }),
+    ).toHaveLength(2);
+    expect(
+      canvas.queryByText('Complimentary Supporter'),
+    ).not.toBeInTheDocument();
   },
 };
 

@@ -6,24 +6,30 @@ const MANAGE_URL = 'https://support.discord.com/hc/articles/4415163187607';
 
 export const useSupporterSources = (
   discord?: DiscordSupporter,
+  app?: DiscordSupporter,
   grantedUntil?: string,
 ) => {
   const t = useTranslations('Settings');
   const locale = useLocale();
   const date = (value: string) => new Date(value).toLocaleDateString(locale);
+  const subscription = (
+    id: string,
+    title: string,
+    { endsAt }: DiscordSupporter,
+  ) => ({
+    id,
+    title,
+    detail: endsAt
+      ? t('supporterDiscordEnds', { date: date(endsAt) })
+      : t('supporterDiscordBilling'),
+    manage: true,
+  });
   return [
     ...(discord
-      ? [
-          {
-            id: 'discord',
-            title: t('supporterViaDiscord'),
-            detail: discord.endsAt
-              ? t('supporterDiscordEnds', { date: date(discord.endsAt) })
-              : t('supporterDiscordBilling'),
-          },
-        ]
+      ? [subscription('discord', t('supporterViaDiscord'), discord)]
       : []),
-    ...(!discord || grantedUntil
+    ...(app ? [subscription('app', t('supporterViaApp'), app)] : []),
+    ...((!discord && !app) || grantedUntil
       ? [
           {
             id: 'complimentary',
@@ -31,6 +37,7 @@ export const useSupporterSources = (
             detail:
               grantedUntil &&
               t('premiumGrantEnds', { date: date(grantedUntil) }),
+            manage: false,
           },
         ]
       : []),
@@ -51,35 +58,55 @@ export const ManageInDiscord = () => {
   );
 };
 
-export const SupporterOffer = ({ inviteUrl }: { inviteUrl?: string }) => {
+export const SupporterOffer = ({
+  inviteUrl,
+  storeUrl,
+}: {
+  inviteUrl?: string;
+  storeUrl?: string;
+}) => {
   const t = useTranslations('Settings');
   return (
     <div className="flex flex-col items-center justify-between gap-3 sm:flex-row">
       <p className="text-[12px] text-subtle max-sm:text-center">
-        {t('premiumOfferNote')}
+        {storeUrl ? t('premiumOfferNoteStore') : t('premiumOfferNote')}
       </p>
-      {inviteUrl ? (
-        <a
-          href={inviteUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-control bg-primary px-4 font-semibold text-on-primary text-sm transition-colors hover:bg-primary-light focus:outline-none focus-visible:bg-primary-light max-sm:w-full"
-        >
-          {t('premiumSubscribeButton')}
-        </a>
-      ) : null}
+      <div className="flex shrink-0 gap-2 max-sm:w-full max-sm:flex-col">
+        {inviteUrl ? (
+          <a
+            href={inviteUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex h-10 items-center justify-center whitespace-nowrap rounded-control bg-primary px-4 font-semibold text-on-primary text-sm transition-colors hover:bg-primary-light focus:outline-none focus-visible:bg-primary-light"
+          >
+            {t('premiumSubscribeButton')}
+          </a>
+        ) : null}
+        {storeUrl ? (
+          <a
+            href={storeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex h-10 items-center justify-center whitespace-nowrap rounded-control border border-primary-dark px-4 text-primary-light text-sm transition-colors hover:bg-primary-darker focus:outline-none focus-visible:bg-primary-darker"
+          >
+            {t('premiumStoreButton')}
+          </a>
+        ) : null}
+      </div>
     </div>
   );
 };
 
 export const SupporterSources = ({
   discord,
+  app,
   grantedUntil,
 }: {
   discord?: DiscordSupporter;
+  app?: DiscordSupporter;
   grantedUntil?: string;
 }) => {
-  const sources = useSupporterSources(discord, grantedUntil);
+  const sources = useSupporterSources(discord, app, grantedUntil);
   return (
     <div className="flex flex-col gap-4">
       {sources.map((source) => (
@@ -97,7 +124,7 @@ export const SupporterSources = ({
               </p>
             ) : null}
           </div>
-          {source.id === 'discord' ? <ManageInDiscord /> : null}
+          {source.manage ? <ManageInDiscord /> : null}
         </div>
       ))}
     </div>

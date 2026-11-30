@@ -34,6 +34,7 @@ type SettingsRouteClientProps = {
   premium?: boolean;
   premiumGrantedUntil?: string;
   discordSupporter?: SettingsPageProps['discordSupporter'];
+  discordApp?: SettingsPageProps['discordApp'];
   userAvatarUrl?: string;
   userDisplayName: string;
 };
@@ -80,6 +81,7 @@ export const SettingsRouteClient = ({
   premium = false,
   premiumGrantedUntil,
   discordSupporter,
+  discordApp,
   userAvatarUrl,
   userDisplayName,
 }: SettingsRouteClientProps) => {
@@ -143,6 +145,7 @@ export const SettingsRouteClient = ({
       premium={premium}
       premiumGrantedUntil={premiumGrantedUntil}
       discordSupporter={discordSupporter}
+      discordApp={discordApp}
     />
   );
 };

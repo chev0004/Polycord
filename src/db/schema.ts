@@ -104,6 +104,10 @@ export const users = pgTable(
       .default(false)
       .notNull(),
     discordPaidUntil: timestamp('discord_paid_until', { withTimezone: true }),
+    discordAppSubscribed: boolean('discord_app_subscribed')
+      .default(false)
+      .notNull(),
+    discordAppUntil: timestamp('discord_app_until', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -155,6 +159,20 @@ export const discordPurchases = pgTable(
   },
   (table) => [
     index('discord_purchases_discord_user_id_idx').on(table.discordUserId),
+  ],
+).enableRLS();
+
+export const discordAppSubscriptions = pgTable(
+  'discord_app_subscriptions',
+  {
+    entitlementId: varchar('entitlement_id', { length: 32 }).primaryKey(),
+    discordUserId: varchar('discord_user_id', { length: 32 }).notNull(),
+    endsAt: timestamp('ends_at', { withTimezone: true }),
+  },
+  (table) => [
+    index('discord_app_subscriptions_discord_user_id_idx').on(
+      table.discordUserId,
+    ),
   ],
 ).enableRLS();
 

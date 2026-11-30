@@ -192,7 +192,7 @@ export const hasGrant = (user: ModUser) =>
   new Date(user.premium.grantedUntil).getTime() > Date.now();
 
 export const hasSupporterSource = (user: ModUser) =>
-  hasGrant(user) || user.premium.discord;
+  hasGrant(user) || user.premium.discord || user.premium.discordApp;
 
 export const SupporterChip = () => {
   const t = useTranslations('Admin');

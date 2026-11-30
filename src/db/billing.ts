@@ -1,10 +1,11 @@
 import 'server-only';
 
-import { eq, inArray, or, type SQL, sql } from 'drizzle-orm';
+import { eq, inArray, isNull, or, type SQL, sql } from 'drizzle-orm';
 import { isPremiumDiscordId } from '@/lib/entitlements';
 import { type GrantUnit, grantExpiry } from '@/lib/premiumGrant';
 import { db } from './client';
 import {
+  discordAppSubscriptions,
   discordPurchases,
   discordSupporterRoles,
   type User,
@@ -24,6 +25,12 @@ export const hasDiscordSupporter = ({
 }: Pick<User, 'discordSupporterRole' | 'discordPaidUntil'>) =>
   discordSupporterRole || isUpcoming(discordPaidUntil);
 
+export const hasDiscordAppSubscription = ({
+  discordAppSubscribed,
+  discordAppUntil,
+}: Pick<User, 'discordAppSubscribed' | 'discordAppUntil'>) =>
+  discordAppSubscribed || isUpcoming(discordAppUntil);
+
 export const premiumAccountSql = () => {
   const ids = (process.env.POLYCORD_PREMIUM_USER_IDS ?? '')
     .split(',')
@@ -34,6 +41,8 @@ export const premiumAccountSql = () => {
     sql`${users.premiumGrantedUntil} > now()`,
     eq(users.discordSupporterRole, true),
     sql`${users.discordPaidUntil} > now()`,
+    eq(users.discordAppSubscribed, true),
+    sql`${users.discordAppUntil} > now()`,
   ) as SQL;
 };
 
@@ -44,15 +53,29 @@ export const isPremiumAccount = (
     | 'premiumGrantedUntil'
     | 'discordSupporterRole'
     | 'discordPaidUntil'
+    | 'discordAppSubscribed'
+    | 'discordAppUntil'
   >,
 ) =>
   isPremiumDiscordId(user.discordUserId) ||
   hasActivePremiumGrant(user) ||
-  hasDiscordSupporter(user);
+  hasDiscordSupporter(user) ||
+  hasDiscordAppSubscription(user);
+
+const discordAppState = (
+  discordUserId: string | typeof users.discordUserId,
+) => {
+  const owned = eq(discordAppSubscriptions.discordUserId, discordUserId);
+  return {
+    discordAppSubscribed: sql<boolean>`exists (select 1 from ${discordAppSubscriptions} where ${owned} and ${isNull(discordAppSubscriptions.endsAt)})`,
+    discordAppUntil: sql<Date | null>`(select max(${discordAppSubscriptions.endsAt}) from ${discordAppSubscriptions} where ${owned})`,
+  };
+};
 
 export const discordSupporterState = (discordUserId: string) => ({
   discordSupporterRole: sql<boolean>`exists (select 1 from ${discordSupporterRoles} where ${eq(discordSupporterRoles.discordUserId, discordUserId)})`,
   discordPaidUntil: sql<Date | null>`(select max(${discordPurchases.paidUntil}) from ${discordPurchases} where ${eq(discordPurchases.discordUserId, discordUserId)})`,
+  ...discordAppState(discordUserId),
 });
 
 export const setDiscordSupporterRole = async (
@@ -115,6 +138,60 @@ export const recordDiscordPurchase = async ({
         discordPaidUntil: sql`greatest(${users.discordPaidUntil}, ${paidUntil.toISOString()})`,
       })
       .where(eq(users.discordUserId, discordUserId));
+  });
+
+type AppSubscription = typeof discordAppSubscriptions.$inferInsert;
+
+const syncDiscordApp = (
+  tx: Pick<typeof db, 'update'>,
+  discordUserIds: string[],
+) =>
+  tx
+    .update(users)
+    .set(discordAppState(users.discordUserId))
+    .where(inArray(users.discordUserId, discordUserIds));
+
+export const recordDiscordAppSubscription = async (
+  subscription: AppSubscription,
+) =>
+  db.transaction(async (tx) => {
+    await tx
+      .insert(discordAppSubscriptions)
+      .values(subscription)
+      .onConflictDoUpdate({
+        target: discordAppSubscriptions.entitlementId,
+        set: { endsAt: subscription.endsAt ?? null },
+      });
+    await syncDiscordApp(tx, [subscription.discordUserId]);
+  });
+
+export const removeDiscordAppSubscription = async (entitlementId: string) =>
+  db.transaction(async (tx) => {
+    const removed = await tx
+      .delete(discordAppSubscriptions)
+      .where(eq(discordAppSubscriptions.entitlementId, entitlementId))
+      .returning();
+    await syncDiscordApp(
+      tx,
+      removed.map((row) => row.discordUserId),
+    );
+  });
+
+export const replaceDiscordAppSubscriptions = async (
+  subscriptions: AppSubscription[],
+) =>
+  db.transaction(async (tx) => {
+    const removed = await tx.delete(discordAppSubscriptions).returning();
+    if (subscriptions.length) {
+      await tx
+        .insert(discordAppSubscriptions)
+        .values(subscriptions)
+        .onConflictDoNothing();
+    }
+    await syncDiscordApp(tx, [
+      ...removed.map((row) => row.discordUserId),
+      ...subscriptions.map((row) => row.discordUserId),
+    ]);
   });
 
 export const getPremiumAccountByDiscordUserId = async (

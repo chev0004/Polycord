@@ -82,10 +82,11 @@ const en: Record<LegalDocumentId, LegalDocumentContent> = {
       {
         heading: 'Supporter and payments',
         paragraphs: [
-          'Polycord Supporter is an optional paid subscription that adds the features listed in Settings. It is sold only as the Polycord Supporter subscription tier in the Polycord Discord server, for US$2.99 a month. We are the seller. You check out in Discord, which collects the payment on our behalf under its own terms. We do not take payments on this website and never receive your card or bank details.',
-          'You must join the Polycord Discord server to subscribe, and Supporter applies to the Polycord account that signs in with the same Discord account. The subscription renews each month until you cancel it in Discord under User Settings > Subscriptions. Deleting your Polycord account does not cancel it.',
-          'You have Supporter while you hold the tier role, including during a free trial. Each purchase or renewal also gives you one calendar month of Supporter from its date. If you leave the server or are removed from it, Discord cancels your next renewal, and you keep Supporter until that paid month ends. A free trial adds no paid month, and rejoining the server adds no time.',
-          'If Settings does not show a purchase, message the moderators in the Polycord Discord server with the date shown in your Discord billing details. If we give your account Supporter without charge, Settings shows when it ends.',
+          'Polycord Supporter is an optional paid subscription that adds the features listed in Settings. It is sold for US$2.99 a month in two places in Discord: as the Polycord Supporter subscription tier in the Polycord Discord server, and as an app subscription in the Polycord Discord app’s store. Both give the same Supporter, so you only need one. We are the seller. You check out in Discord, which collects the payment on our behalf under its own terms. We do not take payments on this website and never receive your card or bank details.',
+          'Supporter applies to the Polycord account that signs in with the Discord account you subscribe with. Either subscription renews each month until you cancel it in Discord under User Settings > Subscriptions. Deleting your Polycord account does not cancel it.',
+          'The server tier requires joining the Polycord Discord server. You have Supporter while you hold the tier role, including during a free trial. Each purchase or renewal also gives you one calendar month of Supporter from its date. If you leave the server or are removed from it, Discord cancels your next renewal, and you keep Supporter until that paid month ends. A free trial adds no paid month, and rejoining the server adds no time.',
+          'The app subscription does not require joining the server. You have Supporter while it is active. If you cancel it, you keep Supporter until the period you paid for ends. If Discord refunds it, Supporter from it ends.',
+          'If Settings does not show your subscription, message the moderators in the Polycord Discord server. For a server tier purchase, include the date shown in your Discord billing details. If we give your account Supporter without charge, Settings shows when it ends.',
         ],
       },
       {
@@ -167,6 +168,7 @@ const en: Record<LegalDocumentId, LegalDocumentContent> = {
         paragraphs: [
           'Supporter is bought in Discord, which handles your payment under its own privacy policy. We never receive your card or bank details.',
           'The Polycord Discord app watches the Supporter tier role and the purchase and renewal messages in the Polycord Discord server. It sends polycord.net the Discord ID of the member, whether they hold the role, and details of each purchase or renewal. We keep whether you hold the role, the ID of each purchase message, which shows when it was sent, and the date each paid month ends. We keep these under your Discord ID even if you have no Polycord account, so Supporter applies when you sign in. If we add a missed purchase by hand, we use the date from your Discord billing details.',
+          'For the app subscription, Discord tells the Polycord Discord app when a subscription starts, is cancelled, ends, or is refunded. The app sends polycord.net the subscriber’s Discord ID, Discord’s ID for the subscription, and when it ends. We keep these under your Discord ID in the same way, and remove a subscription’s record when Discord refunds it.',
         ],
       },
       {
@@ -185,7 +187,7 @@ const en: Record<LegalDocumentId, LegalDocumentContent> = {
         heading: 'Data retention',
         paragraphs: [
           'Deleting your account removes your account, profile, settings, voice introduction, saved profiles, blocks, reports involving you, inbox notifications, boosts, and push subscriptions, and stops your existing sessions.',
-          'Analytics events, moderation actions, and abuse-prevention logs remain with the link to your account cleared, and their metadata, notes, or IP addresses can remain. Rate-limit counters, your display name and avatar in notifications already delivered to other members, payment-provider records, and backups are not removed by deletion. Your Supporter role status and purchase records stay under your Discord ID, so paid time still applies if you sign in again. If your account has a moderation restriction, your Discord ID and that restriction are kept to prevent ban evasion.',
+          'Analytics events, moderation actions, and abuse-prevention logs remain with the link to your account cleared, and their metadata, notes, or IP addresses can remain. Rate-limit counters, your display name and avatar in notifications already delivered to other members, payment-provider records, and backups are not removed by deletion. Your Supporter role status, purchase records and app subscription records stay under your Discord ID, so paid time still applies if you sign in again. If your account has a moderation restriction, your Discord ID and that restriction are kept to prevent ban evasion.',
         ],
       },
       {

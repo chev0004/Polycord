@@ -4,6 +4,7 @@ import {
   getPrivacySettingsByDiscordUserId,
   getUserSettingsByDiscordUserId,
   hasActivePremiumGrant,
+  hasDiscordAppSubscription,
   hasDiscordSupporter,
 } from '@/db';
 import { isOwner } from '@/lib/admin';
@@ -71,6 +72,15 @@ async function SettingsRoute({
                 endsAt: account.discordSupporterRole
                   ? undefined
                   : account.discordPaidUntil?.toISOString(),
+              }
+            : undefined
+        }
+        discordApp={
+          account && hasDiscordAppSubscription(account)
+            ? {
+                endsAt: account.discordAppSubscribed
+                  ? undefined
+                  : account.discordAppUntil?.toISOString(),
               }
             : undefined
         }

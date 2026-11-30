@@ -6,6 +6,7 @@ import {
   countPendingCases,
   getUserByDiscordId,
   hasActivePremiumGrant,
+  hasDiscordAppSubscription,
   hasDiscordSupporter,
   latestBanNote,
   listActionedPage,
@@ -79,6 +80,11 @@ export const toModUser = (row: ModerationUserRow): ModUser => {
       discordPaidUntil:
         user.discordPaidUntil && user.discordPaidUntil > new Date()
           ? user.discordPaidUntil.toISOString()
+          : undefined,
+      discordApp: hasDiscordAppSubscription(user),
+      discordAppUntil:
+        user.discordAppUntil && user.discordAppUntil > new Date()
+          ? user.discordAppUntil.toISOString()
           : undefined,
     },
     profile: profile

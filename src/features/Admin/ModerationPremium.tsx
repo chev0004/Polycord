@@ -207,7 +207,14 @@ export const PremiumPanel = ({
   const { date, time } = useModFormat();
   const grant = useGrant(store, user);
   const purchase = usePurchase(store, user);
-  const { grantedUntil, configured, discord, discordPaidUntil } = user.premium;
+  const {
+    grantedUntil,
+    configured,
+    discord,
+    discordPaidUntil,
+    discordApp,
+    discordAppUntil,
+  } = user.premium;
   const { granted, busy } = grant;
   const otherSources = [
     ...(discord
@@ -215,6 +222,13 @@ export const PremiumPanel = ({
           discordPaidUntil
             ? t('premiumDiscordUntil', { date: date(discordPaidUntil) })
             : t('premiumDiscord'),
+        ]
+      : []),
+    ...(discordApp
+      ? [
+          discordAppUntil
+            ? t('premiumDiscordAppUntil', { date: date(discordAppUntil) })
+            : t('premiumDiscordApp'),
         ]
       : []),
     ...(configured ? [t('premiumConfigured')] : []),
