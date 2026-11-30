@@ -355,12 +355,14 @@ export const Segments = ({
   width,
   height = 12,
   off = palette.darker,
+  continuous = false,
 }: {
   steps: number;
   palette: CardPalette;
   width: number;
   height?: number;
   off?: string;
+  continuous?: boolean;
 }) => (
   <div style={{ display: 'flex', gap: 6, width, height }}>
     {[0, 1, 2, 3].map((segment) => (
@@ -370,6 +372,10 @@ export const Segments = ({
           flex: 1,
           borderRadius: 9999,
           background: segment < steps ? palette.fill : off,
+          ...(continuous && {
+            backgroundSize: `${width}px ${height}px`,
+            backgroundPosition: `${-segment * ((width + 6) / 4)}px 0`,
+          }),
         }}
       />
     ))}

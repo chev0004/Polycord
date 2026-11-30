@@ -250,6 +250,7 @@ export const RankImage = (props: CardImageProps) => {
               steps={target.steps}
               palette={palette}
               width={MAIN - 28 - codes - levels}
+              continuous
             />
             <Level motion="cycle" width={levels} color={palette.soft}>
               {target.level}
