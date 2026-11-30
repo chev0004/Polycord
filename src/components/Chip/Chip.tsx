@@ -1,4 +1,5 @@
 import { MdClose } from 'react-icons/md';
+import { chineseLang } from '@/utils/chineseLang';
 
 type ChipRemoveProps =
   | { onRemove: () => void; removeLabel: string }
@@ -27,7 +28,10 @@ export const Chip = ({
       {withDot && (
         <span className="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-[var(--ct-chip-dot,var(--color-primary-dark))]" />
       )}
-      <span className="font-medium text-[var(--ct-chip-text,var(--color-primary-light))] text-xs">
+      <span
+        lang={chineseLang(label)}
+        className="font-medium text-[var(--ct-chip-text,var(--color-primary-light))] text-xs"
+      >
         {label}
       </span>
     </>

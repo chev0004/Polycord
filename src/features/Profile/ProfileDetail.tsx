@@ -63,6 +63,7 @@ import { ProfileVoiceChip } from '@/features/Discovery/VoiceChip';
 import { useLanguageDisplay } from '@/features/Settings/LanguageDisplay';
 import { useTimeFormat } from '@/features/Settings/TimeFormat';
 import { useIsMobile } from '@/hooks/useMediaQuery';
+import { chineseLang } from '@/utils/chineseLang';
 import { buildDualDay, type TimelineRun } from './memberTimeline';
 
 type ProfileDetailProps = {
@@ -530,6 +531,7 @@ export const ProfileDetail = ({
               className="group flex max-w-full items-center gap-2.5 text-left focus:outline-none"
             >
               <span
+                lang={chineseLang(profile.displayName)}
                 className={`truncate font-bold font-figtree text-[32px] text-foreground leading-[1.1] tracking-[-0.01em] transition-colors ${
                   copied
                     ? 'bg-clip-text text-transparent [background-image:var(--member-banner-fill)]'
@@ -585,7 +587,10 @@ export const ProfileDetail = ({
           <p className="mb-2.5 font-semibold text-[13px] text-[var(--ct-chip-dot,var(--color-primary))]">
             {tDiscovery('descriptionLabel')}
           </p>
-          <p className="whitespace-pre-wrap break-words text-[17px] text-soft leading-[1.65]">
+          <p
+            lang={chineseLang(profile.about ?? '')}
+            className="whitespace-pre-wrap break-words text-[17px] text-soft leading-[1.65]"
+          >
             {profile.about}
           </p>
         </section>

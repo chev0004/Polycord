@@ -45,6 +45,7 @@ import type { ModState } from '@/features/Admin/types';
 import { useLanguageDisplay } from '@/features/Settings/LanguageDisplay';
 import { useTimeFormat } from '@/features/Settings/TimeFormat';
 import { useIsMobile } from '@/hooks/useMediaQuery';
+import { chineseLang } from '@/utils/chineseLang';
 import { AvailabilityRow } from './AvailabilityRow';
 import { BlockDialog } from './BlockDialog';
 import {
@@ -605,7 +606,10 @@ export const ProfileCard = ({
             </h3>
           ) : (
             <>
-              <h3 className="truncate font-figtree font-semibold text-foreground text-lg">
+              <h3
+                lang={chineseLang(profile.displayName)}
+                className="truncate font-figtree font-semibold text-foreground text-lg"
+              >
                 {opensProfile ? (
                   <button
                     type="button"
@@ -773,7 +777,10 @@ export const ProfileCard = ({
               <span className="font-semibold text-[11px] text-subtle uppercase tracking-wide">
                 {t('descriptionLabel')}
               </span>
-              <p className="whitespace-pre-wrap break-words font-light text-sm text-soft leading-normal">
+              <p
+                lang={chineseLang(profile.about ?? '')}
+                className="whitespace-pre-wrap break-words font-light text-sm text-soft leading-normal"
+              >
                 {profile.about || bioFallback}
               </p>
             </section>
