@@ -72,7 +72,7 @@ export default {
         'list-item': `calc(${listRadius} - ${spacing['1.5']} - 1px)`,
         'inbox-row': `calc(${menuRadius} - ${spacing[2]} - 1px)`,
         'profile-banner': `calc(${panelRadius} - var(--profile-card-border, 0px))`,
-        'profile-details': `max(0px, calc(${panelRadius} - ${spacing[5]} - var(--profile-card-border, 0px)))`,
+        'profile-details': `max(0px, calc(${panelRadius} - (${spacing[5]} - ${spacing[2]}) - var(--profile-card-border, 0px)))`,
         'settings-nav-item': `calc(${panelRadius} - ${spacing[4]})`,
       },
       fontFamily: {

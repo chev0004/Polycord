@@ -752,7 +752,7 @@ export const ProfileCard = ({
 
         <ProfileVoiceChip profile={profile} />
 
-        <div className="flex h-full flex-col gap-4 rounded-t-panel rounded-b-profile-details bg-background-darker p-4">
+        <div className="-mx-2 -mb-2 flex h-full flex-col gap-4 rounded-profile-details bg-background-darker px-6 pt-4 pb-6">
           {(profile.tags.length > 0 || isPreview) && (
             <section className="flex flex-col gap-2">
               <span className="font-semibold text-[11px] text-subtle uppercase tracking-wide">
