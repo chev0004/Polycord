@@ -8,6 +8,7 @@ import {
   buildDiscordCardData,
   ENGLISH_CARD_LABELS,
 } from '@/features/Profile/DiscordCard/data';
+import { ARABIC } from '@/features/Profile/DiscordCard/image/measure';
 
 type PublicProfileRow = NonNullable<
   Awaited<ReturnType<typeof getPublicProfileById>>
@@ -53,8 +54,9 @@ export const discordCardVersion = (row: PublicProfileRow) => {
     row.user.updatedAt.getTime(),
   );
   const { layout, banner, accent, data } = discordCardFor(row);
+  const shaped = ARABIC.test(JSON.stringify(data)) ? ['shaped'] : [];
   const look = createHash('sha256')
-    .update(JSON.stringify([banner, accent, data.avatarUrl]))
+    .update(JSON.stringify([banner, accent, data.avatarUrl, ...shaped]))
     .digest('base64url')
     .slice(0, 8);
   const design =

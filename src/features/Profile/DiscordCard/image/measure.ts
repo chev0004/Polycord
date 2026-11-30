@@ -81,7 +81,13 @@ export type MeasureStyle = {
 
 export type Measure = (text: string, style: MeasureStyle) => number;
 
-export const createMeasure = (fonts: CardFont[]): Measure => {
+export const ARABIC = /\p{Script_Extensions=Arabic}/u;
+export const LIST = /( · | (?=\+\d+$))/;
+
+export const createMeasure = (
+  fonts: CardFont[],
+  widths = new Map<string, number>(),
+): Measure => {
   const metrics = new Map(
     fonts
       .filter((font) => font.name === 'Figtree' && font.style === 'normal')
@@ -91,7 +97,13 @@ export const createMeasure = (fonts: CardFont[]): Measure => {
   const japanese = fonts.find((font) => font.name === 'Zen');
   const zenMetrics = japanese && readMetrics(japanese.data);
 
-  return (text, { size, weight = 400, spacing = 0, mono, zen }) => {
+  const measure: Measure = (text, style) => {
+    const parts = text.split(LIST);
+    if (parts.some((part) => part !== text && widths.has(part)))
+      return parts.reduce((sum, part) => sum + measure(part, style), 0);
+    const { size, weight = 400, spacing = 0, mono, zen } = style;
+    const shaped = widths.get(text);
+    if (shaped !== undefined) return shaped * size;
     const font = mono
       ? undefined
       : zen
@@ -110,6 +122,7 @@ export const createMeasure = (fonts: CardFont[]): Measure => {
     }
     return units * size + spacing * size * [...text].length;
   };
+  return measure;
 };
 
 export const fitSize = (

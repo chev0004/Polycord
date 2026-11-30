@@ -305,7 +305,9 @@ export const Chips = ({
   )
     shown -= 1;
   const items = tags.slice(0, shown);
-  if (shown < tags.length) items.push(`+${tags.length - shown}`);
+  const more = shown < tags.length ? `+${tags.length - shown}` : '';
+  if (more) items.push(more);
+  const room = max - (more ? chip(more) + gap : 0);
 
   return (
     <div
@@ -337,6 +339,7 @@ export const Chips = ({
             flexShrink:
               index === items.length - 1 && shown < tags.length ? 0 : 1,
             minWidth: 0,
+            maxWidth: room,
           }}
         >
           {tag}

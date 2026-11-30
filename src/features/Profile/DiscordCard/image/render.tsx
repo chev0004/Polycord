@@ -20,6 +20,7 @@ import {
   type Shot,
   states,
 } from './animation';
+import { createArabic } from './arabic';
 import { CLOCK_PLACEHOLDER, encodeClockDigit, encodeClockFrame } from './clock';
 import { loadFigtree, loadMono, loadZen } from './fonts';
 import { BASE_PARTS, encodeFrames } from './gif';
@@ -93,17 +94,19 @@ type DiscordCard = {
 };
 
 const prepare = async ({ layout, data, banner, accent }: DiscordCard) => {
-  const [figtree, mono, zen] = await Promise.all([
+  const [figtree, mono, zen, arabic] = await Promise.all([
     loadFigtree(),
     loadMono(),
     loadZen(zenText(data)),
+    createArabic(data),
   ]);
   const fonts = [...figtree, ...mono, ...zen];
   const [Layout, motion] = IMAGE_LAYOUTS[layout];
   const palette = cardPalette(banner, accent);
-  const measure = createMeasure(fonts);
+  const measure = createMeasure(fonts, arabic.widths);
 
   const sheet = async (element: ReactNode, width: number, height: number) => {
+    const content = await arabic.shape(element);
     const png = new ImageResponse(
       <div
         style={{
@@ -114,7 +117,7 @@ const prepare = async ({ layout, data, banner, accent }: DiscordCard) => {
           color: '#fff',
         }}
       >
-        {element}
+        {content}
       </div>,
       { width, height, fonts },
     );
