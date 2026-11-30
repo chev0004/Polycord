@@ -25,6 +25,7 @@ The owner does these steps. None of them is automated.
 | `VAPID_SUBJECT` | `https://polycord.net` |
 | `POLYCORD_BOT_KEY` | New random value, never the staging one; the production bot sends it to `/api/bot/*` |
 | `NEXT_PUBLIC_DISCORD_INVITE_URL` | The Polycord Discord server invite |
+| `NEXT_PUBLIC_DISCORD_STORE_URL` | `https://discord.com/application-directory/1512510508174147725/store/<SKU ID>` once the Polycord Supporter plan is published; leave unset until then |
 | `POLYCORD_ANALYTICS_DISABLED` | `true` until the owner approves analytics in production |
 | `NEXT_PUBLIC_DISCOVERY_SKELETON_ENABLED` | Same value as staging |
 | `POLYCORD_DIRECT_BAN_CHECK` | `true`, as on staging, so the middleware checks bans in-process instead of calling `/api/internal/ban-check` |
