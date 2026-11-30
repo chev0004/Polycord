@@ -1,4 +1,7 @@
 import 'server-only';
+import { mkdtemp, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 const TTF_AGENT =
   'Mozilla/5.0 (Macintosh; U; Intel Mac OS X 10_6_8; de-at) AppleWebKit/533.21.1 (KHTML, like Gecko) Version/5.0.5 Safari/533.21.1';
@@ -64,6 +67,32 @@ export const loadZen = async (text: string): Promise<CardFont[]> => {
       });
   zen.set(glyphs, cached);
   return cached;
+};
+
+let arabic: Promise<Map<number, string>> | undefined;
+
+export const loadArabic = () => {
+  arabic ??= Promise.all([
+    googleFonts('family=Noto+Sans+Arabic:wght@400;500;600;700;800;900'),
+    mkdtemp(join(tmpdir(), 'card-fonts-')),
+  ])
+    .then(
+      async ([files, folder]) =>
+        new Map<number, string>(
+          await Promise.all(
+            files.map(async ({ weight, data }) => {
+              const path = join(folder, `arabic-${weight}.ttf`);
+              await writeFile(path, Buffer.from(data));
+              return [weight, path] as const;
+            }),
+          ),
+        ),
+    )
+    .catch((error) => {
+      arabic = undefined;
+      throw error;
+    });
+  return arabic;
 };
 
 let mono: Promise<CardFont[]> | undefined;
