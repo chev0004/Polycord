@@ -162,7 +162,12 @@ export const TagAutocomplete = ({
       event.preventDefault();
       setOpen(false);
     } else if (event.key === 'Tab') {
-      setOpen(false);
+      if (!event.shiftKey && open && activeOption && !activeOption.create) {
+        event.preventDefault();
+        choose(activeOption);
+      } else {
+        setOpen(false);
+      }
     } else if (event.key === 'Enter') {
       event.preventDefault();
       if (open && activeOption) choose(activeOption);
