@@ -173,9 +173,12 @@ test.describe('admin activity pages', () => {
     await expect(
       page.getByRole('button', { name: `${label(0)}, 33 actions` }),
     ).toBeVisible();
-    await expect(
-      page.getByRole('button', { name: `${label(1)}, 3 actions` }),
-    ).toBeVisible();
+    const yesterday = page.getByRole('button', {
+      name: `${label(1)}, 3 actions`,
+    });
+    if (!(await yesterday.count()))
+      await page.getByRole('button', { name: 'Previous month' }).click();
+    await expect(yesterday).toBeVisible();
     await expect(page.getByText('actions this month')).toBeVisible();
     const log = counts.filter((url) => url.includes('kind=log'));
     expect(new Set(counts).size).toBe(counts.length);
