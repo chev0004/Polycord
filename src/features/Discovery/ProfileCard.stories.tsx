@@ -503,9 +503,17 @@ export const ShortBio: Story = {
     return <ProfileCard {...args} profile={profile} />;
   },
   play: async ({ canvasElement }) => {
-    await expect(
-      canvasElement.querySelector('.rounded-profile-details'),
-    ).toHaveStyle({ borderRadius: '12px' });
+    const details = canvasElement.querySelector('.rounded-profile-details');
+    await expect(details).toHaveStyle({
+      borderRadius: '12px',
+      margin: '0px',
+      padding: '16px',
+    });
+    await expect(details?.closest('article')).toHaveStyle({
+      borderBottomLeftRadius: '32px',
+      borderBottomRightRadius: '32px',
+      padding: '20px',
+    });
   },
 };
 
