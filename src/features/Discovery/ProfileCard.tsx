@@ -426,7 +426,7 @@ export const ProfileCard = ({
   const boostedVisible = showBoostedBadge && profile.boosted && !boostExpired;
 
   const cardClassName = [
-    'relative flex w-full flex-col gap-4 rounded-panel bg-background-dark p-5 transition-[top] duration-200',
+    'relative flex w-full flex-col gap-4 rounded-t-panel rounded-b-profile-card bg-background-dark p-5 transition-[top] duration-200',
     (opensProfile || opensSheet) && 'group/card cursor-pointer',
     boostedVisible && 'mt-3',
     isPreview
@@ -752,7 +752,7 @@ export const ProfileCard = ({
 
         <ProfileVoiceChip profile={profile} />
 
-        <div className="-mx-2 -mb-2 flex h-full flex-col gap-4 rounded-profile-details bg-background-darker px-6 pt-4 pb-6">
+        <div className="flex h-full flex-col gap-4 rounded-profile-details bg-background-darker p-4">
           {(profile.tags.length > 0 || isPreview) && (
             <section className="flex flex-col gap-2">
               <span className="font-semibold text-[11px] text-subtle uppercase tracking-wide">
