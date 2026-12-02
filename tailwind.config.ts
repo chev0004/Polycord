@@ -3,6 +3,7 @@ import defaultTheme from 'tailwindcss/defaultTheme';
 
 const japanese = '"Zen Kaku Japanese"';
 const panelRadius = '24px';
+const profileCardBottomRadius = '32px';
 const menuRadius = '18px';
 const listRadius = '16px';
 const { spacing } = defaultTheme;
@@ -71,8 +72,9 @@ export default {
         'menu-item': `calc(${menuRadius} - ${spacing['1.5']} - 1px)`,
         'list-item': `calc(${listRadius} - ${spacing['1.5']} - 1px)`,
         'inbox-row': `calc(${menuRadius} - ${spacing[2]} - 1px)`,
+        'profile-card': profileCardBottomRadius,
         'profile-banner': `calc(${panelRadius} - var(--profile-card-border, 0px))`,
-        'profile-details': `max(0px, calc(${panelRadius} - (${spacing[5]} - ${spacing[2]}) - var(--profile-card-border, 0px)))`,
+        'profile-details': `max(0px, calc(${profileCardBottomRadius} - ${spacing[5]} - var(--profile-card-border, 0px)))`,
         'settings-nav-item': `calc(${panelRadius} - ${spacing[4]})`,
       },
       fontFamily: {
