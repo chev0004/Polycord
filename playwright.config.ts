@@ -1,8 +1,8 @@
 import { defineConfig } from '@playwright/test';
 import { origin, serverOrigin, WORKERS, workerDatabase } from './e2e/servers';
 
-const databaseUrl = (process.env.E2E_TEMPLATE_DATABASE_URL ??=
-  process.env.TEST_DATABASE_URL);
+process.env.E2E_TEMPLATE_DATABASE_URL ??= process.env.TEST_DATABASE_URL;
+const databaseUrl = process.env.E2E_TEMPLATE_DATABASE_URL;
 if (
   !databaseUrl ||
   !['localhost', '127.0.0.1'].includes(new URL(databaseUrl).hostname)
