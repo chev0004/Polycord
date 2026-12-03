@@ -1,9 +1,6 @@
 import { mock } from 'bun:test';
 import assert from 'node:assert/strict';
-import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { availableParallelism } from 'node:os';
-import { promisify } from 'node:util';
 
 const url = new URL(process.env.TEST_DATABASE_URL);
 assert.ok(['localhost', '127.0.0.1'].includes(url.hostname));
@@ -34,7 +31,7 @@ const { GET } = await import(
 const { discordCardFor, discordCardImagePath } = await import(
   '../../src/lib/discordCard'
 );
-const { renderDiscordCardStill } = await import(
+const { renderDiscordCardPart, renderDiscordCardStill } = await import(
   '../../src/features/Profile/DiscordCard/image/render'
 );
 const { BASE_PARTS, joinFrames } = await import(
@@ -47,8 +44,6 @@ const { DISCORD_CARDS } = await import('../../src/constants/discordCards');
 const { eq, inArray } = await import('drizzle-orm');
 process.env.AWS_LAMBDA_FUNCTION_NAME = 'discord-card-image-test';
 const { default: sharp } = await import('sharp');
-const { assertAnimation } = await import('./discord-card-layout.mjs');
-const run = promisify(execFile);
 
 const [member] = await db
   .insert(users)
@@ -105,6 +100,18 @@ const runAfterSave = async () => {
   const fetched = cardFetches;
   cardFetches = null;
   return fetched;
+};
+const assertAnimation = async (bytes) => {
+  const {
+    width,
+    height,
+    pageHeight = height,
+    delay,
+    loop,
+  } = await sharp(bytes, { pages: -1 }).metadata();
+  assert.deepEqual([width, pageHeight, loop], [934, 320, 0]);
+  assert.ok(delay.every((ms) => ms > 0 && ms % 40 === 0));
+  return delay.reduce((sum, ms) => sum + ms, 0);
 };
 const row = async () =>
   getPublicProfileById(
@@ -212,27 +219,19 @@ try {
     (await image(supporterPath.replace(/[^/]+\/(\d+\.gif)$/, 'old/$1'))).status,
     404,
   );
-  const layouts = [...DISCORD_CARDS];
-  await Promise.all(
-    Array.from({ length: availableParallelism() }, async () => {
-      while (layouts.length) {
-        const layout = layouts.shift();
-        await run(
-          process.execPath,
-          ['run', 'tests/integration/discord-card-layout.mjs'],
-          {
-            env: {
-              ...process.env,
-              DISCORD_CARD: JSON.stringify({
-                ...discordCardFor(supporter),
-                layout,
-              }),
-            },
-          },
-        );
-      }
-    }),
-  );
+  for (const layout of DISCORD_CARDS)
+    await assertAnimation(
+      joinFrames(
+        await Promise.all(
+          BASE_PARTS.map((_, part) =>
+            renderDiscordCardPart(
+              { ...discordCardFor(supporter), layout },
+              part,
+            ),
+          ),
+        ),
+      ),
+    );
 
   process.env.POLYCORD_PREMIUM_USER_IDS = '';
   const ended = await row();
