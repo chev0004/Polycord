@@ -1,7 +1,8 @@
 import { defineConfig } from '@playwright/test';
 import { origin, serverOrigin, WORKERS, workerDatabase } from './e2e/servers';
 
-const databaseUrl = process.env.TEST_DATABASE_URL;
+const databaseUrl = (process.env.E2E_TEMPLATE_DATABASE_URL ??=
+  process.env.TEST_DATABASE_URL);
 if (
   !databaseUrl ||
   !['localhost', '127.0.0.1'].includes(new URL(databaseUrl).hostname)
@@ -15,18 +16,18 @@ if (process.env.TEST_PARALLEL_INDEX) {
   );
 }
 
-const latencyTests =
-  /(voice-prefetch|take-action-prefetch|discovery-prefetch)\.pw\.ts$/;
+const timingTests =
+  /(voice-prefetch|take-action-prefetch|discovery-prefetch|discovery-cache-refresh|notifications|preferences)\.pw\.ts$/;
 
 export default defineConfig({
   testDir: './e2e',
   testMatch: '*.pw.ts',
   workers: WORKERS,
   projects: [
-    { name: 'parallel', testIgnore: latencyTests },
+    { name: 'parallel', testIgnore: timingTests },
     {
-      name: 'latency',
-      testMatch: latencyTests,
+      name: 'timing',
+      testMatch: timingTests,
       workers: 1,
       dependencies: ['parallel'],
     },
