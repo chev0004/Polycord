@@ -36,7 +36,12 @@ const getProtectedRouteLocale = (pathname: string) => {
   return null;
 };
 
-const serviceRoutes = new Set(['/api/health', '/api/build', BAN_CHECK_PATH]);
+const serviceRoutes = new Set([
+  '/api/health',
+  '/api/build',
+  '/api/github/webhook',
+  BAN_CHECK_PATH,
+]);
 const isServiceRoute = (pathname: string) =>
   serviceRoutes.has(pathname) || pathname.startsWith('/api/bot/');
 const nonPageRoute = /^\/(api|_next)(\/|$)|\./;

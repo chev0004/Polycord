@@ -134,11 +134,12 @@ describe('ban gate', () => {
     }
   });
 
-  it('keeps health, the ban check and bot endpoints reachable', async () => {
+  it('keeps health, the ban check, bot and webhook endpoints reachable', async () => {
     for (const path of [
       '/api/health',
       '/api/internal/ban-check',
       '/api/bot/health',
+      '/api/github/webhook',
     ]) {
       const response = await middleware(requestFor(path, undefined, 'POST'));
 
