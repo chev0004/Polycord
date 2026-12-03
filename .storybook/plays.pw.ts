@@ -16,6 +16,10 @@ const root = join(process.cwd(), 'storybook-static');
 const entries: Record<string, { id: string; type: string }> = JSON.parse(
   readFileSync(join(root, 'index.json'), 'utf8'),
 ).entries;
+const affected = join(root, 'affected.json');
+const only: Set<string> | null = existsSync(affected)
+  ? new Set(JSON.parse(readFileSync(affected, 'utf8')))
+  : null;
 
 const listen = () => {
   const view = window as PlayWindow;
@@ -161,7 +165,7 @@ test('reports a new corner pair and rejects a known mismatch', async ({
 });
 
 for (const { id } of Object.values(entries).filter(
-  ({ type }) => type === 'story',
+  ({ id, type }) => type === 'story' && (!only || only.has(id)),
 )) {
   test(id, async ({ context, page }) => {
     const url = `/iframe.html?id=${id}&viewMode=story`;

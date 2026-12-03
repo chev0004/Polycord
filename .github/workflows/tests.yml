@@ -165,11 +165,15 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 1 }}
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       - run: bun run build-storybook
         env:
           NODE_OPTIONS: --max-old-space-size=8192
+      - if: github.event_name == 'pull_request'
+        run: git diff --name-only HEAD^1 HEAD | bun .storybook/affected.ts
       - uses: ./.github/actions/playwright
         timeout-minutes: 8
       - run: bun run test:storybook
