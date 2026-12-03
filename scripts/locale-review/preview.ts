@@ -1,15 +1,11 @@
 import type { Scene, SceneIndex } from './placements';
-import type { Locale, Observation, Occurrence } from './review-state';
+import type { Observation, Occurrence } from './review-state';
 import { clean, keysIn } from './tags';
 
 export type PreviewBridge = ReturnType<typeof createPreviewBridge>;
 export type ReviewStatus = 'pending' | 'verified';
 export type PreviewWindow = Window & {
   localeReview?: PreviewBridge;
-  localeReviewInputs?: Map<
-    string,
-    { locale: Locale; wording: Record<string, string> }
-  >;
 };
 
 const attributes = [

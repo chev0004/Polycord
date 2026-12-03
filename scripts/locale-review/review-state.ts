@@ -65,6 +65,7 @@ export type Review = {
   base: Snapshot;
   per: Record<Snapshot, SnapshotReview>;
 };
+export type SharedReview = { revision: number; review: Review | null };
 
 const sources: Record<string, string> = {
   C: 'codex',
@@ -337,6 +338,62 @@ export function pickLine(
   };
 }
 
+export type JapaneseWordingUpdate = {
+  id: string;
+  area: string;
+  ja: Record<string, string>;
+};
+
+export function applyJapaneseWording(
+  review: Review,
+  { area, ja }: JapaneseWordingUpdate,
+): Review {
+  const issues = [...review.inventory.issues];
+  const findings = Object.entries(ja).map(([key, text]) => {
+    let finding = issues.find((item) => item.key === key);
+    if (!finding) {
+      const en = shippedMessage(key, 'en');
+      const ja = shippedMessage(key, 'ja');
+      if (en === undefined || ja === undefined)
+        throw new Error(`Unknown locale key: ${key}`);
+      const original = { en, ja };
+      finding = {
+        key,
+        area,
+        original: { develop: original, now: original },
+        options: {},
+        refs: [],
+      };
+      issues.push(finding);
+    }
+    return { finding, text };
+  });
+
+  function updateSnapshot(base: Snapshot): SnapshotReview {
+    const current = review.per[base];
+    const picks = { ...current.picks };
+    const checks = { ...current.checks };
+    for (const { finding, text } of findings) {
+      if (finding.original[base].ja === undefined) continue;
+      const error = lineError(finding, base, 'ja', text);
+      if (error) throw new Error(`${finding.key}: ${error}`);
+      const key = finding.key;
+      picks[key] = pickLine(picks[key], 'ja', 'custom', text);
+      if (checks[key]?.ja !== undefined && checks[key].ja !== text) {
+        const { ja: _, ...remaining } = checks[key];
+        checks[key] = remaining;
+      }
+    }
+    return { ...current, picks, checks };
+  }
+
+  return {
+    ...review,
+    inventory: { ...review.inventory, issues },
+    per: { develop: updateSnapshot('develop'), now: updateSnapshot('now') },
+  };
+}
+
 export function wording(
   review: Review,
   finding: Finding,
@@ -411,12 +468,11 @@ export function verified(review: Review, finding: Finding, locale: Locale) {
   );
 }
 
-export function verifyLine(
+export function verifiableWording(
   review: Review,
   finding: Finding,
   locale: Locale,
-  mode: 'verify' | 'toggle' = 'verify',
-): Review {
+) {
   const selected = wording(review, finding)[locale];
   const original = finding.original[review.base][locale];
   if (
@@ -424,7 +480,31 @@ export function verifyLine(
     original === undefined ||
     lineError(finding, review.base, locale, selected)
   )
+    return undefined;
+  return selected;
+}
+
+export function verifyBothLines(review: Review, finding: Finding): Review {
+  if (
+    !locales.every(
+      (locale) => verifiableWording(review, finding, locale) !== undefined,
+    )
+  )
     return review;
+  return locales.reduce(
+    (current, locale) => verifyLine(current, finding, locale),
+    review,
+  );
+}
+
+export function verifyLine(
+  review: Review,
+  finding: Finding,
+  locale: Locale,
+  mode: 'verify' | 'toggle' = 'verify',
+): Review {
+  const selected = verifiableWording(review, finding, locale);
+  if (selected === undefined) return review;
   const state = review.per[review.base];
   const unverify =
     mode === 'toggle' && state.checks[finding.key]?.[locale] === selected;

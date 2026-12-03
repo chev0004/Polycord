@@ -5,6 +5,7 @@ import { flushSync } from 'react-dom';
 import { fontVariables } from '@/app/fonts';
 import en from '@/locales/en.json';
 import ja from '@/locales/ja.json';
+import { servePreview } from '../frame-messages';
 import { createPreviewBridge, type PreviewWindow } from '../preview';
 import type { Locale } from '../review-state';
 import { relocalize } from '../tags';
@@ -25,7 +26,9 @@ function Fixture({
       flushSync(() => setMessages(relocalize(locale, wording))),
     );
     view.localeReview = bridge;
+    const disconnect = servePreview(bridge);
     return () => {
+      disconnect?.();
       bridge.dispose();
       delete view.localeReview;
     };

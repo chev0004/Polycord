@@ -1268,17 +1268,26 @@ export function outstanding(
     }));
 }
 
-export function sectionPending(
+export function sectionProgress(
   review: Review,
   section: Section,
   findings: Finding[],
   placements: Map<string, Placement[]>,
 ) {
-  return findings.some((finding) => {
-    const known = placements.get(finding.key) ?? [];
-    const belongs =
+  const linked = findings.filter(
+    (finding) =>
       findingSection(finding) === section.id ||
-      known.some(({ scene }) => scene.sectionId === section.id);
-    return belongs && outstanding(review, finding, known).length > 0;
-  });
+      placements
+        .get(finding.key)
+        ?.some(({ scene }) => scene.sectionId === section.id),
+  );
+  const reviewable = linked.filter(({ noteOnly }) => !noteOnly);
+  const pending = new Set(
+    reviewable
+      .filter((finding) =>
+        locales.some((locale) => !verified(review, finding, locale)),
+      )
+      .map(({ key }) => key),
+  );
+  return { findings: linked, total: reviewable.length, pending };
 }

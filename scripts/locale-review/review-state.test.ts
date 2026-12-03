@@ -4,9 +4,10 @@ import {
   indexPlacements,
   outstanding,
   reviewSections,
-  sectionPending,
+  sectionProgress,
 } from './placements';
 import {
+  applyJapaneseWording,
   type Finding,
   type Inventory,
   lineError,
@@ -17,10 +18,12 @@ import {
   shareLines,
   updateWording,
   verified,
+  verifyBothLines,
   verifyLine,
   wording,
   wordingError,
 } from './review-state';
+import { mergeReview } from './sync-review';
 import { clean, keysIn, tagKey } from './tags';
 
 const finding: Finding = {
@@ -81,6 +84,61 @@ test('imports packed checkpoint choices as locale keys in both snapshots', () =>
   expect(review.per.now.checks).toEqual({});
 });
 
+test('applies Japanese wording updates without clearing English verification', () => {
+  let review = readCheckpoint(html, JSON.stringify(modelContent));
+  review = verifyLine(verifyLine(review, finding, 'en'), finding, 'ja');
+  const layoutKey = 'DiscordCard.layoutSplit';
+  const updated = applyJapaneseWording(review, {
+    id: 'test',
+    area: 'Discord cards',
+    ja: { [finding.key]: '公開プロフィールの設定', [layoutKey]: '見開き' },
+  });
+  const layout = updated.inventory.issues.find(({ key }) => key === layoutKey);
+  expect(layout?.area).toBe('Discord cards');
+  for (const base of ['now', 'develop'] as const) {
+    const snapshot = { ...updated, base };
+    expect(wording(snapshot, finding).en).toBe(
+      wording({ ...review, base }, finding).en,
+    );
+    expect(wording(snapshot, finding).ja).toBe('公開プロフィールの設定');
+    expect(verified(snapshot, finding, 'en')).toBe(true);
+    expect(verified(snapshot, finding, 'ja')).toBe(false);
+    if (layout)
+      expect(wording(snapshot, layout)).toEqual({ en: 'Split', ja: '見開き' });
+  }
+});
+
+test('merges concurrent edits to different languages without losing reviews', () => {
+  const base = readCheckpoint(html, JSON.stringify(modelContent));
+  const local = updateWording(base, {
+    picks: {
+      [finding.key]: pickLine(
+        base.per.now.picks[finding.key],
+        'ja',
+        'custom',
+        '公開範囲',
+      ),
+    },
+  });
+  const remote = updateWording(base, {
+    picks: {
+      [finding.key]: pickLine(
+        base.per.now.picks[finding.key],
+        'en',
+        'custom',
+        'Visibility',
+      ),
+    },
+  });
+  const shared = mergeReview(base, local, verifyLine(remote, finding, 'en'));
+  expect(wording(shared, finding)).toEqual({
+    en: 'Visibility',
+    ja: '公開範囲',
+  });
+  expect(verified(shared, finding, 'en')).toBe(true);
+  expect(verified(shared, finding, 'ja')).toBe(false);
+});
+
 test('unlocks multiple placements with one check per language', () => {
   let review = readCheckpoint(html, JSON.stringify(modelContent));
   const catalogue: Catalogue = { scenes: {}, errors: [] };
@@ -111,11 +169,21 @@ test('unlocks multiple placements with one check per language', () => {
 
   const placements = indexPlacements(catalogue);
   expect(placements.get(finding.key)).toHaveLength(2);
-  expect(sectionPending(review, privacy, [finding], placements)).toBe(true);
+  const note = {
+    ...finding,
+    key: 'Profile.note',
+    area: privacy.name,
+    noteOnly: true,
+  };
+  const progress = (current: Review) =>
+    sectionProgress(current, privacy, [finding, note], placements);
+  expect(progress(review).findings).toEqual([finding, note]);
+  expect(progress(review).total).toBe(1);
+  expect([...progress(review).pending]).toEqual([finding.key]);
   review = verifyLine(review, finding, 'en');
-  expect(sectionPending(review, privacy, [finding], placements)).toBe(true);
-  review = verifyLine(review, finding, 'ja');
-  expect(sectionPending(review, privacy, [finding], placements)).toBe(false);
+  expect([...progress(review).pending]).toEqual([finding.key]);
+  review = verifyBothLines(review, finding);
+  expect(progress(review).pending.size).toBe(0);
   expect(verified(verifyLine(review, finding, 'ja'), finding, 'ja')).toBe(true);
   const toggled = verifyLine(review, finding, 'ja', 'toggle');
   expect(verified(toggled, finding, 'ja')).toBe(false);
@@ -134,9 +202,30 @@ test('unlocks multiple placements with one check per language', () => {
   ).toEqual(['ja']);
   expect(verified(updated, finding, 'en')).toBe(true);
   expect(updated.per.develop.picks).toEqual(updated.per.now.picks);
-  expect(sectionPending(updated, privacy, [finding], placements)).toBe(true);
+  expect([...progress(updated).pending]).toEqual([finding.key]);
   const reverted = updateWording(updated, { picks: review.per.now.picks });
   expect(verified(reverted, finding, 'ja')).toBe(false);
+});
+
+test('verifies both languages in one update when both wordings are valid', () => {
+  const review = readCheckpoint(html, JSON.stringify(modelContent));
+  const invalid = updateWording(review, {
+    picks: {
+      [finding.key]: pickLine(
+        review.per[review.base].picks[finding.key],
+        'ja',
+        'custom',
+        '{invalid}',
+      ),
+    },
+  });
+  expect(verifyBothLines(invalid, finding)).toBe(invalid);
+  const checked = verifyBothLines(review, finding);
+  for (const locale of locales)
+    expect(verified(checked, finding, locale)).toBe(true);
+  expect(checked.per.develop.checks[finding.key]).toEqual(
+    checked.per.now.checks[finding.key],
+  );
 });
 
 test('preserves packed checkpoint indexing when removing unused keys', () => {
