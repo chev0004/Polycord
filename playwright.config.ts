@@ -15,10 +15,22 @@ if (process.env.TEST_PARALLEL_INDEX) {
   );
 }
 
+const latencyTests =
+  /(voice-prefetch|take-action-prefetch|discovery-prefetch)\.pw\.ts$/;
+
 export default defineConfig({
   testDir: './e2e',
   testMatch: '*.pw.ts',
   workers: WORKERS,
+  projects: [
+    { name: 'parallel', testIgnore: latencyTests },
+    {
+      name: 'latency',
+      testMatch: latencyTests,
+      workers: 1,
+      dependencies: ['parallel'],
+    },
+  ],
   timeout: 90000,
   expect: { timeout: 15000 },
   use: {
