@@ -112,7 +112,7 @@ test('saving settings keeps navigation in view and usable', async ({
   }
 });
 
-test('save and discard preferences, then restore them in a fresh browser @smoke', async ({
+test('save and discard preferences, then restore them in a fresh browser', async ({
   page,
   context,
   browser,

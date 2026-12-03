@@ -649,7 +649,7 @@ test('your card edits every profile part through sheets on phones', async ({
   }
 });
 
-test('dock inbox opens the full-screen inbox on phones', async ({
+test('dock inbox opens the full-screen inbox on phones @smoke', async ({
   page,
   context,
 }, testInfo) => {
