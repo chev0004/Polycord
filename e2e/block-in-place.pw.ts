@@ -32,7 +32,7 @@ const card = (page: Page, name: string) =>
     .filter({ has: page.locator('h3', { hasText: name }) });
 
 for (const layout of ['desktop', 'mobile'] as const) {
-  test(`blocking from discovery updates in place on ${layout}`, async ({
+  test(`blocking from discovery updates in place on ${layout} @smoke`, async ({
     page,
     context,
   }) => {

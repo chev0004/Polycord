@@ -31,7 +31,7 @@ const signIn = (context: BrowserContext, user: Account, ageHours = 0) => {
   ]);
 };
 
-test('owners grant and revoke complimentary Supporter for real and dummy accounts', async ({
+test('owners grant and revoke complimentary Supporter for real and dummy accounts @smoke', async ({
   browser,
 }) => {
   const sql = postgres(process.env.TEST_DATABASE_URL as string);

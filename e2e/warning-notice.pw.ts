@@ -57,7 +57,7 @@ for (const [name, viewport] of [
   ['desktop', { width: 1280, height: 800 }],
   ['mobile', { width: 375, height: 812 }],
 ] as const) {
-  test(`a warned member must acknowledge the notice before using the site on ${name}`, async ({
+  test(`a warned member must acknowledge the notice before using the site on ${name} @smoke`, async ({
     page,
     context,
   }) => {
