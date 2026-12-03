@@ -119,6 +119,17 @@ published server digest matches the prepared archive, and the runtime is Node
 22. If post-upload verification fails while that deployment is still serving,
 the job restores the previous immutable deployment.
 
+## Ticket sync webhook
+
+`GITHUB_WEBHOOK_SECRET`, `NOTION_API_KEY` and `NOTION_DB_ID` are set on the
+staging site only. `chev0004/Polycord` and `chev0004/Polycord-Bot` send
+`pull_request` events, signed with that secret, to
+`https://polycord.chev.dev/api/github/webhook`, and the endpoint marks the
+ticket linked to a merged PR Done. Without the secret the endpoint answers 404,
+so production never serves it. GitHub does not retry failed deliveries: redeliver
+from the webhook's Recent Deliveries page, or let the daily Ticket sync run
+catch up.
+
 ## Owner-run deployment
 
 The owner can publish staging without GitHub Actions, using the same script and checks. This is the only staging path once the repository is private on GitHub Free, because environment secrets then stop working and repository secrets would reach every pull request job from a branch in this repository. Deployment credentials stay with the owner and never go into GitHub.
