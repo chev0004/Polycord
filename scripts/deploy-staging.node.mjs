@@ -4,20 +4,13 @@ import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, test } from 'node:test';
-import { evidence } from './ci-evidence.mjs';
 import { runDeploy } from './deploy-netlify.mjs';
 import { deployStaging } from './deploy-staging.mjs';
 
 const siteId = '694f7324-d2b5-43b5-9de4-ae33e0b927ee';
 const sha = 'a'.repeat(40);
 const digest = createHash('sha256').update('server archive').digest('hex');
-const policy = createHash('sha256').update('policy files').digest('hex');
-const releaseStatus = {
-  context: 'ci/release',
-  state: 'success',
-  description: evidence(sha, policy),
-  creator: { login: 'github-actions[bot]' },
-};
+const fullRun = { id: 7, event: 'schedule', head_branch: 'develop' };
 const originalCwd = process.cwd();
 const originalEnv = { ...process.env };
 let calls;
@@ -28,7 +21,7 @@ let buildId;
 let publishedDigest;
 let diff;
 let recordOk;
-let ciStatuses;
+let ciRuns;
 let status;
 
 beforeEach(async () => {
@@ -83,7 +76,7 @@ beforeEach(async () => {
   publishedDigest = digest;
   diff = 'src/app/page.tsx\n';
   recordOk = true;
-  ciStatuses = [releaseStatus];
+  ciRuns = [fullRun];
   status = '';
 });
 
@@ -115,9 +108,9 @@ function run(command, args, options) {
 }
 
 async function request(url, options) {
-  if (url.endsWith(`/commits/${sha}/statuses?per_page=100`)) {
+  if (url.includes(`/actions/workflows/tests.yml/runs?head_sha=${sha}&`)) {
     calls.push({ url });
-    return { ok: true, json: async () => ciStatuses };
+    return { ok: true, json: async () => ({ workflow_runs: ciRuns }) };
   }
   if (url.startsWith('https://api.github.com/')) {
     calls.push({ url, method: options.method, body: JSON.parse(options.body) });
@@ -276,7 +269,7 @@ const owner = () => {
 };
 const ran = (script) => calls.filter(({ args }) => args?.includes(script));
 
-test('an owner deploys the clean develop tip on CI evidence', async () => {
+test('an owner deploys the clean develop tip after a green full Tests run', async () => {
   owner();
   await deployStaging(run, request);
   assert.equal(site.published_deploy.id, 'uploaded');
@@ -287,12 +280,11 @@ test('an owner deploys the clean develop tip on CI evidence', async () => {
   );
 });
 
-test('an owner without CI evidence runs the full suite on a disposable database first', async () => {
+test('an owner without a full Tests run runs the full suite on a disposable database first', async () => {
   owner();
-  ciStatuses = [
-    { ...releaseStatus, context: 'ci/result' },
-    { ...releaseStatus, description: evidence('b'.repeat(40), policy) },
-    { ...releaseStatus, creator: { login: 'someone-else' } },
+  ciRuns = [
+    { ...fullRun, event: 'pull_request' },
+    { ...fullRun, event: 'push', head_branch: 'develop' },
   ];
   process.env.TEST_DATABASE_URL = 'postgresql://localhost/polycord_test';
   await deployStaging(run, request);
@@ -311,9 +303,9 @@ test('an owner without CI evidence runs the full suite on a disposable database 
   assert.equal(site.published_deploy.id, 'uploaded');
 });
 
-test('refuses an owner deploy without evidence, from a dirty checkout or off the tip', async () => {
+test('refuses an owner deploy without a full run, from a dirty checkout or off the tip', async () => {
   owner();
-  ciStatuses = [];
+  ciRuns = [];
   await assert.rejects(deployStaging(run, request), /TEST_DATABASE_URL/);
   for (const url of [
     process.env.DATABASE_URL,

@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { appendFile } from 'node:fs/promises';
 import { checkNetlifyPackage } from './check-netlify-package.mjs';
-import { ciPolicy, evidence, releaseContext, treeOf } from './ci-evidence.mjs';
 import { deployableChanges } from './deploy-inputs.mjs';
 
 const repository = 'chev0004/Polycord';
@@ -96,24 +95,16 @@ export async function deployNetlify(target, run = spawnSync, request = fetch) {
   };
   const validate = async () => {
     if (actions) return 'Tests workflow';
-    const response = await github(`commits/${sha}/statuses?per_page=100`).catch(
-      () => null,
+    const response = await github(
+      `actions/workflows/tests.yml/runs?head_sha=${sha}&status=success&per_page=100`,
+    ).catch(() => null);
+    const runs = response?.ok ? (await response.json()).workflow_runs : [];
+    const full = runs.find(
+      ({ event, head_branch }) =>
+        ['schedule', 'workflow_dispatch'].includes(event) ||
+        (event === 'push' && head_branch === 'prod'),
     );
-    const statuses = response?.ok ? await response.json() : [];
-    const tree = treeOf(sha, run);
-    const policy = ciPolicy(sha, run);
-    if (
-      tree &&
-      policy &&
-      statuses.some(
-        ({ context, state, description, creator }) =>
-          context === releaseContext &&
-          state === 'success' &&
-          description === evidence(tree, policy) &&
-          creator?.login === 'github-actions[bot]',
-      )
-    )
-      return releaseContext;
+    if (full) return `Tests run ${full.id}`;
     const database = URL.parse(process.env.TEST_DATABASE_URL ?? '');
     const deployDatabase = new URL(process.env.DATABASE_URL);
     assert.ok(
@@ -124,7 +115,7 @@ export async function deployNetlify(target, run = spawnSync, request = fetch) {
         database.pathname.toLowerCase() !==
           deployDatabase.pathname.toLowerCase() &&
         !database.search,
-      'No valid CI release evidence: set TEST_DATABASE_URL to a disposable local polycord_test database',
+      'No green full Tests run for this commit: set TEST_DATABASE_URL to a disposable local polycord_test database',
     );
     const env = {
       ...process.env,
