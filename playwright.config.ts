@@ -1,4 +1,5 @@
 import { defineConfig } from '@playwright/test';
+import { origin, serverOrigin, WORKERS, workerDatabase } from './e2e/servers';
 
 const databaseUrl = process.env.TEST_DATABASE_URL;
 if (
@@ -7,27 +8,33 @@ if (
 ) {
   throw new Error('Browser tests require TEST_DATABASE_URL on localhost');
 }
+if (process.env.TEST_PARALLEL_INDEX) {
+  process.env.TEST_DATABASE_URL = workerDatabase(
+    databaseUrl,
+    Number(process.env.TEST_PARALLEL_INDEX),
+  );
+}
 
 export default defineConfig({
   testDir: './e2e',
   testMatch: '*.pw.ts',
-  workers: 1,
+  workers: WORKERS,
   timeout: 90000,
   expect: { timeout: 15000 },
   use: {
-    baseURL: 'http://localhost:3119',
+    baseURL: origin,
     trace: 'retain-on-failure',
     launchOptions: {
       executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
     },
   },
-  webServer: {
-    command: 'bun run build && bun run next start -p 3119',
-    url: 'http://localhost:3119/en',
+  webServer: Array.from({ length: WORKERS }, (_, index) => ({
+    command: `${index ? '' : 'bun e2e/databases.ts && bun run build && '}bun run next start -p ${new URL(serverOrigin(index)).port}`,
+    url: `${serverOrigin(index)}/en`,
     timeout: 240000,
     reuseExistingServer: false,
     env: {
-      DATABASE_URL: databaseUrl,
+      DATABASE_URL: workerDatabase(databaseUrl, index),
       AUTH_SECRET: 'polycord-isolated-audit-secret',
       NEXT_PUBLIC_DISCOVERY_SKELETON_ENABLED:
         process.env.NEXT_PUBLIC_DISCOVERY_SKELETON_ENABLED ?? 'true',
@@ -39,7 +46,7 @@ export default defineConfig({
       POLYCORD_CLIENT_IP_HEADER: 'x-test-client-ip',
       DISCORD_CLIENT_ID: 'e2e',
       DISCORD_CLIENT_SECRET: 'e2e',
-      DISCORD_REDIRECT_URI: 'http://localhost:3119/api/auth/discord/callback',
+      DISCORD_REDIRECT_URI: `${serverOrigin(index)}/api/auth/discord/callback`,
     },
-  },
+  })),
 });
