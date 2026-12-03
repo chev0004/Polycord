@@ -1,6 +1,7 @@
 import { createHmac, randomUUID } from 'node:crypto';
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 import postgres from 'postgres';
+import { origin } from './servers';
 
 type Account = { id: string; discordUserId: string };
 
@@ -70,7 +71,7 @@ test.describe('admin account picker', () => {
     browser,
   }) => {
     const context = await browser.newContext({
-      baseURL: 'http://localhost:3119',
+      baseURL: origin,
     });
     const page = await openAdmin(context);
     await page.getByRole('button', { name: 'Manage staff' }).click();
@@ -124,7 +125,7 @@ test.describe('admin account picker', () => {
 
   test('enter ignores matches from the previous query', async ({ browser }) => {
     const context = await browser.newContext({
-      baseURL: 'http://localhost:3119',
+      baseURL: origin,
     });
     const page = await openAdmin(context);
     await page.getByRole('button', { name: 'Manage staff' }).click();
@@ -156,7 +157,7 @@ test.describe('admin account picker', () => {
 
   test('ip blocks use the selected account', async ({ browser }) => {
     const context = await browser.newContext({
-      baseURL: 'http://localhost:3119',
+      baseURL: origin,
     });
     const page = await openAdmin(context);
     await page.getByRole('button', { name: 'IP blocks' }).click();
@@ -184,7 +185,7 @@ test.describe('admin account picker', () => {
 
   test('mobile staff sheet selects an account', async ({ browser }) => {
     const context = await browser.newContext({
-      baseURL: 'http://localhost:3119',
+      baseURL: origin,
       viewport: { width: 390, height: 844 },
     });
     const page = await openAdmin(context);

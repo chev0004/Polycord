@@ -1,6 +1,7 @@
 import { createHmac, randomUUID } from 'node:crypto';
 import { type BrowserContext, expect, test } from '@playwright/test';
 import postgres from 'postgres';
+import { origin } from './servers';
 
 type Account = { id: string; discordUserId: string };
 
@@ -47,13 +48,13 @@ test('owners grant and revoke complimentary Supporter for real and dummy account
   const contexts: BrowserContext[] = [];
   const contextFor = async (user: Account, ageHours = 0) => {
     const context = await browser.newContext({
-      baseURL: 'http://localhost:3119',
+      baseURL: origin,
     });
     contexts.push(context);
     await signIn(context, user, ageHours);
     return context;
   };
-  const headers = { Origin: 'http://localhost:3119' };
+  const headers = { Origin: origin };
   const grant = (context: BrowserContext, data: object, withOrigin = true) =>
     context.request.post('/api/admin/premium', {
       headers: withOrigin ? headers : {},

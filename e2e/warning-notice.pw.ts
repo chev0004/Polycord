@@ -1,8 +1,9 @@
 import { createHmac, randomUUID } from 'node:crypto';
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 import postgres from 'postgres';
+import { origin } from './servers';
 
-const ORIGIN = 'http://localhost:3119';
+const ORIGIN = origin;
 const sql = postgres(process.env.TEST_DATABASE_URL as string);
 
 type Account = { id: string; discordUserId: string };

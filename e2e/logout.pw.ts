@@ -1,6 +1,7 @@
 import { createHmac, randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import postgres from 'postgres';
+import { origin } from './servers';
 
 test('logging out lands on the locale home with no query', async ({
   page,
@@ -32,7 +33,7 @@ test('logging out lands on the locale home with no query', async ({
     await page.goto('/ja/legal');
     await page.getByRole('button', { name: 'アカウントメニュー' }).click();
     await page.getByRole('button', { name: 'ログアウト', exact: true }).click();
-    await expect(page).toHaveURL('http://localhost:3119/ja');
+    await expect(page).toHaveURL(`${origin}/ja`);
     await expect(
       page.getByRole('button', { name: 'Discordでログイン' }),
     ).toBeVisible();

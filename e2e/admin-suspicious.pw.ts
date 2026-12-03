@@ -1,6 +1,7 @@
 import { createHmac, randomUUID } from 'node:crypto';
 import { type BrowserContext, expect, test } from '@playwright/test';
 import postgres from 'postgres';
+import { origin } from './servers';
 
 type Account = { id: string; discordUserId: string };
 
@@ -68,7 +69,7 @@ test.describe('grouped suspicious activity', () => {
       select ${deep.id}, 'bump', '192.0.2.8', now() - n * interval '1 second'
       from generate_series(1, 120) as n`;
     const context = await browser.newContext({
-      baseURL: 'http://localhost:3119',
+      baseURL: origin,
       viewport: { width: 1400, height: 900 },
     });
     await signIn(context, owner);
@@ -98,7 +99,7 @@ test.describe('grouped suspicious activity', () => {
       browser,
     }) => {
       const context = await browser.newContext({
-        baseURL: 'http://localhost:3119',
+        baseURL: origin,
         viewport,
         timezoneId: 'UTC',
       });
