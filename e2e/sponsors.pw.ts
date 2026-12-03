@@ -2,10 +2,11 @@ import { createHmac, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 import postgres from 'postgres';
+import { origin } from './servers';
 
 type Account = { id: string; discordUserId: string };
 
-const BASE_URL = 'http://localhost:3119';
+const BASE_URL = origin;
 const SPONSOR_URL = 'https://example.com/kumo';
 const fixture = (name: string) => `tests/fixtures/${name}.png`;
 
@@ -171,7 +172,7 @@ test('owners book sponsors that free visitors see and Supporters never do', asyn
     await expect
       .poll(() => banner.evaluate((img: HTMLImageElement) => img.naturalWidth))
       .toBeGreaterThan(0);
-    expect([...hosts]).toEqual(['localhost:3119']);
+    expect([...hosts]).toEqual([new URL(origin).host]);
 
     await expect
       .poll(

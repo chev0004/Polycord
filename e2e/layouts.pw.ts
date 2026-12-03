@@ -175,11 +175,15 @@ test('touch, keyboard, dialog and error states stay reachable on phones', async 
     await page.getByRole('button', { name: 'Report profile' }).click();
     const dialog = page.getByRole('dialog', { name: 'Report profile' });
     await expect(dialog).toBeVisible();
-    const dialogBox = await dialog.boundingBox();
-    expect(dialogBox?.y).toBeGreaterThanOrEqual(0);
-    expect((dialogBox?.y ?? 0) + (dialogBox?.height ?? 0)).toBeLessThanOrEqual(
-      480,
-    );
+    await expect
+      .poll(async () => (await dialog.boundingBox())?.y)
+      .toBeGreaterThanOrEqual(0);
+    await expect
+      .poll(async () => {
+        const box = await dialog.boundingBox();
+        return (box?.y ?? 0) + (box?.height ?? 0);
+      })
+      .toBeLessThanOrEqual(480);
     const submit = dialog.getByRole('button', {
       name: 'Submit report',
       exact: true,

@@ -1,6 +1,7 @@
 import { createHmac, randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import postgres from 'postgres';
+import { origin } from './servers';
 
 test('account search returns bounded pages and loads more on request', async ({
   browser,
@@ -17,7 +18,7 @@ test('account search returns bounded pages and loads more on request', async ({
     select ${prefix} || '-' || n, ${prefix} || '-' || n, ${prefix} || ' Bulk ' || lpad(n::text, 2, '0')
     from generate_series(1, 45) n returning id`;
   const context = await browser.newContext({
-    baseURL: 'http://localhost:3119',
+    baseURL: origin,
   });
   try {
     const payload = Buffer.from(

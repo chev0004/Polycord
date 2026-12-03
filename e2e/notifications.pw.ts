@@ -270,12 +270,19 @@ test('loading, failed reads and failed writes preserve recoverable inbox state',
       animations: 'disabled',
     });
     failingMethod = '';
+    const saved = page.waitForResponse(
+      (response) =>
+        response.url().endsWith('/api/notifications') &&
+        response.request().method() === 'PATCH' &&
+        response.ok(),
+    );
     await page
       .getByRole('button', { name: 'Mark as read', exact: true })
       .click();
     await expect(
       page.getByRole('button', { name: 'Mark as unread', exact: true }),
     ).toBeEnabled();
+    await saved;
     await page.reload();
     await page
       .getByRole('button', { name: 'Notifications', exact: true })

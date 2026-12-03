@@ -1,6 +1,7 @@
 import { createHmac, randomUUID } from 'node:crypto';
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 import postgres from 'postgres';
+import { origin } from './servers';
 
 type Account = { id: string; discordUserId: string };
 
@@ -65,7 +66,7 @@ test.describe('take action prefetch', () => {
     viewport = { width: 1280, height: 720 },
   ) => {
     const context = await browser.newContext({
-      baseURL: 'http://localhost:3119',
+      baseURL: origin,
       viewport,
     });
     await signIn(context, account);

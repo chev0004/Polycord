@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import postgres from 'postgres';
+import { origin } from './servers';
 
 test('the advertise page shows grouped audience totals, placements and prices', async ({
   page,
@@ -74,7 +75,7 @@ test('the advertise page shows grouped audience totals, placements and prices', 
     await expect(
       page.getByRole('heading', { name: 'Book a spot' }),
     ).toBeVisible();
-    expect([...hosts]).toEqual(['localhost:3119']);
+    expect([...hosts]).toEqual([new URL(origin).host]);
 
     await page.goto('/ja/advertise');
     await expect(

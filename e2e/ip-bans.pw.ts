@@ -1,9 +1,10 @@
 import { createHmac, randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import postgres from 'postgres';
+import { origin } from './servers';
 
 const SECRET = 'polycord-isolated-audit-secret';
-const ORIGIN = 'http://localhost:3119';
+const ORIGIN = origin;
 const BLOCKED = '198.51.100.7';
 const OTHER = '203.0.113.9';
 const IPV6 = '2001:db8::7a';
