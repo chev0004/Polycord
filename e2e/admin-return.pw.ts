@@ -1,6 +1,7 @@
 import { createHmac, randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import postgres from 'postgres';
+import { origin } from './servers';
 
 type Account = { id: string; discordUserId: string };
 
@@ -34,7 +35,7 @@ test.describe('admin return visits', () => {
     browser,
   }) => {
     const context = await browser.newContext({
-      baseURL: 'http://localhost:3119',
+      baseURL: origin,
       viewport: { width: 1400, height: 900 },
       timezoneId: 'UTC',
     });

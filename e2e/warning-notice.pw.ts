@@ -1,8 +1,9 @@
 import { createHmac, randomUUID } from 'node:crypto';
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 import postgres from 'postgres';
+import { origin } from './servers';
 
-const ORIGIN = 'http://localhost:3119';
+const ORIGIN = origin;
 const sql = postgres(process.env.TEST_DATABASE_URL as string);
 
 type Account = { id: string; discordUserId: string };
@@ -56,7 +57,7 @@ for (const [name, viewport] of [
   ['desktop', { width: 1280, height: 800 }],
   ['mobile', { width: 375, height: 812 }],
 ] as const) {
-  test(`a warned member must acknowledge the notice before using the site on ${name}`, async ({
+  test(`a warned member must acknowledge the notice before using the site on ${name} @smoke`, async ({
     page,
     context,
   }) => {

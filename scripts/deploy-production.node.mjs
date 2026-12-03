@@ -5,7 +5,6 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, test } from 'node:test';
 import { matchesSupabaseProject } from '../src/db/supabase-project.mjs';
-import { evidence } from './ci-evidence.mjs';
 import { deployProduction } from './deploy-production.mjs';
 
 const siteId = 'production-site';
@@ -15,13 +14,12 @@ const sha = 'c'.repeat(40);
 const origin = 'https://polycord.example';
 const deployUrl = 'https://uploaded--polycord-production.netlify.app';
 const digest = createHash('sha256').update('server archive').digest('hex');
-const policy = createHash('sha256').update('policy files').digest('hex');
 const originalCwd = process.cwd();
 const originalEnv = { ...process.env };
 let calls;
 let values;
 let functionValues;
-let ciStatuses;
+let ciRuns;
 let seedRows;
 let site;
 let healthy;
@@ -80,14 +78,7 @@ beforeEach(async () => {
     DATABASE_URL: '********',
     POLYCORD_PRODUCTION_SUPABASE_PROJECT_REF: project,
   };
-  ciStatuses = [
-    {
-      context: 'ci/release',
-      state: 'success',
-      description: evidence(sha, policy),
-      creator: { login: 'github-actions[bot]' },
-    },
-  ];
+  ciRuns = [{ id: 9, event: 'push', head_branch: 'prod' }];
   seedRows = 0;
   healthy = true;
   site = {
@@ -125,8 +116,8 @@ function run(command, args, options) {
 
 async function request(url, { method = 'GET' } = {}) {
   calls.push({ url, method });
-  if (url.endsWith(`/commits/${sha}/statuses?per_page=100`))
-    return { ok: true, json: async () => ciStatuses };
+  if (url.includes(`/actions/workflows/tests.yml/runs?head_sha=${sha}&`))
+    return { ok: true, json: async () => ({ workflow_runs: ciRuns }) };
   if (url === `${deployUrl}/api/health`)
     return {
       ok: healthy,
@@ -216,9 +207,9 @@ test('refuses the staging site', async () => {
   assert.equal(calls.length, 0);
 });
 
-test('refuses a candidate without release evidence or local validation', async () => {
-  ciStatuses = [];
-  await assert.rejects(deploy(), /No valid CI release evidence/);
+test('refuses a candidate without a full Tests run or local validation', async () => {
+  ciRuns = [];
+  await assert.rejects(deploy(), /No green full Tests run/);
   assert.equal(built(), false);
 });
 

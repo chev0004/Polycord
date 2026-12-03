@@ -32,10 +32,10 @@ Without a payment method on the account, GitHub blocks hosted runners once the i
 
 When the stop is reached, until the next billing cycle:
 
-- Pull request and `develop` runs do not start, so no `CI result` evidence is produced and ticket sync stops. Run `bun run tickets sync` locally after merges.
+- Pull request runs, staging deploys and the nightly full suite do not start. Ticket sync keeps working, because merges reach Notion through the staging webhook, not Actions.
 - The Husky pre-push hook still runs `check:all` locally on every push that changes more than docs.
-- Staging and production keep serving their last verified deploys. Without valid `ci/release` evidence, owner-run deploys run the full suite locally against a disposable database before packaging.
-- When the cycle resets, run Tests manually on `develop` to validate the current tip and record `ci/release`.
+- Staging and production keep serving their last verified deploys. Without a successful full Tests run on the exact commit, owner-run deploys run the full suite locally against a disposable database before packaging.
+- When the cycle resets, run Tests manually on `develop` to validate and publish the current tip.
 
 ## Measured Usage
 
@@ -57,11 +57,27 @@ The current suite costs more per run than the September runs did:
 | Validated develop run (Oct 12 to 18, 26 runs) | 32 average | |
 | Develop run skipped by the gate | 1 | |
 
+Week of Nov 25 to Dec 2: 130 PR runs (about 3,375 minutes), 109 develop runs (about 1,529 minutes) and 79 ticket sync runs, against 98 merged PRs.
+
 Storage on Nov 19: 684 MB of unexpired artifacts (failure uploads kept for the 90-day default) and 2.2 GB of cache across 14 entries. Artifact storage is over the Free plan's 500 MB, so failure uploads need a shorter retention before the switch.
 
-## Forecast on Free
+## Current Design
 
-Assumes the current per-run cost and that about 63% of develop pushes run full validation (the Oct 12 to 18 share).
+Since DEV-084 a PR runs one `PR checks` job (static checks, script and unit tests, the e2e smoke set, affected Storybook stories, and the Netlify package check only when build inputs change). The full suite runs nightly on days with merges, on pushes to `prod` and on manual runs. A develop push only deploys, after confirming the merged PR's run passed. Ticket sync runs once a day.
+
+| Run type | Expected billed minutes |
+| --- | --- |
+| PR run | about 8 to 12, depending on how many stories the change affects |
+| Docs-only PR | 0 |
+| Develop push (staging deploy) | about 3 |
+| Nightly full suite | about 20, only on days with merges |
+| Ticket sync | 1 a day |
+
+These are projections from the Dec 2 local and CI measurements. Replace them with a measured week once one has passed.
+
+## Forecast on Free (before DEV-084)
+
+Assumes the per-run cost before DEV-084 and that about 63% of develop pushes run full validation (the Oct 12 to 18 share).
 
 | Scenario | Minutes needed | Fits in 2,000? | When the allowance runs out |
 | --- | --- | --- | --- |

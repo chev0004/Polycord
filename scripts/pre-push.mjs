@@ -1,8 +1,8 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { planChanges } from './ci-plan.mjs';
 
 const missing = /^0+$/;
+const docs = /\.md$|^docs\/|^LICENSE$/;
 
 const git = (args, run) => {
   const result = run('git', args, { encoding: 'utf8' });
@@ -19,7 +19,8 @@ function refsToCheck(input, run) {
       const base = missing.test(remote)
         ? git(['merge-base', local, 'origin/develop'], run)
         : remote;
-      return !base || planChanges(base, local, run).jobs.static;
+      const files = base && git(['diff', '--name-only', base, local], run);
+      return !files || files.split('\n').some((file) => !docs.test(file));
     });
 }
 

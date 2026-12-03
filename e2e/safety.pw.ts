@@ -284,7 +284,7 @@ test('blocked accounts show usernames and a restricted current preview', async (
   }
 });
 
-test('a report can also block the reported account', async ({
+test('a report can also block the reported account @smoke', async ({
   page,
   context,
 }) => {

@@ -23,7 +23,7 @@
     "gen:locales": "node generate-locales.mjs",
     "storybook": "bun run gen:locales && storybook dev -p 6006",
     "review:locales": "bun scripts/locale-review/launch.ts",
-    "build-storybook": "bun run gen:locales && storybook build",
+    "build-storybook": "bun run gen:locales && storybook build --webpack-stats-json storybook-static",
     "prepare": "husky",
     "tickets": "bun --env-file=.env.local tsx scripts/tickets.ts"
   },

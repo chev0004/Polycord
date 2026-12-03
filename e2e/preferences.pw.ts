@@ -1,6 +1,7 @@
 import { createHmac, randomUUID } from 'node:crypto';
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 import postgres from 'postgres';
+import { origin } from './servers';
 
 const settings = {
   isPublic: true,
@@ -119,7 +120,7 @@ test('save and discard preferences, then restore them in a fresh browser', async
   const account = await signIn(context);
   const sql = postgres(process.env.TEST_DATABASE_URL as string);
   const fresh = await browser.newContext({
-    baseURL: 'http://localhost:3119',
+    baseURL: origin,
     viewport: { width: 390, height: 844 },
   });
   try {

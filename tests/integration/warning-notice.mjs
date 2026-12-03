@@ -169,4 +169,5 @@ try {
       people.map(({ id }) => id),
     ),
   );
+  await db.$client.end();
 }

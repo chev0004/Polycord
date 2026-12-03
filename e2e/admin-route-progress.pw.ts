@@ -1,6 +1,7 @@
 import { createHmac, randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import postgres from 'postgres';
+import { origin } from './servers';
 
 test('opening admin from the navbar shows the route progress bar until the page settles', async ({
   browser,
@@ -28,7 +29,7 @@ test('opening admin from the navbar shows the route progress bar until the page 
     .update(payload)
     .digest('base64url');
   const context = await browser.newContext({
-    baseURL: 'http://localhost:3119',
+    baseURL: origin,
   });
   await context.addCookies([
     {

@@ -1,6 +1,7 @@
 import { createHmac, randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import postgres from 'postgres';
+import { origin } from './servers';
 
 const sql = postgres(process.env.TEST_DATABASE_URL as string);
 
@@ -283,7 +284,7 @@ test('the mobile profile sheet is present before JavaScript runs', async ({
   });
   try {
     const page = await context.newPage();
-    await page.goto(`http://localhost:3119/en/u/${data.actorProfile}`);
+    await page.goto(`${origin}/en/u/${data.actorProfile}`);
     await expect(
       page.getByRole('dialog', { name: 'Sheet actor' }),
     ).toBeVisible();

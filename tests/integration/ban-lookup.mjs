@@ -59,6 +59,7 @@ proxyUrl.port = String(proxy.address().port);
 process.env.DATABASE_URL = proxyUrl.href;
 mock.module('server-only', () => ({}));
 const { db } = await import('../../src/db/client');
+db.$client.options.query_timeout = 4000;
 const { createBanClient } = await import('../../src/db/connection');
 for (const sslmode of ['require', 'disable', 'no-verify']) {
   process.env.DATABASE_URL = `postgresql://postgres.test006@aws-0-us-east-2.pooler.supabase.com:6543/postgres?sslmode=${sslmode}`;
@@ -257,7 +258,7 @@ try {
     ),
   );
   assert.ok(transactions.every(({ status }) => status === 'rejected'));
-  assert.ok(Date.now() - transactionStarted < 12000);
+  assert.ok(Date.now() - transactionStarted < 6000);
   assert.equal(db.$client.waitingCount, 0);
   await delay(100);
   assert.equal(stalledSockets.size, 0);
@@ -270,7 +271,7 @@ try {
       (error) => error.cause?.message === 'Query read timeout',
     );
     assert.ok(
-      Date.now() - started < 12000,
+      Date.now() - started < 6000,
       `${statement} cleanup exceeded its deadline`,
     );
     await delay(100);

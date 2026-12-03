@@ -1,8 +1,9 @@
 import { createHmac, randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import postgres from 'postgres';
+import { origin } from './servers';
 
-test('deleted sessions cannot read, write, or recreate an account', async ({
+test('deleted sessions cannot read, write, or recreate an account @smoke', async ({
   browser,
   page,
 }, testInfo) => {
@@ -36,26 +37,21 @@ test('deleted sessions cannot read, write, or recreate an account', async ({
     for (const context of contexts) {
       await context.addCookies([cookie(accountId)]);
       expect(
-        (
-          await context.request.get('http://localhost:3119/api/account/export')
-        ).status(),
+        (await context.request.get(`${origin}/api/account/export`)).status(),
       ).toBe(200);
     }
-    const deleted = await contexts[0].request.delete(
-      'http://localhost:3119/api/account',
-      { data: { confirmation: 'DELETE' } },
-    );
+    const deleted = await contexts[0].request.delete(`${origin}/api/account`, {
+      data: { confirmation: 'DELETE' },
+    });
     expect(deleted.status()).toBe(200);
     for (const context of contexts) {
       await context.addCookies([cookie(accountId)]);
       const tab = await context.newPage();
-      await tab.goto('http://localhost:3119/en/profile');
+      await tab.goto(`${origin}/en/profile`);
       await expect(tab).toHaveURL(/\/en\?next=%2Fen%2Fprofile$/);
       for (const route of ['account/export', 'notifications']) {
         expect(
-          (
-            await context.request.get(`http://localhost:3119/api/${route}`)
-          ).status(),
+          (await context.request.get(`${origin}/api/${route}`)).status(),
         ).toBe(401);
       }
       for (const route of [
@@ -71,7 +67,7 @@ test('deleted sessions cannot read, write, or recreate an account', async ({
       ]) {
         expect(
           (
-            await context.request.post(`http://localhost:3119/api/${route}`, {
+            await context.request.post(`${origin}/api/${route}`, {
               data: {},
             })
           ).status(),
@@ -84,13 +80,11 @@ test('deleted sessions cannot read, write, or recreate an account', async ({
     await sql`insert into users (id, discord_user_id, discord_username, display_name) values (${replacementId}, ${discordId}, 'deletion-test', 'Deletion test')`;
     for (const context of contexts) {
       expect(
-        (
-          await context.request.get('http://localhost:3119/api/account/export')
-        ).status(),
+        (await context.request.get(`${origin}/api/account/export`)).status(),
       ).toBe(401);
       expect(
         (
-          await context.request.delete('http://localhost:3119/api/account', {
+          await context.request.delete(`${origin}/api/account`, {
             data: { confirmation: 'DELETE' },
           })
         ).status(),
@@ -98,19 +92,11 @@ test('deleted sessions cannot read, write, or recreate an account', async ({
     }
     await contexts[0].addCookies([cookie(replacementId)]);
     expect(
-      (
-        await contexts[0].request.get(
-          'http://localhost:3119/api/account/export',
-        )
-      ).status(),
+      (await contexts[0].request.get(`${origin}/api/account/export`)).status(),
     ).toBe(200);
-    await contexts[0].request.get('http://localhost:3119/api/auth/logout');
+    await contexts[0].request.get(`${origin}/api/auth/logout`);
     expect(
-      (
-        await contexts[0].request.get(
-          'http://localhost:3119/api/account/export',
-        )
-      ).status(),
+      (await contexts[0].request.get(`${origin}/api/account/export`)).status(),
     ).toBe(401);
 
     await page.context().addCookies([cookie(replacementId)]);

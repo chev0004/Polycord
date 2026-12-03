@@ -1,6 +1,7 @@
 import { createHmac, randomUUID } from 'node:crypto';
 import { type BrowserContext, expect, test } from '@playwright/test';
 import postgres from 'postgres';
+import { origin } from './servers';
 
 type Account = { id: string; discordUserId: string };
 
@@ -33,7 +34,7 @@ const signIn = (context: BrowserContext, user: Account, ageHours = 0) =>
     },
   ]);
 
-test('a populated saved list supports every card action and return path', async ({
+test('a populated saved list supports every card action and return path @smoke', async ({
   page,
   context,
 }) => {
@@ -192,7 +193,7 @@ test('saved profile search, filters and sorting stay within the saved list', asy
   }
 });
 
-test('suspended accounts keep reading but cannot write and banned accounts are denied', async ({
+test('suspended accounts keep reading but cannot write and banned accounts are denied @smoke', async ({
   context,
 }) => {
   const sql = postgres(process.env.TEST_DATABASE_URL as string);
@@ -260,7 +261,7 @@ test('suspended accounts keep reading but cannot write and banned accounts are d
   }
 });
 
-test('admins moderate a report while members cannot reach admin tools', async ({
+test('admins moderate a report while members cannot reach admin tools @smoke', async ({
   browser,
 }) => {
   const sql = postgres(process.env.TEST_DATABASE_URL as string);
@@ -273,10 +274,10 @@ test('admins moderate a report while members cannot reach admin tools', async ({
     returning id, discord_user_id as "discordUserId"`;
   const [admin, reporter, reported] = accounts;
   const member = await browser.newContext({
-    baseURL: 'http://localhost:3119',
+    baseURL: origin,
   });
   const moderator = await browser.newContext({
-    baseURL: 'http://localhost:3119',
+    baseURL: origin,
   });
   try {
     const [profile] =
@@ -301,14 +302,14 @@ test('admins moderate a report while members cannot reach admin tools', async ({
     ).toBe(404);
 
     await signIn(moderator, admin);
-    for (const [origin, userId] of [
+    for (const [source, userId] of [
       ['https://evil.example', reported.id],
-      ['http://localhost:3119', admin.id],
+      [origin, admin.id],
     ]) {
       expect(
         (
           await moderator.request.post('/api/admin/moderation', {
-            headers: { Origin: origin },
+            headers: { Origin: source },
             data: { userId, action: 'warn', note: 'Please be kind.' },
           })
         ).status(),
@@ -374,7 +375,7 @@ test('admins moderate a report while members cannot reach admin tools', async ({
     expect(
       (
         await moderator.request.post('/api/admin/moderation', {
-          headers: { Origin: 'http://localhost:3119' },
+          headers: { Origin: origin },
           data: { userId: reported.id, action: 'unsuspend', days: 5 },
         })
       ).status(),
@@ -489,12 +490,12 @@ test('owners grant and revoke moderators with owner-only actions guarded', async
     returning id, discord_user_id as "discordUserId"`;
   const [owner, moderator, target, otherModerator] = accounts;
   const ownerContext = await browser.newContext({
-    baseURL: 'http://localhost:3119',
+    baseURL: origin,
   });
   const modContext = await browser.newContext({
-    baseURL: 'http://localhost:3119',
+    baseURL: origin,
   });
-  const headers = { Origin: 'http://localhost:3119' };
+  const headers = { Origin: origin };
   const post = (context: BrowserContext, url: string, data: object) =>
     context.request.post(url, { headers, data });
   try {
@@ -611,7 +612,7 @@ test('owners grant and revoke moderators with owner-only actions guarded', async
     await expect(modPage).toHaveURL('/en');
 
     const staleContext = await browser.newContext({
-      baseURL: 'http://localhost:3119',
+      baseURL: origin,
     });
     await signIn(staleContext, owner, 13);
     expect(

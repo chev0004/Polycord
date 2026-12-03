@@ -2,7 +2,7 @@ import { createHmac, randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import postgres from 'postgres';
 
-test('logged-out pages and writes require a session', async ({
+test('logged-out pages and writes require a session @smoke', async ({
   page,
   request,
 }) => {
@@ -16,7 +16,7 @@ test('logged-out pages and writes require a session', async ({
   }
 });
 
-test('profile and settings persist through discovery and locale navigation', async ({
+test('profile and settings persist through discovery and locale navigation @smoke', async ({
   page,
   context,
 }) => {

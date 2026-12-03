@@ -1,6 +1,7 @@
 import { createHmac, randomUUID } from 'node:crypto';
 import { expect, type Request, test } from '@playwright/test';
 import postgres from 'postgres';
+import { origin } from './servers';
 
 type Account = { id: string; discordUserId: string };
 
@@ -63,7 +64,7 @@ test.describe('admin tab switching', () => {
     browser,
   }) => {
     const context = await browser.newContext({
-      baseURL: 'http://localhost:3119',
+      baseURL: origin,
       viewport: { width: 1400, height: 900 },
       timezoneId: 'UTC',
     });
@@ -186,7 +187,7 @@ test.describe('admin tab switching', () => {
     browser,
   }) => {
     const context = await browser.newContext({
-      baseURL: 'http://localhost:3119',
+      baseURL: origin,
       viewport: { width: 1400, height: 900 },
       timezoneId: 'UTC',
     });
@@ -250,7 +251,7 @@ test.describe('admin tab switching', () => {
     browser,
   }) => {
     const context = await browser.newContext({
-      baseURL: 'http://localhost:3119',
+      baseURL: origin,
       viewport: { width: 1400, height: 900 },
       timezoneId: 'UTC',
     });
