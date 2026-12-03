@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 import postgres from 'postgres';
 import { origin } from './servers';
 
-test('deleted sessions cannot read, write, or recreate an account', async ({
+test('deleted sessions cannot read, write, or recreate an account @smoke', async ({
   browser,
   page,
 }, testInfo) => {

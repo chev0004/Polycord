@@ -53,7 +53,7 @@ const expectShell = async (page: Page) => {
   ).toBe(true);
 };
 
-test('guarded routes keep the destination through sign-in', async ({
+test('guarded routes keep the destination through sign-in @smoke', async ({
   page,
 }) => {
   await page.goto('/en/settings');
@@ -101,7 +101,7 @@ test('a failed sign-in shows the error and keeps the destination', async ({
   );
 });
 
-test('every product route shares navigation and returns to discovery', async ({
+test('every product route shares navigation and returns to discovery @smoke', async ({
   page,
   context,
 }, testInfo) => {

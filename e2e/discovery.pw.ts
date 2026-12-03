@@ -3,7 +3,7 @@ import { writeFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import postgres from 'postgres';
 
-test('a first bump publishes the card at the front in one update', async ({
+test('a first bump publishes the card at the front in one update @smoke', async ({
   page,
   context,
 }, testInfo) => {
@@ -127,7 +127,7 @@ test('a never bumped profile can bump at once on a device clock behind the serve
   }
 });
 
-test('discovery keeps results through refresh, failure and return navigation', async ({
+test('discovery keeps results through refresh, failure and return navigation @smoke', async ({
   page,
 }, testInfo) => {
   const sql = postgres(process.env.TEST_DATABASE_URL as string);
@@ -384,7 +384,7 @@ const recordScrolls = (page: import('@playwright/test').Page) =>
 const recordedScrolls = (page: import('@playwright/test').Page) =>
   page.evaluate(() => (window as unknown as { scrolls: number[] }).scrolls);
 
-test('desktop filter changes load behind the progress bar and open at the top', async ({
+test('desktop filter changes load behind the progress bar and open at the top @smoke', async ({
   page,
 }) => {
   const sql = postgres(process.env.TEST_DATABASE_URL as string);

@@ -146,7 +146,7 @@ for (const width of [320, 375, 390]) {
   });
 }
 
-test('dock and filter sheets drive discovery on phones', async ({
+test('dock and filter sheets drive discovery on phones @smoke', async ({
   page,
   context,
 }, testInfo) => {

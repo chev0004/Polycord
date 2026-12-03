@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 import postgres from 'postgres';
 import { origin } from './servers';
 
-test('logging out lands on the locale home with no query', async ({
+test('logging out lands on the locale home with no query @smoke', async ({
   page,
   context,
 }) => {
