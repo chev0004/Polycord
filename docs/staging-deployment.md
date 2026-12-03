@@ -15,84 +15,43 @@ repository is needed.
    ready to cut over. Until enabled, the deployment job is skipped.
 3. Stop builds on Netlify site `694f7324-d2b5-43b5-9de4-ae33e0b927ee` after
    verifying the replacement package. Preserve the current working deployment.
-4. Merge the deployment PR into `develop`. Its successful Tests workflow can
-   publish staging after both the browser/unit and Storybook jobs pass.
+4. Merge the deployment PR into `develop`. The push publishes staging once the
+   PR's Tests run has passed.
 
 The deployment job accepts only `develop` in `chev0004/Polycord` and serializes
 uploads. PRs and forks cannot invoke the deployment job. The deployment secret
 is restricted to the staging environment. Keep fork PR tests separate from
 privileged deployment.
 
+## Pull request runs
+
+Every PR that changes more than docs (`*.md`, `docs/`, `LICENSE`) runs one
+`PR checks` job: Biome, locale checks and TypeScript, the script tests, unit
+tests, the e2e smoke set (tests tagged `@smoke`) and the Storybook play checks
+for the stories whose import graph includes a changed file
+(`.storybook/affected.ts`). Shared inputs and anything the Storybook preview
+imports select every story. When the PR changes `package.json`, `bun.lock`,
+`next.config.ts`, `netlify.toml` or `src/middleware.ts`, the job also builds
+and checks the Netlify package. Docs-only PRs start no run.
+
+## Full suite
+
+The `Full suite` job runs every e2e test with the skeleton on, the skeleton-off
+specs on their own build, all Storybook stories, the unit and script tests and
+the Netlify package check. It runs nightly at 09:30 UTC on days with a merge to
+`develop`, on every push to `prod` and on a manual run. A failed nightly run
+opens a GitHub issue that links the run.
+
 ## Develop runs
 
-Every push to `develop` starts the Tests workflow, including docs-only pushes.
-Its gate job runs `scripts/develop-plan.mjs`, which decides whether to validate
-and deploy:
+A push to `develop` runs no tests. The deploy job first checks that the merged
+PR has a successful Tests run on its head commit, then packages and publishes.
+A direct push without a merged PR, or a merged PR without a green run, is
+refused. Docs-only pushes start no run. A manual run on `develop` runs the full
+suite first and deploys only if it passes.
 
-- After each verified publish, the deployment job sets the
-  `staging/published` commit status on the source commit. The gate looks for
-  the newest such status in the last 50 first-parent commits. When the only
-  differences from it are docs, tests or stories (`scripts/deploy-inputs.mjs`),
-  the run validates and builds nothing.
-- When the push is a merged PR whose Tests run passed on the exact landed tree,
-  the run deploys without repeating validation. See [CI result](#ci-result).
-- A stale gate skips its push. The latest push owns validation until an equivalent
-  publish is recorded.
-- Otherwise, including when the status, history or GitHub API is unavailable,
-  the run validates fully and then deploys.
-
-Validation jobs that already started finish independently. Deploy jobs queue
-without replacing pending jobs and recheck freshness before packaging and upload.
-
-## PR job plans
-
-The gate runs `scripts/ci-plan.mjs` on the PR merge diff. Static checks
-(Biome, locale checks and TypeScript) run in their own job before any unit,
-package, browser or Storybook job starts, so a failing static check starts
-nothing expensive. The gate summary lists the reason for every planned and
-skipped job.
-
-| Changed files | Jobs |
-| --- | --- |
-| Docs only (`*.md`, `docs/`, `LICENSE`) | none |
-| Story files (`src/**/*.stories.tsx`) | static, Storybook |
-| Locale copy with unchanged parsed message structure and a known coverage mapping | static and the jobs mapped to the changed keys |
-| `scripts/tickets.ts`, Husky hooks, `commitlint.config.mjs` | static |
-| Anything else, including a mix with anything else, or an unavailable diff | everything |
-
-Scoped plans apply only when the repository variable `CI_SCOPED_PLANS` is
-`true`. Until then every non-docs PR runs everything, and the gate summary
-records which jobs the scoped plan would have skipped, so plans can be compared
-with full runs before skips are enabled. Docs-only PRs skip validation either
-way. To force the full suite on a scoped PR, add the `full-ci` label and re-run
-the workflow.
-
-## CI result
-
-Every Tests run ends with the `CI result` job. It passes only when the gate
-succeeded and every job the gate planned succeeded, and staging requires it.
-Use `CI result` as the single required status check for `develop` where the
-plan supports branch protection.
-
-For a validated PR from this repository, `CI result` sets a `ci/result` commit
-status on the PR head with the checked-out merge tree
-(`git rev-parse HEAD^{tree}`) and a hash of the CI policy files
-(`scripts/ci-evidence.mjs`). After the merge, the develop gate reuses that run
-only when:
-
-- the PR's merge commit is the pushed commit, and the status tree and policy
-  match the landed commit;
-- the merge changed none of the CI policy files, so the run used the reviewed
-  workflow;
-- GitHub's run record is the Tests workflow for that PR head in this
-  repository, and its latest attempt completed successfully;
-- every job in that attempt succeeded or was skipped, and every job the landed
-  diff's plan requires succeeded. A scoped run is reused only when its jobs
-  cover that plan.
-
-If the PR run is still active, the gate waits up to 15 minutes for it. A base
-that advanced after the run, a canceled or incomplete job, a later attempt than
-the one that recorded the status, a fork PR, a direct push or any missing record takes full validation.
+Deploy jobs queue without replacing pending jobs and recheck freshness before
+packaging and upload.
 
 ## Environment changes and manual deployment
 
@@ -104,10 +63,8 @@ Netlify build. Do not print raw environment responses or upload them as artifact
 
 After changing a variable, open **GitHub > Polycord > Actions > Tests > Run
 workflow**, choose **develop**, and run it. No code commit is required. A manual
-run always validates fully before rebuilding and uploading the latest
-configuration, even when staging already serves the same code. Use the same
-path to republish after restoring an older deploy in Netlify, because the gate
-trusts the newest `staging/published` status.
+run validates fully before rebuilding and uploading the latest configuration.
+Use the same path to republish after restoring an older deploy in Netlify.
 
 The build retains `scripts/check-migrations.ts`. Pending migrations fail the
 job; deployment never applies migrations automatically. Node 22, Bun 1.3.14,
@@ -151,7 +108,7 @@ node scripts/deploy-staging.mjs
 
 Codespaces puts every user secret into each shell, and the deploy script only strips the names it uses, so the `unset` keeps the original copies away from the test suite. Stop the codespace afterwards. The Postgres container is the disposable test database; it never holds staging or production data.
 
-The script refuses to run on another platform or Node version, from a checkout with local changes or from anything other than the current `develop` tip. The Tests workflow records a `ci/release` commit status when validation succeeds on a release commit or when the gate verifies equivalent PR evidence. Owner-run deploys check that this status came from GitHub Actions and matches the checkout's tree and CI policy. If valid evidence is unavailable, the script runs the full suite against a disposable local `TEST_DATABASE_URL` named `polycord_test` (or a database with that prefix) with the deployment tokens removed. Then it packages, checks migrations, uploads, verifies the digest, restores the previous deploy on failure and records `staging/published` exactly as the Actions job does. The summary records which validation it used.
+The script refuses to run on another platform or Node version, from a checkout with local changes or from anything other than the current `develop` tip. Owner-run deploys look for a successful full Tests run (nightly, manual or a push to `prod`) on the exact commit. Without one, the script runs the full suite against a disposable local `TEST_DATABASE_URL` named `polycord_test` (or a database with that prefix) with the deployment tokens removed. Then it packages, checks migrations, uploads, verifies the digest, restores the previous deploy on failure and records `staging/published` exactly as the Actions job does. The summary records which validation it used.
 
 ## Making the repository private
 
