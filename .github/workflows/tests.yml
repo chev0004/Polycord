@@ -121,9 +121,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - args: --shard=1/2
-            skeleton: 'true'
-          - args: --shard=2/2
+          - args: ''
             skeleton: 'true'
           - args: e2e/discovery-bar-only.pw.ts e2e/dev-settings.pw.ts e2e/discovery-logo.pw.ts
             skeleton: 'false'
