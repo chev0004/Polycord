@@ -38,9 +38,11 @@ and checks the Netlify package. Docs-only PRs start no run.
 
 The `Full suite` job runs every e2e test with the skeleton on, the skeleton-off
 specs on their own build, all Storybook stories, the unit and script tests and
-the Netlify package check. It runs nightly at 09:30 UTC on days with a merge to
-`develop`, on every push to `prod` and on a manual run. A failed nightly run
-opens a GitHub issue that links the run.
+the Netlify package check. It runs at 09:30 and 21:30 UTC when the `develop`
+tip has no finished `Full suite` job yet, on every push to `prod` and on a manual
+run. GitHub delays and sometimes drops scheduled runs, so the second time is a
+backup that does nothing when the first already tested the tip. A failed nightly
+run opens a GitHub issue that links the run.
 
 ## Develop runs
 
@@ -119,7 +121,7 @@ node scripts/deploy-staging.mjs
 
 Codespaces puts every user secret into each shell, and the deploy script only strips the names it uses, so the `unset` keeps the original copies away from the test suite. Stop the codespace afterwards. The Postgres container is the disposable test database; it never holds staging or production data.
 
-The script refuses to run on another platform or Node version, from a checkout with local changes or from anything other than the current `develop` tip. Owner-run deploys look for a successful full Tests run (nightly, manual or a push to `prod`) on the exact commit. Without one, the script runs the full suite against a disposable local `TEST_DATABASE_URL` named `polycord_test` (or a database with that prefix) with the deployment tokens removed. Then it packages, checks migrations, uploads, verifies the digest, restores the previous deploy on failure and records `staging/published` exactly as the Actions job does. The summary records which validation it used.
+The script refuses to run on another platform or Node version, from a checkout with local changes or from anything other than the current `develop` tip. Owner-run deploys look for a passed `Full suite` job (nightly, manual or a push to `prod`) on the exact commit. Without one, the script runs the full suite against a disposable local `TEST_DATABASE_URL` named `polycord_test` (or a database with that prefix) with the deployment tokens removed. Then it packages, checks migrations, uploads, verifies the digest, restores the previous deploy on failure and records `staging/published` exactly as the Actions job does. The summary records which validation it used.
 
 ## Making the repository private
 

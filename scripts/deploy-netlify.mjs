@@ -96,15 +96,11 @@ export async function deployNetlify(target, run = spawnSync, request = fetch) {
   const validate = async () => {
     if (actions) return 'Tests workflow';
     const response = await github(
-      `actions/workflows/tests.yml/runs?head_sha=${sha}&status=success&per_page=100`,
+      `commits/${sha}/check-runs?check_name=Full%20suite&app_id=15368&status=completed&per_page=100`,
     ).catch(() => null);
-    const runs = response?.ok ? (await response.json()).workflow_runs : [];
-    const full = runs.find(
-      ({ event, head_branch }) =>
-        ['schedule', 'workflow_dispatch'].includes(event) ||
-        (event === 'push' && head_branch === 'prod'),
-    );
-    if (full) return `Tests run ${full.id}`;
+    const jobs = response?.ok ? (await response.json()).check_runs : [];
+    const full = jobs.find(({ conclusion }) => conclusion === 'success');
+    if (full) return `Full suite job ${full.id}`;
     const database = URL.parse(process.env.TEST_DATABASE_URL ?? '');
     const deployDatabase = new URL(process.env.DATABASE_URL);
     assert.ok(

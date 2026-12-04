@@ -10,7 +10,7 @@ import { deployStaging } from './deploy-staging.mjs';
 const siteId = '694f7324-d2b5-43b5-9de4-ae33e0b927ee';
 const sha = 'a'.repeat(40);
 const digest = createHash('sha256').update('server archive').digest('hex');
-const fullRun = { id: 7, event: 'schedule', head_branch: 'develop' };
+const fullJob = { id: 7, conclusion: 'success' };
 const originalCwd = process.cwd();
 const originalEnv = { ...process.env };
 let calls;
@@ -21,7 +21,7 @@ let buildId;
 let publishedDigest;
 let diff;
 let recordOk;
-let ciRuns;
+let fullJobs;
 let status;
 
 beforeEach(async () => {
@@ -76,7 +76,7 @@ beforeEach(async () => {
   publishedDigest = digest;
   diff = 'src/app/page.tsx\n';
   recordOk = true;
-  ciRuns = [fullRun];
+  fullJobs = [fullJob];
   status = '';
 });
 
@@ -108,9 +108,9 @@ function run(command, args, options) {
 }
 
 async function request(url, options) {
-  if (url.includes(`/actions/workflows/tests.yml/runs?head_sha=${sha}&`)) {
+  if (url.includes(`/commits/${sha}/check-runs?check_name=Full%20suite&`)) {
     calls.push({ url });
-    return { ok: true, json: async () => ({ workflow_runs: ciRuns }) };
+    return { ok: true, json: async () => ({ check_runs: fullJobs }) };
   }
   if (url.startsWith('https://api.github.com/')) {
     calls.push({ url, method: options.method, body: JSON.parse(options.body) });
@@ -280,11 +280,11 @@ test('an owner deploys the clean develop tip after a green full Tests run', asyn
   );
 });
 
-test('an owner without a full Tests run runs the full suite on a disposable database first', async () => {
+test('an owner without a passed Full suite job runs the full suite on a disposable database first', async () => {
   owner();
-  ciRuns = [
-    { ...fullRun, event: 'pull_request' },
-    { ...fullRun, event: 'push', head_branch: 'develop' },
+  fullJobs = [
+    { ...fullJob, conclusion: 'skipped' },
+    { ...fullJob, conclusion: 'failure' },
   ];
   process.env.TEST_DATABASE_URL = 'postgresql://localhost/polycord_test';
   await deployStaging(run, request);
@@ -305,7 +305,7 @@ test('an owner without a full Tests run runs the full suite on a disposable data
 
 test('refuses an owner deploy without a full run, from a dirty checkout or off the tip', async () => {
   owner();
-  ciRuns = [];
+  fullJobs = [];
   await assert.rejects(deployStaging(run, request), /TEST_DATABASE_URL/);
   for (const url of [
     process.env.DATABASE_URL,
