@@ -63,14 +63,14 @@ Storage on Nov 19: 684 MB of unexpired artifacts (failure uploads kept for the 9
 
 ## Current Design
 
-Since DEV-084 a PR runs one `PR checks` job (static checks, script and unit tests, the e2e smoke set, affected Storybook stories, and the Netlify package check only when build inputs change). The full suite runs nightly on days with merges, on pushes to `prod` and on manual runs. A develop push only deploys, after confirming the merged PR's run passed. Ticket sync runs once a day.
+Since DEV-084 a PR runs one `PR checks` job (static checks, script and unit tests, the e2e smoke set, affected Storybook stories, and the Netlify package check only when build inputs change). The full suite runs nightly when the `develop` tip has no finished `Full suite` job, on pushes to `prod` and on manual runs. A develop push only deploys, after confirming the merged PR's run passed. Ticket sync runs once a day.
 
 | Run type | Expected billed minutes |
 | --- | --- |
 | PR run | about 8 to 12, depending on how many stories the change affects |
 | Docs-only PR | 0 |
 | Develop push (staging deploy) | about 3 |
-| Nightly full suite | about 20, only on days with merges |
+| Nightly full suite | about 20, only when the `develop` tip is untested, plus 1 for each check |
 | Ticket sync | 1 a day |
 
 These are projections from the Dec 2 local and CI measurements. Replace them with a measured week once one has passed.

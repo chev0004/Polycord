@@ -38,9 +38,11 @@ and checks the Netlify package. Docs-only PRs start no run.
 
 The `Full suite` job runs every e2e test with the skeleton on, the skeleton-off
 specs on their own build, all Storybook stories, the unit and script tests and
-the Netlify package check. It runs nightly at 09:30 UTC on days with a merge to
-`develop`, on every push to `prod` and on a manual run. A failed nightly run
-opens a GitHub issue that links the run.
+the Netlify package check. It runs at 09:30 and 21:30 UTC when the `develop`
+tip has no finished `Full suite` job yet, on every push to `prod` and on a manual
+run. GitHub delays and sometimes drops scheduled runs, so the second time is a
+backup that does nothing when the first already tested the tip. A failed nightly
+run opens a GitHub issue that links the run.
 
 ## Develop runs
 
