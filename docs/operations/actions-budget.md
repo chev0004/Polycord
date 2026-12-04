@@ -34,7 +34,7 @@ When the stop is reached, until the next billing cycle:
 
 - Pull request runs, staging deploys and the nightly full suite do not start. Ticket sync keeps working, because merges reach Notion through the staging webhook, not Actions.
 - The Husky pre-push hook still runs `check:all` locally on every push that changes more than docs.
-- Staging and production keep serving their last verified deploys. Without a successful full Tests run on the exact commit, owner-run deploys run the full suite locally against a disposable database before packaging.
+- Staging and production keep serving their last verified deploys. Without a passed `Full suite` job on the exact commit, owner-run deploys run the full suite locally against a disposable database before packaging.
 - When the cycle resets, run Tests manually on `develop` to validate and publish the current tip.
 
 ## Measured Usage

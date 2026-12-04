@@ -119,7 +119,7 @@ node scripts/deploy-staging.mjs
 
 Codespaces puts every user secret into each shell, and the deploy script only strips the names it uses, so the `unset` keeps the original copies away from the test suite. Stop the codespace afterwards. The Postgres container is the disposable test database; it never holds staging or production data.
 
-The script refuses to run on another platform or Node version, from a checkout with local changes or from anything other than the current `develop` tip. Owner-run deploys look for a successful full Tests run (nightly, manual or a push to `prod`) on the exact commit. Without one, the script runs the full suite against a disposable local `TEST_DATABASE_URL` named `polycord_test` (or a database with that prefix) with the deployment tokens removed. Then it packages, checks migrations, uploads, verifies the digest, restores the previous deploy on failure and records `staging/published` exactly as the Actions job does. The summary records which validation it used.
+The script refuses to run on another platform or Node version, from a checkout with local changes or from anything other than the current `develop` tip. Owner-run deploys look for a passed `Full suite` job (nightly, manual or a push to `prod`) on the exact commit. Without one, the script runs the full suite against a disposable local `TEST_DATABASE_URL` named `polycord_test` (or a database with that prefix) with the deployment tokens removed. Then it packages, checks migrations, uploads, verifies the digest, restores the previous deploy on failure and records `staging/published` exactly as the Actions job does. The summary records which validation it used.
 
 ## Making the repository private
 

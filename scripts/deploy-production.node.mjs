@@ -19,7 +19,7 @@ const originalEnv = { ...process.env };
 let calls;
 let values;
 let functionValues;
-let ciRuns;
+let fullJobs;
 let seedRows;
 let site;
 let healthy;
@@ -78,7 +78,7 @@ beforeEach(async () => {
     DATABASE_URL: '********',
     POLYCORD_PRODUCTION_SUPABASE_PROJECT_REF: project,
   };
-  ciRuns = [{ id: 9, event: 'push', head_branch: 'prod' }];
+  fullJobs = [{ id: 9, conclusion: 'success' }];
   seedRows = 0;
   healthy = true;
   site = {
@@ -116,8 +116,8 @@ function run(command, args, options) {
 
 async function request(url, { method = 'GET' } = {}) {
   calls.push({ url, method });
-  if (url.includes(`/actions/workflows/tests.yml/runs?head_sha=${sha}&`))
-    return { ok: true, json: async () => ({ workflow_runs: ciRuns }) };
+  if (url.includes(`/commits/${sha}/check-runs?check_name=Full%20suite&`))
+    return { ok: true, json: async () => ({ check_runs: fullJobs }) };
   if (url === `${deployUrl}/api/health`)
     return {
       ok: healthy,
@@ -207,8 +207,8 @@ test('refuses the staging site', async () => {
   assert.equal(calls.length, 0);
 });
 
-test('refuses a candidate without a full Tests run or local validation', async () => {
-  ciRuns = [];
+test('refuses a candidate whose Full suite job was skipped without local validation', async () => {
+  fullJobs = [{ id: 9, conclusion: 'skipped' }];
   await assert.rejects(deploy(), /No green full Tests run/);
   assert.equal(built(), false);
 });
