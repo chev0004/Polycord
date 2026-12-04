@@ -60,7 +60,14 @@ for (const layout of ['desktop', 'mobile'] as const) {
       for (const dismiss of [
         () => dialog.getByRole('button', { name: 'Cancel' }).click(),
         () => page.keyboard.press('Escape'),
-        () => page.mouse.click(5, 5),
+        async () => {
+          await dialog.evaluate((element) =>
+            Promise.all(
+              element.getAnimations().map(({ finished }) => finished),
+            ),
+          );
+          await page.mouse.click(5, 5);
+        },
       ]) {
         await trigger.click();
         await expect(
