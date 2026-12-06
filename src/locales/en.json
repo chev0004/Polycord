@@ -1150,6 +1150,7 @@
     "reportReasonInappropriate": "Inappropriate content",
     "reportReasonImpersonation": "Impersonation or fake profile",
     "reportReasonDisruptive": "Disruptive or troll profile content",
+    "reportReasonOfftopic": "Dating or unrelated to language learning",
     "reportReasonOther": "Something else",
     "reportDetailsLabel": "Additional details (optional)",
     "reportDetailsPlaceholder": "Add any context that will help us review this report.",

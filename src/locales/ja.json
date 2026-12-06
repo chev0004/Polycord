@@ -1150,6 +1150,7 @@
     "reportReasonInappropriate": "不適切な内容",
     "reportReasonImpersonation": "なりすましまたは偽プロフィール",
     "reportReasonDisruptive": "迷惑なプロフィール内容",
+    "reportReasonOfftopic": "出会い目的または言語学習以外の利用",
     "reportReasonOther": "その他",
     "reportDetailsLabel": "詳細（任意）",
     "reportDetailsPlaceholder": "通報内容を詳しく入力してください。",

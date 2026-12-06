@@ -126,3 +126,32 @@ export const MobileDisruptiveProfileContent: Story = {
   parameters: { viewport: { defaultViewport: 'mobile1' } },
   play: submitDisruptiveReport,
 };
+
+const submitOfftopicReport: Story['play'] = async ({ args, canvasElement }) => {
+  const body = within(canvasElement.ownerDocument.body);
+
+  await userEvent.click(
+    await body.findByRole('radio', {
+      name: 'Dating or unrelated to language learning',
+    }),
+  );
+  await userEvent.type(
+    body.getByRole('textbox', { name: 'Additional details (optional)' }),
+    'Asks for dates in every message.',
+  );
+  await userEvent.click(body.getByRole('button', { name: 'Submit report' }));
+  await expect(args.onSubmit).toHaveBeenCalledWith(
+    'offtopic',
+    'Asks for dates in every message.',
+    false,
+  );
+};
+
+export const OfftopicReport: Story = {
+  play: submitOfftopicReport,
+};
+
+export const MobileOfftopicReport: Story = {
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+  play: submitOfftopicReport,
+};
