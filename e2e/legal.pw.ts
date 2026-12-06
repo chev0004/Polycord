@@ -34,6 +34,25 @@ test('japanese policies use an accurate english fallback', async ({
     fullPage: true,
     animations: 'disabled',
   });
+  await expect(
+    page.getByText(/republish member profiles or usernames in bulk/),
+  ).toBeVisible();
+  for (const lang of ['en', 'ja']) {
+    await page.goto(`/${lang}/legal/guidelines`);
+    for (const rule of [
+      'false, bad-faith, or mass reports',
+      'using scripts or bots to bump or use other features, or otherwise getting around rate limits',
+      'collecting member profiles or usernames in bulk',
+      'using another account to get around a limit, suspension, or ban',
+    ]) {
+      await expect(page.getByText(rule, { exact: true })).toBeVisible();
+    }
+    await page.screenshot({
+      path: testInfo.outputPath(`${lang}-guidelines.png`),
+      fullPage: true,
+      animations: 'disabled',
+    });
+  }
   await page.goto('/en/legal/privacy');
   await expect(page.getByText(/fallback|only in English/)).toHaveCount(0);
   await expect(
