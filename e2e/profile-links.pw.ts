@@ -147,7 +147,7 @@ test('username links resolve visible profiles and share links prefer them', asyn
         })
         .getByRole('button', { name: 'Card menu' })
         .click();
-      await page.getByRole('button', { name: 'Share profile' }).click();
+      await page.getByRole('button', { name: 'Share', exact: true }).click();
     };
     const origin = new URL(page.url()).origin;
     const clipboard = () => page.evaluate(() => navigator.clipboard.readText());

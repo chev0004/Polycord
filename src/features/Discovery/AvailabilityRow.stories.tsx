@@ -30,7 +30,7 @@ export const SameZone: Story = {
     await expect(
       canvas.getByText(/Weekdays · 20:00 to 23:00/),
     ).toBeInTheDocument();
-    await expect(canvas.queryByText(/your time/)).not.toBeInTheDocument();
+    await expect(canvas.queryByText(/your local time/)).not.toBeInTheDocument();
   },
 };
 
@@ -46,7 +46,7 @@ export const CrossZone: Story = {
     await expect(
       canvas.getByText(/Weekends · 14:00 to 20:00/),
     ).toBeInTheDocument();
-    await expect(canvas.getByText(/your time/)).toBeInTheDocument();
+    await expect(canvas.getByText(/your local time/)).toBeInTheDocument();
   },
 };
 
@@ -60,6 +60,6 @@ export const AnyTimeRow: Story = {
     const canvas = within(canvasElement);
 
     await expect(canvas.getByText('Any day · any time')).toBeInTheDocument();
-    await expect(canvas.queryByText(/your time/)).not.toBeInTheDocument();
+    await expect(canvas.queryByText(/your local time/)).not.toBeInTheDocument();
   },
 };

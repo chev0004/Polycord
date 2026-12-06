@@ -206,7 +206,7 @@ test('owners book sponsors that free visitors see and Supporters never do', asyn
     const phoneCard = sponsored(phone).last().locator('img');
     await expect(phoneCard).toHaveAttribute('alt', 'kumo Card ad');
     await expect(phoneCard).toHaveAttribute('lang', 'en');
-    await phone.getByRole('button', { name: 'さらにパートナーを表示' }).click();
+    await phone.getByRole('button', { name: 'もっと見る' }).click();
     await expect(phone.locator('article')).toHaveCount(12);
     await expect(sponsored(phone)).toHaveCount(2);
 

@@ -73,7 +73,7 @@ export const FreeNotifications: Story = {
       await portal.findByRole('heading', { name: 'Notifications' }),
     ).toBeInTheDocument();
     await expect(
-      portal.getAllByText('A user copied your username'),
+      portal.getAllByText('Someone copied your username'),
     ).toHaveLength(2);
     await expect(
       portal.getByText('See who it was with Supporter'),
@@ -153,10 +153,10 @@ export const SupporterNotifications: Story = {
       portal.getByText('A guest viewed your profile'),
     ).toBeInTheDocument();
     await expect(
-      portal.getByText('An anonymous user copied your username'),
+      portal.getByText('A guest copied your username'),
     ).toBeInTheDocument();
     await expect(
-      portal.getByText('A user copied your username').closest('.InboxRow'),
+      portal.getByText('Someone copied your username').closest('.InboxRow'),
     ).not.toHaveTextContent('This profile is no longer available to you.');
     await expect(
       portal.queryByText('See who it was with Supporter'),
@@ -203,7 +203,7 @@ export const FreeModerationWarning: Story = {
     );
     const portal = within(document.body);
     await expect(portal.getByText('Note from moderation')).toBeInTheDocument();
-    await expect(portal.getByText('Read warning')).toBeInTheDocument();
+    await expect(portal.getByText('View warning')).toBeInTheDocument();
     await expect(portal.queryByText('Be kind.')).not.toBeInTheDocument();
     await expect(
       portal.queryByText('See who it was with Supporter'),
@@ -328,9 +328,7 @@ export const LastEntryCorners: Story = {
   },
   play: async ({ canvasElement }) => {
     const portal = await openInbox(canvasElement);
-    const first = await portal.findByText(
-      'An anonymous user copied your username',
-    );
+    const first = await portal.findByText('A guest copied your username');
     const middle = portal.getByText('A guest viewed your profile');
     const last = portal.getByText('Mina Park copied your username');
 
@@ -376,7 +374,7 @@ export const LastEntryCornersWithUpsell: Story = {
   },
   play: async ({ canvasElement }) => {
     const portal = await openInbox(canvasElement);
-    const entries = await portal.findAllByText('A user copied your username');
+    const entries = await portal.findAllByText('Someone copied your username');
     await expect(entryCorners(entries[0])).toEqual(['6px', '6px']);
     await expect(entryCorners(entries[1])).toEqual(['6px', '9px']);
   },
@@ -461,7 +459,7 @@ const refreshInbox = () =>
 
 const expectToastCount = (count: number) =>
   waitFor(() =>
-    expect(screen.queryAllByText('New Notification')).toHaveLength(count),
+    expect(screen.queryAllByText('New notification')).toHaveLength(count),
   );
 
 export const IncomingToastsSupporter: Story = {
@@ -475,7 +473,7 @@ export const IncomingToastsSupporter: Story = {
   play: async () => {
     await screen.findByRole('button', { name: 'Notifications' });
     await expect(
-      screen.queryByText('New Notification'),
+      screen.queryByText('New notification'),
     ).not.toBeInTheDocument();
 
     refreshInbox();
@@ -511,7 +509,7 @@ export const IncomingToastsFree: Story = {
 
     await expectToastCount(3);
     await expect(
-      screen.getByText('A user copied your username'),
+      screen.getByText('Someone copied your username'),
     ).toBeInTheDocument();
     await expect(
       screen.getByText('Someone shared your profile'),

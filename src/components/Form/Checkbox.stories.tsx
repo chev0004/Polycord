@@ -10,8 +10,8 @@ const Controlled = ({ disabled }: { disabled?: boolean }) => {
     <Checkbox
       checked={checked}
       onCheckedChange={(value) => setChecked(value === true)}
-      label="Also block this account"
-      description="You will no longer see their profile."
+      label="Also block this user"
+      description="You’ll no longer see this user’s profile."
       disabled={disabled}
     />
   );

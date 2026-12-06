@@ -227,7 +227,7 @@ test.describe('take action prefetch', () => {
     );
     await page.getByRole('button', { name: 'Card menu' }).first().click();
     await expect(
-      page.getByRole('button', { name: 'Report profile' }),
+      page.getByRole('button', { name: 'Report', exact: true }),
     ).toBeVisible();
     await expect(takeAction(page)).toHaveCount(0);
     await page.waitForTimeout(1000);

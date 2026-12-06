@@ -143,7 +143,7 @@ export const Default: Story = {
     const body = within(canvasElement.ownerDocument.body);
 
     await userEvent.click(
-      canvas.getByRole('button', { name: 'Primary Language' }),
+      canvas.getByRole('button', { name: 'Native language' }),
     );
 
     await userEvent.click(
@@ -157,7 +157,7 @@ export const Default: Story = {
       'ko',
     ]);
     await waitFor(() =>
-      expect(canvas.getByText('Primary Language')).toBeInTheDocument(),
+      expect(canvas.getByText('Native language')).toBeInTheDocument(),
     );
 
     await userEvent.click(canvas.getByRole('button', { name: 'Clear' }));

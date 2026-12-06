@@ -114,7 +114,7 @@ test('inbox honors server Supporter on every navbar and refreshes without naviga
       'Inbox actor viewed your profile',
     );
     await expect(
-      page.getByRole('dialog').getByText('A user copied your username'),
+      page.getByRole('dialog').getByText('Someone copied your username'),
     ).toBeVisible();
     await expect(page.getByRole('dialog')).not.toContainText(
       'This profile is no longer available to you.',
@@ -131,7 +131,7 @@ test('inbox honors server Supporter on every navbar and refreshes without naviga
     await expect(page.getByRole('dialog')).not.toContainText(
       'Inbox actor viewed your profile',
     );
-    await expect(page.getByText('A user copied your username')).toHaveCount(2);
+    await expect(page.getByText('Someone copied your username')).toHaveCount(2);
     await expect(
       page.getByRole('button', { name: /Note from moderation/ }),
     ).toBeVisible();
@@ -148,10 +148,10 @@ test('inbox honors server Supporter on every navbar and refreshes without naviga
     await expect(page).toHaveURL('/en/settings#supporter');
     await expect(page.getByRole('dialog', { name: 'Inbox' })).toBeHidden();
     await page.goto('/ja/saved');
-    await page.getByRole('button', { name: /^受信ボックス/ }).click();
+    await page.getByRole('button', { name: /^受信トレイ/ }).click();
     await expect(page).toHaveURL('/ja/saved');
     await expect(
-      page.getByRole('dialog', { name: '受信ボックス' }),
+      page.getByRole('dialog', { name: '受信トレイ' }),
     ).toBeVisible();
     await page.getByRole('button', { name: /運営からのお知らせ/ }).click();
     await expect(
@@ -191,7 +191,7 @@ test('a push message raises the mobile banner without waiting for the poll', asy
     await expect(
       page
         .getByRole('alert')
-        .filter({ hasText: 'A user copied your username' }),
+        .filter({ hasText: 'Someone copied your username' }),
     ).toBeVisible();
     await page.screenshot({
       path: testInfo.outputPath('push-banner-mobile.png'),
@@ -228,13 +228,13 @@ test('loading, failed reads and failed writes preserve recoverable inbox state',
     await page
       .getByRole('button', { name: 'Notifications', exact: true })
       .click();
-    await expect(page.getByText('Loading notifications…')).toBeVisible();
+    await expect(page.getByText('Loading notifications...')).toBeVisible();
     finishInitialLoad();
     await expect(
       page
         .getByRole('alert')
-        .filter({ hasText: 'Notifications could not be refreshed' }),
-    ).toContainText('Notifications could not be refreshed');
+        .filter({ hasText: 'Couldn’t load notifications' }),
+    ).toContainText('Couldn’t load notifications');
     await expect(page.getByText('No notifications yet')).toHaveCount(0);
     await page.screenshot({
       path: testInfo.outputPath('load-failure.png'),
@@ -256,8 +256,8 @@ test('loading, failed reads and failed writes preserve recoverable inbox state',
       await expect(
         page
           .getByRole('alert')
-          .filter({ hasText: 'Your change could not be confirmed' }),
-      ).toContainText('Your change could not be confirmed');
+          .filter({ hasText: "Couldn't confirm your change" }),
+      ).toContainText("Couldn't confirm your change");
       await expect(
         page.getByRole('button', { name: 'Mark as read', exact: true }),
       ).toBeEnabled();

@@ -163,7 +163,7 @@ export const LiveInbox: Story = {
     await expect(
       inbox.getByRole('button', { name: /xhev copied your username/ }),
     ).toBeInTheDocument();
-    await expect(inbox.queryByText('Loading notifications…')).toBeNull();
+    await expect(inbox.queryByText('Loading notifications...')).toBeNull();
     await expect(notificationReads).toHaveBeenCalledOnce();
     await expect(args.onNavigate).not.toHaveBeenCalled();
 
@@ -219,9 +219,9 @@ export const JapaneseInbox: Story = {
   ],
   play: async ({ args }) => {
     await userEvent.click(
-      await screen.findByRole('button', { name: '受信ボックス、未読1件' }),
+      await screen.findByRole('button', { name: '受信トレイ、未読1件' }),
     );
-    const dialog = await screen.findByRole('dialog', { name: '受信ボックス' });
+    const dialog = await screen.findByRole('dialog', { name: '受信トレイ' });
     await expect(
       within(dialog).getByRole('button', { name: 'すべて既読にする' }),
     ).toBeInTheDocument();
@@ -246,7 +246,7 @@ export const SupporterBanner: Story = {
 
     const banner = await screen.findByRole('alert');
     await expect(banner).toHaveTextContent('xhev copied your username');
-    await expect(banner).toHaveTextContent('Open Inbox');
+    await expect(banner).toHaveTextContent('Open inbox');
 
     await userEvent.click(banner.querySelector('button') as HTMLElement);
 
@@ -317,7 +317,7 @@ export const FreeBannerHidesNames: Story = {
     refreshInbox();
 
     const banner = await screen.findByRole('alert');
-    await expect(banner).toHaveTextContent('A user copied your username');
+    await expect(banner).toHaveTextContent('Someone copied your username');
     await expect(banner).toHaveTextContent('See who it was with Supporter');
     await expect(banner).not.toHaveTextContent('xhev');
   },

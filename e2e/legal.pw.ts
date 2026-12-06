@@ -10,9 +10,7 @@ test('japanese policies use an accurate english fallback', async ({
   ]) {
     await page.goto(`/ja/legal/${route}`);
     await expect(
-      page.getByText(
-        'このページは英語のみで提供されています。適用されるのは英語版の内容です。',
-      ),
+      page.getByText('この文書は英語版のみです。英語版が正式な内容です。'),
     ).toBeVisible();
     await expect(page.getByRole('heading', { name: heading })).toBeVisible();
     await expect(page.getByText('翻訳は準備中です')).toHaveCount(0);
@@ -37,7 +35,7 @@ test('japanese policies use an accurate english fallback', async ({
     animations: 'disabled',
   });
   await page.goto('/en/legal/privacy');
-  await expect(page.getByText(/fallback|English only/)).toHaveCount(0);
+  await expect(page.getByText(/fallback|only in English/)).toHaveCount(0);
   await expect(
     page.getByText(/Polycord is run by an individual operator/),
   ).toBeVisible();

@@ -75,7 +75,9 @@ export const DevTabHiddenFromMembers: Story = {
     await expect(
       canvas.getByRole('button', { name: 'Privacy' }),
     ).toBeInTheDocument();
-    await expect(canvas.queryByRole('button', { name: 'Dev' })).toBeNull();
+    await expect(
+      canvas.queryByRole('button', { name: 'Developer settings' }),
+    ).toBeNull();
   },
 };
 
@@ -83,21 +85,21 @@ export const OwnerDevTab: Story = {
   args: ownerArgs,
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    fireEvent.click(canvas.getByRole('button', { name: 'Dev' }));
+    fireEvent.click(canvas.getByRole('button', { name: 'Developer settings' }));
     await expect(
-      await canvas.findByRole('heading', { name: 'Dev' }),
+      await canvas.findByRole('heading', { name: 'Developer settings' }),
     ).toBeInTheDocument();
     await expect(canvas.getByText('Diagnostics')).toBeInTheDocument();
     await expect(canvas.getByText('Rendering')).toBeInTheDocument();
-    const tracing = canvas.getByRole('switch', { name: 'Load tracing' });
+    const tracing = canvas.getByRole('switch', { name: 'Page load tracing' });
     await expect(tracing).not.toBeChecked();
     await expect(
       canvas.getByRole('switch', { name: 'Discovery skeleton loading' }),
     ).not.toBeChecked();
-    await expect(canvas.queryByText('Reload to apply')).toBeNull();
+    await expect(canvas.queryByText('Reload required')).toBeNull();
     fireEvent.click(tracing);
     fireEvent.click(
-      await canvas.findByRole('button', { name: 'Save Settings' }),
+      await canvas.findByRole('button', { name: 'Save settings' }),
     );
     await waitFor(() =>
       expect(args.onSubmit).toHaveBeenCalledWith(
@@ -108,17 +110,17 @@ export const OwnerDevTab: Story = {
       ),
     );
     await expect(
-      await canvas.findByText('Reload to apply'),
+      await canvas.findByText('Reload required'),
     ).toBeInTheDocument();
     await expect(
       canvas.getByRole('button', { name: 'Reload' }),
     ).toBeInTheDocument();
     fireEvent.click(tracing);
     fireEvent.click(
-      await canvas.findByRole('button', { name: 'Save Settings' }),
+      await canvas.findByRole('button', { name: 'Save settings' }),
     );
     await waitFor(() =>
-      expect(canvas.queryByText('Reload to apply')).toBeNull(),
+      expect(canvas.queryByText('Reload required')).toBeNull(),
     );
   },
 };
@@ -131,9 +133,12 @@ export const OwnerDevMobile: Story = {
     await expect(await canvas.findByText('Owner')).toBeInTheDocument();
     fireEvent.click(await canvas.findByRole('button', { name: /^Dev/ }));
     await expect(
-      await canvas.findByRole('heading', { name: 'Dev', level: 1 }),
+      await canvas.findByRole('heading', {
+        name: 'Developer settings',
+        level: 1,
+      }),
     ).toBeInTheDocument();
-    await expect(canvas.queryByText('Reload to apply')).toBeNull();
+    await expect(canvas.queryByText('Reload required')).toBeNull();
     fireEvent.click(
       canvas.getByRole('switch', { name: 'Discovery skeleton loading' }),
     );
@@ -143,7 +148,7 @@ export const OwnerDevMobile: Story = {
       ),
     );
     await expect(
-      await canvas.findByText('Reload to apply'),
+      await canvas.findByText('Reload required'),
     ).toBeInTheDocument();
   },
 };
@@ -165,7 +170,7 @@ export const OwnerDevJapanese: Story = {
   globals: { locale: 'ja' },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    fireEvent.click(canvas.getByRole('button', { name: '開発' }));
+    fireEvent.click(canvas.getByRole('button', { name: '開発者向け設定' }));
     await expect(
       await canvas.findByRole('switch', { name: '読み込みトレース' }),
     ).toBeInTheDocument();
@@ -195,7 +200,7 @@ export const RestoredDraft: Story = {
     ).toBeInTheDocument();
     fireEvent.click(canvas.getByRole('button', { name: 'Privacy' }));
     await expect(
-      await canvas.findByRole('switch', { name: 'Make Profile Public' }),
+      await canvas.findByRole('switch', { name: 'Make profile public' }),
     ).toHaveAttribute('aria-checked', 'false');
     await waitFor(() =>
       expect(
@@ -210,25 +215,25 @@ export const SwitchTabs: Story = {
     const canvas = within(canvasElement);
 
     await expect(
-      canvas.getByText('Update Discord Connection'),
+      canvas.getByText('Update Discord connection'),
     ).toBeInTheDocument();
     expect(canvas.queryByText('Email Address')).not.toBeInTheDocument();
 
     fireEvent.click(canvas.getByRole('button', { name: 'Privacy' }));
 
     await waitFor(() =>
-      expect(canvas.getByText('Make Profile Public')).toBeInTheDocument(),
+      expect(canvas.getByText('Make profile public')).toBeInTheDocument(),
     );
     expect(
-      canvas.queryByText('Update Discord Connection'),
+      canvas.queryByText('Update Discord connection'),
     ).not.toBeInTheDocument();
 
     fireEvent.click(canvas.getByRole('button', { name: 'Notifications' }));
 
     await waitFor(() =>
-      expect(canvas.getByText('Push Notifications')).toBeInTheDocument(),
+      expect(canvas.getByText('Push notifications')).toBeInTheDocument(),
     );
-    expect(canvas.queryByText('Make Profile Public')).not.toBeInTheDocument();
+    expect(canvas.queryByText('Make profile public')).not.toBeInTheDocument();
   },
 };
 
@@ -239,11 +244,11 @@ export const PrivacyTab: Story = {
     fireEvent.click(canvas.getByRole('button', { name: 'Privacy' }));
 
     await waitFor(() =>
-      expect(canvas.getByText('Product analytics')).toBeInTheDocument(),
+      expect(canvas.getByText('Share usage data')).toBeInTheDocument(),
     );
     await expect(
       canvas.getByText(
-        'Help improve Polycord by sharing usage events linked to your account. Turning this off stops future product analytics while signed in.',
+        'Polycord collects usage data linked to your account to improve the service. Turn this off to stop that collection while you’re logged in.',
       ),
     ).toBeInTheDocument();
   },
@@ -279,7 +284,7 @@ export const BlockedAccountsDrillIn: Story = {
     ).toBeInTheDocument();
     fireEvent.click(within(view).getByRole('button', { name: 'Privacy' }));
     await expect(
-      await canvas.findByText('Product analytics'),
+      await canvas.findByText('Share usage data'),
     ).toBeInTheDocument();
     await expect(canvas.queryByText('Haruka Tanaka')).not.toBeInTheDocument();
   },
@@ -314,13 +319,13 @@ export const SaveFlow: Story = {
     const canvas = within(canvasElement);
 
     await expect(
-      canvas.queryByRole('button', { name: 'Save Settings' }),
+      canvas.queryByRole('button', { name: 'Save settings' }),
     ).not.toBeInTheDocument();
     await expect(canvas.queryByText('All changes saved')).toBeNull();
 
     fireEvent.click(canvas.getByRole('button', { name: 'Privacy' }));
     fireEvent.click(
-      await canvas.findByRole('switch', { name: 'Make Profile Public' }),
+      await canvas.findByRole('switch', { name: 'Make profile public' }),
     );
 
     await waitFor(
@@ -330,7 +335,7 @@ export const SaveFlow: Story = {
         ).toBeInTheDocument(),
       { timeout: 5000 },
     );
-    const saveButton = canvas.getByRole('button', { name: 'Save Settings' });
+    const saveButton = canvas.getByRole('button', { name: 'Save settings' });
     await expect(saveButton).toBeEnabled();
 
     fireEvent.click(saveButton);
@@ -344,7 +349,7 @@ export const SaveFlow: Story = {
     await waitFor(
       () =>
         expect(
-          canvas.queryByRole('button', { name: 'Save Settings' }),
+          canvas.queryByRole('button', { name: 'Save settings' }),
         ).not.toBeInTheDocument(),
       { timeout: 5000 },
     );
@@ -356,7 +361,7 @@ export const DiscardAndRevert: Story = {
     const canvas = within(canvasElement);
     fireEvent.click(canvas.getByRole('button', { name: 'Privacy' }));
     const visibility = await canvas.findByRole('switch', {
-      name: 'Make Profile Public',
+      name: 'Make profile public',
     });
     const expectBarHidden = () =>
       waitFor(
@@ -399,7 +404,7 @@ export const SaveError: Story = {
 
     fireEvent.click(canvas.getByRole('button', { name: 'Privacy' }));
     fireEvent.click(
-      await canvas.findByRole('switch', { name: 'Make Profile Public' }),
+      await canvas.findByRole('switch', { name: 'Make profile public' }),
     );
 
     await waitFor(
@@ -410,7 +415,7 @@ export const SaveError: Story = {
       { timeout: 5000 },
     );
 
-    fireEvent.click(canvas.getByRole('button', { name: 'Save Settings' }));
+    fireEvent.click(canvas.getByRole('button', { name: 'Save settings' }));
 
     await waitFor(
       () =>
@@ -420,7 +425,7 @@ export const SaveError: Story = {
       { timeout: 5000 },
     );
     await expect(
-      canvas.getByRole('button', { name: 'Save Settings' }),
+      canvas.getByRole('button', { name: 'Save settings' }),
     ).toBeEnabled();
     await expect(canvas.getByRole('button', { name: 'Discard' })).toBeEnabled();
   },
@@ -434,10 +439,14 @@ export const SupporterTabFree: Story = {
     fireEvent.click(canvas.getByRole('button', { name: 'Supporter' }));
 
     await waitFor(() =>
-      expect(canvas.getByText('Bump cooldown')).toBeInTheDocument(),
+      expect(canvas.getByText('Time between bumps')).toBeInTheDocument(),
     );
-    expect(canvas.getByText('Every 1 h 30 m')).toBeInTheDocument();
-    expect(canvas.getByText('See who viewed you')).toBeInTheDocument();
+    expect(canvas.getByText('Every 90 minutes')).toBeInTheDocument();
+    expect(
+      canvas.getAllByText(
+        'Name shown for logged-in users who aren’t browsing anonymously',
+      ),
+    ).toHaveLength(2);
     expect(canvas.getAllByText('No')).toHaveLength(4);
 
     expect(
@@ -507,11 +516,13 @@ export const SupporterTabSupporter: Story = {
 
     await waitFor(() =>
       expect(
-        canvas.getByText('Your plan: everything below is included.'),
+        canvas.getByText(
+          'You can use the features listed in the Supporter column.',
+        ),
       ).toBeInTheDocument(),
     );
-    expect(canvas.getByText('Complimentary Supporter')).toBeInTheDocument();
-    expect(canvas.getByText('Bump cooldown')).toBeInTheDocument();
+    expect(canvas.getByText('Granted Supporter')).toBeInTheDocument();
+    expect(canvas.getByText('Time between bumps')).toBeInTheDocument();
     expect(
       canvas.queryByRole('link', { name: 'Subscribe in server' }),
     ).not.toBeInTheDocument();
@@ -526,21 +537,23 @@ export const GatedProfileViewAlert: Story = {
     fireEvent.click(canvas.getByRole('button', { name: 'Notifications' }));
 
     await waitFor(() =>
-      expect(canvas.getByText('Profile View Alert')).toBeInTheDocument(),
-    );
-    expect(
-      canvas.getByText('Get profile view alerts with Supporter.'),
-    ).toBeInTheDocument();
-    expect(canvas.getAllByText('Supporter')).toHaveLength(2);
-
-    fireEvent.click(canvas.getByRole('switch', { name: 'Profile View Alert' }));
-
-    await waitFor(() =>
-      expect(canvas.getByText('Bump cooldown')).toBeInTheDocument(),
+      expect(canvas.getByText('Profile view alert')).toBeInTheDocument(),
     );
     expect(
       canvas.getByText(
-        'Everything in Free, plus more room to learn and be found.',
+        "Notify me when someone views my profile. Shows their name if they're logged in, unless they browse anonymously.",
+      ),
+    ).toBeInTheDocument();
+    expect(canvas.getAllByText('Supporter')).toHaveLength(2);
+
+    fireEvent.click(canvas.getByRole('switch', { name: 'Profile view alert' }));
+
+    await waitFor(() =>
+      expect(canvas.getByText('Time between bumps')).toBeInTheDocument(),
+    );
+    expect(
+      canvas.getByText(
+        'Add more languages you’re learning and boost your profile in Discovery.',
       ),
     ).toBeInTheDocument();
   },
@@ -557,7 +570,7 @@ export const Mobile: Story = {
     ).toBeInTheDocument();
     fireEvent.click(canvas.getByRole('button', { name: 'Settings' }));
     fireEvent.click(
-      await canvas.findByRole('button', { name: /^Time Format/ }),
+      await canvas.findByRole('button', { name: /^Time format/ }),
     );
     fireEvent.click(
       await within(await screen.findByRole('dialog')).findByRole('button', {
@@ -566,7 +579,7 @@ export const Mobile: Story = {
     );
     await waitFor(() =>
       expect(
-        canvas.getByRole('button', { name: /^Time Format/ }),
+        canvas.getByRole('button', { name: /^Time format/ }),
       ).toHaveTextContent('12-hour'),
     );
     await waitFor(() =>
@@ -593,7 +606,7 @@ export const MobileSaveFailure: Story = {
 
     fireEvent.click(await canvas.findByRole('button', { name: /^Privacy/ }));
     const toggle = await canvas.findByRole('switch', {
-      name: 'Make Profile Public',
+      name: 'Make profile public',
     });
     await expect(toggle).toBeChecked();
     fireEvent.click(toggle);
@@ -601,7 +614,7 @@ export const MobileSaveFailure: Story = {
     const toast = (await canvas.findByText("Couldn't save")).closest('output');
     await expect(toast?.querySelector('svg')).toHaveClass('text-danger');
     await expect(
-      canvas.getByRole('switch', { name: 'Make Profile Public' }),
+      canvas.getByRole('switch', { name: 'Make profile public' }),
     ).toBeChecked();
   },
 };
@@ -616,11 +629,11 @@ export const MobileSavePending: Story = {
 
     fireEvent.click(await canvas.findByRole('button', { name: /^Privacy/ }));
     fireEvent.click(
-      await canvas.findByRole('switch', { name: 'Make Profile Public' }),
+      await canvas.findByRole('switch', { name: 'Make profile public' }),
     );
     await waitFor(() => expect(args.onSubmit).toHaveBeenCalledTimes(1));
     const other = canvas.getByRole('switch', {
-      name: 'Allow anonymous copying',
+      name: 'Allow guests to copy your username',
     });
     await waitFor(() => expect(other).toBeDisabled());
     await userEvent.click(other);
@@ -640,11 +653,11 @@ export const MobileSessionExpired: Story = {
 
     fireEvent.click(await canvas.findByRole('button', { name: /^Privacy/ }));
     fireEvent.click(
-      await canvas.findByRole('switch', { name: 'Make Profile Public' }),
+      await canvas.findByRole('switch', { name: 'Make profile public' }),
     );
     await expect(
       await canvas.findByRole('link', {
-        name: 'Your session expired. Sign in again to save changes.',
+        name: 'Your session expired. Log in again to save changes.',
       }),
     ).toBeInTheDocument();
   },
@@ -659,7 +672,7 @@ export const SupporterGranted: Story = {
     const canvas = within(canvasElement);
     await fireEvent.click(canvas.getByRole('button', { name: 'Supporter' }));
     await expect(
-      await canvas.findByText('Complimentary Supporter'),
+      await canvas.findByText('Granted Supporter'),
     ).toBeInTheDocument();
     expect(canvas.getByText(/Grant ends/)).toBeInTheDocument();
     expect(
@@ -701,7 +714,7 @@ export const MobileSupporterGranted: Story = {
       await canvas.findByRole('button', { name: /^Supporter/ }),
     );
     await expect(
-      await canvas.findByText('Complimentary Supporter'),
+      await canvas.findByText('Granted Supporter'),
     ).toBeInTheDocument();
     expect(canvas.getByText(/Grant ends/)).toBeInTheDocument();
     expect(
@@ -724,9 +737,7 @@ export const SupporterViaDiscord: Story = {
       'href',
       'https://support.discord.com/hc/articles/4415163187607',
     );
-    expect(
-      canvas.queryByText('Complimentary Supporter'),
-    ).not.toBeInTheDocument();
+    expect(canvas.queryByText('Granted Supporter')).not.toBeInTheDocument();
     expect(canvas.queryByText(/Grant ends/)).not.toBeInTheDocument();
   },
 };
@@ -745,9 +756,7 @@ export const MobileSupporterViaDiscord: Story = {
     expect(
       canvas.getByRole('link', { name: 'Manage in Discord' }),
     ).toBeInTheDocument();
-    expect(
-      canvas.queryByText('Complimentary Supporter'),
-    ).not.toBeInTheDocument();
+    expect(canvas.queryByText('Granted Supporter')).not.toBeInTheDocument();
   },
 };
 
@@ -773,7 +782,7 @@ export const SupporterViaDiscordAndGrant: Story = {
     const canvas = within(canvasElement);
     expect(canvas.getByText(/Supporter via Discord/)).toBeInTheDocument();
     expect(
-      canvas.getByText(/Complimentary Supporter.*Grant ends/),
+      canvas.getByText(/Granted Supporter.*Grant ends/),
     ).toBeInTheDocument();
     expect(
       canvas.getByRole('link', { name: 'Manage in Discord' }),
@@ -782,7 +791,7 @@ export const SupporterViaDiscordAndGrant: Story = {
     await expect(
       await canvas.findByText('Supporter via Discord server'),
     ).toBeInTheDocument();
-    expect(canvas.getByText('Complimentary Supporter')).toBeInTheDocument();
+    expect(canvas.getByText('Granted Supporter')).toBeInTheDocument();
     expect(canvas.getByText(/Grant ends/)).toBeInTheDocument();
     expect(
       canvas.getByRole('link', { name: 'Manage in Discord' }),
@@ -801,7 +810,7 @@ export const MobileSupporterViaDiscordAndGrant: Story = {
     await expect(
       await canvas.findByText('Supporter via Discord server'),
     ).toBeInTheDocument();
-    expect(canvas.getByText('Complimentary Supporter')).toBeInTheDocument();
+    expect(canvas.getByText('Granted Supporter')).toBeInTheDocument();
     expect(canvas.getByText(/Grant ends/)).toBeInTheDocument();
     expect(
       canvas.getByRole('link', { name: 'Manage in Discord' }),
@@ -821,9 +830,7 @@ export const SupporterViaDiscordApp: Story = {
     expect(
       canvas.getByRole('link', { name: 'Manage in Discord' }),
     ).toBeInTheDocument();
-    expect(
-      canvas.queryByText('Complimentary Supporter'),
-    ).not.toBeInTheDocument();
+    expect(canvas.queryByText('Granted Supporter')).not.toBeInTheDocument();
     expect(
       canvas.queryByRole('link', { name: 'Subscribe in app' }),
     ).not.toBeInTheDocument();
@@ -880,9 +887,7 @@ export const SupporterViaServerAndApp: Story = {
     expect(
       canvas.getAllByRole('link', { name: 'Manage in Discord' }),
     ).toHaveLength(2);
-    expect(
-      canvas.queryByText('Complimentary Supporter'),
-    ).not.toBeInTheDocument();
+    expect(canvas.queryByText('Granted Supporter')).not.toBeInTheDocument();
   },
 };
 
@@ -893,9 +898,11 @@ export const SupporterGrantedJapanese: Story = {
     const canvas = within(canvasElement);
     await fireEvent.click(canvas.getByRole('button', { name: 'サポーター' }));
     await expect(
-      await canvas.findByText('\u7121\u511f\u30b5\u30dd\u30fc\u30bf\u30fc'),
+      await canvas.findByText('\u7121\u511f\u7279\u5178'),
     ).toBeInTheDocument();
-    expect(canvas.getByText(/\u4ed8\u4e0e\u671f\u9650/)).toBeInTheDocument();
+    expect(
+      canvas.getByText(/\u7121\u511f\u7279\u5178\u306f/),
+    ).toBeInTheDocument();
   },
 };
 
@@ -908,9 +915,11 @@ export const MobileSupporterGrantedJapanese: Story = {
       await canvas.findByRole('button', { name: /^サポーター/ }),
     );
     await expect(
-      await canvas.findByText('\u7121\u511f\u30b5\u30dd\u30fc\u30bf\u30fc'),
+      await canvas.findByText('\u7121\u511f\u7279\u5178'),
     ).toBeInTheDocument();
-    expect(canvas.getByText(/\u4ed8\u4e0e\u671f\u9650/)).toBeInTheDocument();
+    expect(
+      canvas.getByText(/\u7121\u511f\u7279\u5178\u306f/),
+    ).toBeInTheDocument();
   },
 };
 
@@ -928,7 +937,9 @@ export const SupporterLegacyLink: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(await canvas.findByText('Bump cooldown')).toBeInTheDocument();
+    await expect(
+      await canvas.findByText('Time between bumps'),
+    ).toBeInTheDocument();
     expect(
       canvas.getByText('$2.99 a month in the Polycord Discord server.'),
     ).toBeInTheDocument();
@@ -948,9 +959,7 @@ export const SupporterJapanese: Story = {
       canvas.getByRole('button', { name: '\u30b5\u30dd\u30fc\u30bf\u30fc' }),
     );
     await expect(
-      await canvas.findByText(
-        '\u30d0\u30f3\u30d7\u306e\u30af\u30fc\u30eb\u30c0\u30a6\u30f3',
-      ),
+      await canvas.findByText('\u30d0\u30f3\u30d7\u306e\u9593\u9694'),
     ).toBeInTheDocument();
   },
 };
@@ -966,9 +975,7 @@ export const MobileSupporterJapanese: Story = {
       }),
     );
     await expect(
-      await canvas.findByText(
-        '\u30d0\u30f3\u30d7\u306e\u30af\u30fc\u30eb\u30c0\u30a6\u30f3',
-      ),
+      await canvas.findByText('\u30d0\u30f3\u30d7\u306e\u9593\u9694'),
     ).toBeInTheDocument();
   },
 };

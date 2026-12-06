@@ -84,14 +84,14 @@ test('saving settings keeps navigation in view and usable', async ({
   const sql = postgres(process.env.TEST_DATABASE_URL as string);
   try {
     await page.goto('/en/settings#appearance');
-    await choose(page, 'Language Names', 'Short codes');
+    await choose(page, 'Language name format', 'Short codes');
     const home = page.getByRole('button', { name: 'Polycord', exact: true });
     await expect(home).toBeInViewport();
     await page
-      .getByRole('button', { name: 'Save Settings', exact: true })
+      .getByRole('button', { name: 'Save settings', exact: true })
       .click();
     await expect(
-      page.getByRole('button', { name: 'Save Settings', exact: true }),
+      page.getByRole('button', { name: 'Save settings', exact: true }),
     ).toHaveCount(0);
     await expect(home).toBeInViewport();
     await expect
@@ -126,23 +126,23 @@ test('save and discard preferences, then restore them in a fresh browser', async
   try {
     await page.goto('/en/settings?from=saved&page=2#appearance');
     await expect(
-      page.getByRole('combobox', { name: 'Application Language' }),
+      page.getByRole('combobox', { name: 'App language' }),
     ).toBeVisible();
     await expect(page.getByRole('combobox', { name: 'Theme' })).toHaveCount(0);
-    await choose(page, 'Application Language', 'Japanese (JA)');
-    await choose(page, 'Time Format', '12-hour');
+    await choose(page, 'App language', 'Japanese (JA)');
+    await choose(page, 'Time format', '12-hour');
     await page.getByRole('button', { name: 'Discard', exact: true }).click();
     await expect(
-      page.getByRole('combobox', { name: 'Application Language' }),
+      page.getByRole('combobox', { name: 'App language' }),
     ).toHaveText('English (EN)');
     await expect(
-      page.getByRole('combobox', { name: 'Time Format' }),
+      page.getByRole('combobox', { name: 'Time format' }),
     ).toHaveText('24-hour');
-    await choose(page, 'Application Language', 'Japanese (JA)');
-    await choose(page, 'Time Format', '12-hour');
-    await choose(page, 'Language Names', 'Short codes');
+    await choose(page, 'App language', 'Japanese (JA)');
+    await choose(page, 'Time format', '12-hour');
+    await choose(page, 'Language name format', 'Short codes');
     await page
-      .getByRole('button', { name: 'Save Settings', exact: true })
+      .getByRole('button', { name: 'Save settings', exact: true })
       .click();
     await expect(page).toHaveURL('/ja/settings?from=saved&page=2#appearance');
     await expect(
@@ -191,10 +191,10 @@ test('save and discard preferences, then restore them in a fresh browser', async
     expect(changed.application_language).toBe('en');
     await page.goto('/en/settings#appearance');
     await expect(
-      page.getByRole('combobox', { name: 'Application Language' }),
+      page.getByRole('combobox', { name: 'App language' }),
     ).toHaveText('English (EN)');
     await expect(
-      page.getByRole('combobox', { name: 'Application Language' }),
+      page.getByRole('combobox', { name: 'App language' }),
     ).toHaveCSS('background-color', 'rgb(17, 17, 17)');
     await page.screenshot({
       path: testInfo.outputPath('settings-dark-en.png'),
@@ -280,9 +280,11 @@ test('core pages stay dark and settings expose only supported options', async ({
     await expect(
       page.getByRole('switch', { name: 'New Match Alert' }),
     ).toHaveCount(0);
-    await expect(page.getByText(/Changes apply immediately/)).toBeVisible();
+    await expect(
+      page.getByText(/This setting applies right away/),
+    ).toBeVisible();
     await page.getByRole('button', { name: 'Appearance', exact: true }).click();
-    await page.getByRole('combobox', { name: 'Application Language' }).click();
+    await page.getByRole('combobox', { name: 'App language' }).click();
     await expect(page.getByRole('option')).toHaveCount(2);
     await page.screenshot({
       path: testInfo.outputPath('locale-menu-en.png'),
@@ -297,10 +299,10 @@ test('core pages stay dark and settings expose only supported options', async ({
     await timezone.click();
     const saved = (await timezone.getAttribute('aria-checked')) as string;
     await page
-      .getByRole('button', { name: 'Save Settings', exact: true })
+      .getByRole('button', { name: 'Save settings', exact: true })
       .click();
     await expect(
-      page.getByRole('button', { name: 'Save Settings', exact: true }),
+      page.getByRole('button', { name: 'Save settings', exact: true }),
     ).toHaveCount(0);
     await page.reload();
     await page.getByRole('button', { name: 'Privacy', exact: true }).click();
@@ -325,8 +327,10 @@ test('failed language saves retain the route and allow retry', async ({
     await page.getByRole('button', { name: 'Change language' }).click();
     await page.getByRole('link', { name: 'Japanese', exact: true }).click();
     await expect(
-      page.getByRole('alert').filter({ hasText: 'Could not save language.' }),
-    ).toHaveText('Could not save language. Try again.');
+      page
+        .getByRole('alert')
+        .filter({ hasText: 'Couldn’t save your display language.' }),
+    ).toHaveText('Couldn’t save your display language. Try again.');
     await expect(page).toHaveURL('/en?q=unchanged');
     await page.unroute('**/api/settings');
     await page.getByRole('link', { name: 'Japanese', exact: true }).click();

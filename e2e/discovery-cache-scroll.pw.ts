@@ -139,7 +139,7 @@ for (const [width, restore] of [
           );
         }, url);
       await page
-        .getByRole('button', { name: 'Back to discovery', exact: true })
+        .getByRole('button', { name: 'Back to Discovery', exact: true })
         .click();
       await expect(page.locator('article')).toHaveCount(9);
       await expect

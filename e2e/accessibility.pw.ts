@@ -119,7 +119,7 @@ test('core pages expose named controls and support keyboard navigation', async (
       ).toEqual([]);
     }
     for (const [lang, button] of [
-      ['en', 'Update Connection'],
+      ['en', 'Update connection'],
       ['ja', '連携を更新'],
     ]) {
       await sql`delete from user_settings where user_id = ${accountId}`;
@@ -181,7 +181,7 @@ test('core pages expose named controls and support keyboard navigation', async (
     }
     await page.goto('/en/profile');
     const language = page.getByRole('combobox', {
-      name: 'Primary Language',
+      name: 'Native language',
       exact: true,
     });
     await expect(async () => {
@@ -197,7 +197,7 @@ test('core pages expose named controls and support keyboard navigation', async (
     await page.keyboard.press('Tab');
     await expect(language).not.toBeFocused();
     const toggle = page.getByRole('switch', {
-      name: 'Make Profile Public',
+      name: 'Make profile public',
       exact: true,
     });
     await toggle.focus();

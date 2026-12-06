@@ -125,8 +125,7 @@ test.describe('admin tab switching', () => {
       new MutationObserver((records) => {
         for (const record of records)
           for (const node of record.addedNodes)
-            if (node.textContent?.includes('Loading activity'))
-              view.spinner = true;
+            if (node.textContent?.includes('Loading...')) view.spinner = true;
       }).observe(document.body, { childList: true, subtree: true });
     });
     const sawSpinner = () =>
@@ -217,7 +216,7 @@ test.describe('admin tab switching', () => {
     ]);
     const html = await (await context.request.get('/en/admin')).text();
     expect(html).toContain(`${prefix} Reported 05`);
-    expect(html).not.toContain('Loading activity…</output>');
+    expect(html).not.toContain('Loading...</output>');
 
     const page = await context.newPage();
     const finished: string[] = [];

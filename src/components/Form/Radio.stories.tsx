@@ -3,7 +3,7 @@ import { expect, userEvent, within } from '@storybook/test';
 import { useState } from 'react';
 import { Radio, RadioGroup } from './Radio';
 
-const REASONS = ['Spam or advertising', 'Harassment or hate', 'Impersonation'];
+const REASONS = ['Spam or scam', 'Harassment or hate', 'Impersonation'];
 
 const Controlled = () => {
   const [value, setValue] = useState('');
@@ -59,9 +59,7 @@ export const ArrowKeys: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await userEvent.click(
-      canvas.getByRole('radio', { name: 'Spam or advertising' }),
-    );
+    await userEvent.click(canvas.getByRole('radio', { name: 'Spam or scam' }));
     await userEvent.keyboard('{ArrowDown}');
     await expect(
       canvas.getByRole('radio', { name: 'Harassment or hate' }),

@@ -82,7 +82,7 @@ for (const layout of ['desktop', 'mobile'] as const) {
             sessionStorage.getItem('watching') === '1' &&
             document
               .querySelector('main')
-              ?.innerText.includes('find any matches')
+              ?.innerText.includes('No matching profiles found')
           )
             sessionStorage.setItem('emptied', '1');
         }).observe(document, { childList: true, subtree: true });
@@ -142,7 +142,7 @@ for (const layout of ['desktop', 'mobile'] as const) {
           await page.evaluate(() => sessionStorage.getItem('repeated')),
         ).toBeNull();
       } else {
-        await page.getByRole('button', { name: 'Show more partners' }).click();
+        await page.getByRole('button', { name: 'Show more' }).click();
         await expect(page.locator('article')).toHaveCount(18);
         const stacked = await cardNames(page);
         expect(new Set(stacked).size).toBe(18);

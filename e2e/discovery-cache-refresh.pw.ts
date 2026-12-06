@@ -28,7 +28,7 @@ const signIn = async (
 
 for (const layout of ['desktop', 'mobile'] as const) {
   test.describe(layout, () => {
-    const saveProfileLabel = layout === 'mobile' ? 'Save' : 'Save Profile';
+    const saveProfileLabel = layout === 'mobile' ? 'Save' : 'Save profile';
     test.use({
       viewport:
         layout === 'mobile'
@@ -298,7 +298,7 @@ for (const layout of ['desktop', 'mobile'] as const) {
           await push('/en/settings');
           await page
             .getByRole('main')
-            .getByRole('button', { name: /^Language Names/ })
+            .getByRole('button', { name: /^Language name format/ })
             .click();
           const saved = page.waitForResponse(
             (response) =>
@@ -312,12 +312,12 @@ for (const layout of ['desktop', 'mobile'] as const) {
           expect((await saved).status()).toBe(200);
         } else {
           await push('/en/settings#appearance');
-          await choose(page, 'Language Names', 'Short codes');
+          await choose(page, 'Language name format', 'Short codes');
           await page
-            .getByRole('button', { name: 'Save Settings', exact: true })
+            .getByRole('button', { name: 'Save settings', exact: true })
             .click();
           await expect(
-            page.getByRole('button', { name: 'Save Settings', exact: true }),
+            page.getByRole('button', { name: 'Save settings', exact: true }),
           ).toHaveCount(0);
         }
         await returnHeld(url);
@@ -335,7 +335,7 @@ for (const layout of ['desktop', 'mobile'] as const) {
           .getByRole('button', { name: 'Bump profile', exact: true })
           .click();
         await expect(
-          page.getByText('Your profile is back at the top of Discover.'),
+          page.getByText('Your profile moved up in Discovery.'),
         ).toBeVisible();
         await returnHeld(url);
         await expect(page.locator('article').last()).toContainText(viewer.name);

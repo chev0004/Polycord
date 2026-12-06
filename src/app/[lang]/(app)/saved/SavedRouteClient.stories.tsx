@@ -108,7 +108,7 @@ export const SearchFilterAndSort: Story = {
     expect(canvas.getAllByText('Yuki').length).toBeGreaterThan(0);
     await userEvent.clear(search);
 
-    const language = await openPopover('Primary Language');
+    const language = await openPopover('Native language');
     await userEvent.click(
       await language.findByRole('button', { name: 'Japanese' }),
     );
@@ -126,7 +126,7 @@ export const SearchFilterAndSort: Story = {
     await waitFor(() =>
       expect(
         canvas.getByText(
-          'No saved profiles match your search or filters. Clear them to see all of your saved profiles.',
+          'No saved profiles match. Try a different search or change your filters.',
         ),
       ).toBeInTheDocument(),
     );
@@ -143,7 +143,7 @@ export const BackToDiscovery: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
-      canvas.getByRole('button', { name: 'Back to discovery' }),
+      canvas.getByRole('button', { name: 'Back to Discovery' }),
     );
     await waitFor(() => expect(getRouter().push).toHaveBeenCalledWith('/en'));
   },
@@ -159,13 +159,13 @@ export const MobileFilters: Story = {
     const sheet = within(await screen.findByRole('dialog'));
     expect(sheet.queryByText('Tags')).toBeNull();
     await userEvent.click(
-      sheet.getByRole('button', { name: /^Primary Language/ }),
+      sheet.getByRole('button', { name: /^Native language/ }),
     );
     await userEvent.click(
       await sheet.findByRole('button', { name: 'Japanese' }),
     );
     await userEvent.click(
-      await sheet.findByRole('button', { name: 'Show 2 partners' }),
+      await sheet.findByRole('button', { name: 'Show 2 profiles' }),
     );
     await waitFor(() =>
       expect(canvas.getByText('2 partners')).toBeInTheDocument(),
@@ -214,9 +214,9 @@ export const MobileDockBump: Story = {
   play: async () => {
     const openMenu = async () => {
       await userEvent.click(
-        await screen.findByRole('button', { name: 'Your Card' }),
+        await screen.findByRole('button', { name: 'Your card' }),
       );
-      return within(await screen.findByRole('dialog', { name: 'Your Card' }));
+      return within(await screen.findByRole('dialog', { name: 'Your card' }));
     };
 
     await userEvent.click(
@@ -227,7 +227,7 @@ export const MobileDockBump: Story = {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
     );
     await expect(
-      (await openMenu()).getByRole('button', { name: /^Bump in/ }),
+      (await openMenu()).getByRole('button', { name: /^Next bump in/ }),
     ).toBeDisabled();
   },
 };

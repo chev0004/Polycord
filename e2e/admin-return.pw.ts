@@ -76,8 +76,7 @@ test.describe('admin return visits', () => {
       new MutationObserver((records) => {
         for (const record of records)
           for (const node of record.addedNodes)
-            if (node.textContent?.includes('Loading activity'))
-              view.spinner = true;
+            if (node.textContent?.includes('Loading...')) view.spinner = true;
       }).observe(document.body, { childList: true, subtree: true });
     });
 

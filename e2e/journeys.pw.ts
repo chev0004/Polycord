@@ -160,7 +160,7 @@ test('saved profile search, filters and sorting stay within the saved list', asy
     await expect(heading(`${prefix} Search 3`)).toHaveCount(0);
     await expect(page.getByText('Popular tags')).toHaveCount(0);
 
-    await page.getByRole('button', { name: 'Primary Language' }).click();
+    await page.getByRole('button', { name: 'Native language' }).click();
     const popover = page.locator('.PopoverContent');
     await popover.getByRole('button', { name: 'Japanese' }).click();
     await popover.getByRole('button', { name: 'Apply' }).click();
@@ -169,7 +169,7 @@ test('saved profile search, filters and sorting stay within the saved list', asy
     await page.getByRole('button', { name: 'Clear', exact: true }).click();
     await expect(page.getByText('2 partners', { exact: true })).toBeVisible();
 
-    await page.getByRole('button', { name: 'Back to discovery' }).click();
+    await page.getByRole('button', { name: 'Back to Discovery' }).click();
     await expect(page).toHaveURL('/en');
 
     await page.setViewportSize({ width: 375, height: 812 });
@@ -181,7 +181,7 @@ test('saved profile search, filters and sorting stay within the saved list', asy
     await expect(page.locator('article')).toHaveCount(0);
     await expect(
       page.getByText(
-        '検索またはフィルターに一致する保存済みプロフィールはありません。',
+        '条件に合うプロフィールはありませんでした。検索条件やフィルターを変更してください。',
         { exact: false },
       ),
     ).toBeVisible();
@@ -331,7 +331,7 @@ test('admins moderate a report while members cannot reach admin tools @smoke', a
     await expect(
       warning.getByRole('button', { name: 'Send warning' }),
     ).toBeDisabled();
-    await warning.getByRole('button', { name: 'Spam or advertising' }).click();
+    await warning.getByRole('button', { name: 'Spam or scam' }).click();
     await warning.getByRole('button', { name: 'Send warning' }).click();
     await expect
       .poll(async () =>
@@ -387,7 +387,7 @@ test('admins moderate a report while members cannot reach admin tools @smoke', a
     ).toBeNull();
     await page.getByRole('tab', { name: 'Activity log' }).click();
     await expect(
-      page.getByText('Suspended user · 30 days').first(),
+      page.getByText('Suspended user for 30 days').first(),
     ).toBeVisible();
     const discovery = `/api/discovery?q=${encodeURIComponent(`${prefix} Reported`)}&locale=en`;
     const staffCards = (await (await moderator.request.get(discovery)).json())
@@ -431,7 +431,7 @@ test('admins moderate a report while members cannot reach admin tools @smoke', a
     await memberPage.goto(`/en/u/${profile.id}`);
     await memberPage.getByRole('button', { name: 'More actions' }).click();
     await expect(
-      memberPage.getByRole('button', { name: 'Report profile' }),
+      memberPage.getByRole('button', { name: 'Report', exact: true }),
     ).toBeVisible();
     await expect(
       memberPage.getByRole('button', { name: 'Take action' }),
@@ -467,7 +467,7 @@ test('admins moderate a report while members cannot reach admin tools @smoke', a
     await expect(page).toHaveURL(/\/en\?q=/);
     await page.goto('/en/analytics');
     await expect(
-      page.getByRole('heading', { name: 'Product analytics' }),
+      page.getByRole('heading', { name: 'Usage analytics' }),
     ).toBeVisible();
   } finally {
     await member.close();

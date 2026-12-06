@@ -216,9 +216,9 @@ const showsDetailInOneColumn: Story['play'] = async ({
 export const CooldownDetail: Story = {
   args: {
     toast: {
-      title: 'Bump cooling down',
-      description: 'Try again in 2 hours 59 minutes.',
-      mobileDescription: 'Try again in 2 hours 59 minutes.',
+      title: 'It’s too soon to bump again',
+      description: 'You can bump again in 2 hours 59 minutes.',
+      mobileDescription: 'You can bump again in 2 hours 59 minutes.',
       variant: 'error',
     },
   },
@@ -292,7 +292,10 @@ const SeparateStacksDemo = () => {
       <div className="flex gap-2 p-4">
         <Button
           onClick={() =>
-            status.addToast({ title: 'Bump cooling down', description: '' })
+            status.addToast({
+              title: 'It’s too soon to bump again',
+              description: '',
+            })
           }
         >
           Show status

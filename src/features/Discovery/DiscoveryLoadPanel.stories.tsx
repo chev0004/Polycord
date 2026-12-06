@@ -91,9 +91,7 @@ export const Complete: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByText('29.00 s')).toBeInTheDocument();
-    await expect(
-      canvas.getByText(/Page ready: timers stopped/),
-    ).toBeInTheDocument();
+    await expect(canvas.getByText(/Measurement complete/)).toBeInTheDocument();
     await expect(canvas.queryByText('45.00 s')).not.toBeInTheDocument();
   },
 };
@@ -174,12 +172,12 @@ export const SettingsNavigation: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getAllByText('1.70 s').length).toBeGreaterThan(0);
     await expect(
-      canvas.getByText('Navigation to destination'),
+      canvas.getByText('Client-side navigation'),
     ).toBeInTheDocument();
     await expect(
       canvas.queryByText('Discovery results'),
     ).not.toBeInTheDocument();
-    fireEvent.click(canvas.getByText('Previous navigations (1)'));
+    fireEvent.click(canvas.getByText('Navigation history (1)'));
     await expect(canvas.getByText('8.50 s')).toBeVisible();
     fireEvent.click(canvas.getByText('Network requests (1)'));
     await expect(canvas.getByText('0.25 s')).toBeVisible();
@@ -215,7 +213,7 @@ export const PaginationReload: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getAllByText('1.40 s').length).toBeGreaterThan(0);
     await expect(
-      canvas.getByText('Triggered by a results or query change'),
+      canvas.getByText('Search results or query changed'),
     ).toBeInTheDocument();
     await expect(
       canvas.queryByText(/Your account and settings/),

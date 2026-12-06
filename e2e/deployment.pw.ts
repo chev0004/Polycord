@@ -112,7 +112,7 @@ test('unsaved edits are never reloaded silently', async ({ page, context }) => {
   await newBuild(page);
   const loads = countLoads(page);
   await checkAgain(page);
-  await expect(page.getByText('A new version is available')).toBeVisible();
+  await expect(page.getByText('Update available')).toBeVisible();
   await page.waitForTimeout(1000);
   expect(loads.count).toBe(0);
   await expect(timezone).toHaveAttribute('aria-checked', changed);
@@ -136,7 +136,7 @@ test('a failed chunk never reloads unsaved edits silently', async ({
   const changed = (await timezone.getAttribute('aria-checked')) as string;
   const loads = countLoads(page);
   await failChunk(page);
-  await expect(page.getByText('A new version is available')).toBeVisible();
+  await expect(page.getByText('Update available')).toBeVisible();
   await page.waitForTimeout(1000);
   expect(loads.count).toBe(0);
   await expect(timezone).toHaveAttribute('aria-checked', changed);

@@ -60,7 +60,7 @@ export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await expect(canvas.getByText('Activation funnel')).toBeInTheDocument();
+    await expect(canvas.getByText('Sign-ups and setup')).toBeInTheDocument();
     await expect(canvas.getByText('1,280')).toBeInTheDocument();
     await expect(canvas.getAllByText('Discovery views').length).toBeGreaterThan(
       0,

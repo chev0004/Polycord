@@ -23,7 +23,9 @@ export const ReasonSelected: Story = {
   play: async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
 
-    await userEvent.click(await body.findByText('Harassment or hate'));
+    await userEvent.click(
+      await body.findByText('Harassment or hateful conduct'),
+    );
     await userEvent.type(
       await body.findByPlaceholderText(
         'Add any context that will help us review this report.',
@@ -41,7 +43,7 @@ export const AlsoBlockSubmitted: Story = {
       await body.findByRole('radio', { name: 'Spam or scam' }),
     );
     const block = body.getByRole('checkbox', {
-      name: /Also block this account/,
+      name: /Also block this user/,
     });
     await expect(block).not.toBeChecked();
     await userEvent.click(block);
@@ -55,7 +57,7 @@ export const ReportOnlySubmitted: Story = {
     const body = within(canvasElement.ownerDocument.body);
 
     await userEvent.click(
-      await body.findByRole('radio', { name: 'Harassment or hate' }),
+      await body.findByRole('radio', { name: 'Harassment or hateful conduct' }),
     );
     await userEvent.click(body.getByRole('button', { name: 'Submit report' }));
     await expect(args.onSubmit).toHaveBeenCalledWith('harassment', '', false);
@@ -72,7 +74,7 @@ export const Mobile: Story = {
       body.getByRole('radio', { name: 'Impersonation or fake profile' }),
     );
     await userEvent.click(
-      body.getByRole('checkbox', { name: /Also block this account/ }),
+      body.getByRole('checkbox', { name: /Also block this user/ }),
     );
     await userEvent.click(body.getByRole('button', { name: 'Submit report' }));
     await expect(args.onSubmit).toHaveBeenCalledWith('impersonation', '', true);
@@ -104,7 +106,9 @@ const submitDisruptiveReport: Story['play'] = async ({
   const body = within(canvasElement.ownerDocument.body);
 
   await userEvent.click(
-    await body.findByRole('radio', { name: 'Disruptive profile content' }),
+    await body.findByRole('radio', {
+      name: 'Disruptive or troll profile content',
+    }),
   );
   await userEvent.click(body.getByRole('button', { name: 'Submit report' }));
   await expect(args.onSubmit).toHaveBeenCalledWith(

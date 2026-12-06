@@ -70,13 +70,11 @@ export const RepeatedNavigation: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await waitFor(() =>
-      expect(
-        canvas.getByText(/Page ready: timers stopped/),
-      ).toBeInTheDocument(),
+      expect(canvas.getByText(/Measurement complete/)).toBeInTheDocument(),
     );
     fireEvent.click(canvas.getByRole('button', { name: 'profile' }));
     await waitFor(() =>
-      expect(canvas.getByText(/counting from navigation/)).toBeInTheDocument(),
+      expect(canvas.getByText(/Measuring load time/)).toBeInTheDocument(),
     );
     await waitFor(() =>
       expect(
@@ -84,9 +82,7 @@ export const RepeatedNavigation: Story = {
       ).toBeInTheDocument(),
     );
     await waitFor(() =>
-      expect(
-        canvas.getByText(/Page ready: timers stopped/),
-      ).toBeInTheDocument(),
+      expect(canvas.getByText(/Measurement complete/)).toBeInTheDocument(),
     );
     fireEvent.click(canvas.getByRole('button', { name: 'saved' }));
     await waitFor(() =>
@@ -95,11 +91,9 @@ export const RepeatedNavigation: Story = {
       ).toBeInTheDocument(),
     );
     await waitFor(() =>
-      expect(
-        canvas.getByText(/Page ready: timers stopped/),
-      ).toBeInTheDocument(),
+      expect(canvas.getByText(/Measurement complete/)).toBeInTheDocument(),
     );
-    fireEvent.click(canvas.getByText('Previous navigations (2)'));
+    fireEvent.click(canvas.getByText('Navigation history (2)'));
     await expect(
       within(canvas.getByRole('complementary')).getByText('/en/profile'),
     ).toBeVisible();
@@ -120,27 +114,23 @@ export const RefreshKeepsVisit: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await waitFor(() =>
-      expect(
-        canvas.getByText(/Page ready: timers stopped/),
-      ).toBeInTheDocument(),
+      expect(canvas.getByText(/Measurement complete/)).toBeInTheDocument(),
     );
     fireEvent.click(canvas.getByRole('button', { name: 'profile' }));
     await waitFor(() =>
-      expect(canvas.getByText(/counting from navigation/)).toBeInTheDocument(),
+      expect(canvas.getByText(/Measuring load time/)).toBeInTheDocument(),
     );
     fireEvent.click(canvas.getByRole('button', { name: 'refresh' }));
     await expect(getRouter().refresh).toHaveBeenCalledOnce();
-    await expect(canvas.getByText(/counting from navigation/)).toBeVisible();
+    await expect(canvas.getByText(/Measuring load time/)).toBeVisible();
     await waitFor(() =>
       expect(
         canvas.getByRole('heading', { name: '/en/profile' }),
       ).toBeInTheDocument(),
     );
     await waitFor(() =>
-      expect(
-        canvas.getByText(/Page ready: timers stopped/),
-      ).toBeInTheDocument(),
+      expect(canvas.getByText(/Measurement complete/)).toBeInTheDocument(),
     );
-    await expect(canvas.getByText('Previous navigations (1)')).toBeVisible();
+    await expect(canvas.getByText('Navigation history (1)')).toBeVisible();
   },
 };

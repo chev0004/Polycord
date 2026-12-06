@@ -123,8 +123,7 @@ const BlockToastDemo = () => {
           onClick={() =>
             addToast({
               title: 'User blocked',
-              description:
-                "Their profiles won't appear in your discovery feed.",
+              description: 'You’ll no longer see their profile in Discovery.',
               action: { label: 'Undo', onClick: () => {} },
               duration: 60000,
             })

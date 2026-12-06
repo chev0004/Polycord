@@ -79,7 +79,7 @@ export const FreeTease: Story = {
 
     await waitFor(() => expect(indigo).toHaveAttribute('aria-pressed', 'true'));
     await expect(sky).toHaveAttribute('aria-pressed', 'false');
-    const upsell = canvas.getByText(/matching card tint/);
+    const upsell = canvas.getByText(/theme is only available with/);
     await expect(
       within(upsell).getByRole('link', { name: 'Supporter' }),
     ).toBeInTheDocument();
@@ -100,7 +100,7 @@ export const FreeCustomPreview: Story = {
     const body = within(canvasElement.ownerDocument.body);
     const sky = canvas.getByRole('button', { name: 'Sky banner colour' });
     const custom = canvas.getByRole('button', {
-      name: 'Open custom gradient picker',
+      name: 'Choose gradient colours',
     });
 
     await userEvent.click(custom);
@@ -108,7 +108,7 @@ export const FreeCustomPreview: Story = {
       await body.findByText('Preview only. Saving this needs Supporter.'),
     ).toBeInTheDocument();
 
-    const hexInput = body.getByLabelText('Hex colour');
+    const hexInput = body.getByLabelText('Hex colour code');
     await userEvent.clear(hexInput);
     await userEvent.type(hexInput, '22cc88');
 
@@ -132,9 +132,9 @@ export const FreeAccentPreview: Story = {
     const body = within(canvasElement.ownerDocument.body);
 
     await userEvent.click(
-      canvas.getByRole('button', { name: 'Open accent colour picker' }),
+      canvas.getByRole('button', { name: 'Choose accent colour' }),
     );
-    const hexInput = await body.findByLabelText('Hex colour');
+    const hexInput = await body.findByLabelText('Hex colour code');
     await userEvent.clear(hexInput);
     await userEvent.type(hexInput, '00ffaa');
 
@@ -174,7 +174,7 @@ export const Supporter: Story = {
     await waitFor(() => expect(gold).toHaveAttribute('aria-pressed', 'true'));
     await expect(indigo).toHaveAttribute('aria-pressed', 'false');
     await expect(
-      canvas.queryByText(/matching card tint/),
+      canvas.queryByText(/theme is only available with/),
     ).not.toBeInTheDocument();
   },
 };
@@ -186,7 +186,7 @@ export const SupporterCustomGradient: Story = {
     const body = within(canvasElement.ownerDocument.body);
 
     const custom = canvas.getByRole('button', {
-      name: 'Open custom gradient picker',
+      name: 'Choose gradient colours',
     });
 
     await userEvent.click(custom);
@@ -212,7 +212,7 @@ export const SupporterCustomGradient: Story = {
       ),
     );
 
-    const hexInput = body.getByLabelText('Hex colour');
+    const hexInput = body.getByLabelText('Hex colour code');
     await userEvent.clear(hexInput);
     await userEvent.type(hexInput, '22cc88');
 
@@ -227,10 +227,10 @@ export const SupporterAccentOverride: Story = {
     const body = within(canvasElement.ownerDocument.body);
 
     await userEvent.click(
-      canvas.getByRole('button', { name: 'Open accent colour picker' }),
+      canvas.getByRole('button', { name: 'Choose accent colour' }),
     );
 
-    const hexInput = body.getByLabelText('Hex colour');
+    const hexInput = body.getByLabelText('Hex colour code');
     await userEvent.clear(hexInput);
     await userEvent.type(hexInput, '00ffaa');
 
@@ -258,12 +258,12 @@ export const CustomPickerTransition: Story = {
   play: async ({ canvasElement }) => {
     await userEvent.click(
       within(canvasElement).getByRole('button', {
-        name: 'Open custom gradient picker',
+        name: 'Choose gradient colours',
       }),
     );
     const picker = (
       await within(canvasElement.ownerDocument.body).findByLabelText(
-        'Hex colour',
+        'Hex colour code',
       )
     ).closest('.PopoverContent') as HTMLElement;
     await expect(getComputedStyle(picker).animationName).toBe(

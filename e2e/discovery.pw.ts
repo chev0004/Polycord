@@ -117,9 +117,9 @@ test('a never bumped profile can bump at once on a device clock behind the serve
       await expect(
         page.getByRole('button', { name: 'Bump profile', exact: true }),
       ).toBeEnabled();
-      await expect(page.getByRole('button', { name: /^Bump in / })).toHaveCount(
-        0,
-      );
+      await expect(
+        page.getByRole('button', { name: /^Next bump in / }),
+      ).toHaveCount(0);
     }
   } finally {
     await sql`delete from users where id=${owner.id}`;
@@ -202,7 +202,7 @@ test('discovery keeps results through refresh, failure and return navigation @sm
       page.getByRole('heading', { name, exact: true }),
     ).toBeVisible();
     await page
-      .getByRole('button', { name: 'Back to discovery', exact: true })
+      .getByRole('button', { name: 'Back to Discovery', exact: true })
       .click();
     await expect(page).toHaveURL(resultUrl);
     await expect(page.getByText('Page 2 of 3', { exact: true })).toBeVisible();
@@ -283,7 +283,7 @@ test('desktop pages load behind the progress bar and open at the top', async ({
       page.getByRole('textbox', { name: 'Search profiles' }),
     ).toBeInViewport();
     await expect(
-      page.getByRole('button', { name: 'Primary Language', exact: true }),
+      page.getByRole('button', { name: 'Native language', exact: true }),
     ).toBeInViewport();
     expect(Object.fromEntries(new URL(page.url()).searchParams)).toMatchObject({
       q: 'Page',
@@ -482,7 +482,7 @@ test('phone filter changes use the progress bar and load more keeps the position
     await expect(bar).toHaveClass(/opacity-0/);
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
 
-    const more = page.getByRole('button', { name: 'Show more partners' });
+    const more = page.getByRole('button', { name: 'Show more' });
     release = await gateDiscovery(page);
     await centerInView(more);
     const loadedCards = await page.locator('article').count();

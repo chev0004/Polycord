@@ -327,7 +327,7 @@ test('the progress bar follows the signed-in member profile colour', async ({
       });
     }).toPass();
     await page
-      .getByRole('button', { name: 'Save Profile', exact: true })
+      .getByRole('button', { name: 'Save profile', exact: true })
       .click();
     await expect(bar).toHaveCSS('background-color', slate);
     await page.getByRole('button', { name: 'Polycord', exact: true }).click();

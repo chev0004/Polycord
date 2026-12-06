@@ -69,7 +69,7 @@ export const Multi: Story = {
     const body = within(canvasElement.ownerDocument.body);
 
     await userEvent.click(
-      canvas.getByRole('button', { name: 'Primary Language' }),
+      canvas.getByRole('button', { name: 'Native language' }),
     );
 
     await userEvent.click(
@@ -123,7 +123,7 @@ export const Active: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await expect(canvas.getByText('Primary Language')).toBeInTheDocument();
+    await expect(canvas.getByText('Native language')).toBeInTheDocument();
     await expect(canvas.getByText('2')).toBeInTheDocument();
   },
 };

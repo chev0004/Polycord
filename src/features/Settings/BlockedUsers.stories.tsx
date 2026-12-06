@@ -90,7 +90,7 @@ export const Unblock: Story = {
     const dialog = within(await screen.findByRole('dialog'));
     await expect(dialog.getByText('Unblock Kenji Ito?')).toBeInTheDocument();
     await expect(
-      dialog.getByText(/profile can appear in your Discovery feed/),
+      dialog.getByText(/you can also find it in Discovery/),
     ).toBeInTheDocument();
     expect(args.unblock).not.toHaveBeenCalled();
     await userEvent.click(dialog.getByRole('button', { name: 'Cancel' }));
@@ -231,16 +231,14 @@ export const PreviewProfile: Story = {
     ).toBeInTheDocument();
     await userEvent.click(dialog.getByRole('button', { name: 'More actions' }));
     await expect(
-      await screen.findByRole('button', { name: 'Report profile' }),
+      await screen.findByRole('button', { name: 'Report' }),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: /block|save|bookmark/i }),
     ).toBeNull();
     await userEvent.keyboard('{Escape}');
     await waitFor(() =>
-      expect(
-        screen.queryByRole('button', { name: 'Report profile' }),
-      ).toBeNull(),
+      expect(screen.queryByRole('button', { name: 'Report' })).toBeNull(),
     );
     await closePreview(canvasElement);
     expect(args.unblock).not.toHaveBeenCalled();
@@ -251,7 +249,7 @@ export const ReportFromPreview: Story = {
     const dialog = await openPreview(canvasElement);
     await userEvent.click(dialog.getByRole('button', { name: 'More actions' }));
     await userEvent.click(
-      await screen.findByRole('button', { name: 'Report profile' }),
+      await screen.findByRole('button', { name: 'Report' }),
     );
     await expect(
       await screen.findByRole('dialog', { name: 'Report profile' }),

@@ -110,7 +110,7 @@ const filterAndClearPlay = async ({
   await expect(canvas.getByText('9 partners')).toBeInTheDocument();
 
   await userEvent.click(
-    canvas.getByRole('button', { name: 'Primary Language' }),
+    canvas.getByRole('button', { name: 'Native language' }),
   );
 
   const popover = within(
@@ -207,9 +207,9 @@ const mobileBlock = (status: number | null, fromSheet = false): Story => {
           name: 'Block user',
         }),
       );
-      const loading = await screen.findByText('Blocking Yuki…');
+      const loading = await screen.findByText('Blocking Yuki...');
       await expect(await screen.findByRole('status')).toHaveTextContent(
-        'Blocking Yuki…',
+        'Blocking Yuki...',
       );
       await expect(loading.parentElement).toHaveAttribute('aria-busy', 'true');
       await expect(card.parentElement).toHaveAttribute('inert');
@@ -230,7 +230,7 @@ const mobileBlock = (status: number | null, fromSheet = false): Story => {
         await expect(canvas.getByText('Yuki')).toBeInTheDocument();
       }
       await expect(
-        screen.queryByText('Blocking Yuki…'),
+        screen.queryByText('Blocking Yuki...'),
       ).not.toBeInTheDocument();
     },
   };
@@ -254,7 +254,7 @@ export const ShareWithoutClipboard: Story = {
       await userEvent.click(
         (await canvas.findAllByRole('button', { name: 'Card menu' }))[0],
       );
-      await userEvent.click(await screen.findByText('Share profile'));
+      await userEvent.click(await screen.findByText('Share'));
       await expect(
         await screen.findByText("Couldn't share profile"),
       ).toBeInTheDocument();
@@ -275,7 +275,7 @@ const shareFirstProfile = async (canvasElement: HTMLElement) => {
       await within(canvasElement).findAllByRole('button', { name: 'Card menu' })
     )[0],
   );
-  await userEvent.click(await screen.findByText('Share profile'));
+  await userEvent.click(await screen.findByText('Share'));
   return (await screen.findByText('Profile link copied')).closest(
     'li',
   ) as HTMLElement;
@@ -330,13 +330,13 @@ export const Mobile: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Filters' }));
     const sheet = within(await screen.findByRole('dialog'));
     await userEvent.click(
-      sheet.getByRole('button', { name: /^Primary Language/ }),
+      sheet.getByRole('button', { name: /^Native language/ }),
     );
     await userEvent.click(
       await sheet.findByRole('button', { name: 'Japanese' }),
     );
     const apply = await sheet.findByRole('button', {
-      name: 'Show 2 partners',
+      name: 'Show 2 profiles',
     });
     await userEvent.click(apply);
 
@@ -404,7 +404,7 @@ export const MobileVoiceIntroFilter: Story = {
       await sheet.findByRole('button', { name: 'Has voice intro' }),
     );
     await userEvent.click(
-      await sheet.findByRole('button', { name: 'Show 2 partners' }),
+      await sheet.findByRole('button', { name: 'Show 2 profiles' }),
     );
 
     await waitFor(() =>
@@ -434,7 +434,7 @@ export const MobileYourCard: Story = {
     const canvas = within(canvasElement);
 
     await userEvent.click(
-      await canvas.findByRole('button', { name: 'Your Card' }),
+      await canvas.findByRole('button', { name: 'Your card' }),
     );
     await userEvent.click(
       await screen.findByRole('button', { name: 'My profile' }),
@@ -490,7 +490,7 @@ export const SearchEmpty: Story = {
       expect(canvas.getByText('0 partners')).toBeInTheDocument(),
     );
     await expect(
-      await canvas.findByText(/find any matches/),
+      await canvas.findByText(/No matching profiles found/),
     ).toBeInTheDocument();
   },
 };
@@ -513,7 +513,7 @@ export const Tags: Story = {
     );
 
     await userEvent.click(
-      canvas.getByRole('button', { name: 'Primary Language' }),
+      canvas.getByRole('button', { name: 'Native language' }),
     );
 
     const popover = within(
@@ -617,7 +617,7 @@ export const AvailabilityFilter: Story = {
     );
 
     await userEvent.click(
-      await popover.findByRole('button', { name: 'Overlaps with me' }),
+      await popover.findByRole('button', { name: 'Overlapping availability' }),
     );
     await userEvent.click(popover.getByRole('button', { name: 'Apply' }));
 
@@ -661,7 +661,7 @@ export const Paginated: Story = {
     ).toBeDisabled();
 
     await userEvent.click(
-      canvas.getByRole('button', { name: 'Primary Language' }),
+      canvas.getByRole('button', { name: 'Native language' }),
     );
 
     const popover = within(
@@ -755,11 +755,11 @@ export const SponsoredMobile: Story = {
     await waitFor(() =>
       expect(canvas.getAllByText('Sponsored')).toHaveLength(2),
     );
-    await userEvent.click(
-      canvas.getByRole('button', { name: 'Show more partners' }),
-    );
+    await userEvent.click(canvas.getByRole('button', { name: 'Show more' }));
     await waitFor(() =>
-      expect(canvas.getByText(/seen everyone/)).toBeInTheDocument(),
+      expect(
+        canvas.getByText(/reached the end of the results/),
+      ).toBeInTheDocument(),
     );
     await expect(canvas.getAllByText('Sponsored')).toHaveLength(2);
   },
@@ -796,7 +796,7 @@ export const Empty: Story = {
 
     await expect(canvas.getByText('0 partners')).toBeInTheDocument();
     await expect(
-      await canvas.findByText(/find any matches/),
+      await canvas.findByText(/No matching profiles found/),
     ).toBeInTheDocument();
   },
 };
@@ -916,7 +916,7 @@ export const BumpProfileCooldown: Story = {
     if (!avatarButton) throw new Error('User menu trigger not found');
 
     await userEvent.click(avatarButton);
-    const cooldownItem = await screen.findByText(/Bump in/);
+    const cooldownItem = await screen.findByText(/Next bump in/);
     await expect(cooldownItem.closest('button')).toBeDisabled();
   },
 };
@@ -930,10 +930,10 @@ export const MobileFilterSearchCover: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Filters' }));
     const sheet = within(await screen.findByRole('dialog'));
     await userEvent.click(
-      sheet.getByRole('button', { name: /^Primary Language/ }),
+      sheet.getByRole('button', { name: /^Native language/ }),
     );
     const search = await sheet.findByRole('textbox', {
-      name: 'Primary Language',
+      name: 'Native language',
     });
     const bar = search.closest('label')?.parentElement as HTMLElement;
 
@@ -969,7 +969,7 @@ export const FilterSearchAcrossLocales: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    let popover = await openFilterPopover(canvasElement, '国');
+    let popover = await openFilterPopover(canvasElement, '国・地域');
     for (const query of ['Japan', 'jap']) {
       fireEvent.change(popover.getByRole('textbox'), {
         target: { value: query },
@@ -989,7 +989,7 @@ export const FilterSearchAcrossLocales: Story = {
     ).toHaveLength(1);
     await userEvent.click(popover.getByRole('button', { name: 'キャンセル' }));
 
-    popover = await openFilterPopover(canvasElement, '主要言語');
+    popover = await openFilterPopover(canvasElement, '母語');
     fireEvent.change(popover.getByRole('textbox'), {
       target: { value: 'eng' },
     });
@@ -1025,7 +1025,7 @@ export const MobileFilterSearchAcrossLocales: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'フィルター' }));
     const sheet = within(await screen.findByRole('dialog'));
     await userEvent.click(sheet.getByRole('button', { name: /^国/ }));
-    fireEvent.change(await sheet.findByRole('textbox', { name: '国' }), {
+    fireEvent.change(await sheet.findByRole('textbox', { name: '国・地域' }), {
       target: { value: 'Japan' },
     });
     await expect(
@@ -1042,13 +1042,13 @@ export const MobileFilterSearchAcrossLocales: Story = {
     ).toHaveLength(1);
     await userEvent.click(sheet.getByRole('button', { name: '戻る' }));
 
-    await userEvent.click(sheet.getByRole('button', { name: /^主要言語/ }));
-    fireEvent.change(await sheet.findByRole('textbox', { name: '主要言語' }), {
+    await userEvent.click(sheet.getByRole('button', { name: /^母語/ }));
+    fireEvent.change(await sheet.findByRole('textbox', { name: '母語' }), {
       target: { value: 'eng' },
     });
     await userEvent.click(await sheet.findByRole('button', { name: '英語' }));
     await userEvent.click(
-      await sheet.findByRole('button', { name: '1人のパートナーを表示' }),
+      await sheet.findByRole('button', { name: '1人のプロフィールを表示' }),
     );
     await waitFor(() =>
       expect(canvas.getByText('1人のパートナー')).toBeInTheDocument(),
@@ -1078,9 +1078,7 @@ export const ReportRateLimitedAboveDialog: Story = {
     await userEvent.click(
       (await canvas.findAllByRole('button', { name: 'Card menu' }))[0],
     );
-    await userEvent.click(
-      await body.findByRole('button', { name: 'Report profile' }),
-    );
+    await userEvent.click(await body.findByRole('button', { name: 'Report' }));
     await userEvent.click(
       await body.findByRole('radio', { name: 'Spam or scam' }),
     );
@@ -1193,7 +1191,7 @@ export const StaffChipsFollowActions: Story = {
       await screen.findByRole('dialog', { name: /^Warn / }),
     );
     await userEvent.click(
-      composer.getByRole('button', { name: 'Spam or advertising' }),
+      composer.getByRole('button', { name: 'Spam or scam' }),
     );
     await userEvent.click(
       composer.getByRole('button', { name: 'Send warning' }),

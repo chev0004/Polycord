@@ -142,13 +142,17 @@ test('a saved voice intro plays, downloads and stops when removed', async ({
     ).toBe(200);
 
     await page.goto('/en/profile');
-    const play = page.getByRole('button', { name: 'Play your voice intro' });
+    const play = page
+      .locator('section')
+      .getByRole('button', { name: 'Play voice intro' });
     await expect(play).toBeVisible();
     await expect(page.locator('audio[controls]')).toHaveCount(0);
 
     await play.click();
     await expect(
-      page.getByRole('button', { name: 'Pause your voice intro' }),
+      page
+        .locator('section')
+        .getByRole('button', { name: 'Pause voice intro' }),
     ).toBeVisible();
     await expect(play).toBeVisible({ timeout: 10000 });
     await expect(page.getByText('This clip could not be played.')).toHaveCount(
@@ -167,7 +171,7 @@ test('a saved voice intro plays, downloads and stops when removed', async ({
       .getByRole('button', { name: 'Remove voice intro', exact: true })
       .click();
     await expect(
-      page.getByRole('button', { name: /your voice intro$/ }),
+      page.getByRole('button', { name: /^(Play|Pause) voice intro$/ }),
     ).toHaveCount(0);
     expect(
       await sql`select id from voice_intros where user_id = ${user.id}`,
@@ -226,7 +230,7 @@ test('voice intro limits follow the owner plan and keep longer clips after Suppo
     await expect(
       page
         .getByText(
-          'Your 20-second intro is hidden because Free intros can be up to 8 seconds.',
+          'Your 20-second intro is hidden because intros can be up to 8 seconds.',
           { exact: false },
         )
         .first(),

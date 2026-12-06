@@ -33,14 +33,14 @@ export const Pending: Story = {
     fireEvent.change(input, { target: { value: 'Waiting search' } });
     await expect(input).toHaveValue('Waiting search');
     await expect(
-      canvas.getByRole('button', { name: 'Primary Language' }),
+      canvas.getByRole('button', { name: 'Native language' }),
     ).toBeEnabled();
     await expect(canvas.getByRole('button', { name: 'Sort' })).toBeEnabled();
     await expect(
       canvas.getByRole('status', { name: 'Loading your account' }),
     ).toBeInTheDocument();
     await expect(
-      canvas.queryByRole('button', { name: 'Login with Discord' }),
+      canvas.queryByRole('button', { name: 'Log in with Discord' }),
     ).not.toBeInTheDocument();
   },
 };
@@ -84,7 +84,7 @@ export const FirstLoadRetry: Story = {
     );
     await waitFor(() =>
       expect(
-        canvas.getByRole('button', { name: 'Login with Discord' }),
+        canvas.getByRole('button', { name: 'Log in with Discord' }),
       ).toBeInTheDocument(),
     );
     await expect(canvas.queryByRole('alert')).not.toBeInTheDocument();
@@ -156,14 +156,13 @@ export const TracedOwner: Story = {
         canvas.getByRole('complementary', { name: 'Page load trace' }),
       ).toBeInTheDocument(),
     );
-    await expect(
-      canvas.getByText(/counting from navigation/),
-    ).toBeInTheDocument();
+    await expect(canvas.getByText(/Measuring load time/)).toBeInTheDocument();
     const input = canvas.getByRole('textbox', { name: 'Search profiles' });
     fireEvent.change(input, { target: { value: 'Trace member' } });
     await expect(input).toHaveValue('Trace member');
     await waitFor(
-      () => expect(canvas.getByText(/Page ready/)).toBeInTheDocument(),
+      () =>
+        expect(canvas.getByText(/Measurement complete/)).toBeInTheDocument(),
       { timeout: 10000 },
     );
     await expect(canvas.getAllByText('Trace member').length).toBeGreaterThan(0);
