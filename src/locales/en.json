@@ -742,7 +742,6 @@
     "bannerColourSwatch": "{color} banner colour",
     "bannerThemeSwatch": "{color} banner theme",
     "bannerThemeLockedSwatch": "{color} banner theme (Supporter)",
-    "cardColorHintFree": "The background colour at the top of the card.",
     "cardColorHintPremium": "The colour or gradient you choose appears in the banner at the top of your card.",
     "cardColorTeaseUpsell": "The <strong>{theme}</strong> theme is only available with <premiumLink>Supporter</premiumLink>.",
     "cardColorCustomPreviewUpsell": "With <premiumLink>Supporter</premiumLink> you can use this <strong>custom gradient</strong> on your banner.",

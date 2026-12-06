@@ -742,7 +742,6 @@
     "bannerColourSwatch": "{color} のバナーカラー",
     "bannerThemeSwatch": "{color} のバナーテーマ",
     "bannerThemeLockedSwatch": "{color}のバナーテーマ（サポーター）",
-    "cardColorHintFree": "カードの背景色",
     "cardColorHintPremium": "選んだ色やグラデーションがカード上部のバナーに反映されます。",
     "cardColorTeaseUpsell": "<strong>{theme}</strong> テーマは<premiumLink>サポーター</premiumLink>限定です。",
     "cardColorCustomPreviewUpsell": "<premiumLink>サポーター</premiumLink>なら<strong>カスタムグラデーション</strong>をバナーに使えます。",

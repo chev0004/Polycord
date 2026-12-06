@@ -624,9 +624,9 @@ export const CardColorPicker = ({
           />
         </div>
 
-        <p className="text-[12px] text-subtle">
-          {premium ? t('cardColorHintPremium') : t('cardColorHintFree')}
-        </p>
+        {premium ? (
+          <p className="text-[12px] text-subtle">{t('cardColorHintPremium')}</p>
+        ) : null}
 
         {!premium && tease ? (
           <p className="text-[13px] text-muted leading-relaxed">
