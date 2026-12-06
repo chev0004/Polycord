@@ -922,7 +922,7 @@
     "compareLayoutsPremium": "{premium}種類",
     "compareVoiceFeature": "ボイスイントロ",
     "compareVoiceSub": "プロフィールカードで再生できる短い録音",
-    "compareVoiceFree": "{free}秒の録音",
+    "compareVoiceFree": "最大{free}秒",
     "compareVoicePremium": "最大{premium}秒",
     "compareCopyFeature": "ユーザー名コピーの通知",
     "compareCopySub": "誰かがあなたのDiscordユーザー名をコピーすると通知が届きます。",

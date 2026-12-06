@@ -922,7 +922,7 @@
     "compareLayoutsPremium": "{premium} layouts",
     "compareVoiceFeature": "Voice intro",
     "compareVoiceSub": "A short recording people can play on your profile card",
-    "compareVoiceFree": "{free}-second recording",
+    "compareVoiceFree": "Up to {free} seconds",
     "compareVoicePremium": "Up to {premium} seconds",
     "compareCopyFeature": "Username copy alerts",
     "compareCopySub": "Get notified when someone copies your Discord username.",
