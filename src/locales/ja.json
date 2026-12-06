@@ -926,7 +926,6 @@
     "timeFormat12hr": "12時間表示",
     "timeFormat24hr": "24時間表示",
     "languageDisplayLabel": "言語名の表示",
-    "languageDisplayDescription": "「英語」のような言語名か、「EN」のような言語コードで表示します。",
     "languageDisplayLong": "言語名",
     "languageDisplayShort": "言語コード",
     "hideProfileVisitsLabel": "匿名でプロフィールを閲覧",

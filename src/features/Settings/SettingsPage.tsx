@@ -659,10 +659,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                 />
               </SettingRow>
 
-              <SettingRow
-                label={t('languageDisplayLabel')}
-                description={t('languageDisplayDescription')}
-              >
+              <SettingRow label={t('languageDisplayLabel')}>
                 <Controller
                   name="languageDisplay"
                   control={control}

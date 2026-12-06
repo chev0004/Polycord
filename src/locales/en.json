@@ -926,7 +926,6 @@
     "timeFormat12hr": "12-hour",
     "timeFormat24hr": "24-hour",
     "languageDisplayLabel": "Language name format",
-    "languageDisplayDescription": "Show language names like English or codes like EN.",
     "languageDisplayLong": "Full names",
     "languageDisplayShort": "Short codes",
     "hideProfileVisitsLabel": "Browse profiles anonymously",
