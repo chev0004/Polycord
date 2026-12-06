@@ -21,7 +21,6 @@ export const LEGAL_DOCUMENT_IDS: LegalDocumentId[] = [
 export const LEGAL_CANONICAL_LOCALE = 'en';
 
 const LAST_UPDATED = '2026-12-06';
-const SUPPORTER_UPDATED = '2026-11-29';
 
 const en: Record<LegalDocumentId, LegalDocumentContent> = {
   terms: {
@@ -111,7 +110,7 @@ const en: Record<LegalDocumentId, LegalDocumentContent> = {
     ],
   },
   privacy: {
-    lastUpdated: SUPPORTER_UPDATED,
+    lastUpdated: LAST_UPDATED,
     intro:
       'Polycord is run by an individual operator, called "we" in this policy. It explains what we collect, why, and the control you have over it. We try to collect as little as we need to run a language-partner discovery service, and we never sell your personal data.',
     sections: [
@@ -137,7 +136,7 @@ const en: Record<LegalDocumentId, LegalDocumentContent> = {
       {
         heading: 'How we use your information',
         paragraphs: [
-          'We use your data to show your profile in discovery, to power features such as saved profiles and availability overlap, to keep the service secure, and to understand which parts of the product help people connect.',
+          'We use your data to show your profile in discovery, to power features such as saved profiles and availability overlap, and to keep the service secure. Usage data shows us how often people start and finish setting up a profile, save other members’ profiles, and use discovery, bumps, and boosts.',
         ],
       },
       {

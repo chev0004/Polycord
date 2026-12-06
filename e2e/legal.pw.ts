@@ -73,6 +73,12 @@ test('japanese policies use an accurate english fallback', async ({
   await expect(
     page.getByText(/Polycord is served only over HTTPS/),
   ).toBeVisible();
+  await expect(
+    page.getByText(
+      /start and finish setting up a profile, save other members’ profiles, and use discovery, bumps, and boosts/,
+    ),
+  ).toBeVisible();
+  await expect(page.getByText(/help people connect/)).toHaveCount(0);
   await page.screenshot({
     path: testInfo.outputPath('en-privacy.png'),
     fullPage: true,
