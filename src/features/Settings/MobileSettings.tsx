@@ -327,7 +327,7 @@ export const MobileSettings = ({
       label={label}
       {...text}
       badge={
-        <span className="rounded bg-primary-darker px-1.5 py-0.5 font-bold text-[10px] text-primary-light uppercase tracking-[0.04em]">
+        <span className="shrink-0 whitespace-nowrap rounded bg-primary-darker px-1.5 py-0.5 font-bold text-[10px] text-primary-light uppercase tracking-[0.04em]">
           {t('premiumTag')}
         </span>
       }
