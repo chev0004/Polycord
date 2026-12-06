@@ -311,7 +311,7 @@ test('a report can also block the reported account @smoke', async ({
     const report = async (
       profileId: string,
       alsoBlock: boolean,
-      reason = 'Spam or scam',
+      reason: string,
     ) => {
       await page.goto(`/en/u/${profileId}`);
       await page.getByRole('button', { name: 'More actions' }).click();
@@ -327,7 +327,11 @@ test('a report can also block the reported account @smoke', async ({
       await expect(page.getByText('Report submitted')).toBeVisible();
     };
 
-    await report(reportOnly.profileId, false);
+    await report(
+      reportOnly.profileId,
+      false,
+      'Dating or unrelated to language learning',
+    );
     await expect(
       page.getByRole('heading', { name: 'You blocked this user' }),
     ).toHaveCount(0);
@@ -335,7 +339,7 @@ test('a report can also block the reported account @smoke', async ({
       await sql`select 1 from user_blocks where blocker_user_id = ${viewer.id} and blocked_user_id = ${reportOnly.id}`,
     ).toHaveLength(0);
     expect(
-      await sql`select 1 from reports where reporter_user_id = ${viewer.id} and reported_user_id = ${reportOnly.id}`,
+      await sql`select 1 from reports where reporter_user_id = ${viewer.id} and reported_user_id = ${reportOnly.id} and reason = 'offtopic'`,
     ).toHaveLength(1);
 
     await report(

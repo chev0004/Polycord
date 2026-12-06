@@ -147,25 +147,45 @@ for (const [name, category, title] of [
   });
 }
 
-for (const [path, title, text, guidelines] of [
+for (const [category, path, title, text, guidelines, paragraphs] of [
   [
+    'harassment',
     '/en',
     'Harassment offense warning',
     /^We reviewed a report and found that you insulted/,
     'Community Guidelines',
+    /Guidelines and makes Polycord feel unsafe for the people who use it\.\n\nPeople come/,
   ],
   [
+    'harassment',
     '/ja',
     '嫌がらせ行為に関する警告',
     /^通報を受けて確認したところ、ほかのメンバーへの侮辱/,
     'コミュニティガイドライン',
+    /禁止されています。\n\nPolycordには/,
+  ],
+  [
+    'offtopic',
+    '/en',
+    'Off-topic use offense warning',
+    /^We reviewed a report and found that you're using Polycord for dating/,
+    'Community Guidelines',
+    /Guidelines\.\n\nUpdate your profile to focus on language exchange\.$/,
+  ],
+  [
+    'offtopic',
+    '/ja',
+    '目的外利用に関する警告',
+    /^通報を受けて確認したところ、出会い目的など/,
+    'コミュニティガイドライン',
+    /禁止されています。\n\nプロフィールを言語交換に関する内容に更新してください。$/,
   ],
 ] as const) {
-  test(`a preset warning stored without a message reads in ${path.slice(1)}`, async ({
+  test(`a ${category} preset stored without a message reads in ${path.slice(1)}`, async ({
     page,
     context,
   }) => {
-    const { member } = await warnedMember(null, 'harassment');
+    const { member } = await warnedMember(null, category);
     try {
       await signIn(context, member);
       await page.goto(path);
@@ -173,6 +193,9 @@ for (const [path, title, text, guidelines] of [
       await expect(dialog(page)).toBeVisible();
       await expect(page.getByRole('heading', { name: title })).toBeVisible();
       await expect(dialog(page).getByText(text)).toBeVisible();
+      expect(await dialog(page).getByText(text).textContent()).toMatch(
+        paragraphs,
+      );
       await expect(
         dialog(page).getByRole('link', { name: guidelines }),
       ).toHaveCount(1);
