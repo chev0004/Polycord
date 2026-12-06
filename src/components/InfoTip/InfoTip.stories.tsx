@@ -9,10 +9,10 @@ const meta: Meta<typeof InfoTip> = {
   component: InfoTip,
   decorators: [
     (Story) => (
-      <div className="p-20 text-foreground">
-        Allow guest copies
+      <p className="w-56 p-20 text-foreground">
+        匿名でプロフィールを閲覧
         <Story />
-      </div>
+      </p>
     ),
   ],
   args: { content: text },
@@ -26,6 +26,21 @@ export const Closed: Story = {
     await expect(
       within(canvasElement.ownerDocument.body).queryByRole('dialog'),
     ).toBeNull();
+  },
+};
+
+export const IconStaysOnLastLine: Story = {
+  play: async ({ canvasElement }) => {
+    const button = within(canvasElement).getByRole('button', { name: text });
+    const label = canvasElement.querySelector('p')?.firstChild as Text;
+    const last = document.createRange();
+    last.setStart(label, label.length - 1);
+    last.setEnd(label, label.length);
+    await expect(
+      Math.abs(
+        button.getBoundingClientRect().top - last.getBoundingClientRect().top,
+      ),
+    ).toBeLessThan(8);
   },
 };
 
