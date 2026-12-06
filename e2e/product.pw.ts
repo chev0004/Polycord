@@ -91,9 +91,11 @@ test('profile and settings persist through discovery and locale navigation @smok
 
     await page.goto('/en/settings');
     await expect(page.getByText('Email Address')).toHaveCount(0);
-    await page.getByRole('button', { name: 'Appearance', exact: true }).click();
+    await page
+      .getByRole('button', { name: 'Language and formats', exact: true })
+      .click();
     await expect(
-      page.getByRole('heading', { name: 'Appearance', exact: true }),
+      page.getByRole('heading', { name: 'Language and formats', exact: true }),
     ).toBeVisible();
     await page.getByRole('button', { name: 'Privacy', exact: true }).click();
     const timezone = page.getByRole('switch', {

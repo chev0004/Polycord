@@ -279,7 +279,9 @@ test('core pages stay dark and settings expose only supported options', async ({
     await expect(
       page.getByText(/This setting applies right away/),
     ).toBeVisible();
-    await page.getByRole('button', { name: 'Appearance', exact: true }).click();
+    await page
+      .getByRole('button', { name: 'Language and formats', exact: true })
+      .click();
     await page.getByRole('combobox', { name: 'App language' }).click();
     await expect(page.getByRole('option')).toHaveCount(2);
     await page.screenshot({
