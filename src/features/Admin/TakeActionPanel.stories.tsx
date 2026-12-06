@@ -255,7 +255,7 @@ export const WarnOtherPreset: Story = {
     );
     await waitFor(() => expect(preset).toBeVisible());
     await expect(preset.textContent).toContain(
-      'a fair chance in Discover.\n\nBump only after your cooldown ends',
+      'a fair chance in Discovery.\n\nBump only after your cooldown ends',
     );
     await userEvent.click(warn.getByRole('button', { name: 'Send warning' }));
     await waitFor(() =>

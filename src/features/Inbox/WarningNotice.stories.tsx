@@ -176,7 +176,7 @@ export const BumpAbuse: Story = {
     await expect(
       screen.getByText(/^We found an unusually large number of bump attempts/)
         .textContent,
-    ).toContain('a fair chance in Discover.\n\nBump only after');
+    ).toContain('a fair chance in Discovery.\n\nBump only after');
     await expect(screen.queryByRole('link')).toBeNull();
   },
 };
