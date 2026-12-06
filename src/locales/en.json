@@ -389,6 +389,7 @@
     "warnPresetInappropriate": "Inappropriate content",
     "warnPresetImpersonation": "Impersonation",
     "warnPresetPrivacy": "Privacy violation",
+    "warnPresetOfftopic": "Dating or off-topic use",
     "warnPlaceholder": "Write a warning message",
     "warnEmpty": "The preview will appear here.",
     "warnEdit": "Edit warning message",
@@ -1353,7 +1354,8 @@
     "hate": "We reviewed a report and found that you shared hate speech, discriminatory abuse, or threats. This goes against the <guidelines>Community Guidelines</guidelines> and makes Polycord feel unsafe for the people who use it.\n\nRemove anything like this from your profile and don't do it again.",
     "inappropriate": "We reviewed a report and found sexual or other NSFW content on your profile. This goes against the <guidelines>Community Guidelines</guidelines> and doesn't belong in a community for learning languages together.\n\nRemove this content and keep your profile appropriate for everyone.",
     "impersonation": "We reviewed a report and found misleading claims about who you are, or content that impersonates someone else. This goes against the <guidelines>Community Guidelines</guidelines> and makes it hard for members to trust who they're talking to.\n\nRemove anything like this from your profile and present yourself honestly.",
-    "privacy": "We reviewed a report and found that you shared someone's personal information without their consent, or pressured members to share private details. This goes against the <guidelines>Community Guidelines</guidelines> and puts people on Polycord at risk.\n\nRemove this information from your profile if it's there, and respect other people's privacy."
+    "privacy": "We reviewed a report and found that you shared someone's personal information without their consent, or pressured members to share private details. This goes against the <guidelines>Community Guidelines</guidelines> and puts people on Polycord at risk.\n\nRemove this information from your profile if it's there, and respect other people's privacy.",
+    "offtopic": "We reviewed a report and found that you're using Polycord for dating, hookups, or something else unrelated to language learning. This goes against the <guidelines>Community Guidelines</guidelines>.\n\nUpdate your profile to focus on language exchange."
   },
   "WarningNotice": {
     "eyebrow": "Note from moderation",
@@ -1364,6 +1366,7 @@
       "inappropriate": "Inappropriate content offense warning",
       "impersonation": "Impersonation offense warning",
       "privacy": "Privacy offense warning",
+      "offtopic": "Off-topic use offense warning",
       "custom": "Warning"
     },
     "guidelines": "This goes against the <guidelines>Community Guidelines</guidelines>.",

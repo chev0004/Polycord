@@ -127,6 +127,26 @@ export const Impersonation: Story = {
   },
 };
 
+export const Offtopic: Story = {
+  args: { category: 'offtopic', message: undefined },
+  play: async () => {
+    await expect(
+      await screen.findByRole('heading', {
+        name: 'Off-topic use offense warning',
+      }),
+    ).toBeInTheDocument();
+    const body = screen.getByText(
+      /^We reviewed a report and found that you're using Polycord for dating/,
+    );
+    await expect(body.textContent).toContain(
+      'Guidelines.\n\nUpdate your profile to focus on language exchange.',
+    );
+    await expect(
+      screen.getByRole('link', { name: 'Community Guidelines' }),
+    ).toHaveAttribute('href', '/en/legal/guidelines');
+  },
+};
+
 export const CustomMessage: Story = {
   args: {
     category: undefined,

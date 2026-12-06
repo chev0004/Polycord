@@ -656,6 +656,7 @@ add('inbox', 'Inbox, warnings & push', '/inbox', 'review-general', [
   ['inappropriate-warning', 'Inappropriate notice', 'desktop'],
   ['impersonation-warning', 'Impersonation notice', 'mobile'],
   ['privacy-warning', 'Privacy notice', 'mobile'],
+  ['offtopic-warning', 'Off-topic notice', 'desktop'],
 ]);
 
 add(
@@ -930,6 +931,13 @@ add('moderation', 'Moderation & bans', '/admin', 'review-admin', [
     'desktop',
     'Admin.warn',
     'Admin.warnPresetImpersonation',
+  ],
+  [
+    'records',
+    'Off-topic warning',
+    'desktop',
+    'Admin.warn',
+    'Admin.warnPresetOfftopic',
   ],
 ]);
 
