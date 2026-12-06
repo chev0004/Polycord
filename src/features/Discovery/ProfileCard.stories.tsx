@@ -742,7 +742,7 @@ export const MenuOpen: Story = {
       await body.findByRole('button', { name: 'Block user' }),
     ).toBeInTheDocument();
     await expect(
-      body.queryByRole('button', { name: 'Take action' }),
+      body.queryByRole('button', { name: 'Moderate' }),
     ).not.toBeInTheDocument();
   },
 };
@@ -760,7 +760,7 @@ export const StaffMenu: Story = {
 
     await userEvent.click(trigger);
     await userEvent.click(
-      await body.findByRole('button', { name: 'Take action' }),
+      await body.findByRole('button', { name: 'Moderate' }),
     );
     await expect(args.onModerate).toHaveBeenCalledWith('1', trigger);
   },

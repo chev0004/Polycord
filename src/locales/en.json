@@ -1088,7 +1088,7 @@
     "blockDialogDescription": "{name}’s profiles will no longer appear in your Discovery feed and neither of you will be able to interact with the other. You can unblock them anytime under Blocked accounts in Settings.",
     "blockCancel": "Cancel",
     "blockConfirm": "Block user",
-    "moderateProfile": "Take action",
+    "moderateProfile": "Moderate",
     "blockingProfile": "Blocking {name}...",
     "voiceIntroPlay": "Play voice intro",
     "voiceIntroStop": "Stop voice intro",

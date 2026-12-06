@@ -1088,7 +1088,7 @@
     "blockDialogDescription": "ブロックすると{name}さんのプロフィールはパートナー検索に表示されなくなります。お互いにやり取りできなくなります。設定の「ブロック済みアカウント」でいつでも解除できます。",
     "blockCancel": "キャンセル",
     "blockConfirm": "ユーザーをブロック",
-    "moderateProfile": "対応 ",
+    "moderateProfile": "対応",
     "blockingProfile": "{name}さんをブロック中...",
     "voiceIntroPlay": "ボイスイントロを再生",
     "voiceIntroStop": "ボイスイントロを停止",

@@ -1183,7 +1183,7 @@ export const StaffChipsFollowActions: Story = {
       within(card as HTMLElement).getByRole('button', { name: 'Card menu' }),
     );
     await userEvent.click(
-      await screen.findByRole('button', { name: 'Take action' }),
+      await screen.findByRole('button', { name: 'Moderate' }),
     );
     const panel = within(await screen.findByRole('dialog'));
     await userEvent.click(await panel.findByRole('button', { name: 'Warn' }));
