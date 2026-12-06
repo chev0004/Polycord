@@ -11,6 +11,7 @@ import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button';
 import { FormGroup, Label, Select, TextInput, Toggle } from '@/components/Form';
 import { DraftNotice } from '@/components/Form/DraftNotice';
+import { InfoTip } from '@/components/InfoTip';
 import { languageOptions } from '@/constants/languages';
 import { ReturnLink } from '@/features/Navigation/ReturnLink';
 import { useFormDraft } from '@/hooks/useFormDraft';
@@ -106,17 +107,24 @@ const DevGroup = ({ children }: { children: React.ReactNode }) => (
 
 const SettingRow = ({
   label,
+  info,
   description,
   children,
 }: {
   label: string;
-  description: React.ReactNode;
+  info?: string;
+  description?: React.ReactNode;
   children: React.ReactNode;
 }) => (
   <div className="flex flex-col items-start justify-between gap-4 rounded-xl bg-background-darker px-4 py-3.5 transition-colors hover:bg-background-main sm:flex-row sm:items-center sm:gap-6">
     <div className="min-w-0">
-      <p className="font-medium text-[15px] text-foreground">{label}</p>
-      <p className="mt-0.5 text-[12px] text-subtle">{description}</p>
+      <p className="font-medium text-[15px] text-foreground">
+        {label}
+        {info ? <InfoTip content={info} /> : null}
+      </p>
+      {description ? (
+        <p className="mt-0.5 text-[12px] text-subtle">{description}</p>
+      ) : null}
     </div>
     <div className="shrink-0">{children}</div>
   </div>
@@ -462,7 +470,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                             .join(' · ')}
                         </span>
                       ))
-                    : t('premiumMembershipDescription')
+                    : null
                 }
               >
                 {premium ? (
@@ -614,10 +622,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           )}
 
           {activeSection === 'appearance' && (
-            <SectionCard
-              title={t('appearanceTitle')}
-              description={t('appearanceDescription')}
-            >
+            <SectionCard title={t('appearanceTitle')}>
               <FormGroup>
                 <Label htmlFor="applicationLanguage" required>
                   {t('applicationLanguageLabel')}
@@ -638,10 +643,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                 />
               </FormGroup>
 
-              <SettingRow
-                label={t('timeFormatLabel')}
-                description={t('timeFormatDescription')}
-              >
+              <SettingRow label={t('timeFormatLabel')}>
                 <Controller
                   name="timeFormat"
                   control={control}
@@ -705,7 +707,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
               <div className="flex flex-col gap-2.5">
                 <SettingRow
                   label={t('makeProfilePublicLabel')}
-                  description={t('makeProfilePublicDescription')}
+                  info={t('makeProfilePublicDescription')}
                 >
                   <Controller
                     name="isPublic"
@@ -722,7 +724,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 
                 <SettingRow
                   label={t('allowAnonymousCopyingLabel')}
-                  description={t('allowAnonymousCopyingDescription')}
+                  info={t('allowAnonymousCopyingDescription')}
                 >
                   <Controller
                     name="allowAnonymousCopy"
@@ -737,10 +739,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                   />
                 </SettingRow>
 
-                <SettingRow
-                  label={t('displayTimezoneLabel')}
-                  description={t('displayTimezoneDescription')}
-                >
+                <SettingRow label={t('displayTimezoneLabel')}>
                   <Controller
                     name="displayTimezone"
                     control={control}
@@ -757,7 +756,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                 {premium ? (
                   <SettingRow
                     label={t('hideProfileVisitsLabel')}
-                    description={t('hideProfileVisitsDescriptionPremium')}
+                    info={t('hideProfileVisitsDescriptionPremium')}
                   >
                     <Controller
                       name="hideProfileVisits"
@@ -774,13 +773,15 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                   <div className="flex items-center justify-between gap-6 rounded-xl bg-background-darker px-4 py-3.5 transition-colors hover:bg-background-main">
                     <div className="min-w-0">
                       <p className="flex items-center gap-2 font-medium text-[15px] text-foreground">
-                        {t('hideProfileVisitsLabel')}
+                        <span>
+                          {t('hideProfileVisitsLabel')}
+                          <InfoTip
+                            content={t('hideProfileVisitsDescriptionPremium')}
+                          />
+                        </span>
                         <span className="inline-flex items-center rounded-full bg-overlay px-[9px] py-0.5 font-bold text-[10.5px] text-soft uppercase tracking-[0.05em]">
                           {t('premiumTag')}
                         </span>
-                      </p>
-                      <p className="mt-0.5 text-[12px] text-subtle">
-                        {t('hideProfileVisitsDescriptionFree')}
                       </p>
                     </div>
                     <div className="shrink-0">
@@ -795,7 +796,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 
                 <SettingRow
                   label={t('productAnalyticsLabel')}
-                  description={t('productAnalyticsDescription')}
+                  info={t('productAnalyticsDescription')}
                 >
                   <Controller
                     name="productAnalytics"
@@ -819,9 +820,6 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                     <p className="font-medium text-[15px] text-foreground">
                       {t('blockedUsersTitle')}
                     </p>
-                    <p className="mt-0.5 text-[12px] text-subtle">
-                      {t('blockedUsersEntryDescription')}
-                    </p>
                   </div>
                   <MdChevronRight
                     size={22}
@@ -834,10 +832,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           )}
 
           {activeSection === 'notifications' && (
-            <SectionCard
-              title={t('notificationsTitle')}
-              description={t('notificationsDescription')}
-            >
+            <SectionCard title={t('notificationsTitle')}>
               <div className="flex flex-col gap-2.5">
                 <SettingRow
                   label={t('pushNotificationsLabel')}

@@ -242,11 +242,13 @@ export const PrivacyTab: Story = {
     await waitFor(() =>
       expect(canvas.getByText('Share usage data')).toBeInTheDocument(),
     );
+    const notice =
+      'Polycord collects usage data linked to your account to improve the service. Turn this off to stop that collection while you’re logged in.';
+    await expect(canvas.queryByText(notice)).toBeNull();
+    await userEvent.click(canvas.getByRole('button', { name: notice }));
     await expect(
-      canvas.getByText(
-        'Polycord collects usage data linked to your account to improve the service. Turn this off to stop that collection while you’re logged in.',
-      ),
-    ).toBeInTheDocument();
+      await within(canvasElement.ownerDocument.body).findByRole('dialog'),
+    ).toHaveTextContent(notice);
   },
 };
 

@@ -24,6 +24,7 @@ import {
 import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button';
 import { Label, TextInput, Toggle } from '@/components/Form';
+import { InfoTip } from '@/components/InfoTip';
 import { ActionSheet, Sheet, SheetLabel, SheetRow } from '@/components/Sheet';
 import { ToastStack } from '@/components/Toast';
 import { signInHref } from '@/features/Navigation/signIn';
@@ -44,21 +45,31 @@ export const SettingsGroup = ({ children }: { children: ReactNode }) => (
 
 export const SettingsToggleRow = ({
   label,
+  badge,
+  info,
   description,
   children,
 }: {
-  label: ReactNode;
-  description: ReactNode;
+  label: string;
+  badge?: ReactNode;
+  info?: string;
+  description?: ReactNode;
   children: ReactNode;
 }) => (
   <div className="relative flex min-h-14 items-center gap-3.5 px-4 py-2.5 before:absolute before:top-0 before:right-0 before:left-4 before:h-px before:bg-line first:before:hidden">
     <div className="flex min-w-0 flex-1 flex-col gap-0.5">
       <span className="flex items-center gap-2 font-semibold text-[15px]">
-        {label}
+        <span>
+          {label}
+          {info ? <InfoTip content={info} /> : null}
+        </span>
+        {badge}
       </span>
-      <span className="text-[13px] text-subtle leading-snug">
-        {description}
-      </span>
+      {description ? (
+        <span className="text-[13px] text-subtle leading-snug">
+          {description}
+        </span>
+      ) : null}
     </div>
     {children}
   </div>
@@ -293,8 +304,10 @@ export const MobileSettings = ({
     />
   );
 
-  const toggleRow = (name: ToggleField, label: string, description: string) => (
-    <SettingsToggleRow key={name} label={label} description={description}>
+  type RowText = { description?: string; info?: string };
+
+  const toggleRow = (name: ToggleField, label: string, text?: RowText) => (
+    <SettingsToggleRow key={name} label={label} {...text}>
       <Controller
         name={name}
         control={control}
@@ -309,17 +322,15 @@ export const MobileSettings = ({
     </SettingsToggleRow>
   );
 
-  const lockedRow = (label: string, description: string) => (
+  const lockedRow = (label: string, text: RowText) => (
     <SettingsToggleRow
-      label={
-        <>
-          {label}
-          <span className="rounded bg-primary-darker px-1.5 py-0.5 font-bold text-[10px] text-primary-light uppercase tracking-[0.04em]">
-            {t('premiumTag')}
-          </span>
-        </>
+      label={label}
+      {...text}
+      badge={
+        <span className="rounded bg-primary-darker px-1.5 py-0.5 font-bold text-[10px] text-primary-light uppercase tracking-[0.04em]">
+          {t('premiumTag')}
+        </span>
       }
-      description={description}
     >
       <Toggle
         checked={false}
@@ -372,41 +383,29 @@ export const MobileSettings = ({
               {t('privacyInstantDescription')}
             </p>
             <SettingsGroup>
-              {toggleRow(
-                'isPublic',
-                t('makeProfilePublicLabel'),
-                t('makeProfilePublicDescription'),
-              )}
+              {toggleRow('isPublic', t('makeProfilePublicLabel'), {
+                info: t('makeProfilePublicDescription'),
+              })}
               {toggleRow(
                 'allowAnonymousCopy',
                 t('allowAnonymousCopyingLabel'),
-                t('allowAnonymousCopyingDescription'),
+                { info: t('allowAnonymousCopyingDescription') },
               )}
-              {toggleRow(
-                'displayTimezone',
-                t('displayTimezoneLabel'),
-                t('displayTimezoneDescription'),
-              )}
+              {toggleRow('displayTimezone', t('displayTimezoneLabel'))}
               {premium
-                ? toggleRow(
-                    'hideProfileVisits',
-                    t('hideProfileVisitsLabel'),
-                    t('hideProfileVisitsDescriptionPremium'),
-                  )
-                : lockedRow(
-                    t('hideProfileVisitsLabel'),
-                    t('hideProfileVisitsDescriptionFree'),
-                  )}
-              {toggleRow(
-                'productAnalytics',
-                t('productAnalyticsLabel'),
-                t('productAnalyticsDescription'),
-              )}
+                ? toggleRow('hideProfileVisits', t('hideProfileVisitsLabel'), {
+                    info: t('hideProfileVisitsDescriptionPremium'),
+                  })
+                : lockedRow(t('hideProfileVisitsLabel'), {
+                    info: t('hideProfileVisitsDescriptionPremium'),
+                  })}
+              {toggleRow('productAnalytics', t('productAnalyticsLabel'), {
+                info: t('productAnalyticsDescription'),
+              })}
             </SettingsGroup>
             <SettingsGroup>
               <SheetRow
                 label={t('blockedUsersTitle')}
-                description={t('blockedUsersEntryDescription')}
                 chevron
                 onClick={() => openPage('blocked')}
               />
@@ -431,9 +430,6 @@ export const MobileSettings = ({
             animate={animatePage}
             onBack={closePage}
           >
-            <p className="px-1 text-[13px] text-subtle leading-snug">
-              {t('notificationsDescription')}
-            </p>
             <SettingsGroup>
               <SettingsToggleRow
                 label={t('pushNotificationsLabel')}
@@ -457,20 +453,19 @@ export const MobileSettings = ({
               {toggleRow(
                 'profileInteractionAlert',
                 t('profileInteractionAlertLabel'),
-                premium
-                  ? t('profileInteractionAlertDescriptionPremium')
-                  : t('profileInteractionAlertDescription'),
+                {
+                  description: premium
+                    ? t('profileInteractionAlertDescriptionPremium')
+                    : t('profileInteractionAlertDescription'),
+                },
               )}
               {premium
-                ? toggleRow(
-                    'profileViewAlert',
-                    t('profileViewAlertLabel'),
-                    t('profileViewAlertDescriptionPremium'),
-                  )
-                : lockedRow(
-                    t('profileViewAlertLabel'),
-                    t('profileViewAlertDescriptionFree'),
-                  )}
+                ? toggleRow('profileViewAlert', t('profileViewAlertLabel'), {
+                    description: t('profileViewAlertDescriptionPremium'),
+                  })
+                : lockedRow(t('profileViewAlertLabel'), {
+                    description: t('profileViewAlertDescriptionFree'),
+                  })}
             </SettingsGroup>
             {pushStatus !== 'idle' ? (
               <output className="px-1 text-[13px] text-muted">
@@ -515,19 +510,15 @@ export const MobileSettings = ({
             ) : null}
             <SheetLabel>{t('devDiagnosticsTitle')}</SheetLabel>
             <SettingsGroup>
-              {toggleRow(
-                'loadTracing',
-                t('loadTracingLabel'),
-                t('loadTracingDescription'),
-              )}
+              {toggleRow('loadTracing', t('loadTracingLabel'), {
+                description: t('loadTracingDescription'),
+              })}
             </SettingsGroup>
             <SheetLabel>{t('devRenderingTitle')}</SheetLabel>
             <SettingsGroup>
-              {toggleRow(
-                'discoverySkeleton',
-                t('discoverySkeletonLabel'),
-                t('discoverySkeletonDescription'),
-              )}
+              {toggleRow('discoverySkeleton', t('discoverySkeletonLabel'), {
+                description: t('discoverySkeletonDescription'),
+              })}
             </SettingsGroup>
           </SettingsPushPage>
         ) : mobilePage === 'supporter' ? (
