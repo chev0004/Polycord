@@ -170,7 +170,7 @@ for (const [category, path, title, text, guidelines, paragraphs] of [
     'Off-topic use offense warning',
     /^We reviewed a report and found that you're using Polycord for dating/,
     'Community Guidelines',
-    /Guidelines\.\n\nUpdate your profile to focus on language exchange\.$/,
+    /Guidelines and gets in the way of people looking for language partners\.\n\nUpdate your profile to focus on language exchange\.$/,
   ],
   [
     'offtopic',

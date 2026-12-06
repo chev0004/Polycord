@@ -330,7 +330,7 @@ test('a report can also block the reported account @smoke', async ({
     await report(
       reportOnly.profileId,
       false,
-      'Dating or unrelated to language learning',
+      'Dating or not about language learning',
     );
     await expect(
       page.getByRole('heading', { name: 'You blocked this user' }),

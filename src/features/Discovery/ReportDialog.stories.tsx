@@ -132,7 +132,7 @@ const submitOfftopicReport: Story['play'] = async ({ args, canvasElement }) => {
 
   await userEvent.click(
     await body.findByRole('radio', {
-      name: 'Dating or unrelated to language learning',
+      name: 'Dating or not about language learning',
     }),
   );
   await userEvent.type(

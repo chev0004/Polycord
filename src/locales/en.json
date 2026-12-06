@@ -1151,7 +1151,7 @@
     "reportReasonInappropriate": "Inappropriate content",
     "reportReasonImpersonation": "Impersonation or fake profile",
     "reportReasonDisruptive": "Disruptive or troll profile content",
-    "reportReasonOfftopic": "Dating or unrelated to language learning",
+    "reportReasonOfftopic": "Dating or not about language learning",
     "reportReasonOther": "Something else",
     "reportDetailsLabel": "Additional details (optional)",
     "reportDetailsPlaceholder": "Add any context that will help us review this report.",
@@ -1355,7 +1355,7 @@
     "inappropriate": "We reviewed a report and found sexual or other NSFW content on your profile. This goes against the <guidelines>Community Guidelines</guidelines> and doesn't belong in a community for learning languages together.\n\nRemove this content and keep your profile appropriate for everyone.",
     "impersonation": "We reviewed a report and found misleading claims about who you are, or content that impersonates someone else. This goes against the <guidelines>Community Guidelines</guidelines> and makes it hard for members to trust who they're talking to.\n\nRemove anything like this from your profile and present yourself honestly.",
     "privacy": "We reviewed a report and found that you shared someone's personal information without their consent, or pressured members to share private details. This goes against the <guidelines>Community Guidelines</guidelines> and puts people on Polycord at risk.\n\nRemove this information from your profile if it's there, and respect other people's privacy.",
-    "offtopic": "We reviewed a report and found that you're using Polycord for dating, hookups, or something else unrelated to language learning. This goes against the <guidelines>Community Guidelines</guidelines>.\n\nUpdate your profile to focus on language exchange."
+    "offtopic": "We reviewed a report and found that you're using Polycord for dating, hookups, or something else unrelated to language learning. This goes against the <guidelines>Community Guidelines</guidelines> and gets in the way of people looking for language partners.\n\nUpdate your profile to focus on language exchange."
   },
   "WarningNotice": {
     "eyebrow": "Note from moderation",
