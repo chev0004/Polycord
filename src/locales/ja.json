@@ -57,7 +57,7 @@
     "reload": "再読み込み"
   },
   "Draft": {
-    "signInAgain": "ログインの有効期限が切れました。編集を続けるには再度ログインしてください。",
+    "signInAgain": "ログインの有効期限が切れました。編集を続けるには再ログインしてください。",
     "savedLocally": "このアカウントの下書きを、このタブに一時保存しました。",
     "restored": "下書きを復元しました。内容を確認して、「保存」か「破棄」を選んでください。",
     "unavailable": "下書きをこのタブに保存できませんでした。ページを離れる前に、編集内容を保存するかコピーしてください。",
@@ -819,7 +819,7 @@
     "savedTitle": "保存しました",
     "savedDescription": "変更が反映されました。",
     "saveFailedTitle": "保存できませんでした",
-    "sessionExpired": "セッションの有効期限が切れました。再度ログインして変更を保存してください。",
+    "sessionExpired": "セッションの有効期限が切れました。再ログインして変更を保存してください。",
     "privacyInstantDescription": "プロフィールの公開範囲、匿名での閲覧、利用状況の共有を設定できます。変更は自動的に保存されます。",
     "privacyAlertsTitle": "プライバシーと通知",
     "privacyPublic": "公開",
@@ -1040,7 +1040,7 @@
     "authErrorTitle": "Discordでログインできませんでした",
     "authErrorDescription": "もう一度ログインしてください。",
     "authErrorSuspendedTitle": "アカウントが停止されています",
-    "authErrorSuspendedDescription": "停止期間が終わるまでPolycordにログインできません。期間終了後は再びログインできます。",
+    "authErrorSuspendedDescription": "停止期間が終わるまでPolycordにログインできません。期間終了後は再ログインできます。",
     "connectOnDiscord": "Discordでつながる",
     "viewProfile": "プロフィールを見る",
     "languagesLabel": "言語",
