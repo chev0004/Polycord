@@ -1467,7 +1467,7 @@ export const ActionSheets = ({
   setSheet: (sheet: SheetKind | null) => void;
 }) => {
   const t = useTranslations('Admin');
-  const { date } = useModFormat();
+  const { date, time } = useModFormat();
   const [note, setNote] = useState('');
   const grant = useGrant(store, user, () => setSheet(null));
   const purchase = usePurchase(store, user, () => setSheet(null));
@@ -1600,11 +1600,6 @@ export const ActionSheets = ({
               <SheetRow
                 icon={MdWorkspacePremium}
                 label={t(grant.granted ? 'replacePremium' : 'grantPremium')}
-                description={
-                  grant.granted && user.premium.grantedUntil
-                    ? t('extendDesc', { date: date(user.premium.grantedUntil) })
-                    : undefined
-                }
                 chevron
                 onClick={() => open('grant')}
               />
@@ -1672,6 +1667,17 @@ export const ActionSheets = ({
         }
       >
         <div className="flex flex-col gap-3.5">
+          {grant.granted && user.premium.grantedUntil ? (
+            <p className="text-[15px] text-muted leading-normal">
+              {t.rich('premiumGrantActive', {
+                date: date(user.premium.grantedUntil),
+                time: time(new Date(user.premium.grantedUntil)),
+                b: (chunks) => (
+                  <b className="font-semibold text-foreground">{chunks}</b>
+                ),
+              })}
+            </p>
+          ) : null}
           <p className="text-[15px] text-muted leading-normal">
             {t(grant.granted ? 'extendBody' : 'grantBody', {
               username: user.username,

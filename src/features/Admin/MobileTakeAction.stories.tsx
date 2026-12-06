@@ -426,3 +426,17 @@ export const UnbanConfirmation: Story = {
     await expect(actionFetch).not.toHaveBeenCalled();
   },
 };
+
+export const ExtendGrantShowsEnd: Story = {
+  beforeEach: asRestricted,
+  play: async () => {
+    const sheet = await openedSheet();
+    await userEvent.click(
+      await sheet.findByRole('button', { name: /^Extend grant/ }),
+    );
+    const extend = within(
+      await screen.findByRole('dialog', { name: 'Extend grant' }),
+    );
+    await expect(extend.getByText(/Granted until/)).toBeInTheDocument();
+  },
+};

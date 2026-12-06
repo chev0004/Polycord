@@ -474,7 +474,6 @@
     "grantPremium": "無償特典を付与",
     "replacePremium": "無償特典を延長",
     "revokePremium": "取り消す",
-    "extendDesc": "無償特典は{date}まで有効です。",
     "revokeSupporter": "無償特典を取り消す",
     "grantBody": "@{username}さんにサポーター特典を無償で付与します。期間が終わると自動で失効します。",
     "extendBody": "@{username}さんの無償特典を選んだ期間分だけ延長します。",

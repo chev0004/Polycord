@@ -474,7 +474,6 @@
     "grantPremium": "Grant Supporter",
     "replacePremium": "Extend grant",
     "revokePremium": "Revoke",
-    "extendDesc": "Grant active until {date}.",
     "revokeSupporter": "Revoke grant",
     "grantBody": "Grant @{username} Supporter. The grant expires automatically.",
     "extendBody": "Extend @{username}’s grant by the selected duration.",
