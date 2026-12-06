@@ -109,7 +109,7 @@
     "userCopied": "{user}さんがあなたのDiscordユーザー名をコピーしました",
     "userViewed": "{user}さんがあなたのプロフィールを閲覧しました",
     "guestViewed": "ゲストがあなたのプロフィールを閲覧しました",
-    "anonymousUserViewed": "ユーザーがあなたのプロフィールを閲覧しました",
+    "anonymousUserViewed": "誰かがあなたのプロフィールを閲覧しました",
     "anonymousShareAlert": "誰かがあなたのプロフィールを共有しました",
     "userShared": "{user}さんがあなたのプロフィールを共有しました",
     "guestShared": "ゲストがあなたのプロフィールを共有しました",
