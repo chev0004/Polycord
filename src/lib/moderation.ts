@@ -8,7 +8,7 @@ import {
   hasActivePremiumGrant,
   hasDiscordAppSubscription,
   hasDiscordSupporter,
-  latestBanNote,
+  latestBan,
   listActionedPage,
   listBanCandidates,
   listModerationActions,
@@ -230,6 +230,18 @@ export const searchModeration = async (query: string, offset = 0) => {
   return { results, hasMore, ...(await withUsers(reports, log, results)) };
 };
 
+export const banReasonOf = async (reference: string) => {
+  const [, userRows, restrictionRows] = await listBanCandidates();
+  const identity = [...userRows, ...restrictionRows].find(
+    ({ discordUserId }) => banReference(discordUserId) === reference,
+  );
+  const account = identity
+    ? await getUserByDiscordId(identity.discordUserId)
+    : undefined;
+  const ban = account ? await latestBan(account.id) : undefined;
+  return (ban?.category as WarningCategory | null) ?? undefined;
+};
+
 export const findBanByReference = async (
   reference: string,
 ): Promise<BanReferenceMatch | null> => {
@@ -257,7 +269,7 @@ export const findBanByReference = async (
     note: ipBan
       ? (ipBan.note ?? undefined)
       : account
-        ? await latestBanNote(account.id)
+        ? ((await latestBan(account.id))?.note ?? undefined)
         : undefined,
     discordUserId,
     user: user ? toModUser(user) : undefined,

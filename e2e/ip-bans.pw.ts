@@ -401,6 +401,29 @@ test.describe('ip bans', () => {
     await context.close();
   });
 
+  test('the banned screen shows the reason an account was banned for', async ({
+    request,
+  }) => {
+    const [member, , admin] = accounts;
+    const reason = async (
+      path: string,
+      options = from(OTHER, withSession(member)),
+    ) =>
+      (await (await request.get(path, options)).text()).match(
+        /<dt[^>]*>(?:Reason|理由)<\/dt><dd[^>]*>([^<]+)<\/dd>/,
+      )?.[1];
+    await sql`update users set banned_at = now() where id = ${member.id}`;
+    expect(await reason('/en')).toBe('Guidelines violation');
+
+    await sql`insert into moderation_actions (admin_user_id, target_user_id, action, warning_category) values (${admin.id}, ${member.id}, 'ban', 'harassment')`;
+    expect(await reason('/en')).toBe('Harassment');
+    expect(await reason('/ja')).toBe('嫌がらせ');
+
+    await block(BLOCKED);
+    expect(await reason('/ja', from(BLOCKED))).toBe('ガイドライン違反');
+    await sql`delete from moderation_actions where admin_user_id = ${admin.id}`;
+  });
+
   test('staff find the ban behind a banned screen reference', async ({
     browser,
     request,
