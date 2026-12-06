@@ -208,6 +208,91 @@ for (const [category, path, title, text, guidelines, paragraphs] of [
   });
 }
 
+test('a preset picked under Other reaches the member in English and Japanese', async ({
+  browser,
+}) => {
+  await sql`delete from users where discord_user_id = 'e2e-admin'`;
+  const [admin] = await sql<
+    Account[]
+  >`insert into users (discord_user_id, discord_username, display_name)
+    values ('e2e-admin', 'e2e-admin', 'E2E Admin')
+    returning id, discord_user_id as "discordUserId"`;
+  const name = `Scraper ${randomUUID().slice(0, 8)}`;
+  const [member] = await sql<
+    Account[]
+  >`insert into users (discord_user_id, discord_username, display_name)
+    values (${randomUUID().replaceAll('-', '')}, 'scraper', ${name})
+    returning id, discord_user_id as "discordUserId"`;
+  const moderator = await browser.newContext({ baseURL: origin });
+  const warned = await browser.newContext({ baseURL: origin });
+  try {
+    const [profile] =
+      await sql`insert into profiles (last_bumped_at,user_id,is_public,primary_language,target_language,proficiency_level,bio)
+      values (now(),${member.id},true,'en','ja','intermediate','Copies everyone.') returning id`;
+    await sql`insert into reports (reporter_user_id, reported_user_id, reported_profile_id, reason, details)
+      values (${admin.id}, ${member.id}, ${profile.id}, 'other', 'Copying usernames')`;
+
+    await signIn(moderator, admin);
+    const page = await moderator.newPage();
+    await page.goto('/en/admin');
+    await page
+      .getByRole('region', { name: 'Reports' })
+      .getByRole('button', { name: new RegExp(name) })
+      .click();
+    await page.getByRole('button', { name: /^Warn/ }).click();
+    const warning = page.getByRole('dialog');
+    await expect(
+      warning.getByRole('button', { name: 'Username scraping' }),
+    ).toHaveCount(0);
+    await warning.getByRole('button', { name: 'Other' }).click();
+    await warning.getByRole('button', { name: 'Username scraping' }).click();
+    await expect(
+      warning.getByText(/^We found that your account copied/),
+    ).toBeVisible();
+    await warning.getByRole('button', { name: 'Send warning' }).click();
+    await expect
+      .poll(async () =>
+        (
+          await sql`select message, warning_category from notifications where user_id = ${member.id} and kind = 'warning'`
+        ).map((row) => [row.message, row.warning_category]),
+      )
+      .toEqual([[null, 'scraping']]);
+
+    await signIn(warned, member);
+    const notice = await warned.newPage();
+    for (const [path, title, text, paragraphs, guidelines] of [
+      [
+        '/en',
+        'Username scraping offense warning',
+        /^We found that your account copied an unusually large number/,
+        /against the Community Guidelines\.\n\nOnly copy the usernames of people you want to contact\.$/,
+        'Community Guidelines',
+      ],
+      [
+        '/ja',
+        'ユーザー名の大量収集に関する警告',
+        /^運営で確認したところ、短時間に大量のユーザー名/,
+        /コミュニティガイドラインで禁止されています。\n\nユーザー名のコピーは、連絡を取りたい相手に限ってください。$/,
+        'コミュニティガイドライン',
+      ],
+    ] as const) {
+      await notice.goto(path);
+      await expect(dialog(notice)).toBeVisible();
+      await expect(notice.getByRole('heading', { name: title })).toBeVisible();
+      expect(await dialog(notice).getByText(text).textContent()).toMatch(
+        paragraphs,
+      );
+      await expect(
+        dialog(notice).getByRole('link', { name: guidelines }),
+      ).toHaveAttribute('href', `${path}/legal/guidelines`);
+    }
+  } finally {
+    await moderator.close();
+    await warned.close();
+    await sql`delete from users where id in ${sql([admin.id, member.id])}`;
+  }
+});
+
 test('a second pending warning needs its own acknowledgement', async ({
   page,
   context,

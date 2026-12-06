@@ -252,6 +252,9 @@ export const InappropriateWarning = warning('inappropriate');
 export const ImpersonationWarning = warning('impersonation');
 export const PrivacyWarning = warning('privacy');
 export const OfftopicWarning = warning('offtopic');
+export const ReportAbuseWarning = warning('reportAbuse');
+export const BumpAbuseWarning = warning('bumpAbuse');
+export const ScrapingWarning = warning('scraping');
 
 export const RefreshTrace: Story = trace({
   trigger: 'refresh',

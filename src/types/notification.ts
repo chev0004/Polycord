@@ -8,6 +8,9 @@ export const WARNING_CATEGORIES = [
   'impersonation',
   'privacy',
   'offtopic',
+  'reportAbuse',
+  'bumpAbuse',
+  'scraping',
 ] as const;
 
 export type WarningCategory = (typeof WARNING_CATEGORIES)[number];

@@ -1058,6 +1058,10 @@ export const WarnComposer: Story = {
     await expect(
       dialog.getAllByRole('button', { pressed: false }),
     ).toHaveLength(8);
+    await expect(dialog.getByRole('button', { name: 'Other' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
     await expect(
       dialog.getByText('The preview will appear here.'),
     ).toBeInTheDocument();

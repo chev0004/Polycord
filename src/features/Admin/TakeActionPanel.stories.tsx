@@ -230,6 +230,71 @@ export const WarnOfftopic: Story = {
   },
 };
 
+export const WarnOtherPreset: Story = {
+  beforeEach: mockPanelApi('ryan'),
+  play: async () => {
+    const panel = within(await screen.findByRole('dialog'));
+    await userEvent.click(await panel.findByRole('button', { name: 'Warn' }));
+    const warn = within(
+      await screen.findByRole('dialog', { name: 'Warn Ryan Mercer' }),
+    );
+    await expect(warn.queryByRole('button', { name: 'Bump abuse' })).toBeNull();
+    const other = warn.getByRole('button', { name: 'Other' });
+    await expect(other).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(other);
+    await expect(other).toHaveAttribute('aria-expanded', 'true');
+    await expect(
+      warn.getByRole('button', { name: 'Report abuse' }),
+    ).toBeInTheDocument();
+    await expect(
+      warn.getByRole('button', { name: 'Username scraping' }),
+    ).toBeInTheDocument();
+    await userEvent.click(warn.getByRole('button', { name: 'Bump abuse' }));
+    const preset = warn.getByText(
+      /^We found an unusually large number of bump attempts/,
+    );
+    await waitFor(() => expect(preset).toBeVisible());
+    await expect(preset.textContent).toContain(
+      'a fair chance in Discovery.\n\nBump only after your cooldown ends',
+    );
+    await userEvent.click(warn.getByRole('button', { name: 'Send warning' }));
+    await waitFor(() =>
+      expect(actionFetch).toHaveBeenCalledWith(
+        expect.objectContaining({
+          userId: 'ryan',
+          action: 'warn',
+          category: 'bumpAbuse',
+        }),
+      ),
+    );
+  },
+};
+
+export const BanOtherReason: Story = {
+  beforeEach: mockPanelApi('ryan'),
+  play: async () => {
+    const panel = within(await screen.findByRole('dialog'));
+    await userEvent.click(await panel.findByRole('button', { name: 'Ban' }));
+    const ban = within(
+      await screen.findByRole('dialog', { name: 'Ban Ryan Mercer?' }),
+    );
+    await userEvent.click(ban.getByRole('button', { name: 'Other' }));
+    await userEvent.click(
+      ban.getByRole('button', { name: 'Username scraping' }),
+    );
+    await userEvent.click(ban.getByRole('button', { name: 'Ban Ryan Mercer' }));
+    await waitFor(() =>
+      expect(actionFetch).toHaveBeenCalledWith(
+        expect.objectContaining({
+          userId: 'ryan',
+          action: 'ban',
+          category: 'scraping',
+        }),
+      ),
+    );
+  },
+};
+
 export const Moderator: Story = {
   args: { meId: 'tomas', meRole: 'moderator' },
   beforeEach: mockPanelApi('ryan'),

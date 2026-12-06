@@ -390,6 +390,10 @@
     "warnPresetImpersonation": "Impersonation",
     "warnPresetPrivacy": "Privacy violation",
     "warnPresetOfftopic": "Dating or off-topic use",
+    "warnPresetOther": "Other",
+    "warnPresetReportAbuse": "Report abuse",
+    "warnPresetBumpAbuse": "Bump abuse",
+    "warnPresetScraping": "Username scraping",
     "warnPlaceholder": "Write a warning message",
     "warnEmpty": "The preview will appear here.",
     "warnEdit": "Edit warning message",
@@ -1355,7 +1359,10 @@
     "inappropriate": "We reviewed a report and found sexual or other NSFW content on your profile. This goes against the <guidelines>Community Guidelines</guidelines> and doesn't belong in a community for learning languages together.\n\nRemove this content and keep your profile appropriate for everyone.",
     "impersonation": "We reviewed a report and found misleading claims about who you are, or content that impersonates someone else. This goes against the <guidelines>Community Guidelines</guidelines> and makes it hard for members to trust who they're talking to.\n\nRemove anything like this from your profile and present yourself honestly.",
     "privacy": "We reviewed a report and found that you shared someone's personal information without their consent, or pressured members to share private details. This goes against the <guidelines>Community Guidelines</guidelines> and puts people on Polycord at risk.\n\nRemove this information from your profile if it's there, and respect other people's privacy.",
-    "offtopic": "We reviewed a report and found that you're using Polycord for dating, hookups, or something else unrelated to language learning. This goes against the <guidelines>Community Guidelines</guidelines> and gets in the way of people looking for language partners.\n\nUpdate your profile to focus on language exchange."
+    "offtopic": "We reviewed a report and found that you're using Polycord for dating, hookups, or something else unrelated to language learning. This goes against the <guidelines>Community Guidelines</guidelines> and gets in the way of people looking for language partners.\n\nUpdate your profile to focus on language exchange.",
+    "reportAbuse": "We found that your account sent an unusually large number of reports in a short time. Unfounded or excessive reports slow down our review of real problems.\n\nOnly report profiles that break the <guidelines>Community Guidelines</guidelines>.",
+    "bumpAbuse": "We found an unusually large number of bump attempts from your account in a short time. Bumps are limited so every profile gets a fair chance in Discovery.\n\nBump only after your cooldown ends, and don't use scripts or other tools to bump automatically.",
+    "scraping": "We found that your account copied an unusually large number of usernames in a short time. Collecting member information in bulk is against the <guidelines>Community Guidelines</guidelines>.\n\nOnly copy the usernames of people you want to contact."
   },
   "WarningNotice": {
     "eyebrow": "Note from moderation",
@@ -1367,6 +1374,9 @@
       "impersonation": "Impersonation offense warning",
       "privacy": "Privacy offense warning",
       "offtopic": "Off-topic use offense warning",
+      "reportAbuse": "Report abuse offense warning",
+      "bumpAbuse": "Bump abuse offense warning",
+      "scraping": "Username scraping offense warning",
       "custom": "Warning"
     },
     "guidelines": "This goes against the <guidelines>Community Guidelines</guidelines>.",
