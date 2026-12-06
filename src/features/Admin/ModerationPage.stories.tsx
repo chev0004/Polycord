@@ -1057,7 +1057,7 @@ export const WarnComposer: Story = {
     ).toHaveLength(0);
     await expect(
       dialog.getAllByRole('button', { pressed: false }),
-    ).toHaveLength(7);
+    ).toHaveLength(8);
     await expect(
       dialog.getByText('The preview will appear here.'),
     ).toBeInTheDocument();
