@@ -921,7 +921,6 @@
     "compareInsightsSub": "過去30日間の閲覧数、ユーザー名のコピー数、共有数と、現在の保存数",
     "compareInsightsPremium": "閲覧・コピー・共有・保存",
     "applicationLanguageLabel": "アプリの言語",
-    "applicationLanguageDescription": "Polycordのインターフェースで使用する言語を設定します。",
     "timeFormatLabel": "時刻表示形式",
     "timeFormat12hr": "12時間表示",
     "timeFormat24hr": "24時間表示",

@@ -921,7 +921,6 @@
     "compareInsightsSub": "Views, username copies and shares over the past 30 days, plus current saves",
     "compareInsightsPremium": "Views, copies, shares and saves",
     "applicationLanguageLabel": "App language",
-    "applicationLanguageDescription": "The language used for the Polycord interface.",
     "timeFormatLabel": "Time format",
     "timeFormat12hr": "12-hour",
     "timeFormat24hr": "24-hour",
