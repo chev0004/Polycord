@@ -66,7 +66,7 @@
   "disspeak": "Polycord",
   "loginWithDiscord": "Log in with Discord",
   "button": "Button",
-  "discordButton": "Discord Button",
+  "discordButton": "Discord button",
   "Combobox": {
     "loading": "Loading...",
     "noResults": "No results found."
@@ -124,10 +124,10 @@
     "daysAgo": "{count, plural, =1 {# day ago} other {# days ago}}",
     "newNotification": "New notification",
     "simulateTitle": "Simulate a new notification in real time.",
-    "simulateButton": "Simulate Notification",
+    "simulateButton": "Simulate notification",
     "simulateInfo": "Click multiple times to see stacked toasts.",
-    "simulateAnonButton": "Anonymous Notification",
-    "simulateUserButton": "User Notification"
+    "simulateAnonButton": "Anonymous notification",
+    "simulateUserButton": "User notification"
   },
   "Admin": {
     "title": "Moderation",
@@ -290,7 +290,7 @@
     "fewerDays": "Fewer days",
     "moreDays": "More days",
     "banTitle": "Ban {name}?",
-    "banBody": "<b>@{username}</b> will be signed out and blocked from signing in again. Their profile won't appear in Discovery. Only an owner can unban.",
+    "banBody": "<b>@{username}</b> will be logged out and blocked from logging in again. Their profile won't appear in Discovery. Only an owner can unban.",
     "banConfirm": "Ban {name}",
     "toast_dismiss": "{count, plural, one {Report dismissed} other {# reports dismissed}}",
     "toast_warn": "Warning sent to {name}",
