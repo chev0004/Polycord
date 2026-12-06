@@ -1156,7 +1156,7 @@
     "reportCancel": "キャンセル",
     "reportAlsoBlock": "報告と同時にブロックする",
     "reportAlsoBlockDescription": "相手のプロフィールが表示されなくなります。",
-    "reportLoginTitle": "ログインして通報ましょう",
+    "reportLoginTitle": "ログインして通報しましょう",
     "reportLoginDescription": "Discordでログインするとプロフィールを報告できます。",
     "reportSuccessTitle": "通報を送信しました",
     "reportSuccessDescription": "Polycordの安全維持にご協力いただきありがとうございます。",
