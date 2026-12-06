@@ -382,7 +382,7 @@
     "warnTitle": "{name}さんに警告",
     "warnBody": "定型文を選ぶか、警告文を入力してください。",
     "warnCustom": "カスタムメッセージ",
-    "warnPresetSpam": "スパム・宣伝",
+    "warnPresetSpam": "スパムまたは詐欺",
     "warnPresetHarassment": "嫌がらせ",
     "warnPresetHate": "差別的発言または脅迫",
     "warnPresetInappropriate": "不適切なコンテンツ",

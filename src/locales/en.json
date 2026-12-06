@@ -382,7 +382,7 @@
     "warnTitle": "Warn {name}",
     "warnBody": "Pick a preset or write your own.",
     "warnCustom": "Custom message",
-    "warnPresetSpam": "Spam or advertising",
+    "warnPresetSpam": "Spam or scam",
     "warnPresetHarassment": "Harassment",
     "warnPresetHate": "Hate speech or threats",
     "warnPresetInappropriate": "Inappropriate content",
