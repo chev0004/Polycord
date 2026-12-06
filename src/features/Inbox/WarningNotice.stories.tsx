@@ -147,6 +147,59 @@ export const Offtopic: Story = {
   },
 };
 
+export const ReportAbuse: Story = {
+  args: { category: 'reportAbuse', message: undefined },
+  play: async () => {
+    await expect(
+      await screen.findByRole('heading', {
+        name: 'Report abuse offense warning',
+      }),
+    ).toBeInTheDocument();
+    const body = screen.getByText(/^We found that your account sent/);
+    await expect(body.textContent).toContain(
+      'slow down our review of real problems.\n\nOnly report profiles',
+    );
+    await expect(
+      screen.getByRole('link', { name: 'Community Guidelines' }),
+    ).toHaveAttribute('href', '/en/legal/guidelines');
+  },
+};
+
+export const BumpAbuse: Story = {
+  args: { category: 'bumpAbuse', message: undefined },
+  play: async () => {
+    await expect(
+      await screen.findByRole('heading', {
+        name: 'Bump abuse offense warning',
+      }),
+    ).toBeInTheDocument();
+    await expect(
+      screen.getByText(/^We found an unusually large number of bump attempts/)
+        .textContent,
+    ).toContain('a fair chance in Discover.\n\nBump only after');
+    await expect(screen.queryByRole('link')).toBeNull();
+  },
+};
+
+export const ScrapingJapanese: Story = {
+  args: { category: 'scraping', message: undefined },
+  globals: { locale: 'ja' },
+  play: async () => {
+    await expect(
+      await screen.findByRole('heading', {
+        name: 'ユーザー名の大量収集に関する警告',
+      }),
+    ).toBeInTheDocument();
+    await expect(
+      screen.getByText(/^運営で確認したところ、短時間に大量のユーザー名/)
+        .textContent,
+    ).toContain('で禁止されています。\n\nユーザー名のコピーは');
+    await expect(
+      screen.getByRole('link', { name: 'コミュニティガイドライン' }),
+    ).toHaveAttribute('href', '/ja/legal/guidelines');
+  },
+};
+
 export const CustomMessage: Story = {
   args: {
     category: undefined,
