@@ -1507,23 +1507,15 @@ export const ActionSheets = ({
     icon: IconType,
     label: string,
     danger = false,
-    onClick: () => void = () => run(action),
-    description?: string,
+    onClick: () => void,
   ) => (
     <SheetRow
       key={action}
       icon={icon}
       label={label}
-      description={description}
       danger={danger}
       disabled={actions.busy !== null && actions.busy !== action}
-      chevron={
-        action === 'warn' ||
-        action === 'suspend' ||
-        action === 'ban' ||
-        action === 'hide_profile' ||
-        action === 'unhide_profile'
-      }
+      chevron
       onClick={onClick}
     >
       {actions.busy === action ? (
@@ -1584,8 +1576,7 @@ export const ActionSheets = ({
                       MdLockOpen,
                       t('liftSuspension'),
                       false,
-                      undefined,
-                      t('liftDesc', { date: date(user.suspendedUntil) }),
+                      () => open('unsuspend'),
                     )
                   : row('suspend', MdSchedule, t('suspend'), true, () =>
                       open('suspend'),
@@ -1593,7 +1584,13 @@ export const ActionSheets = ({
                 {store.meRole !== 'owner'
                   ? null
                   : user.bannedAt
-                    ? row('unban', MdSettingsBackupRestore, t('unban'))
+                    ? row(
+                        'unban',
+                        MdSettingsBackupRestore,
+                        t('unban'),
+                        false,
+                        () => open('unban'),
+                      )
                     : row('ban', MdGavel, t('ban'), true, () => open('ban'))}
               </SheetGroup>
             </>
@@ -1893,6 +1890,8 @@ export const ActionSheets = ({
       </Sheet>
       {sheet === 'hide_profile' ||
       sheet === 'unhide_profile' ||
+      sheet === 'unsuspend' ||
+      sheet === 'unban' ||
       sheet === 'dismiss' ? (
         <ConfirmActionSheet
           action={sheet}

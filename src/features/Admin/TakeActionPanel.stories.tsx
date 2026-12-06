@@ -411,3 +411,31 @@ export const BottomSheet: Story = {
     });
   },
 };
+
+export const LiftSuspensionConfirmation: Story = {
+  args: { profileId: 'profile-dmitri', displayName: 'Dmitri Volkov' },
+  beforeEach: mockPanelApi('dmitri'),
+  play: async () => {
+    const panel = within(
+      await screen.findByRole('dialog', { name: 'Moderate Dmitri Volkov' }),
+    );
+    await userEvent.click(
+      await panel.findByRole('button', { name: 'Lift suspension' }),
+    );
+    const lift = within(
+      await screen.findByRole('dialog', {
+        name: "Lift Dmitri Volkov's suspension?",
+      }),
+    );
+    await expect(lift.getByText(/is suspended until/)).toBeInTheDocument();
+    await expect(actionFetch).not.toHaveBeenCalled();
+    await userEvent.click(
+      lift.getByRole('button', { name: 'Lift suspension' }),
+    );
+    await waitFor(() =>
+      expect(actionFetch).toHaveBeenCalledWith(
+        expect.objectContaining({ userId: 'dmitri', action: 'unsuspend' }),
+      ),
+    );
+  },
+};
