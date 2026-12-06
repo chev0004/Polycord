@@ -187,7 +187,7 @@ test('every product route shares navigation and returns to discovery @smoke', as
     await expect(fresh).toHaveURL('/en');
     await fresh.goto('/ja/settings');
     await fresh
-      .getByRole('button', { name: 'ディスカバリーに戻る', exact: true })
+      .getByRole('button', { name: 'パートナー検索に戻る', exact: true })
       .click();
     await expect(fresh).toHaveURL('/ja');
   } finally {

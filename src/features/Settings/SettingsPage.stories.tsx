@@ -175,7 +175,7 @@ export const OwnerDevJapanese: Story = {
       await canvas.findByRole('switch', { name: '読み込みトレース' }),
     ).toBeInTheDocument();
     await expect(
-      canvas.getByRole('switch', { name: 'ディスカバリーのスケルトン表示' }),
+      canvas.getByRole('switch', { name: 'パートナー検索のスケルトン表示' }),
     ).toBeInTheDocument();
   },
 };
