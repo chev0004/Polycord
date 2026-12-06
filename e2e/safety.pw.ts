@@ -247,7 +247,7 @@ test('blocked accounts show usernames and a restricted current preview', async (
     await expect(
       page.getByRole('button', { name: /block|save|bookmark/i }),
     ).toHaveCount(0);
-    await page.getByRole('button', { name: 'Report profile' }).click();
+    await page.getByRole('button', { name: 'Report', exact: true }).click();
     const report = page.getByRole('dialog', { name: 'Report profile' });
     await report.getByText('Spam or scam').click();
     await report.getByRole('button', { name: 'Submit report' }).click();
@@ -315,11 +315,11 @@ test('a report can also block the reported account @smoke', async ({
     ) => {
       await page.goto(`/en/u/${profileId}`);
       await page.getByRole('button', { name: 'More actions' }).click();
-      await page.getByRole('button', { name: 'Report profile' }).click();
+      await page.getByRole('button', { name: 'Report', exact: true }).click();
       const dialog = page.getByRole('dialog', { name: 'Report profile' });
       await dialog.getByRole('radio', { name: reason }).click();
       const block = dialog.getByRole('checkbox', {
-        name: 'Also block this account',
+        name: 'Also block this user',
       });
       await expect(block).not.toBeChecked();
       if (alsoBlock) await block.click();
@@ -338,7 +338,11 @@ test('a report can also block the reported account @smoke', async ({
       await sql`select 1 from reports where reporter_user_id = ${viewer.id} and reported_user_id = ${reportOnly.id}`,
     ).toHaveLength(1);
 
-    await report(reportAndBlock.profileId, true, 'Disruptive profile content');
+    await report(
+      reportAndBlock.profileId,
+      true,
+      'Disruptive or troll profile content',
+    );
     await expect(
       page.getByRole('heading', { name: 'You blocked this user' }),
     ).toBeVisible();

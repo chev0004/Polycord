@@ -6,7 +6,7 @@ const meta: Meta<typeof Label> = {
   title: 'Components/Form/Label',
   component: Label,
   args: {
-    children: 'Primary Language',
+    children: 'Native language',
   },
   decorators: [
     (Story) => (
@@ -32,6 +32,6 @@ export const Required: Story = {
     // The design communicates requirements through validation messages,
     // so the required prop must not render an asterisk.
     await expect(canvas.queryByText('*')).not.toBeInTheDocument();
-    await expect(canvas.getByText('Primary Language')).toBeVisible();
+    await expect(canvas.getByText('Native language')).toBeVisible();
   },
 };

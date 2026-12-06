@@ -467,7 +467,7 @@ export const LockedCopy: Story = {
     const canvas = within(canvasElement);
 
     await expect(
-      canvas.getByText('Sign in to view username'),
+      canvas.getByText('Log in to view the username.'),
     ).toBeInTheDocument();
     await expect(
       canvas.queryByRole('button', { name: 'Copy username' }),
@@ -613,7 +613,7 @@ export const MobileOpensSheet: Story = {
       within(sheet).getByRole('button', { name: 'More actions' }),
     );
     await expect(
-      await body.findByRole('button', { name: 'Report profile' }),
+      await body.findByRole('button', { name: 'Report' }),
     ).toBeInTheDocument();
   },
 };
@@ -716,9 +716,7 @@ export const MenuActions: Story = {
     const body = within(canvasElement.ownerDocument.body);
 
     await userEvent.click(canvas.getByRole('button', { name: 'Card menu' }));
-    await userEvent.click(
-      await body.findByRole('button', { name: 'Report profile' }),
-    );
+    await userEvent.click(await body.findByRole('button', { name: 'Report' }));
     await expect(args.onReport).toHaveBeenCalledWith('1');
 
     await userEvent.click(canvas.getByRole('button', { name: 'Card menu' }));

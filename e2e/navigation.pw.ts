@@ -63,7 +63,7 @@ test('guarded routes keep the destination through sign-in @smoke', async ({
     route.fulfill({ status: 200, body: 'signing in' }),
   );
   await page
-    .getByRole('button', { name: 'Login with Discord', exact: true })
+    .getByRole('button', { name: 'Log in with Discord', exact: true })
     .click();
   await expect(page).toHaveURL(
     '/api/auth/discord?locale=en&next=%2Fen%2Fsettings',
@@ -81,12 +81,12 @@ test('a failed sign-in shows the error and keeps the destination', async ({
   await expect(page).toHaveURL(
     '/en?authError=oauth_cancelled&next=%2Fen%2Fsettings',
   );
-  await expect(page.getByText('Discord login did not finish')).toBeVisible();
+  await expect(page.getByText('Couldn’t log in with Discord')).toBeVisible();
   await page.route('**/api/auth/discord?*', (route) =>
     route.fulfill({ status: 200, body: 'signing in' }),
   );
   await page
-    .getByRole('button', { name: 'Login with Discord', exact: true })
+    .getByRole('button', { name: 'Log in with Discord', exact: true })
     .click();
   await expect(page).toHaveURL(
     '/api/auth/discord?locale=en&next=%2Fen%2Fsettings',
@@ -94,7 +94,7 @@ test('a failed sign-in shows the error and keeps the destination', async ({
 
   await page.goto('/en?q=travel&authError=oauth_cancelled');
   await page
-    .getByRole('button', { name: 'Login with Discord', exact: true })
+    .getByRole('button', { name: 'Log in with Discord', exact: true })
     .click();
   await expect(page).toHaveURL(
     '/api/auth/discord?locale=en&next=%2Fen%3Fq%3Dtravel',
@@ -174,7 +174,7 @@ test('every product route shares navigation and returns to discovery @smoke', as
     await expect(page.getByText('Bump profile')).toHaveCount(0);
     await page.keyboard.press('Escape');
     await page
-      .getByRole('button', { name: 'Back to discovery', exact: true })
+      .getByRole('button', { name: 'Back to Discovery', exact: true })
       .click();
     await expect(page).toHaveURL(search);
     await expect(page.getByText('1 partner', { exact: true })).toBeVisible();
@@ -182,7 +182,7 @@ test('every product route shares navigation and returns to discovery @smoke', as
     const fresh = await context.newPage();
     await fresh.goto('/en/profile');
     await fresh
-      .getByRole('button', { name: 'Back to discovery', exact: true })
+      .getByRole('button', { name: 'Back to Discovery', exact: true })
       .click();
     await expect(fresh).toHaveURL('/en');
     await fresh.goto('/ja/settings');
@@ -228,7 +228,7 @@ test('account pages open behind the progress bar without a skeleton', async ({
       [1280, 'Profile', 'profile'],
       [1280, 'Saved', 'saved'],
       [375, 'Settings', 'settings'],
-      [375, 'Your Card', 'profile'],
+      [375, 'Your card', 'profile'],
     ] as const) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto('/en');
@@ -248,7 +248,7 @@ test('account pages open behind the progress bar without a skeleton', async ({
         await page.getByRole('button', { name, exact: true }).click();
       } else {
         await page.getByRole('button', { name, exact: true }).last().click();
-        if (name === 'Your Card')
+        if (name === 'Your card')
           await page
             .getByRole('dialog', { name })
             .getByRole('button', { name: 'My profile' })

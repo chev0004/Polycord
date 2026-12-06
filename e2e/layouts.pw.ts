@@ -149,7 +149,7 @@ test('touch, keyboard, dialog and error states stay reachable on phones', async 
       .getByRole('button', { name: /^Inbox/ })
       .click();
     const entry = page.getByRole('button', {
-      name: /A user copied your username/,
+      name: /Someone copied your username/,
     });
     await expect(entry).toBeInViewport();
     expect(await fitsWidth(page)).toBe(true);
@@ -172,7 +172,7 @@ test('touch, keyboard, dialog and error states stay reachable on phones', async 
 
     const cardMenu = page.getByRole('button', { name: 'Card menu' }).first();
     await cardMenu.click();
-    await page.getByRole('button', { name: 'Report profile' }).click();
+    await page.getByRole('button', { name: 'Report', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'Report profile' });
     await expect(dialog).toBeVisible();
     await expect

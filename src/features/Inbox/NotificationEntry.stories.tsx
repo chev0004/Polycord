@@ -121,7 +121,7 @@ export const ShareGuest = shareStory(
   true,
   'A guest shared your profile',
 );
-export const ShareHidden = shareStory({}, true, 'A user shared your profile');
+export const ShareHidden = shareStory({}, true, 'Someone shared your profile');
 export const ShareFree = shareStory(
   { actorName: 'Mina Park' },
   false,
@@ -152,7 +152,7 @@ const noticeStory = (acknowledgedAt?: string): Story => {
       await expect(
         canvas.getByText('Note from moderation'),
       ).toBeInTheDocument();
-      await expect(canvas.getByText('Read warning')).toBeInTheDocument();
+      await expect(canvas.getByText('View warning')).toBeInTheDocument();
       const actions = canvas.queryByTitle('Delete');
       if (acknowledgedAt) await expect(actions).not.toBeNull();
       else await expect(actions as HTMLElement).not.toBeVisible();

@@ -73,9 +73,7 @@ export const SupporterIdle: Story = {
       canvas.getByRole('button', { name: 'Record voice intro' }),
     ).toBeInTheDocument();
     await expect(
-      canvas.getByText(
-        'Record up to 20 seconds so partners can hear your accent before they reach out.',
-      ),
+      canvas.getByText('Record a short voice intro up to 20 seconds long.'),
     ).toBeInTheDocument();
     await expect(canvas.queryByText('Supporter')).not.toBeInTheDocument();
   },
@@ -96,7 +94,7 @@ export const SupporterRecording: Story = {
 
     await userEvent.click(stop);
     await expect(
-      await canvas.findByRole('button', { name: 'Play your voice intro' }),
+      await canvas.findByRole('button', { name: 'Play voice intro' }),
     ).toBeInTheDocument();
     await expect(canvasElement.querySelector('audio')).toBeNull();
     await userEvent.click(
@@ -144,9 +142,7 @@ export const FreeIdle: Story = {
       canvas.getByRole('button', { name: 'Record voice intro' }),
     ).toBeInTheDocument();
     await expect(
-      canvas.getByText(
-        'Record up to 8 seconds so partners can hear your accent before they reach out.',
-      ),
+      canvas.getByText('Record a short voice intro up to 8 seconds long.'),
     ).toBeInTheDocument();
     await expect(
       canvas.getByRole('link', { name: 'Supporter' }).parentElement,
@@ -165,7 +161,7 @@ export const FreeRecording: Story = {
     );
     await expect(
       await canvas.findByText(
-        "Recording… tap stop when you're done (max 8 seconds).",
+        "Recording... tap stop when you're done (max 8 seconds).",
       ),
     ).toBeInTheDocument();
     await userEvent.click(
@@ -201,7 +197,7 @@ export const OnboardingRecording: Story = {
       canvas.queryByRole('button', { name: 'Save clip' }),
     ).not.toBeInTheDocument();
     await expect(
-      canvas.queryByText(/apply immediately/),
+      canvas.queryByText(/takes effect immediately/),
     ).not.toBeInTheDocument();
   },
 };
@@ -251,7 +247,7 @@ export const FreeSavedIntro: Story = {
       canvas.getByText('Your 8-second intro is live on your card.'),
     ).toBeInTheDocument();
     await expect(
-      await canvas.findByRole('button', { name: 'Play your voice intro' }),
+      await canvas.findByRole('button', { name: 'Play voice intro' }),
     ).toBeInTheDocument();
     await expect(
       canvas.getByRole('button', { name: 'Remove voice intro' }),
@@ -267,11 +263,11 @@ export const FreeOverLimitIntro: Story = {
 
     await expect(
       canvas.getByText(
-        'Your 15-second intro is hidden because Free intros can be up to 8 seconds. Renew Supporter to show it again, or record a shorter one.',
+        'Your 15-second intro is hidden because intros can be up to 8 seconds. Renew Supporter to show it again, or record a shorter one.',
       ),
     ).toBeInTheDocument();
     await expect(
-      await canvas.findByRole('button', { name: 'Play your voice intro' }),
+      await canvas.findByRole('button', { name: 'Play voice intro' }),
     ).toBeInTheDocument();
     await expect(
       canvas.getByRole('button', { name: 'Remove voice intro' }),
@@ -286,11 +282,11 @@ export const SavedIntroPlays: Story = {
     const canvas = within(canvasElement);
 
     await userEvent.click(
-      await canvas.findByRole('button', { name: 'Play your voice intro' }),
+      await canvas.findByRole('button', { name: 'Play voice intro' }),
     );
     await waitFor(() =>
       expect(
-        canvas.getByRole('button', { name: 'Pause your voice intro' }),
+        canvas.getByRole('button', { name: 'Pause voice intro' }),
       ).toBeInTheDocument(),
     );
     await expect(canvasElement.querySelector('audio')).toBeNull();
@@ -311,16 +307,16 @@ export const RemovingStopsPlayback: Story = {
     };
 
     await userEvent.click(
-      await canvas.findByRole('button', { name: 'Play your voice intro' }),
+      await canvas.findByRole('button', { name: 'Play voice intro' }),
     );
-    await canvas.findByRole('button', { name: 'Pause your voice intro' });
+    await canvas.findByRole('button', { name: 'Pause voice intro' });
     await userEvent.click(
       canvas.getByRole('button', { name: 'Remove voice intro' }),
     );
 
     await waitFor(() =>
       expect(
-        canvas.queryByRole('button', { name: 'Pause your voice intro' }),
+        canvas.queryByRole('button', { name: 'Pause voice intro' }),
       ).toBeNull(),
     );
     await expect(pauses).toBeGreaterThan(0);
@@ -334,14 +330,14 @@ export const RecordingReplacesSavedPlayer: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await canvas.findByRole('button', { name: 'Play your voice intro' });
+    await canvas.findByRole('button', { name: 'Play voice intro' });
     await userEvent.click(
       canvas.getByRole('button', { name: 'Record voice intro' }),
     );
 
     await canvas.findByRole('button', { name: 'Stop recording' });
     await expect(
-      canvas.queryByRole('button', { name: 'Play your voice intro' }),
+      canvas.queryByRole('button', { name: 'Play voice intro' }),
     ).toBeNull();
   },
 };
@@ -353,7 +349,7 @@ export const SavedIntroOnMobile: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const play = await canvas.findByRole('button', {
-      name: 'Play your voice intro',
+      name: 'Play voice intro',
     });
     const row = play.parentElement as HTMLElement;
 

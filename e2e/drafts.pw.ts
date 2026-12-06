@@ -68,7 +68,9 @@ test('warns before app navigation when browser draft storage is unavailable', as
     await page
       .getByLabel('Bio', { exact: true })
       .fill('My draft cannot be stored in this browser.');
-    await expect(page.getByRole('status')).toContainText('cannot keep a draft');
+    await expect(page.getByRole('status')).toContainText(
+      'Couldn’t save a draft in this tab',
+    );
     const dialog = page.waitForEvent('dialog');
     const navigation = page
       .getByRole('button', { name: 'Polycord', exact: true })
@@ -115,7 +117,7 @@ test('discarding profile edits does not restore an immediately deleted voice int
     ).toBe(200);
     await page.goto('/en/profile');
     await expect(
-      page.getByRole('button', { name: 'Save Profile', exact: true }),
+      page.getByRole('button', { name: 'Save profile', exact: true }),
     ).toHaveCount(0);
     await page
       .getByLabel('Bio', { exact: true })
@@ -137,7 +139,7 @@ test('discarding profile edits does not restore an immediately deleted voice int
       await sql`select id from voice_intros where user_id = ${user.id}`,
     ).toHaveLength(0);
     await page
-      .getByText(/Save clip and Remove voice intro apply immediately/)
+      .getByText(/Saving or removing your voice intro takes effect immediately/)
       .scrollIntoViewIfNeeded();
     await page.screenshot({
       path: testInfo.outputPath('voice-immediate-actions.png'),
@@ -215,11 +217,11 @@ test('profile drafts recover after navigation and expiry without crossing accoun
         response.request().method() === 'POST',
     );
     await page
-      .getByRole('button', { name: 'Save Profile', exact: true })
+      .getByRole('button', { name: 'Save profile', exact: true })
       .click();
     expect((await failed).status()).toBe(401);
     await expect(
-      page.getByRole('link', { name: /session has expired/ }),
+      page.getByRole('link', { name: /session expired/ }),
     ).toHaveAttribute(
       'href',
       '/api/auth/discord?locale=en&next=%2Fen%2Fprofile',
@@ -238,7 +240,7 @@ test('profile drafts recover after navigation and expiry without crossing accoun
         response.request().method() === 'POST',
     );
     await page
-      .getByRole('button', { name: 'Save Profile', exact: true })
+      .getByRole('button', { name: 'Save profile', exact: true })
       .click();
     expect((await saved).status()).toBe(200);
     await page.reload();
@@ -318,7 +320,7 @@ test('settings preserve incomplete drafts and clear discarded changes', async ({
       .getByRole('button', { name: 'Notifications', exact: true })
       .click();
     await expect(
-      page.getByText(/Changes apply immediately, including when you discard/),
+      page.getByText(/This setting applies right away without saving/),
     ).toBeVisible();
   } finally {
     await sql`delete from users where discord_user_id = ${id}`;
@@ -379,7 +381,7 @@ test('onboarding scopes incomplete drafts and enforces the same tag caps as edit
         response.request().method() === 'POST',
     );
     await page
-      .getByRole('button', { name: 'Save Profile', exact: true })
+      .getByRole('button', { name: 'Save profile', exact: true })
       .click();
     expect((await saved).status()).toBe(200);
   } finally {

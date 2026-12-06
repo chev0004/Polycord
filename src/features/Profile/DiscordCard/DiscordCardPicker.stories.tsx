@@ -169,7 +169,7 @@ export const FreeTeasesLockedLayout: Story = {
     );
 
     await expect(
-      await canvas.findByText(/layout is part of/),
+      await canvas.findByText(/layout is (only )?available with/),
     ).toBeInTheDocument();
     await expect(
       canvas.getByRole('img', { name: 'Exchange pass card preview' }),
@@ -181,7 +181,9 @@ export const FreeTeasesLockedLayout: Story = {
     );
 
     await waitFor(() =>
-      expect(canvas.queryByText(/layout is part of/)).not.toBeInTheDocument(),
+      expect(
+        canvas.queryByText(/layout is (only )?available with/),
+      ).not.toBeInTheDocument(),
     );
     await expect(
       canvas.getByRole('img', { name: 'Rank card card preview' }),
@@ -236,7 +238,7 @@ export const Supporter: Story = {
       'exchange-pass',
     );
     await expect(
-      canvas.queryByText(/layout is part of/),
+      canvas.queryByText(/layout is (only )?available with/),
     ).not.toBeInTheDocument();
   },
 };
@@ -260,10 +262,12 @@ export const EdgeCases: Story = {
 };
 
 export const ServerError: Story = {
-  args: { error: 'This card layout is part of Supporter.' },
+  args: { error: 'This layout is available with Supporter' },
   play: async ({ canvasElement }) => {
     await expect(
-      within(canvasElement).getByText('This card layout is part of Supporter.'),
+      within(canvasElement).getByText(
+        'This layout is available with Supporter',
+      ),
     ).toBeInTheDocument();
   },
 };

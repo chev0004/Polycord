@@ -117,9 +117,9 @@ test('a never bumped profile can bump at once on a device clock behind the serve
       await expect(
         page.getByRole('button', { name: 'Bump profile', exact: true }),
       ).toBeEnabled();
-      await expect(page.getByRole('button', { name: /^Bump in / })).toHaveCount(
-        0,
-      );
+      await expect(
+        page.getByRole('button', { name: /^Next bump in / }),
+      ).toHaveCount(0);
     }
   } finally {
     await sql`delete from users where id=${owner.id}`;
@@ -202,7 +202,7 @@ test('discovery keeps results through refresh, failure and return navigation @sm
       page.getByRole('heading', { name, exact: true }),
     ).toBeVisible();
     await page
-      .getByRole('button', { name: 'Back to discovery', exact: true })
+      .getByRole('button', { name: 'Back to Discovery', exact: true })
       .click();
     await expect(page).toHaveURL(resultUrl);
     await expect(page.getByText('Page 2 of 3', { exact: true })).toBeVisible();
@@ -283,7 +283,7 @@ test('desktop pages load behind the progress bar and open at the top', async ({
       page.getByRole('textbox', { name: 'Search profiles' }),
     ).toBeInViewport();
     await expect(
-      page.getByRole('button', { name: 'Primary Language', exact: true }),
+      page.getByRole('button', { name: 'Native language', exact: true }),
     ).toBeInViewport();
     expect(Object.fromEntries(new URL(page.url()).searchParams)).toMatchObject({
       q: 'Page',
@@ -396,9 +396,16 @@ test('desktop filter changes load behind the progress bar and open at the top @s
     const bar = page.locator('div.fixed.top-0.h-1');
     const french = page.getByRole('button', { name: 'French', exact: true });
     await centerInView(french.last());
-    const scrolled = await page.evaluate(() => window.scrollY);
-    expect(scrolled).toBeGreaterThan(300);
-    await recordScrolls(page);
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(300);
+    const anchor = await page.evaluateHandle(
+      () =>
+        [...document.querySelectorAll('article')].find(
+          (card) => card.getBoundingClientRect().bottom > 100,
+        ) as Element,
+    );
+    const anchorTop = () =>
+      anchor.evaluate((card) => Math.round(card.getBoundingClientRect().top));
+    const before = await anchorTop();
 
     let release = await gateDiscovery(page);
     await french.last().click();
@@ -406,10 +413,9 @@ test('desktop filter changes load behind the progress bar and open at the top @s
     await expect(page.getByText('20 partners', { exact: true })).toBeVisible();
     await expect(page.getByText(/Searching/)).toHaveCount(0);
     await page.waitForTimeout(500);
-    expect(await page.evaluate(() => window.scrollY)).toBe(scrolled);
-    expect((await recordedScrolls(page)).every((y) => y === scrolled)).toBe(
-      true,
-    );
+    expect(Math.abs((await anchorTop()) - before)).toBeLessThanOrEqual(2);
+    const scrolled = await page.evaluate(() => window.scrollY);
+    await recordScrolls(page);
     await release();
     await expect(page.getByText('10 partners', { exact: true })).toBeVisible();
     await expect(bar).toHaveClass(/opacity-0/);
@@ -482,7 +488,7 @@ test('phone filter changes use the progress bar and load more keeps the position
     await expect(bar).toHaveClass(/opacity-0/);
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
 
-    const more = page.getByRole('button', { name: 'Show more partners' });
+    const more = page.getByRole('button', { name: 'Show more' });
     release = await gateDiscovery(page);
     await centerInView(more);
     const loadedCards = await page.locator('article').count();

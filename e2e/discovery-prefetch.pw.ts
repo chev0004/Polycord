@@ -75,7 +75,7 @@ for (const layout of ['desktop', 'mobile'] as const) {
         );
         await expect(page.locator('article')).toHaveCount(9);
       } else {
-        await page.getByRole('button', { name: 'Show more partners' }).click();
+        await page.getByRole('button', { name: 'Show more' }).click();
         await expect(page.locator('article')).toHaveCount(18, {
           timeout: 1500,
         });

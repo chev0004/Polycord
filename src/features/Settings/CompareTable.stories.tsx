@@ -22,19 +22,23 @@ export const Default: Story = {
     const canvas = within(canvasElement);
 
     await expect(canvas.getByText('Feature')).toBeInTheDocument();
-    await expect(canvas.getByText('Bump cooldown')).toBeInTheDocument();
+    await expect(canvas.getByText('Time between bumps')).toBeInTheDocument();
     await expect(canvas.getByText('Profile view alerts')).toBeInTheDocument();
-    await expect(canvas.getByText('Every 1 h 30 m')).toBeInTheDocument();
-    await expect(canvas.getByText('See who viewed you')).toBeInTheDocument();
+    await expect(canvas.getByText('Every 90 minutes')).toBeInTheDocument();
+    await expect(
+      canvas.getAllByText(
+        'Name shown for logged-in users who aren’t browsing anonymously',
+      ),
+    ).toHaveLength(2);
     await expect(canvas.getByText('Profile boosts')).toBeInTheDocument();
     await expect(canvas.getByText('0 per month')).toBeInTheDocument();
     await expect(
-      canvas.getByText('3 per month, 24 hours each'),
+      canvas.getByText('24 hours × 3 per month'),
     ).toBeInTheDocument();
     await expect(canvas.getByText('6 layouts')).toBeInTheDocument();
     await expect(canvas.getByText('15 layouts')).toBeInTheDocument();
-    await expect(canvas.getByText('8-second recording')).toBeInTheDocument();
-    await expect(canvas.getByText('20-second recording')).toBeInTheDocument();
+    await expect(canvas.getByText('Up to 8 seconds')).toBeInTheDocument();
+    await expect(canvas.getByText('Up to 20 seconds')).toBeInTheDocument();
     await expect(canvas.getAllByText('No')).toHaveLength(4);
   },
 };

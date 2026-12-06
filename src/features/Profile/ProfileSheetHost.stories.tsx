@@ -115,14 +115,12 @@ export const ReportAndBlockClosesProfile: Story = {
     await userEvent.click(
       await body.findByRole('button', { name: 'More actions' }),
     );
-    await userEvent.click(
-      await body.findByRole('button', { name: 'Report profile' }),
-    );
+    await userEvent.click(await body.findByRole('button', { name: 'Report' }));
     await userEvent.click(
       await body.findByRole('radio', { name: 'Spam or scam' }),
     );
     await userEvent.click(
-      body.getByRole('checkbox', { name: /Also block this account/ }),
+      body.getByRole('checkbox', { name: /Also block this user/ }),
     );
     await userEvent.click(body.getByRole('button', { name: 'Submit report' }));
     await waitFor(() => expect(profileSheetStore.get()).toBeNull());
@@ -153,9 +151,7 @@ export const ReportRateLimited: Story = {
     await userEvent.click(
       await body.findByRole('button', { name: 'More actions' }),
     );
-    await userEvent.click(
-      await body.findByRole('button', { name: 'Report profile' }),
-    );
+    await userEvent.click(await body.findByRole('button', { name: 'Report' }));
     await userEvent.click(
       await body.findByRole('radio', { name: 'Spam or scam' }),
     );

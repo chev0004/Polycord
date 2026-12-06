@@ -22,11 +22,11 @@ export default meta;
 type Story = StoryObj<typeof MobileDock>;
 
 const openMenu = async () => {
-  const avatar = await screen.findByRole('button', { name: 'Your Card' });
+  const avatar = await screen.findByRole('button', { name: 'Your card' });
   await expect(avatar).toHaveAttribute('aria-expanded', 'false');
   await userEvent.click(avatar);
   await expect(avatar).toHaveAttribute('aria-expanded', 'true');
-  return screen.findByRole('dialog', { name: 'Your Card' });
+  return screen.findByRole('dialog', { name: 'Your card' });
 };
 
 export const ProfileMenu: Story = {
@@ -73,7 +73,7 @@ export const BumpCoolingDown: Story = {
   },
   play: async ({ args }) => {
     await openMenu();
-    const bump = screen.getByRole('button', { name: /^Bump in 01:/ });
+    const bump = screen.getByRole('button', { name: /^Next bump in 01:/ });
     await expect(bump).toBeDisabled();
     await userEvent.click(bump);
     await expect(args.onBump).not.toHaveBeenCalled();

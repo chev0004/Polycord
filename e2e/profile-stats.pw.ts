@@ -81,14 +81,14 @@ test('mobile sheet views, copies, and shares reach Supporter profile insights', 
     expect((await copy).status()).toBe(200);
     const share = page.waitForResponse('**/api/profile/share');
     await sheet.getByRole('button', { name: 'More actions' }).click();
-    await page.getByRole('button', { name: 'Share profile' }).click();
+    await page.getByRole('button', { name: 'Share', exact: true }).click();
     expect(await (await share).json()).toEqual({ created: true });
 
     await signIn(context, owner);
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/en/profile');
     await expect(stat(page, 'Views (30d)').first()).toHaveText('1');
-    await expect(stat(page, 'Copies (30d)').first()).toHaveText('1');
+    await expect(stat(page, 'Username copies (30d)').first()).toHaveText('1');
     await expect(stat(page, 'Shares (30d)').first()).toHaveText('1');
     await page
       .getByRole('button', { name: 'Notifications', exact: true })

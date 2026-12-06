@@ -176,7 +176,7 @@ export const MoreActions: Story = {
     await expect(args.onToggleSave).toHaveBeenCalled();
     await userEvent.click(canvas.getByRole('button', { name: 'More actions' }));
     await expect(
-      await body.findByRole('button', { name: 'Report profile' }),
+      await body.findByRole('button', { name: 'Report' }),
     ).toBeInTheDocument();
     await userEvent.click(body.getByRole('button', { name: 'Block user' }));
     await userEvent.click(
@@ -234,7 +234,9 @@ export const NoAvailability: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await waitFor(() => expect(canvas.getAllByText('Not set')).toHaveLength(2));
+    await waitFor(() =>
+      expect(canvas.getAllByText('Not available')).toHaveLength(2),
+    );
     await expect(canvas.queryByText(/overlap$/)).not.toBeInTheDocument();
     await expect(canvas.queryByText('·')).not.toBeInTheDocument();
   },
@@ -248,7 +250,7 @@ export const NoViewerTimezoneNoAvailability: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const status = await canvas.findByText('Not set');
+    const status = await canvas.findByText('Not available');
     const separator = status.nextElementSibling;
 
     await expect(separator).toHaveTextContent(/^·$/);
@@ -270,8 +272,8 @@ export const NoViewerTimezone: Story = {
     await expect(
       canvas.queryByText('Same time as you'),
     ).not.toBeInTheDocument();
-    await expect(canvas.queryByText(/ahead of you$/)).not.toBeInTheDocument();
-    await expect(canvas.queryByText(/behind you$/)).not.toBeInTheDocument();
+    await expect(canvas.queryByText(/\dh ahead$/)).not.toBeInTheDocument();
+    await expect(canvas.queryByText(/\dh behind$/)).not.toBeInTheDocument();
     await expect(canvas.queryByText(/overlap$/)).not.toBeInTheDocument();
     await expect(canvas.queryByText('You')).not.toBeInTheDocument();
     await expect(canvas.getByText('Yuki')).toBeInTheDocument();
@@ -286,8 +288,8 @@ export const NoTimezones: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      canvas.getByText('Their time').nextElementSibling,
-    ).toHaveTextContent('Not set');
+      canvas.getByText('Local time').nextElementSibling,
+    ).toHaveTextContent('Not available');
     await expect(
       canvas.queryByText('Same time as you'),
     ).not.toBeInTheDocument();
@@ -385,7 +387,7 @@ export const LoggedOutPrivateUsername: Story = {
     const canvas = within(canvasElement);
     const name = canvas.getByRole('button', { name: 'Yuki Tanaka' });
 
-    await expect(name).toHaveAttribute('title', 'Sign in to view username');
+    await expect(name).toHaveAttribute('title', 'Log in to view the username.');
     await userEvent.click(name);
     await expect(args.onSignIn).toHaveBeenCalled();
     await expect(args.onCopyUsername).not.toHaveBeenCalled();
@@ -405,7 +407,7 @@ export const OwnProfile: Story = {
 
     await userEvent.click(canvas.getByRole('button', { name: 'More actions' }));
     await userEvent.click(
-      await body.findByRole('button', { name: 'Edit Profile' }),
+      await body.findByRole('button', { name: 'Edit profile' }),
     );
     await expect(args.onEdit).toHaveBeenCalled();
     await expect(
@@ -421,7 +423,7 @@ export const MenuTransition: Story = {
     );
     const menu = (
       await within(canvasElement.ownerDocument.body).findByRole('button', {
-        name: 'Report profile',
+        name: 'Report',
       })
     ).closest('.PopoverContent') as HTMLElement;
     await expect(getComputedStyle(menu).animationName).toBe('slideUpAndFade');

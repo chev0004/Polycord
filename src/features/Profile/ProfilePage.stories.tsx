@@ -106,7 +106,7 @@ const addTag = async (canvas: ReturnType<typeof within>, value: string) => {
   ) as HTMLInputElement;
   setFieldValue(input, value);
   await waitFor(() => expect(input).toHaveValue(value));
-  fireEvent.click(canvas.getByRole('button', { name: 'Add Tag' }));
+  fireEvent.click(canvas.getByRole('button', { name: 'Add tag' }));
 };
 
 export const Default: Story = {
@@ -139,7 +139,7 @@ export const SupporterInsights: Story = {
     const canvas = within(canvasElement);
     for (const [label, value] of [
       ['Views (30d)', '12'],
-      ['Copies (30d)', '5'],
+      ['Username copies (30d)', '5'],
       ['Shares (30d)', '3'],
       ['Saves', '7'],
     ]) {
@@ -155,8 +155,8 @@ export const DiscordCardSection: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    const cardStyle = canvas.getByRole('heading', { name: 'Card Style' });
-    const discordCard = canvas.getByRole('heading', { name: 'Discord Card' });
+    const cardStyle = canvas.getByRole('heading', { name: 'Card style' });
+    const discordCard = canvas.getByRole('heading', { name: 'Discord card' });
     await expect(
       cardStyle.compareDocumentPosition(discordCard) &
         Node.DOCUMENT_POSITION_FOLLOWING,
@@ -184,7 +184,7 @@ export const SaveDiscordCard: Story = {
       ),
     );
     fireEvent.click(
-      await canvas.findByRole('button', { name: 'Save Profile' }),
+      await canvas.findByRole('button', { name: 'Save profile' }),
     );
     await waitFor(() =>
       expect(args.onSubmit).toHaveBeenCalledWith(
@@ -226,13 +226,13 @@ export const FreeCannotSaveSupporterDiscordCard: Story = {
     );
 
     await expect(
-      await canvas.findByText(/layout is part of/),
+      await canvas.findByText(/layout is (only )?available with/),
     ).toBeInTheDocument();
     await expect(
       canvas.getByRole('button', { name: 'Classic card' }),
     ).toHaveAttribute('aria-pressed', 'false');
     await expect(
-      canvas.queryByRole('button', { name: 'Save Profile' }),
+      canvas.queryByRole('button', { name: 'Save profile' }),
     ).not.toBeInTheDocument();
     await expect(args.onSubmit).not.toHaveBeenCalled();
   },
@@ -245,7 +245,7 @@ export const SupporterSavesSupporterDiscordCard: Story = {
 
     fireEvent.click(canvas.getByRole('button', { name: 'Metal card' }));
     fireEvent.click(
-      await canvas.findByRole('button', { name: 'Save Profile' }),
+      await canvas.findByRole('button', { name: 'Save profile' }),
     );
 
     await waitFor(() =>
@@ -275,7 +275,7 @@ export const DeleteProfileCancel: Story = {
   play: async ({ canvasElement, args }) => {
     const dialog = await openDeleteDialog(canvasElement);
     await expect(
-      within(dialog).getByText(/This removes it from discovery/),
+      within(dialog).getByText(/You can’t restore a deleted profile/),
     ).toBeInTheDocument();
     await userEvent.click(
       within(dialog).getByRole('button', { name: 'Cancel' }),
@@ -400,17 +400,17 @@ export const BoostDialogOpensFromMenu: Story = {
     const dialog = await openBoostDialog(canvasElement);
 
     await expect(args.onBoostProfile).not.toHaveBeenCalled();
-    await expect(dialog.getAllByText('Ready')).toHaveLength(3);
-    await expect(dialog.getByText('Boosts this month')).toBeInTheDocument();
-    await expect(dialog.getByText(/^Refills to 3 on/)).toBeInTheDocument();
+    await expect(dialog.getAllByText('Unused')).toHaveLength(3);
+    await expect(dialog.getByText('This month’s boosts')).toBeInTheDocument();
+    await expect(dialog.getByText(/^Back to 3 on/)).toBeInTheDocument();
     await userEvent.click(dialog.getByRole('button', { name: 'Boost now' }));
     await waitFor(() => expect(args.onBoostProfile).toHaveBeenCalledOnce());
     await expect(
       await dialog.findByRole('button', { name: 'Boost running' }),
     ).toBeDisabled();
     await expect(await dialog.findByRole('timer')).toBeInTheDocument();
-    await expect(dialog.getAllByText('Ready')).toHaveLength(2);
-    await expect(dialog.getAllByText('Live')).toHaveLength(1);
+    await expect(dialog.getAllByText('Unused')).toHaveLength(2);
+    await expect(dialog.getAllByText('Active')).toHaveLength(1);
     await expect(
       dialog.getByText(/^Ends (today|tomorrow) at/),
     ).toBeInTheDocument();
@@ -475,10 +475,10 @@ export const BoostDepleted: Story = {
     const dialog = await openBoostDialog(canvasElement);
 
     await expect(
-      dialog.getByRole('button', { name: 'No boosts left' }),
+      dialog.getByRole('button', { name: 'No boosts left this month' }),
     ).toBeDisabled();
     await expect(dialog.getAllByText('Used')).toHaveLength(3);
-    await expect(dialog.getByText(/^Refills to 3 on/)).toBeInTheDocument();
+    await expect(dialog.getByText(/^Back to 3 on/)).toBeInTheDocument();
     await expect(dialog.queryByRole('timer')).toBeNull();
     await expect(within(canvasElement).queryByText('Boosted')).toBeNull();
   },
@@ -496,7 +496,7 @@ export const BoostError: Story = {
 
     await userEvent.click(dialog.getByRole('button', { name: 'Boost now' }));
     await expect(await dialog.findByRole('alert')).toHaveTextContent(
-      'You have no boosts left this month.',
+      'You’ve used all your boosts this month.',
     );
     await expect(
       dialog.getByRole('button', { name: 'Boost now' }),
@@ -594,7 +594,7 @@ export const UnsavedEditsWithoutTopWarning: Story = {
 
     await canvas.findByText('You have unsaved changes');
     await expect(
-      canvas.queryByText(/Unsaved edits are kept for this account/),
+      canvas.queryByText(/Your draft is temporarily saved in this tab/),
     ).not.toBeInTheDocument();
   },
 };
@@ -660,7 +660,7 @@ export const EmptyPreview: Story = {
       canvas.getByText('Your bio preview will appear here.'),
     ).toBeInTheDocument();
     await expect(canvas.getByText('No tags yet')).toBeInTheDocument();
-    await expect(canvas.getByText('Primary')).toBeInTheDocument();
+    await expect(canvas.getAllByText('Native language')[0]).toBeInTheDocument();
   },
 };
 
@@ -669,7 +669,7 @@ export const TimezoneRequiredForFreeTime: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const timezone = canvas.getByLabelText('Timezone') as HTMLInputElement;
-    const toggle = canvas.getByRole('switch', { name: 'Free Time' });
+    const toggle = canvas.getByRole('switch', { name: 'Free time' });
     await expect(timezone).toHaveValue('');
     await expect(toggle).toBeDisabled();
     await selectTimezone(timezone, 'Tokyo', /Asia\/Tokyo$/);
@@ -691,7 +691,7 @@ export const LanguageSearchByAnyName: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const primary = canvas.getByLabelText(
-      'Primary Language',
+      'Native language',
     ) as HTMLInputElement;
 
     setFieldValue(primary, '日本語');
@@ -703,7 +703,7 @@ export const LanguageSearchByAnyName: Story = {
     await waitFor(() => expect(primary).toHaveValue('Spanish'));
 
     const target = canvas.getByLabelText(
-      'Target Languages 1',
+      'Target languages 1',
     ) as HTMLInputElement;
     setFieldValue(target, 'e');
     await expect(
@@ -714,7 +714,7 @@ export const LanguageSearchByAnyName: Story = {
       await screen.findByRole('option', { name: 'Estonian' }),
     );
 
-    fireEvent.click(canvas.getByRole('button', { name: 'Save Profile' }));
+    fireEvent.click(canvas.getByRole('button', { name: 'Save profile' }));
     await waitFor(() =>
       expect(args.onSubmit).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -760,7 +760,7 @@ export const CountrySearchAcrossLocales: Story = {
   args: { initialValues: { ...sampleProfile, country: 'US' } },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    const country = canvas.getByLabelText('出身国') as HTMLInputElement;
+    const country = canvas.getByLabelText('国・地域') as HTMLInputElement;
 
     setFieldValue(country, 'Japan');
     await expect(
@@ -790,7 +790,7 @@ export const CountrySearchByJapaneseName: Story = {
     fireEvent.mouseDown(await screen.findByRole('option', { name: 'Japan' }));
     await waitFor(() => expect(country).toHaveValue('Japan'));
 
-    fireEvent.click(canvas.getByRole('button', { name: 'Save Profile' }));
+    fireEvent.click(canvas.getByRole('button', { name: 'Save profile' }));
     await waitFor(() =>
       expect(args.onSubmit).toHaveBeenCalledWith(
         expect.objectContaining({ country: 'JP' }),
@@ -807,20 +807,20 @@ export const MobileCountrySearchAcrossLocales: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
 
-    fireEvent.click(await canvas.findByRole('button', { name: /^出身国/ }));
+    fireEvent.click(await canvas.findByRole('button', { name: /^国・地域/ }));
     const sheet = within(await screen.findByRole('dialog'));
     fireEvent.click(sheet.getByRole('button', { name: 'アメリカ合衆国' }));
     setFieldValue(
-      await sheet.findByRole('textbox', { name: '出身国' }),
+      await sheet.findByRole('textbox', { name: '国・地域' }),
       'Japan',
     );
     await expect(
       await sheet.findAllByRole('button', { name: '日本' }),
     ).toHaveLength(1);
-    setFieldValue(sheet.getByRole('textbox', { name: '出身国' }), 'jap');
+    setFieldValue(sheet.getByRole('textbox', { name: '国・地域' }), 'jap');
     fireEvent.click(await sheet.findByRole('button', { name: '日本' }));
     await waitFor(() =>
-      expect(sheet.queryByRole('textbox', { name: '出身国' })).toBeNull(),
+      expect(sheet.queryByRole('textbox', { name: '国・地域' })).toBeNull(),
     );
     fireEvent.click(await sheet.findByRole('button', { name: '完了' }));
     fireEvent.click(await canvas.findByRole('button', { name: '保存' }));
@@ -851,7 +851,7 @@ export const TimezoneSearch: Story = {
     await selectTimezone(timezone, 'Asia/Tokyo', /Asia\/Tokyo$/);
     await waitFor(() => expect(timezone.value).toMatch(/Asia\/Tokyo$/));
 
-    fireEvent.click(canvas.getByRole('button', { name: 'Save Profile' }));
+    fireEvent.click(canvas.getByRole('button', { name: 'Save profile' }));
     await waitFor(() =>
       expect(args.onSubmit).toHaveBeenCalledWith(
         expect.objectContaining({ timezone: 'Asia/Tokyo' }),
@@ -955,7 +955,7 @@ export const FreeLanguageCap: Story = {
       canvas.getByRole('button', { name: 'Add a language' }),
     ).toBeDisabled();
     await expect(
-      canvas.getByText(/reached the free limit of 2 languages/),
+      canvas.getByText(/You can add up to 2 languages you’re learning/),
     ).toBeInTheDocument();
   },
 };
@@ -975,9 +975,7 @@ export const SupporterLanguageCap: Story = {
     await expect(
       canvas.getByRole('button', { name: 'Add a language' }),
     ).toBeDisabled();
-    expect(
-      canvas.queryByText(/reached the free limit/),
-    ).not.toBeInTheDocument();
+    expect(canvas.queryByText(/to raise the limit to/)).not.toBeInTheDocument();
   },
 };
 
@@ -993,9 +991,7 @@ export const FreeTagCap: Story = {
     const canvas = within(canvasElement);
 
     await expect(canvas.getByText(/5\/5 tags/)).toBeInTheDocument();
-    await expect(
-      canvas.getByText(/Supporter members can add up to/),
-    ).toBeInTheDocument();
+    await expect(canvas.getByText(/to raise the limit to/)).toBeInTheDocument();
 
     await addTag(canvas, 'Gaming');
 
@@ -1030,9 +1026,7 @@ export const SupporterTagCap: Story = {
     const canvas = within(canvasElement);
 
     await expect(canvas.getByText(/8\/8 tags/)).toBeInTheDocument();
-    expect(
-      canvas.queryByText(/Supporter members can add up to/),
-    ).not.toBeInTheDocument();
+    expect(canvas.queryByText(/to raise the limit to/)).not.toBeInTheDocument();
   },
 };
 
@@ -1061,9 +1055,11 @@ export const LapsedOverLimit: Story = {
 
     await expect(canvas.getByText(/5\/5 tags/)).toBeInTheDocument();
     await expect(canvas.getByText(/2\/2 languages/)).toBeInTheDocument();
-    await expect(canvas.getAllByText('Hidden on Free')).toHaveLength(2);
+    await expect(canvas.getAllByText('Hidden: over your limit')).toHaveLength(
+      2,
+    );
     await expect(
-      canvas.queryByRole('combobox', { name: 'Target Languages 3' }),
+      canvas.queryByRole('combobox', { name: 'Target languages 3' }),
     ).toBeNull();
 
     fireEvent.click(
@@ -1082,7 +1078,7 @@ export const LapsedOverLimit: Story = {
     ).toBeInTheDocument();
 
     fireEvent.click(
-      await canvas.findByRole('button', { name: 'Save Profile' }),
+      await canvas.findByRole('button', { name: 'Save profile' }),
     );
     await waitFor(() =>
       expect(args.onSubmit).toHaveBeenCalledWith(
@@ -1157,7 +1153,7 @@ export const ValidationErrors: Story = {
     await waitFor(
       () =>
         expect(
-          canvas.getByText('This tag has already been added.'),
+          canvas.getByText('This tag has already been added'),
         ).toBeInTheDocument(),
       { timeout: 5000 },
     );
@@ -1181,7 +1177,7 @@ export const ServerFieldErrors: Story = {
     setFieldValue(bio, `${sampleProfile.bio} Updated for the server check.`);
     await canvas.findByText('You have unsaved changes');
 
-    fireEvent.click(canvas.getByRole('button', { name: 'Save Profile' }));
+    fireEvent.click(canvas.getByRole('button', { name: 'Save profile' }));
 
     await waitFor(() =>
       expect(bio).toHaveAccessibleDescription(
@@ -1221,7 +1217,7 @@ export const SaveError: Story = {
       { timeout: 5000 },
     );
 
-    fireEvent.click(canvas.getByRole('button', { name: 'Save Profile' }));
+    fireEvent.click(canvas.getByRole('button', { name: 'Save profile' }));
 
     await waitFor(
       () =>
@@ -1244,7 +1240,7 @@ export const DirtySaveFlow: Story = {
     const canvas = within(canvasElement);
 
     await expect(
-      canvas.queryByRole('button', { name: 'Save Profile' }),
+      canvas.queryByRole('button', { name: 'Save profile' }),
     ).not.toBeInTheDocument();
 
     const bio = canvas.getByLabelText('Bio') as HTMLTextAreaElement;
@@ -1260,7 +1256,7 @@ export const DirtySaveFlow: Story = {
         ).toBeInTheDocument(),
       { timeout: 5000 },
     );
-    const saveButton = canvas.getByRole('button', { name: 'Save Profile' });
+    const saveButton = canvas.getByRole('button', { name: 'Save profile' });
     await expect(saveButton).toBeEnabled();
 
     fireEvent.click(saveButton);
@@ -1271,14 +1267,14 @@ export const DirtySaveFlow: Story = {
     await waitFor(
       () =>
         expect(
-          canvas.queryByRole('button', { name: 'Save Profile' }),
+          canvas.queryByRole('button', { name: 'Save profile' }),
         ).not.toBeInTheDocument(),
       { timeout: 5000 },
     );
 
     setFieldValue(bio, `${sampleProfile.bio} Weekends work best for me.`);
     await expect(
-      await canvas.findByRole('button', { name: 'Save Profile' }),
+      await canvas.findByRole('button', { name: 'Save profile' }),
     ).toBeEnabled();
   },
 };
@@ -1364,9 +1360,9 @@ export const MobileDockBump: Story = {
     </AppShell>
   ),
   play: async ({ args }) => {
-    fireEvent.click(await screen.findByRole('button', { name: 'Your Card' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Your card' }));
     const menu = within(
-      await screen.findByRole('dialog', { name: 'Your Card' }),
+      await screen.findByRole('dialog', { name: 'Your card' }),
     );
     fireEvent.click(menu.getByRole('button', { name: 'Bump profile' }));
     await waitFor(() => expect(args.onBumpProfile).toHaveBeenCalledOnce());
@@ -1428,7 +1424,9 @@ export const PreviewVoicePlayback: Story = {
     const canvas = within(canvasElement);
 
     fireEvent.click(
-      await canvas.findByRole('button', { name: 'Play voice intro' }),
+      (await canvas.findAllByRole('button', { name: 'Play voice intro' })).at(
+        -1,
+      ) as HTMLElement,
     );
 
     await expect(
@@ -1440,9 +1438,11 @@ export const PreviewVoicePlayback: Story = {
 
     fireEvent.click(canvas.getByRole('button', { name: 'Stop voice intro' }));
 
-    await expect(
-      await canvas.findByRole('button', { name: 'Play voice intro' }),
-    ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(
+        canvas.getAllByRole('button', { name: 'Play voice intro' }),
+      ).toHaveLength(2),
+    );
     await expect(canvasElement.querySelector('.animate-voiceBar')).toBeNull();
   },
 };
@@ -1483,7 +1483,9 @@ export const PreviewPlaysPendingVoiceClip: Story = {
     );
 
     fireEvent.click(
-      await canvas.findByRole('button', { name: 'Play voice intro' }),
+      (await canvas.findAllByRole('button', { name: 'Play voice intro' })).at(
+        -1,
+      ) as HTMLElement,
     );
 
     await expect(
@@ -1548,16 +1550,16 @@ export const MobileFreeTimeSurvivesSheetClose: Story = {
     const canvas = within(canvasElement);
     const openFreeTime = async () => {
       fireEvent.click(
-        await canvas.findByRole('button', { name: /^Free Time/ }),
+        await canvas.findByRole('button', { name: /^Free time/ }),
       );
       return within(await screen.findByRole('dialog'));
     };
 
     let sheet = await openFreeTime();
-    fireEvent.click(sheet.getByRole('switch', { name: 'Free Time' }));
+    fireEvent.click(sheet.getByRole('switch', { name: 'Free time' }));
     await waitFor(() =>
       expect(
-        sheet.getByRole('switch', { name: 'Free Time' }),
+        sheet.getByRole('switch', { name: 'Free time' }),
       ).not.toBeChecked(),
     );
     fireEvent.click(sheet.getByRole('button', { name: 'Close' }));
@@ -1566,9 +1568,9 @@ export const MobileFreeTimeSurvivesSheetClose: Story = {
     );
 
     sheet = await openFreeTime();
-    fireEvent.click(sheet.getByRole('switch', { name: 'Free Time' }));
+    fireEvent.click(sheet.getByRole('switch', { name: 'Free time' }));
     await waitFor(() =>
-      expect(sheet.getByRole('switch', { name: 'Free Time' })).toBeChecked(),
+      expect(sheet.getByRole('switch', { name: 'Free time' })).toBeChecked(),
     );
     await expect(
       sheet.getByRole('button', { name: 'Weekdays' }),
@@ -1674,14 +1676,16 @@ export const MobileFreePreviewsSupporterDiscordCard: Story = {
       sheet.getByRole('button', { name: 'Metal card (Supporter)' }),
     );
     await expect(
-      await sheet.findByText(/layout is part of/),
+      await sheet.findByText(/layout is (only )?available with/),
     ).toBeInTheDocument();
     await expect(
       sheet.getByRole('button', { name: 'See Supporter' }),
     ).toBeInTheDocument();
     fireEvent.click(sheet.getByRole('button', { name: 'Cancel preview' }));
     await waitFor(() =>
-      expect(sheet.queryByText(/layout is part of/)).not.toBeInTheDocument(),
+      expect(
+        sheet.queryByText(/layout is (only )?available with/),
+      ).not.toBeInTheDocument(),
     );
     await expect(
       sheet.getByRole('button', { name: 'Classic card' }),
@@ -1729,11 +1733,11 @@ const pickColour = async (
   const body = within(canvasElement.ownerDocument.body);
   await userEvent.click(body.getByRole('button', { name: pickerName }));
   setFieldValue(
-    (await body.findByLabelText('Hex colour')) as HTMLInputElement,
+    (await body.findByLabelText('Hex colour code')) as HTMLInputElement,
     hex,
   );
   await waitFor(() =>
-    expect(body.getByLabelText('Hex colour')).toHaveValue(hex),
+    expect(body.getByLabelText('Hex colour code')).toHaveValue(hex),
   );
   return body;
 };
@@ -1742,7 +1746,7 @@ const previewFreeColours = async (canvasElement: HTMLElement) => {
   const canvas = within(canvasElement);
   const gradient = await pickColour(
     canvasElement,
-    'Open custom gradient picker',
+    'Choose gradient colours',
     '22cc88',
   );
   await waitFor(() =>
@@ -1751,7 +1755,7 @@ const previewFreeColours = async (canvasElement: HTMLElement) => {
   await userEvent.keyboard('{Escape}');
   const accent = await pickColour(
     canvasElement,
-    'Open accent colour picker',
+    'Choose accent colour',
     '00ffaa',
   );
   await waitFor(() =>
@@ -1760,7 +1764,7 @@ const previewFreeColours = async (canvasElement: HTMLElement) => {
   await userEvent.keyboard('{Escape}');
   await waitFor(() =>
     expect(
-      canvas.getByRole('button', { name: 'Open custom gradient picker' }),
+      canvas.getByRole('button', { name: 'Choose gradient colours' }),
     ).toHaveAttribute('aria-pressed', 'true'),
   );
   await expect(canvas.getByText('custom gradient')).toBeInTheDocument();
@@ -1777,14 +1781,14 @@ export const FreeCustomColourPreview: Story = {
     await previewFreeColours(canvasElement);
 
     await expect(
-      canvas.queryByRole('button', { name: 'Save Profile' }),
+      canvas.queryByRole('button', { name: 'Save profile' }),
     ).not.toBeInTheDocument();
     await expect(args.onSubmit).not.toHaveBeenCalled();
 
     fireEvent.click(canvas.getByRole('button', { name: 'Sky banner colour' }));
     await waitFor(() =>
       expect(
-        canvas.getByRole('button', { name: 'Open custom gradient picker' }),
+        canvas.getByRole('button', { name: 'Choose gradient colours' }),
       ).toHaveAttribute('aria-pressed', 'false'),
     );
   },
@@ -1801,7 +1805,7 @@ export const FreeCustomColourPreviewIsNotSaved: Story = {
       'A bio edited while previewing custom colours.',
     );
     fireEvent.click(
-      await canvas.findByRole('button', { name: 'Save Profile' }),
+      await canvas.findByRole('button', { name: 'Save profile' }),
     );
 
     await waitFor(() =>
@@ -1827,11 +1831,11 @@ export const MobileFreeCustomColourPreview: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
 
-    fireEvent.click(await canvas.findByRole('button', { name: 'Card Style' }));
+    fireEvent.click(await canvas.findByRole('button', { name: 'Card style' }));
     await screen.findByRole('dialog');
     const gradient = await pickColour(
       canvasElement,
-      'Open custom gradient picker',
+      'Choose gradient colours',
       '22cc88',
     );
     await waitFor(() =>
@@ -1840,7 +1844,7 @@ export const MobileFreeCustomColourPreview: Story = {
     await userEvent.keyboard('{Escape}');
     await waitFor(() =>
       expect(
-        gradient.getByRole('button', { name: 'Open custom gradient picker' }),
+        gradient.getByRole('button', { name: 'Choose gradient colours' }),
       ).toHaveAttribute('aria-pressed', 'true'),
     );
     await expect(gradient.getByText('custom gradient')).toBeInTheDocument();
@@ -1853,12 +1857,12 @@ export const SupporterSavesCustomColours: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await pickColour(canvasElement, 'Open custom gradient picker', '22cc88');
+    await pickColour(canvasElement, 'Choose gradient colours', '22cc88');
     await userEvent.keyboard('{Escape}');
-    await pickColour(canvasElement, 'Open accent colour picker', '00ffaa');
+    await pickColour(canvasElement, 'Choose accent colour', '00ffaa');
     await userEvent.keyboard('{Escape}');
     fireEvent.click(
-      await canvas.findByRole('button', { name: 'Save Profile' }),
+      await canvas.findByRole('button', { name: 'Save profile' }),
     );
 
     await waitFor(() =>
@@ -1913,7 +1917,7 @@ export const SuggestsExistingTags: Story = {
     );
     await expect(canvas.getByText(/4\/5 tags/)).toBeInTheDocument();
     fireEvent.click(
-      await canvas.findByRole('button', { name: 'Save Profile' }),
+      await canvas.findByRole('button', { name: 'Save profile' }),
     );
 
     await waitFor(() =>

@@ -64,7 +64,7 @@ export const Free: Story = {
       canvas.getByRole('heading', { name: 'Inbox' }),
     ).toBeInTheDocument();
     await expect(
-      canvas.getAllByText('A user copied your username'),
+      canvas.getAllByText('Someone copied your username'),
     ).toHaveLength(2);
     await expect(
       canvas.queryByText('Sophie Laurent viewed your profile'),
@@ -159,7 +159,7 @@ export const ModerationNote: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const row = canvas.getByRole('button', { name: /Note from moderation/ });
-    await expect(within(row).getByText('Read warning')).toBeInTheDocument();
+    await expect(within(row).getByText('View warning')).toBeInTheDocument();
     await expect(within(row).getByText('Unread')).toBeInTheDocument();
     await userEvent.click(row);
     await expect(screen.queryByRole('dialog')).toBeNull();

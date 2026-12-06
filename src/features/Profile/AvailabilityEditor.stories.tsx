@@ -48,7 +48,7 @@ export const Disabled: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    const toggle = canvas.getByRole('switch', { name: 'Free Time' });
+    const toggle = canvas.getByRole('switch', { name: 'Free time' });
     const weekdays = canvas.getByRole('button', { name: 'Weekdays' });
     await expect(toggle).not.toBeChecked();
     await expect(weekdays).toBeDisabled();
@@ -60,7 +60,7 @@ export const Disabled: Story = {
     ).toBeDisabled();
     await expect(
       canvas.getByText(
-        'Shown in your local time. Visitors see it converted to their timezone.',
+        'Availability is shown in the time zone set on the profile. Visitors in a different time zone also see it in their local time.',
       ),
     ).toBeInTheDocument();
     await expect(getComputedStyle(weekdays).cursor).toBe('not-allowed');
@@ -86,7 +86,7 @@ export const RequiresTimezone: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    const toggle = canvas.getByRole('switch', { name: 'Free Time' });
+    const toggle = canvas.getByRole('switch', { name: 'Free time' });
     await expect(toggle).toBeDisabled();
     await expect(
       canvas.getByText('Add a timezone to set your free time.'),
@@ -106,7 +106,7 @@ export const KeepsValuesWhileOff: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    const toggle = canvas.getByRole('switch', { name: 'Free Time' });
+    const toggle = canvas.getByRole('switch', { name: 'Free time' });
     const weekends = canvas.getByRole('button', { name: 'Weekends' });
     const from = canvas.getByRole('textbox', { name: 'From hour' });
     const fromMinute = canvas.getByRole('textbox', { name: 'From minute' });
@@ -162,7 +162,7 @@ export const TimeRange: Story = {
     );
     await expect(from).toBeEnabled();
     await expect(
-      canvas.queryByRole('button', { name: 'From AM or PM' }),
+      canvas.queryByRole('button', { name: 'Toggle From AM/PM' }),
     ).not.toBeInTheDocument();
 
     fireEvent.change(from, { target: { value: '9' } });
@@ -181,7 +181,7 @@ export const TwelveHourLayout: Story = {
     const canvas = within(canvasElement);
 
     const hour = canvas.getByRole('textbox', { name: 'From hour' });
-    const period = canvas.getByRole('button', { name: 'From AM or PM' });
+    const period = canvas.getByRole('button', { name: 'Toggle From AM/PM' });
     await expect(hour).toHaveValue('6');
     await expect(period).toHaveTextContent('PM');
 
@@ -209,13 +209,13 @@ export const MidnightAndNoon: Story = {
       canvas.getByRole('textbox', { name: 'From hour' }),
     ).toHaveValue('12');
     await expect(
-      canvas.getByRole('button', { name: 'From AM or PM' }),
+      canvas.getByRole('button', { name: 'Toggle From AM/PM' }),
     ).toHaveTextContent('AM');
     await expect(canvas.getByRole('textbox', { name: 'To hour' })).toHaveValue(
       '12',
     );
     await expect(
-      canvas.getByRole('button', { name: 'To AM or PM' }),
+      canvas.getByRole('button', { name: 'Toggle To AM/PM' }),
     ).toHaveTextContent('PM');
   },
 };
@@ -244,7 +244,7 @@ export const PopoverSelectsTime: Story = {
       canvas.getByRole('textbox', { name: 'From minute' }),
     ).toHaveValue('45');
     await expect(
-      canvas.getByRole('button', { name: 'From AM or PM' }),
+      canvas.getByRole('button', { name: 'Toggle From AM/PM' }),
     ).toHaveTextContent('PM');
 
     await userEvent.click(
@@ -254,7 +254,7 @@ export const PopoverSelectsTime: Story = {
     );
     await waitFor(() =>
       expect(
-        canvas.getByRole('button', { name: 'From AM or PM' }),
+        canvas.getByRole('button', { name: 'Toggle From AM/PM' }),
       ).toHaveTextContent('AM'),
     );
   },

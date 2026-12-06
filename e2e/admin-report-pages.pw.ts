@@ -251,9 +251,11 @@ test.describe('admin report and actioned pages', () => {
     await expect(list.getByText('Page 1')).toBeVisible();
 
     await list.getByRole('button', { name: 'Previous day' }).click();
-    await expect(list.getByText('No matching actions')).toBeVisible();
+    await expect(list.getByText('No matches')).toBeVisible();
     await list.getByRole('button', { name: 'Clear filters' }).click();
-    await expect(list.getByText('No accounts actioned')).toBeVisible();
+    await expect(
+      list.getByText('No users received moderation actions'),
+    ).toBeVisible();
 
     await list
       .getByRole('button', { name: 'Today', exact: true })

@@ -253,8 +253,7 @@ test.describe('admin activity pages', () => {
       new MutationObserver((records) => {
         for (const record of records)
           for (const node of record.addedNodes)
-            if (node.textContent?.includes('Loading activity'))
-              view.spinner = true;
+            if (node.textContent?.includes('Loading...')) view.spinner = true;
       }).observe(document.body, { childList: true, subtree: true });
     });
 
@@ -313,7 +312,7 @@ test.describe('admin activity pages', () => {
     await expect(
       rows.locator('xpath=ancestor::div[contains(@class,"opacity-50")]'),
     ).toHaveCount(1);
-    await expect(page.getByText('Loading activity')).toHaveCount(0);
+    await expect(page.getByText('Loading...')).toHaveCount(0);
     await expect(page.getByText('older-1')).toBeVisible();
     await expect(page.getByText(/^today-\d+$/)).toHaveCount(0);
     await context.close();

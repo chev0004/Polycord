@@ -464,7 +464,7 @@ export const SuspendDialog: Story = {
       dialog.getByText('Please enter a whole number of days from 1 to 90.'),
     ).toBeInTheDocument();
     await expect(
-      dialog.getByRole('button', { name: 'Suspend for …' }),
+      dialog.getByRole('button', { name: 'Suspend' }),
     ).toBeDisabled();
   },
 };
@@ -532,9 +532,7 @@ export const RecentlyActioned: Story = {
     ).toHaveTextContent('Suspended user');
     fireEvent.click(list.getByRole('button', { name: 'All actions' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Banned user' }));
-    await expect(
-      await list.findByText('No matching actions'),
-    ).toBeInTheDocument();
+    await expect(await list.findByText('No matches')).toBeInTheDocument();
   },
 };
 
@@ -573,7 +571,7 @@ export const ActivityLog: Story = {
     const canvas = within(canvasElement);
     fireEvent.click(canvas.getByRole('tab', { name: 'Activity log' }));
     await expect(
-      await canvas.findByText('Suspended user · 7 days'),
+      await canvas.findByText('Suspended user for 7 days'),
     ).toBeInTheDocument();
   },
 };
@@ -592,7 +590,7 @@ export const ActivityCalendar: Story = {
     ).toBeInTheDocument();
     await expect(screen.getByText('actions this month')).toBeInTheDocument();
     await expect(
-      screen.getByText(/Full ring: 7\+ in a day/),
+      screen.getByText(/A full ring means 7 or more in one day/),
     ).toBeInTheDocument();
   },
 };
@@ -616,7 +614,7 @@ export const SuspiciousHeaderMatchesLog: Story = {
     ).not.toBeInTheDocument();
     fireEvent.click(region.getByRole('button', { name: 'Select a date' }));
     await expect(
-      await screen.findByText('flagged events this month'),
+      await screen.findByText('Monthly flagged events'),
     ).toBeInTheDocument();
   },
 };
@@ -773,12 +771,12 @@ export const SupporterGrant: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      await canvas.findByText('No complimentary Supporter.'),
+      await canvas.findByText('No active grant.'),
     ).toBeInTheDocument();
     await expect(
       canvas.queryByText('Supporter', { selector: 'span' }),
     ).toBeNull();
-    const amount = canvas.getByRole('spinbutton', { name: 'Grant length' });
+    const amount = canvas.getByRole('spinbutton', { name: 'Duration' });
     fireEvent.change(amount, { target: { value: '0' } });
     await expect(
       canvas.getByText('Enter a whole number from 1 to 24.'),
@@ -794,9 +792,7 @@ export const SupporterGrant: Story = {
     fireEvent.click(canvas.getByRole('button', { name: 'Years' }));
     await expect(canvas.getByText(/^Ends/)).toBeInTheDocument();
     fireEvent.click(canvas.getByRole('button', { name: 'Grant Supporter' }));
-    await expect(
-      await canvas.findByText(/^Complimentary Supporter until/),
-    ).toBeInTheDocument();
+    await expect(await canvas.findByText(/^Granted until/)).toBeInTheDocument();
     await expect(premiumFetch).toHaveBeenCalledWith('POST', {
       userId: 'ryan',
       amount: 2,
@@ -804,7 +800,7 @@ export const SupporterGrant: Story = {
     });
     await expect(canvas.getByText('Extend by')).toBeInTheDocument();
     await expect(
-      canvas.getByRole('button', { name: 'Extend Supporter' }),
+      canvas.getByRole('button', { name: 'Extend grant' }),
     ).toBeInTheDocument();
     await expect(
       canvas.getAllByText('Supporter', { selector: 'span' }),
@@ -812,13 +808,13 @@ export const SupporterGrant: Story = {
     fireEvent.click(canvas.getByRole('tab', { name: 'Activity log' }));
     await waitFor(() =>
       expect(
-        canvas.getByText('Granted Supporter, 2 years'),
+        canvas.getByText('Granted Supporter for 2 years'),
       ).toBeInTheDocument(),
     );
     fireEvent.click(canvas.getByRole('tab', { name: /^Reports/ }));
     fireEvent.click(await canvas.findByRole('button', { name: 'Revoke' }));
     await expect(
-      await canvas.findByText('No complimentary Supporter.'),
+      await canvas.findByText('No active grant.'),
     ).toBeInTheDocument();
     await expect(premiumFetch).toHaveBeenCalledWith('DELETE', {
       userId: 'ryan',
@@ -851,11 +847,13 @@ export const SupporterOtherSources: Story = {
     const canvas = within(canvasElement);
     await expect(
       await canvas.findByText(
-        'Supporter through the configured Supporter list.',
+        'Supporter access from the configured account list.',
       ),
     ).toBeInTheDocument();
     await expect(
-      canvas.getByText(/won't end Supporter while another source is active/),
+      canvas.getByText(
+        /Supporter benefits stay active if you revoke this grant/,
+      ),
     ).toBeInTheDocument();
   },
 };
@@ -881,9 +879,7 @@ export const SupporterViaDiscord: Story = {
     await expect(
       await canvas.findByText('Supporter via Discord server.'),
     ).toBeInTheDocument();
-    await expect(
-      canvas.getByText('No complimentary Supporter.'),
-    ).toBeInTheDocument();
+    await expect(canvas.getByText('No active grant.')).toBeInTheDocument();
     await expect(
       canvas.getAllByText('Supporter', { selector: 'span' }),
     ).not.toHaveLength(0);
@@ -927,9 +923,7 @@ export const SupporterViaDiscordApp: Story = {
     await expect(
       await canvas.findByText('Supporter via Discord app.'),
     ).toBeInTheDocument();
-    await expect(
-      canvas.getByText('No complimentary Supporter.'),
-    ).toBeInTheDocument();
+    await expect(canvas.getByText('No active grant.')).toBeInTheDocument();
   },
 };
 
@@ -1029,9 +1023,9 @@ export const SupporterMobile: Story = {
     await expect(await canvas.findByText(/^Until /)).toBeInTheDocument();
     fireEvent.click(await canvas.findByRole('button', { name: /Take action/ }));
     await expect(
-      await screen.findByRole('button', { name: /^Extend Supporter/ }),
+      await screen.findByRole('button', { name: /^Extend grant/ }),
     ).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /^Revoke Supporter/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Revoke grant/ }));
     await waitFor(() =>
       expect(premiumFetch).toHaveBeenCalledWith('DELETE', { userId: 'ryan' }),
     );
@@ -1065,27 +1059,25 @@ export const WarnComposer: Story = {
       dialog.getAllByRole('button', { pressed: false }),
     ).toHaveLength(7);
     await expect(
-      dialog.getByText('Pick a preset or write a custom message.'),
+      dialog.getByText('The preview will appear here.'),
     ).toBeInTheDocument();
-    fireEvent.click(
-      dialog.getByRole('button', { name: 'Spam or advertising' }),
-    );
+    fireEvent.click(dialog.getByRole('button', { name: 'Spam or scam' }));
     await expect(
       await dialog.findByText(
-        /^After a review of a report, we found that you posted spam/,
+        /^We reviewed a report and found that you posted spam/,
       ),
     ).toBeInTheDocument();
     await waitFor(() => expect(dialog.queryByRole('textbox')).toBeNull());
     await expect(dialog.queryByText('What Ryan Mercer will see')).toBeNull();
     fireEvent.click(
-      await dialog.findByRole('button', { name: 'Edit as custom message' }),
+      await dialog.findByRole('button', { name: 'Edit warning message' }),
     );
     const message = await dialog.findByRole('textbox', {
       name: 'Custom message',
     });
     await waitFor(() =>
       expect((message as HTMLTextAreaElement).value).toMatch(
-        /^After a review of a report, we found that you posted spam/,
+        /^We reviewed a report and found that you posted spam/,
       ),
     );
     await waitFor(() => expect(message).toHaveFocus());
@@ -1127,9 +1119,7 @@ export const WarnPreset: Story = {
     const canvas = within(canvasElement);
     fireEvent.click(canvas.getByRole('button', { name: /^Warn/ }));
     const dialog = within(await screen.findByRole('dialog'));
-    fireEvent.click(
-      dialog.getByRole('button', { name: 'Spam or advertising' }),
-    );
+    fireEvent.click(dialog.getByRole('button', { name: 'Spam or scam' }));
     await waitFor(() =>
       expect(
         dialog.getByRole('button', { name: 'Send warning' }),
@@ -1150,7 +1140,7 @@ export const WarnPreset: Story = {
     fireEvent.click(canvas.getByRole('tab', { name: 'Activity log' }));
     await expect(
       await canvas.findByText(
-        /^After a review of a report, we found that you posted spam/,
+        /^We reviewed a report and found that you posted spam/,
       ),
     ).toBeInTheDocument();
   },
@@ -1163,11 +1153,9 @@ export const WarnEditedPreset: Story = {
     const canvas = within(canvasElement);
     fireEvent.click(canvas.getByRole('button', { name: /^Warn/ }));
     const dialog = within(await screen.findByRole('dialog'));
+    fireEvent.click(dialog.getByRole('button', { name: 'Spam or scam' }));
     fireEvent.click(
-      dialog.getByRole('button', { name: 'Spam or advertising' }),
-    );
-    fireEvent.click(
-      await dialog.findByRole('button', { name: 'Edit as custom message' }),
+      await dialog.findByRole('button', { name: 'Edit warning message' }),
     );
     const message = await dialog.findByRole('textbox', {
       name: 'Custom message',
@@ -1176,12 +1164,10 @@ export const WarnEditedPreset: Story = {
     await expect(
       dialog.getByRole('button', { name: 'Custom message', pressed: true }),
     ).toBeInTheDocument();
-    fireEvent.click(
-      dialog.getByRole('button', { name: 'Spam or advertising' }),
-    );
+    fireEvent.click(dialog.getByRole('button', { name: 'Spam or scam' }));
     await waitFor(() => expect(dialog.queryByRole('textbox')).toBeNull());
     fireEvent.click(
-      await dialog.findByRole('button', { name: 'Edit as custom message' }),
+      await dialog.findByRole('button', { name: 'Edit warning message' }),
     );
     fireEvent.change(
       await dialog.findByRole('textbox', { name: 'Custom message' }),
@@ -1216,7 +1202,7 @@ export const WarnCustomFromStart: Story = {
     await expect(message).toHaveValue('');
     await waitFor(() => expect(message).toHaveFocus());
     await expect(
-      dialog.queryByRole('button', { name: 'Edit as custom message' }),
+      dialog.queryByRole('button', { name: 'Edit warning message' }),
     ).toBeNull();
     await expect(
       dialog.getByRole('button', { name: 'Send warning' }),
@@ -1246,15 +1232,13 @@ export const WarnJapanese: Story = {
     fireEvent.click(canvas.getByRole('button', { name: /^警告/ }));
     const dialog = within(await screen.findByRole('dialog'));
     await expect(
-      dialog.getByText(
-        'プリセットを選ぶか、カスタムメッセージを入力してください。',
-      ),
+      dialog.getByText('プレビューがここに表示されます'),
     ).toBeInTheDocument();
-    fireEvent.click(dialog.getByRole('button', { name: 'スパム・宣伝' }));
+    fireEvent.click(dialog.getByRole('button', { name: 'スパムまたは詐欺' }));
     await waitFor(() => expect(dialog.queryByRole('textbox')).toBeNull());
     fireEvent.click(
       await dialog.findByRole('button', {
-        name: 'カスタムメッセージとして編集',
+        name: '警告文を編集',
       }),
     );
     const message = await dialog.findByRole('textbox', {
@@ -1262,7 +1246,7 @@ export const WarnJapanese: Story = {
     });
     await waitFor(() =>
       expect((message as HTMLTextAreaElement).value).toMatch(
-        /^報告を確認した結果、スパム/,
+        /^通報を受けて確認したところ、スパム/,
       ),
     );
   },
@@ -1410,7 +1394,7 @@ export const DismissSwipe: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await canvas.findByRole('button', { name: /Ryan Mercer/ });
-    fireEvent.click(canvas.getByLabelText('Dismiss reports on Ryan Mercer'));
+    fireEvent.click(canvas.getByLabelText('Dismiss reports about Ryan Mercer'));
     const dialog = within(
       await screen.findByRole('dialog', { name: 'Dismiss 2 reports?' }),
     );
@@ -1470,7 +1454,7 @@ export const WarnMobile: Story = {
     fireEvent.click(warning.getByRole('button', { name: 'Harassment' }));
     await waitFor(() => expect(warning.queryByRole('textbox')).toBeNull());
     fireEvent.click(
-      await warning.findByRole('button', { name: 'Edit as custom message' }),
+      await warning.findByRole('button', { name: 'Edit warning message' }),
     );
     fireEvent.change(
       await warning.findByRole('textbox', { name: 'Custom message' }),

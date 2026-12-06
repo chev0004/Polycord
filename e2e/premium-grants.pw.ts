@@ -229,32 +229,24 @@ test('owners grant and revoke complimentary Supporter for real and dummy account
     await ownerPage
       .getByRole('textbox', { name: 'Search users' })
       .fill(`${prefix} Member`);
-    await expect(
-      ownerPage.getByText('No complimentary Supporter.'),
-    ).toBeVisible();
-    await ownerPage.getByRole('spinbutton', { name: 'Grant length' }).fill('2');
+    await expect(ownerPage.getByText('No active grant.')).toBeVisible();
+    await ownerPage.getByRole('spinbutton', { name: 'Duration' }).fill('2');
     await ownerPage.getByRole('button', { name: 'Years' }).click();
     await expect(ownerPage.getByText(/^Ends/)).toBeVisible();
     await ownerPage.getByRole('button', { name: 'Grant Supporter' }).click();
+    await expect(ownerPage.getByText(/^Granted until/)).toBeVisible();
+    await expect(ownerPage.getByText(/^Granted Supporter for /)).toHaveCount(4);
     await expect(
-      ownerPage.getByText(/^Complimentary Supporter until/),
-    ).toBeVisible();
-    await expect(ownerPage.getByText(/^Granted Supporter, /)).toHaveCount(4);
-    await expect(
-      ownerPage.getByText('Granted Supporter, 2 years'),
+      ownerPage.getByText('Granted Supporter for 2 years'),
     ).toBeVisible();
     await ownerPage.reload();
     await ownerPage.getByRole('tab', { name: 'Users' }).click();
     await ownerPage
       .getByRole('textbox', { name: 'Search users' })
       .fill(`${prefix} Member`);
-    await expect(
-      ownerPage.getByText(/^Complimentary Supporter until/),
-    ).toBeVisible();
+    await expect(ownerPage.getByText(/^Granted until/)).toBeVisible();
     await ownerPage.getByRole('button', { name: 'Revoke' }).click();
-    await expect(
-      ownerPage.getByText('No complimentary Supporter.'),
-    ).toBeVisible();
+    await expect(ownerPage.getByText('No active grant.')).toBeVisible();
     await ownerPage
       .getByRole('button', { name: 'Add Discord purchase' })
       .click();

@@ -49,7 +49,7 @@ const warnedMember = async (
 
 const dialog = (page: Page) => page.getByRole('alertdialog');
 const acknowledgement = (page: Page) =>
-  page.getByText('I have read and understand this warning.');
+  page.getByText("I've read and understood this warning");
 
 test.afterAll(() => sql.end());
 
@@ -69,7 +69,7 @@ for (const [name, viewport] of [
 
       await expect(dialog(page)).toBeVisible();
       await expect(
-        page.getByRole('heading', { name: 'Harassment Offense Warning' }),
+        page.getByRole('heading', { name: 'Harassment offense warning' }),
       ).toBeVisible();
       const checkbox = page.getByRole('checkbox');
       const proceed = page.getByRole('button', { name: 'Continue' });
@@ -118,7 +118,7 @@ for (const [name, viewport] of [
 }
 
 for (const [name, category, title] of [
-  ['an impersonation preset', 'impersonation', 'Impersonation Offense Warning'],
+  ['an impersonation preset', 'impersonation', 'Impersonation offense warning'],
   ['a custom message', null, 'Warning'],
 ] as const) {
   test(`${name} opens the notice with the moderator's message`, async ({
@@ -150,14 +150,14 @@ for (const [name, category, title] of [
 for (const [path, title, text, guidelines] of [
   [
     '/en',
-    'Harassment Offense Warning',
-    /^After a review of a report, we found that you insulted/,
+    'Harassment offense warning',
+    /^We reviewed a report and found that you insulted/,
     'Community Guidelines',
   ],
   [
     '/ja',
     '嫌がらせ行為に関する警告',
-    /^報告を確認した結果、連絡を望まないメンバー/,
+    /^通報を受けて確認したところ、ほかのメンバーへの侮辱/,
     'コミュニティガイドライン',
   ],
 ] as const) {

@@ -47,7 +47,7 @@ export const SameBuildStaysPut: Story = {
   play: async ({ args }) => {
     await new Promise((resolve) => setTimeout(resolve, 400));
     await expect(args.onReload).not.toHaveBeenCalled();
-    await expect(screen.queryByText('A new version is available')).toBeNull();
+    await expect(screen.queryByText('Update available')).toBeNull();
   },
 };
 
@@ -58,7 +58,7 @@ export const UnsavedChangesAskFirst: Story = {
   },
   play: async ({ args }) => {
     await expect(
-      await screen.findByText('A new version is available'),
+      await screen.findByText('Update available'),
     ).toBeInTheDocument();
     await expect(args.onReload).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole('button', { name: 'Reload' }));
@@ -72,7 +72,7 @@ export const ReloadsOnceChangesAreSaved: Story = {
     return mockServerBuild('build-2')();
   },
   play: async ({ args }) => {
-    await screen.findByText('A new version is available');
+    await screen.findByText('Update available');
     await expect(args.onReload).not.toHaveBeenCalled();
     setUnsavedChanges('story', false);
     await waitFor(() => expect(args.onReload).toHaveBeenCalledTimes(1));
@@ -87,7 +87,7 @@ export const Japanese: Story = {
   },
   play: async () => {
     await expect(
-      await screen.findByText('新しいバージョンがあります'),
+      await screen.findByText('新しいバージョンが公開されました'),
     ).toBeInTheDocument();
     await expect(
       screen.getByRole('button', { name: '再読み込み' }),
@@ -102,7 +102,7 @@ export const MobileUnsavedChangesAskFirst: Story = {
   play: async ({ args }) => {
     const banner = await screen.findByRole('alert');
     await expect(banner).toHaveTextContent(
-      '準備ができたら再読み込みして、最新バージョンのPolycordを使ってください。',
+      '再読み込みすると最新版に切り替わります。',
     );
     await expect(banner).toHaveTextContent('再読み込み');
     await new Promise((resolve) => setTimeout(resolve, 3000));

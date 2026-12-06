@@ -37,11 +37,11 @@ export const Default: Story = {
     await expect(canvas.getByText(/\/ 0:04/)).toBeInTheDocument();
 
     await userEvent.click(
-      canvas.getByRole('button', { name: 'Play your voice intro' }),
+      canvas.getByRole('button', { name: 'Play voice intro' }),
     );
     await waitFor(() =>
       expect(
-        canvas.getByRole('button', { name: 'Pause your voice intro' }),
+        canvas.getByRole('button', { name: 'Pause voice intro' }),
       ).toBeInTheDocument(),
     );
     await waitFor(() => expect(canvas.getByText('0:01')).toBeInTheDocument(), {
@@ -49,11 +49,11 @@ export const Default: Story = {
     });
 
     await userEvent.click(
-      canvas.getByRole('button', { name: 'Pause your voice intro' }),
+      canvas.getByRole('button', { name: 'Pause voice intro' }),
     );
     await waitFor(() =>
       expect(
-        canvas.getByRole('button', { name: 'Play your voice intro' }),
+        canvas.getByRole('button', { name: 'Play voice intro' }),
       ).toBeInTheDocument(),
     );
   },

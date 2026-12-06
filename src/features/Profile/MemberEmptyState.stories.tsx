@@ -33,7 +33,7 @@ export const NotFound: Story = {
   args: { kind: 'notFound' },
   play: async ({ canvasElement }) => {
     await expect(
-      within(canvasElement).getByRole('link', { name: 'Back to Discover' }),
+      within(canvasElement).getByRole('link', { name: 'Back to Discovery' }),
     ).toHaveAttribute('href', '/en');
   },
 };

@@ -31,7 +31,7 @@ export const Default: Story = {
     ).toBeInTheDocument();
     await expect(
       canvas.getByText(
-        "Polycord is for finding language partners. Anything Discord's Terms of Service does not allow has no place here.",
+        'Polycord is a place to find language exchange partners. Any conduct that violates Discord’s Terms of Service is prohibited here.',
       ),
     ).toBeInTheDocument();
     await expect(canvas.queryByRole('link', { name: /join discord/i })).toBe(
@@ -59,7 +59,7 @@ export const WithInvite: Story = {
   args: { inviteUrl: 'https://discord.gg/polycord' },
   play: async ({ canvasElement }) => {
     const join = within(canvasElement).getByRole('link', {
-      name: 'Join Discord Server',
+      name: 'Join Discord server',
     });
     await expect(join).toHaveAttribute('href', 'https://discord.gg/polycord');
     await expect(join).toHaveAttribute('target', '_blank');

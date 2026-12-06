@@ -66,25 +66,27 @@ test('an owner turns load tracing on and off without a redeploy', async ({
   const accountId = await signIn(context, 'e2e-admin');
   await sql`delete from user_settings where user_id = ${accountId}`;
   await page.goto('/en/settings#dev');
-  await expect(page.getByRole('heading', { name: 'Dev' })).toBeVisible();
-  const tracing = page.getByRole('switch', { name: 'Load tracing' });
+  await expect(
+    page.getByRole('heading', { name: 'Developer settings' }),
+  ).toBeVisible();
+  const tracing = page.getByRole('switch', { name: 'Page load tracing' });
   await expect(tracing).not.toBeChecked();
   expect(
     (await context.request.get('/en/settings')).headers()['server-timing'],
   ).toBeUndefined();
   await tracing.click();
-  await page.getByRole('button', { name: 'Save Settings' }).click();
-  await expect(page.getByText('Reload to apply')).toBeVisible();
+  await page.getByRole('button', { name: 'Save settings' }).click();
+  await expect(page.getByText('Reload required')).toBeVisible();
   await expect.poll(() => stored(accountId)).toEqual([true, false]);
   const traced = await context.request.get('/en/settings');
   expect(traced.headers()['server-timing']).toContain('pc_');
   await page.getByRole('button', { name: 'Reload' }).click();
   await expect(
-    page.getByRole('switch', { name: 'Load tracing' }),
+    page.getByRole('switch', { name: 'Page load tracing' }),
   ).toBeChecked();
-  await expect(page.getByText('Reload to apply')).toHaveCount(0);
-  await page.getByRole('switch', { name: 'Load tracing' }).click();
-  await page.getByRole('button', { name: 'Save Settings' }).click();
+  await expect(page.getByText('Reload required')).toHaveCount(0);
+  await page.getByRole('switch', { name: 'Page load tracing' }).click();
+  await page.getByRole('button', { name: 'Save settings' }).click();
   await expect.poll(() => stored(accountId)).toEqual([false, false]);
   expect(
     (await context.request.get('/en/settings')).headers()['server-timing'],
@@ -106,7 +108,7 @@ test('an owner switches Discovery to the skeleton shell for themselves only', as
   await page
     .getByRole('switch', { name: 'Discovery skeleton loading' })
     .click();
-  await page.getByRole('button', { name: 'Save Settings' }).click();
+  await page.getByRole('button', { name: 'Save settings' }).click();
   await expect.poll(() => stored(accountId)).toEqual([false, true]);
   expect(await html()).toContain('skeleton-shimmer');
   const other = await browser.newContext();
@@ -117,7 +119,7 @@ test('an owner switches Discovery to the skeleton shell for themselves only', as
   await page
     .getByRole('switch', { name: 'Discovery skeleton loading' })
     .click();
-  await page.getByRole('button', { name: 'Save Settings' }).click();
+  await page.getByRole('button', { name: 'Save settings' }).click();
   await expect.poll(() => stored(accountId)).toEqual([false, false]);
   expect(await html()).not.toContain('skeleton-shimmer');
 });
@@ -150,7 +152,9 @@ test('members never see or write the dev toggles', async ({
   await signIn(context, member);
   await page.goto('/en/settings');
   await expect(page.getByRole('button', { name: 'Privacy' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Dev' })).toHaveCount(0);
+  await expect(
+    page.getByRole('button', { name: 'Developer settings' }),
+  ).toHaveCount(0);
   await page.goto('/en/settings#dev');
   await expect(page.getByRole('heading', { name: 'Account' })).toBeVisible();
   for (const values of [

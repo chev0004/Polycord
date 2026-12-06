@@ -117,7 +117,7 @@ for (const width of [320, 375, 390]) {
 
       await page.goto('/en/settings');
       await fits();
-      await page.getByRole('button', { name: /^Time Format/ }).click();
+      await page.getByRole('button', { name: /^Time format/ }).click();
       const settingsSaved = page.waitForResponse(
         (r) =>
           r.url().endsWith('/api/settings') && r.request().method() === 'POST',
@@ -137,7 +137,7 @@ for (const width of [320, 375, 390]) {
         animations: 'disabled',
       });
       await expect(
-        page.getByRole('button', { name: /^Time Format/ }),
+        page.getByRole('button', { name: /^Time format/ }),
       ).toContainText('12-hour');
     } finally {
       await sql`delete from users where discord_user_id = ${id}`;
@@ -193,11 +193,11 @@ test('dock and filter sheets drive discovery on phones @smoke', async ({
     await expect(toTop).toHaveCSS('opacity', '0');
 
     await expect(page.locator('article')).toHaveCount(9);
-    await page.getByRole('button', { name: 'Show more partners' }).click();
+    await page.getByRole('button', { name: 'Show more' }).click();
     await expect(page).toHaveURL(/page=2/);
     await expect(page.locator('article')).toHaveCount(12);
     await expect(
-      page.getByText("You've seen everyone who matches.", { exact: true }),
+      page.getByText('You’ve reached the end of the results.', { exact: true }),
     ).toBeVisible();
     await page.reload();
     await expect(page.locator('article')).toHaveCount(12);
@@ -221,13 +221,13 @@ test('dock and filter sheets drive discovery on phones @smoke', async ({
     await sheet.getByRole('textbox', { name: 'Country' }).fill('Japan');
     await sheet.getByRole('button', { name: 'Japan', exact: true }).click();
     await expect(
-      page.getByRole('button', { name: 'Show 1 partner', exact: true }),
+      page.getByRole('button', { name: 'Show 1 profile', exact: true }),
     ).toBeVisible();
     await page.screenshot({
       path: testInfo.outputPath('filter-sheet.png'),
       animations: 'disabled',
     });
-    await page.getByRole('button', { name: 'Show 1 partner' }).click();
+    await page.getByRole('button', { name: 'Show 1 profile' }).click();
     await expect(page).toHaveURL(/country=JP/);
     await expect(page).toHaveURL(/level=beginner&level=intermediate/);
     await expect(page.getByText('1 partner', { exact: true })).toBeVisible();
@@ -246,10 +246,10 @@ test('dock and filter sheets drive discovery on phones @smoke', async ({
     await dock.getByRole('button', { name: 'Settings', exact: true }).click();
     await expect(page).toHaveURL('/en/settings');
     const yourCard = dock.getByRole('button', {
-      name: 'Your Card',
+      name: 'Your card',
       exact: true,
     });
-    const cardMenu = page.getByRole('dialog', { name: 'Your Card' });
+    const cardMenu = page.getByRole('dialog', { name: 'Your card' });
     await yourCard.click();
     await expect(cardMenu).toBeVisible();
     await expect(page).toHaveURL('/en/settings');
@@ -265,10 +265,10 @@ test('dock and filter sheets drive discovery on phones @smoke', async ({
     await yourCard.click();
     await cardMenu.getByRole('button', { name: 'Saved profiles' }).click();
     await expect(page).toHaveURL('/en/saved');
-    await dock.getByRole('button', { name: 'Discover', exact: true }).click();
+    await dock.getByRole('button', { name: 'Discovery', exact: true }).click();
     await expect(page).toHaveURL('/en');
     await expect(
-      dock.getByRole('button', { name: 'Discover' }),
+      dock.getByRole('button', { name: 'Discovery' }),
     ).toHaveAttribute('aria-current', 'page');
 
     await yourCard.click();
@@ -285,7 +285,7 @@ test('dock and filter sheets drive discovery on phones @smoke', async ({
     await expect(page.getByText('Profile bumped')).toBeVisible();
     await yourCard.click();
     await expect(
-      cardMenu.getByRole('button', { name: /^Bump in / }),
+      cardMenu.getByRole('button', { name: /^Next bump in / }),
     ).toBeDisabled();
     await page.screenshot({
       path: testInfo.outputPath('dock-card-menu.png'),
@@ -376,8 +376,10 @@ test('settings drill-in pages reach and save every setting on phones', async ({
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto('/en/settings');
     await main.getByRole('button', { name: /^Privacy/ }).click();
-    await main.getByRole('switch', { name: 'Make Profile Public' }).click();
-    await main.getByRole('switch', { name: 'Hidden browsing' }).click();
+    await main.getByRole('switch', { name: 'Make profile public' }).click();
+    await main
+      .getByRole('switch', { name: 'Browse profiles anonymously' })
+      .click();
     await expect(page).toHaveURL(/#supporter$/);
     await expect(page.getByRole('table')).toBeVisible();
     await expect(
@@ -387,13 +389,11 @@ test('settings drill-in pages reach and save every setting on phones', async ({
     await expect(page).toHaveURL(/#privacy$/);
     await main.getByRole('button', { name: 'Settings', exact: true }).click();
     await main.getByRole('button', { name: /^Notifications/ }).click();
-    await main
-      .getByRole('switch', { name: 'Profile Interaction Alert' })
-      .click();
+    await main.getByRole('switch', { name: 'Username copy alerts' }).click();
     await main.getByRole('button', { name: 'Settings', exact: true }).click();
     for (const [row, option] of [
-      ['Time Format', '12-hour'],
-      ['Language Names', 'Short codes'],
+      ['Time format', '12-hour'],
+      ['Language name format', 'Short codes'],
     ]) {
       await main.getByRole('button', { name: new RegExp(`^${row}`) }).click();
       await page
@@ -437,7 +437,7 @@ test('settings drill-in pages reach and save every setting on phones', async ({
       await sql`select is_public from profiles where user_id = ${owner.id}`;
     expect(profile.is_public).toBe(false);
 
-    await main.getByRole('button', { name: /^Application Language/ }).click();
+    await main.getByRole('button', { name: /^App language/ }).click();
     await page
       .getByRole('dialog')
       .getByRole('button', { name: /\(JA\)$/ })
@@ -510,7 +510,7 @@ test('your card edits every profile part through sheets on phones', async ({
       await page.setViewportSize({ width, height: 812 });
       await page.goto('/en/profile');
       await expect(
-        page.getByRole('heading', { level: 1, name: 'Your Card' }),
+        page.getByRole('heading', { level: 1, name: 'Your card' }),
       ).toBeVisible();
       await expect
         .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
@@ -531,7 +531,9 @@ test('your card edits every profile part through sheets on phones', async ({
     await sheet.getByRole('button', { name: 'Add a language' }).click();
     await sheet.getByRole('textbox', { name: 'Choose a language' }).fill('Kor');
     await sheet.getByRole('button', { name: 'Korean', exact: true }).click();
-    await expect(sheet.getByText(/free limit of 2 languages/)).toBeVisible();
+    await expect(
+      sheet.getByText(/You can add up to 2 languages you’re learning/),
+    ).toBeVisible();
     await expect(
       sheet.getByRole('button', { name: 'Add a language' }),
     ).toHaveCount(0);
@@ -543,7 +545,7 @@ test('your card edits every profile part through sheets on phones', async ({
 
     await main.getByRole('button', { name: /^Tags/ }).click();
     await sheet.getByRole('combobox', { name: 'Tags' }).fill('Hiking');
-    await sheet.getByRole('button', { name: 'Add Tag' }).click();
+    await sheet.getByRole('button', { name: 'Add tag' }).click();
     await done();
 
     await main.getByRole('button', { name: /^Country/ }).click();
@@ -552,8 +554,8 @@ test('your card edits every profile part through sheets on phones', async ({
     await sheet.getByRole('button', { name: 'Canada', exact: true }).click();
     await done();
 
-    await main.getByRole('button', { name: /^Free Time/ }).click();
-    await sheet.getByRole('switch', { name: 'Free Time' }).click();
+    await main.getByRole('button', { name: /^Free time/ }).click();
+    await sheet.getByRole('switch', { name: 'Free time' }).click();
     await done();
 
     await main.getByRole('button', { name: 'Public', exact: true }).click();
@@ -623,11 +625,11 @@ test('your card edits every profile part through sheets on phones', async ({
     await main.getByRole('button', { name: 'Profile options' }).click();
     await sheet.getByRole('button', { name: 'Bump profile' }).click();
     await expect(
-      main.getByText('Your profile is back at the top of Discover.'),
+      main.getByText('Your profile moved up in Discovery.'),
     ).toBeVisible();
     await main.getByRole('button', { name: 'Profile options' }).click();
     await expect(
-      sheet.getByRole('button', { name: /^Bump in / }),
+      sheet.getByRole('button', { name: /^Next bump in / }),
     ).toBeDisabled();
     await sheet.getByRole('button', { name: 'View public profile' }).click();
     await expect(
@@ -689,7 +691,7 @@ test('dock inbox opens the full-screen inbox on phones @smoke', async ({
       await expect(page).toHaveURL('/en');
       await expect(page.getByRole('dialog', { name: 'Inbox' })).toBeVisible();
       await expect(
-        page.getByRole('button', { name: /A user copied your username/ }),
+        page.getByRole('button', { name: /Someone copied your username/ }),
       ).toHaveCount(7);
       await expect
         .poll(() => page.evaluate(() => document.documentElement.scrollWidth))

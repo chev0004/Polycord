@@ -35,7 +35,7 @@ const meta: Meta<typeof Combobox> = {
   component: Combobox,
   args: {
     options: languages,
-    placeholder: 'Enter a language...',
+    placeholder: 'Search for a language',
     value: '',
     onValueChange: fn(),
   },
@@ -59,7 +59,7 @@ export const Default: Story = {
     if (!japanese) return;
 
     const canvas = within(canvasElement);
-    const input = canvas.getByPlaceholderText('Enter a language...');
+    const input = canvas.getByPlaceholderText('Search for a language');
 
     await userEvent.type(input, 'japan');
     const option = await screen.findByRole(
@@ -85,14 +85,14 @@ export const WithValue: Story = {
 export const LongList: Story = {
   args: {
     options: countries,
-    placeholder: 'Enter a country...',
+    placeholder: 'Search for a country or region',
   },
 };
 
 export const EmptyResults: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const input = canvas.getByPlaceholderText('Enter a language...');
+    const input = canvas.getByPlaceholderText('Search for a language');
 
     await userEvent.type(input, 'zzzz');
 
@@ -141,7 +141,7 @@ export const Disabled: Story = {
 export const ResultsTransition: Story = {
   play: async ({ canvasElement }) => {
     const input = within(canvasElement).getByPlaceholderText(
-      'Enter a language...',
+      'Search for a language',
     );
 
     await userEvent.type(input, 'ja');

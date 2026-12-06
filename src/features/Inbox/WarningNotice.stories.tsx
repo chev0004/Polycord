@@ -47,14 +47,14 @@ export const BeforeAcknowledgement: Story = {
   play: async ({ args }) => {
     const dialog = await screen.findByRole('alertdialog');
     const checkbox = screen.getByRole('checkbox', {
-      name: 'I have read and understand this warning.',
+      name: "I've read and understood this warning",
     });
     const proceed = screen.getByRole('button', { name: 'Continue' });
     fillsViewport(dialog.firstElementChild as HTMLElement);
 
     await expect(screen.getByText('Note from moderation')).toBeInTheDocument();
     await expect(
-      screen.getByRole('heading', { name: 'Harassment Offense Warning' }),
+      screen.getByRole('heading', { name: 'Harassment offense warning' }),
     ).toBeInTheDocument();
     await expect(
       screen.getByText(/^Please stop insulting, harassing/),
@@ -64,7 +64,7 @@ export const BeforeAcknowledgement: Story = {
     ).toHaveAttribute('href', '/en/legal/guidelines');
     await expect(
       screen.getByText(
-        'This is a warning and no other action has been taken. If this continues, your profile may be hidden and your account suspended or banned.',
+        'This is only a warning. No other action has been taken. If this continues, your profile may be hidden and your account suspended or banned.',
       ),
     ).toBeInTheDocument();
 
@@ -96,7 +96,7 @@ export const AfterAcknowledgement: Story = {
     fillsViewport(dialog.firstElementChild as HTMLElement);
 
     await expect(screen.queryByRole('checkbox')).toBeNull();
-    const note = screen.getByText(/^This is a warning and no other action/);
+    const note = screen.getByText(/^This is only a warning\. No other action/);
     await expect(note.className).not.toContain('pl-[34px]');
 
     await userEvent.keyboard('{Escape}');
@@ -115,7 +115,7 @@ export const Impersonation: Story = {
   play: async () => {
     await expect(
       await screen.findByRole('heading', {
-        name: 'Impersonation Offense Warning',
+        name: 'Impersonation offense warning',
       }),
     ).toBeInTheDocument();
     await expect(
@@ -147,13 +147,11 @@ export const Preset: Story = {
   play: async () => {
     await expect(
       await screen.findByRole('heading', {
-        name: 'Harassment Offense Warning',
+        name: 'Harassment offense warning',
       }),
     ).toBeInTheDocument();
     await expect(
-      screen.getByText(
-        /^After a review of a report, we found that you insulted/,
-      ),
+      screen.getByText(/^We reviewed a report and found that you insulted/),
     ).toBeInTheDocument();
     await expect(
       screen.getByText(/People come here from many countries/),
@@ -175,7 +173,7 @@ export const Japanese: Story = {
       await screen.findByRole('heading', { name: '嫌がらせ行為に関する警告' }),
     ).toBeInTheDocument();
     await expect(
-      screen.getByText(/^報告を確認した結果、連絡を望まないメンバー/),
+      screen.getByText(/^通報を受けて確認したところ、ほかのメンバーへの侮辱/),
     ).toBeInTheDocument();
     await expect(
       screen.getAllByRole('link', { name: 'コミュニティガイドライン' }),
@@ -184,7 +182,7 @@ export const Japanese: Story = {
       screen.getByRole('link', { name: 'コミュニティガイドライン' }),
     ).toHaveAttribute('href', '/ja/legal/guidelines');
     await expect(
-      screen.getByRole('checkbox', { name: 'この警告を読み、理解しました。' }),
+      screen.getByRole('checkbox', { name: '警告の内容を確認しました' }),
     ).toBeInTheDocument();
   },
 };

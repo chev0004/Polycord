@@ -111,7 +111,7 @@ test('malformed mutation identifiers are rejected before database queries', asyn
     );
     await page.getByRole('button', { name: 'Publish profile' }).click();
     await expect(
-      page.getByRole('link', { name: 'Sign in again' }),
+      page.getByRole('link', { name: 'Log in again' }),
     ).toBeVisible();
   } finally {
     await sql`delete from users where discord_user_id = ${id}`;
@@ -155,7 +155,7 @@ test('layout database failures expose recovery without internal details', async 
     } finally {
       await sql`alter table user_settings_recovery_test rename to user_settings`;
     }
-    await page.getByRole('button', { name: '再試行' }).click();
+    await page.getByRole('button', { name: 'もう一度試す' }).click();
     await expect(
       page.getByRole('heading', { name: '問題が発生しました' }),
     ).toHaveCount(0);

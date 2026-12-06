@@ -81,7 +81,7 @@ test('profile and settings persist through discovery and locale navigation @smok
         r.url().endsWith('/api/profile') && r.request().method() === 'POST',
     );
     await page
-      .getByRole('button', { name: 'Save Profile', exact: true })
+      .getByRole('button', { name: 'Save profile', exact: true })
       .click();
     expect((await saved).status()).toBe(200);
     await page.reload();
@@ -109,7 +109,7 @@ test('profile and settings persist through discovery and locale navigation @smok
         r.url().endsWith('/api/settings') && r.request().method() === 'POST',
     );
     await page
-      .getByRole('button', { name: 'Save Settings', exact: true })
+      .getByRole('button', { name: 'Save settings', exact: true })
       .click();
     expect((await settingsSaved).status()).toBe(200);
     const invalid = await context.request.post('/api/settings', {
