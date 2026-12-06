@@ -272,7 +272,7 @@ test('dock and filter sheets drive discovery on phones @smoke', async ({
     ).toHaveAttribute('aria-current', 'page');
 
     await yourCard.click();
-    await cardMenu.getByRole('button', { name: 'Bump profile' }).click();
+    await cardMenu.getByRole('button', { name: 'Bump', exact: true }).click();
     await expect(page.getByText('Create a public profile first')).toBeVisible();
     await sql`insert into profiles (last_bumped_at,user_id,is_public,primary_language,target_language,proficiency_level,bio) values (now() - interval '2 days',${viewer.id},true,'en','ja','beginner','A mobile dock bump fixture.')`;
     await page.reload();
@@ -280,7 +280,7 @@ test('dock and filter sheets drive discovery on phones @smoke', async ({
     const bumped = page.waitForResponse(
       (r) => r.url().endsWith('/api/profile/bump') && r.ok(),
     );
-    await cardMenu.getByRole('button', { name: 'Bump profile' }).click();
+    await cardMenu.getByRole('button', { name: 'Bump', exact: true }).click();
     await bumped;
     await expect(page.getByText('Profile bumped')).toBeVisible();
     await yourCard.click();
@@ -623,7 +623,7 @@ test('your card edits every profile part through sheets on phones', async ({
     ).toContainText('Bumped 1 day ago');
     await page.keyboard.press('Escape');
     await main.getByRole('button', { name: 'Profile options' }).click();
-    await sheet.getByRole('button', { name: 'Bump profile' }).click();
+    await sheet.getByRole('button', { name: 'Bump', exact: true }).click();
     await expect(
       main.getByText('Your profile moved up in Discovery.'),
     ).toBeVisible();

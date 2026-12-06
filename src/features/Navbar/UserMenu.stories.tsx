@@ -36,7 +36,7 @@ export const Default: Story = {
     await expect(await screen.findByText('Settings')).toBeInTheDocument();
     await expect(await screen.findByText('Log out')).toBeInTheDocument();
 
-    const bump = await screen.findByText('Bump profile');
+    const bump = await screen.findByText('Bump');
     await userEvent.click(bump);
     await expect(args.onBumpProfileClick).toHaveBeenCalled();
   },

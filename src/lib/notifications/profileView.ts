@@ -21,9 +21,11 @@ type ProfileViewActor = {
 export const notifyProfileView = async ({
   ownerUserId,
   actor,
+  isGuest,
 }: {
   ownerUserId: string;
   actor: ProfileViewActor | null;
+  isGuest: boolean;
 }): Promise<void> => {
   try {
     const windowStart = new Date(Date.now() - VIEW_DEDUPE_WINDOW_MS);
@@ -43,7 +45,7 @@ export const notifyProfileView = async ({
       actorUserId: actor?.id ?? null,
       actorName: actor?.name ?? null,
       actorAvatarUrl: actor?.avatarUrl ?? null,
-      isGuest: actor === null,
+      isGuest,
     });
   } catch (error) {
     console.error('profile view notification failed', error);
@@ -86,6 +88,7 @@ export const receiveProfileView = async ({
     await notifyProfileView({
       ownerUserId,
       actor: viewer ? await interactionActor(viewer) : null,
+      isGuest: viewer === null,
     });
   } catch (error) {
     console.error('profile view failed', error);

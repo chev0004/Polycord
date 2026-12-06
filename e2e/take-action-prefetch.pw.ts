@@ -84,7 +84,7 @@ test.describe('take action prefetch', () => {
   };
 
   const takeAction = (page: Page) =>
-    page.getByRole('button', { name: 'Take action' });
+    page.getByRole('button', { name: 'Moderate', exact: true });
   const panel = (page: Page) =>
     page.getByRole('dialog', { name: `Moderate ${prefix} Reported` });
 
@@ -134,7 +134,7 @@ test.describe('take action prefetch', () => {
     await context.close();
   });
 
-  test('pressing Take action with no lead time shows the shell, then the case', async ({
+  test('pressing Moderate with no lead time shows the shell, then the case', async ({
     browser,
   }) => {
     const { context, page, caseRequests } = await openDiscovery(browser, staff);

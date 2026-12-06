@@ -262,7 +262,7 @@ export const FirstBumpPrompt: Story = {
   globals: { locale: 'ja' },
   args: {
     toast: {
-      title: 'プロフィールをバンプしてディスカバリーに表示しましょう',
+      title: 'プロフィールをバンプしてパートナー検索に表示しましょう',
       description: '',
       mobileDescription: '新しいプロフィールは最初のバンプ後に表示されます。',
       activity: { actionLabel: '今すぐバンプ', onOpen: bump },
@@ -340,7 +340,7 @@ export const BlockToastHasNoUndo: Story = {
       title: 'ユーザーをブロックしました',
       description: (
         <span>
-          このユーザーのプロフィールはディスカバリーに表示されません。
+          このユーザーのプロフィールはパートナー検索に表示されません。
           <button type="button">元に戻す</button>
         </span>
       ),

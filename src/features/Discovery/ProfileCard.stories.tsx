@@ -682,9 +682,7 @@ export const SaveAction: Story = {
     const body = within(canvasElement.ownerDocument.body);
 
     await userEvent.click(canvas.getByRole('button', { name: 'Card menu' }));
-    await userEvent.click(
-      await body.findByRole('button', { name: 'Save profile' }),
-    );
+    await userEvent.click(await body.findByRole('button', { name: 'Save' }));
     await expect(args.onToggleSave).toHaveBeenCalledWith('1');
   },
 };
@@ -701,7 +699,7 @@ export const Saved: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Card menu' }));
 
     await expect(
-      await body.findByRole('button', { name: 'Remove from saved' }),
+      await body.findByRole('button', { name: 'Unsave' }),
     ).toBeInTheDocument();
   },
 };
@@ -720,9 +718,7 @@ export const MenuActions: Story = {
     await expect(args.onReport).toHaveBeenCalledWith('1');
 
     await userEvent.click(canvas.getByRole('button', { name: 'Card menu' }));
-    await userEvent.click(
-      await body.findByRole('button', { name: 'View profile' }),
-    );
+    await userEvent.click(await body.findByRole('button', { name: 'Profile' }));
     await expect(args.onViewProfile).toHaveBeenCalledWith('1');
   },
 };
@@ -739,10 +735,10 @@ export const MenuOpen: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Card menu' }));
 
     await expect(
-      await body.findByRole('button', { name: 'Block user' }),
+      await body.findByRole('button', { name: 'Block' }),
     ).toBeInTheDocument();
     await expect(
-      body.queryByRole('button', { name: 'Take action' }),
+      body.queryByRole('button', { name: 'Moderate' }),
     ).not.toBeInTheDocument();
   },
 };
@@ -760,7 +756,7 @@ export const StaffMenu: Story = {
 
     await userEvent.click(trigger);
     await userEvent.click(
-      await body.findByRole('button', { name: 'Take action' }),
+      await body.findByRole('button', { name: 'Moderate' }),
     );
     await expect(args.onModerate).toHaveBeenCalledWith('1', trigger);
   },

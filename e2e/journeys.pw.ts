@@ -63,9 +63,7 @@ test('a populated saved list supports every card action and return path @smoke',
     const first = page.locator('article').first();
     const firstName = await first.locator('h3').innerText();
     await first.getByRole('button', { name: 'Card menu' }).click();
-    await page
-      .getByRole('button', { name: 'View profile', exact: true })
-      .click();
+    await page.getByRole('button', { name: 'Profile', exact: true }).click();
     await expect(page).toHaveURL(/\/en\/u\/.*from=%2Fen%2Fsaved/);
     await expect(
       page.getByRole('heading', { name: firstName, exact: true }),
@@ -78,9 +76,7 @@ test('a populated saved list supports every card action and return path @smoke',
     await expect(page.locator('article')).toHaveCount(3);
 
     await first.getByRole('button', { name: 'Card menu' }).click();
-    await page
-      .getByRole('button', { name: 'Remove from saved', exact: true })
-      .click();
+    await page.getByRole('button', { name: 'Unsave', exact: true }).click();
     await expect(page.locator('article')).toHaveCount(2);
     await page.reload();
     await expect(page.locator('article')).toHaveCount(2);
@@ -89,17 +85,17 @@ test('a populated saved list supports every card action and return path @smoke',
     const blockedName = await blocked.locator('h3').innerText();
     const cardMenu = blocked.getByRole('button', { name: 'Card menu' });
     await cardMenu.click();
-    await page.getByRole('button', { name: 'Block user', exact: true }).click();
+    await page.getByRole('button', { name: 'Block', exact: true }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(cardMenu).toBeFocused();
     await expect(page.getByText(blockedName, { exact: true })).toHaveCount(1);
     await cardMenu.click();
-    await page.getByRole('button', { name: 'Block user', exact: true }).click();
+    await page.getByRole('button', { name: 'Block', exact: true }).click();
     await page
       .getByRole('dialog')
-      .getByRole('button', { name: 'Block user', exact: true })
+      .getByRole('button', { name: 'Block', exact: true })
       .click();
     await expect(page.getByText(blockedName, { exact: true })).toHaveCount(0);
     await page.reload();
@@ -410,7 +406,7 @@ test('admins moderate a report while members cannot reach admin tools @smoke', a
     });
     const moreActions = page.getByRole('button', { name: 'More actions' });
     await moreActions.click();
-    await page.getByRole('button', { name: 'Take action' }).click();
+    await page.getByRole('button', { name: 'Moderate', exact: true }).click();
     await expect(profilePanel).toBeVisible();
     await expect(
       profilePanel.getByRole('button', { name: 'Hide profile' }),
@@ -423,7 +419,7 @@ test('admins moderate a report while members cannot reach admin tools @smoke', a
     await page.goto(`/en/u/${profile.id}`);
     await expect(page).toHaveURL('/en');
     await moreActions.click();
-    await page.getByRole('button', { name: 'Take action' }).click();
+    await page.getByRole('button', { name: 'Moderate', exact: true }).click();
     await expect(
       page.getByRole('dialog', { name: `${prefix} Reported` }).last(),
     ).toBeVisible();
@@ -434,11 +430,11 @@ test('admins moderate a report while members cannot reach admin tools @smoke', a
       memberPage.getByRole('button', { name: 'Report', exact: true }),
     ).toBeVisible();
     await expect(
-      memberPage.getByRole('button', { name: 'Take action' }),
+      memberPage.getByRole('button', { name: 'Moderate', exact: true }),
     ).toHaveCount(0);
     await page.goto(`/en?q=${encodeURIComponent(`${prefix} Reported`)}`);
     await page.getByRole('button', { name: 'Card menu' }).first().click();
-    await page.getByRole('button', { name: 'Take action' }).click();
+    await page.getByRole('button', { name: 'Moderate', exact: true }).click();
     const panel = page.getByRole('dialog', {
       name: `Moderate ${prefix} Reported`,
     });

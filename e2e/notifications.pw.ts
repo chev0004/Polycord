@@ -76,7 +76,7 @@ test('inbox honors server Supporter on every navbar and refreshes without naviga
         page.getByText('Inbox actor copied your username'),
       ).toBeVisible();
       await expect(
-        page.getByRole('link', { name: 'View profile', exact: true }),
+        page.getByRole('link', { name: 'Profile', exact: true }),
       ).toHaveAttribute('href', `/en/u/${data.actorProfile}`);
       await page.keyboard.press('Escape');
     }
@@ -87,7 +87,7 @@ test('inbox honors server Supporter on every navbar and refreshes without naviga
         actor_user_id: null,
         actor_name: null,
         actor_avatar_url: null,
-        is_guest: true,
+        is_guest: false,
       },
     ]);
     const copy = await page.request.post('/api/notifications', {
@@ -120,7 +120,7 @@ test('inbox honors server Supporter on every navbar and refreshes without naviga
       'This profile is no longer available to you.',
     );
     await expect(
-      page.getByRole('link', { name: 'View profile', exact: true }),
+      page.getByRole('link', { name: 'Profile', exact: true }),
     ).toHaveCount(2);
     await page.screenshot({
       path: testInfo.outputPath('premium-inbox.png'),

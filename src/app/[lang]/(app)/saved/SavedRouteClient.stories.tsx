@@ -220,7 +220,7 @@ export const MobileDockBump: Story = {
     };
 
     await userEvent.click(
-      (await openMenu()).getByRole('button', { name: 'Bump profile' }),
+      (await openMenu()).getByRole('button', { name: 'Bump' }),
     );
     await expect(await screen.findByText('Profile bumped')).toBeInTheDocument();
     await waitFor(() =>

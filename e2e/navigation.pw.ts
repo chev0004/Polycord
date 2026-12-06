@@ -166,12 +166,12 @@ test('every product route shares navigation and returns to discovery @smoke', as
     await expect(page.getByText('1 partner', { exact: true })).toBeVisible();
     await openAccountMenu(page);
     await expect(
-      page.getByRole('button', { name: 'Bump profile', exact: true }),
+      page.getByRole('button', { name: 'Bump', exact: true }),
     ).toBeVisible();
     await page.getByRole('button', { name: 'Settings', exact: true }).click();
     await expect(page).toHaveURL('/en/settings');
     await openAccountMenu(page);
-    await expect(page.getByText('Bump profile')).toHaveCount(0);
+    await expect(page.getByText('Bump', { exact: true })).toHaveCount(0);
     await page.keyboard.press('Escape');
     await page
       .getByRole('button', { name: 'Back to Discovery', exact: true })
@@ -187,7 +187,7 @@ test('every product route shares navigation and returns to discovery @smoke', as
     await expect(fresh).toHaveURL('/en');
     await fresh.goto('/ja/settings');
     await fresh
-      .getByRole('button', { name: 'ディスカバリーに戻る', exact: true })
+      .getByRole('button', { name: 'パートナー検索に戻る', exact: true })
       .click();
     await expect(fresh).toHaveURL('/ja');
   } finally {

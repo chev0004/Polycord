@@ -103,7 +103,7 @@ export const Supporter: Story = {
     );
     const sheet = within(await screen.findByRole('dialog'));
     await expect(
-      sheet.getByRole('button', { name: 'View profile' }),
+      sheet.getByRole('button', { name: 'Profile' }),
     ).toBeInTheDocument();
     await userEvent.click(
       sheet.getByRole('button', { name: 'Mark as unread' }),

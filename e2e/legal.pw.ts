@@ -48,7 +48,7 @@ test('japanese policies use an accurate english fallback', async ({
   );
   await expect(
     page.getByText(
-      /Hidden browsing, a Supporter setting, keeps your name and avatar out/,
+      /Anonymous browsing, a Supporter setting, keeps your name and avatar out/,
     ),
   ).toBeVisible();
   await expect(

@@ -170,15 +170,13 @@ export const MoreActions: Story = {
     const body = within(canvasElement.ownerDocument.body);
 
     await userEvent.click(canvas.getByRole('button', { name: 'More actions' }));
-    await userEvent.click(
-      await body.findByRole('button', { name: 'Save profile' }),
-    );
+    await userEvent.click(await body.findByRole('button', { name: 'Save' }));
     await expect(args.onToggleSave).toHaveBeenCalled();
     await userEvent.click(canvas.getByRole('button', { name: 'More actions' }));
     await expect(
       await body.findByRole('button', { name: 'Report' }),
     ).toBeInTheDocument();
-    await userEvent.click(body.getByRole('button', { name: 'Block user' }));
+    await userEvent.click(body.getByRole('button', { name: 'Block' }));
     await userEvent.click(
       within(await body.findByRole('dialog')).getByRole('button', {
         name: 'Cancel',
@@ -186,10 +184,10 @@ export const MoreActions: Story = {
     );
     await expect(args.onBlock).not.toHaveBeenCalled();
     await userEvent.click(canvas.getByRole('button', { name: 'More actions' }));
-    await userEvent.click(body.getByRole('button', { name: 'Block user' }));
+    await userEvent.click(body.getByRole('button', { name: 'Block' }));
     await userEvent.click(
       within(await body.findByRole('dialog')).getByRole('button', {
-        name: 'Block user',
+        name: 'Block',
       }),
     );
     await expect(args.onBlock).toHaveBeenCalledTimes(1);

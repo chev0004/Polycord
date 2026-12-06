@@ -78,10 +78,10 @@ test('guest payloads omit restricted usernames and mutual blocks survive navigat
         response.request().method() === 'POST',
     );
     await page.getByRole('button', { name: 'More actions' }).click();
-    await page.getByRole('button', { name: 'Block user', exact: true }).click();
+    await page.getByRole('button', { name: 'Block', exact: true }).click();
     await page
       .getByRole('dialog')
-      .getByRole('button', { name: 'Block user', exact: true })
+      .getByRole('button', { name: 'Block', exact: true })
       .click();
     expect((await blocked).status()).toBe(200);
     await expect(

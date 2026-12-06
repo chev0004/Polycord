@@ -117,7 +117,7 @@ test('discarding profile edits does not restore an immediately deleted voice int
     ).toBe(200);
     await page.goto('/en/profile');
     await expect(
-      page.getByRole('button', { name: 'Save profile', exact: true }),
+      page.getByRole('button', { name: 'Save', exact: true }),
     ).toHaveCount(0);
     await page
       .getByLabel('Bio', { exact: true })
@@ -216,9 +216,7 @@ test('profile drafts recover after navigation and expiry without crossing accoun
         response.url().endsWith('/api/profile') &&
         response.request().method() === 'POST',
     );
-    await page
-      .getByRole('button', { name: 'Save profile', exact: true })
-      .click();
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
     expect((await failed).status()).toBe(401);
     await expect(
       page.getByRole('link', { name: /session expired/ }),
@@ -239,9 +237,7 @@ test('profile drafts recover after navigation and expiry without crossing accoun
         response.url().endsWith('/api/profile') &&
         response.request().method() === 'POST',
     );
-    await page
-      .getByRole('button', { name: 'Save profile', exact: true })
-      .click();
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
     expect((await saved).status()).toBe(200);
     await page.reload();
     await expect(page.getByLabel('Timezone', { exact: true })).toHaveValue(
@@ -380,9 +376,7 @@ test('onboarding scopes incomplete drafts and enforces the same tag caps as edit
         response.url().endsWith('/api/profile') &&
         response.request().method() === 'POST',
     );
-    await page
-      .getByRole('button', { name: 'Save profile', exact: true })
-      .click();
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
     expect((await saved).status()).toBe(200);
   } finally {
     await sql`delete from users where discord_user_id in ${sql(ids)}`;

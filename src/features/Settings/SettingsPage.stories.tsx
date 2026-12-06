@@ -98,9 +98,7 @@ export const OwnerDevTab: Story = {
     ).not.toBeChecked();
     await expect(canvas.queryByText('Reload required')).toBeNull();
     fireEvent.click(tracing);
-    fireEvent.click(
-      await canvas.findByRole('button', { name: 'Save settings' }),
-    );
+    fireEvent.click(await canvas.findByRole('button', { name: 'Save' }));
     await waitFor(() =>
       expect(args.onSubmit).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -116,9 +114,7 @@ export const OwnerDevTab: Story = {
       canvas.getByRole('button', { name: 'Reload' }),
     ).toBeInTheDocument();
     fireEvent.click(tracing);
-    fireEvent.click(
-      await canvas.findByRole('button', { name: 'Save settings' }),
-    );
+    fireEvent.click(await canvas.findByRole('button', { name: 'Save' }));
     await waitFor(() =>
       expect(canvas.queryByText('Reload required')).toBeNull(),
     );
@@ -175,7 +171,7 @@ export const OwnerDevJapanese: Story = {
       await canvas.findByRole('switch', { name: '読み込みトレース' }),
     ).toBeInTheDocument();
     await expect(
-      canvas.getByRole('switch', { name: 'ディスカバリーのスケルトン表示' }),
+      canvas.getByRole('switch', { name: 'パートナー検索のスケルトン表示' }),
     ).toBeInTheDocument();
   },
 };
@@ -319,7 +315,7 @@ export const SaveFlow: Story = {
     const canvas = within(canvasElement);
 
     await expect(
-      canvas.queryByRole('button', { name: 'Save settings' }),
+      canvas.queryByRole('button', { name: 'Save' }),
     ).not.toBeInTheDocument();
     await expect(canvas.queryByText('All changes saved')).toBeNull();
 
@@ -335,7 +331,7 @@ export const SaveFlow: Story = {
         ).toBeInTheDocument(),
       { timeout: 5000 },
     );
-    const saveButton = canvas.getByRole('button', { name: 'Save settings' });
+    const saveButton = canvas.getByRole('button', { name: 'Save' });
     await expect(saveButton).toBeEnabled();
 
     fireEvent.click(saveButton);
@@ -349,7 +345,7 @@ export const SaveFlow: Story = {
     await waitFor(
       () =>
         expect(
-          canvas.queryByRole('button', { name: 'Save settings' }),
+          canvas.queryByRole('button', { name: 'Save' }),
         ).not.toBeInTheDocument(),
       { timeout: 5000 },
     );
@@ -415,7 +411,7 @@ export const SaveError: Story = {
       { timeout: 5000 },
     );
 
-    fireEvent.click(canvas.getByRole('button', { name: 'Save settings' }));
+    fireEvent.click(canvas.getByRole('button', { name: 'Save' }));
 
     await waitFor(
       () =>
@@ -424,9 +420,7 @@ export const SaveError: Story = {
         ).toBeInTheDocument(),
       { timeout: 5000 },
     );
-    await expect(
-      canvas.getByRole('button', { name: 'Save settings' }),
-    ).toBeEnabled();
+    await expect(canvas.getByRole('button', { name: 'Save' })).toBeEnabled();
     await expect(canvas.getByRole('button', { name: 'Discard' })).toBeEnabled();
   },
 };

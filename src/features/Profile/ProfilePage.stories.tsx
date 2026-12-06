@@ -183,9 +183,7 @@ export const SaveDiscordCard: Story = {
         'true',
       ),
     );
-    fireEvent.click(
-      await canvas.findByRole('button', { name: 'Save profile' }),
-    );
+    fireEvent.click(await canvas.findByRole('button', { name: 'Save' }));
     await waitFor(() =>
       expect(args.onSubmit).toHaveBeenCalledWith(
         expect.objectContaining({ discordCard: 'rank' }),
@@ -232,7 +230,7 @@ export const FreeCannotSaveSupporterDiscordCard: Story = {
       canvas.getByRole('button', { name: 'Classic card' }),
     ).toHaveAttribute('aria-pressed', 'false');
     await expect(
-      canvas.queryByRole('button', { name: 'Save profile' }),
+      canvas.queryByRole('button', { name: 'Save' }),
     ).not.toBeInTheDocument();
     await expect(args.onSubmit).not.toHaveBeenCalled();
   },
@@ -244,9 +242,7 @@ export const SupporterSavesSupporterDiscordCard: Story = {
     const canvas = within(canvasElement);
 
     fireEvent.click(canvas.getByRole('button', { name: 'Metal card' }));
-    fireEvent.click(
-      await canvas.findByRole('button', { name: 'Save profile' }),
-    );
+    fireEvent.click(await canvas.findByRole('button', { name: 'Save' }));
 
     await waitFor(() =>
       expect(args.onSubmit).toHaveBeenCalledWith(
@@ -356,10 +352,8 @@ const openBoostDialog = async (canvasElement: HTMLElement) => {
   await userEvent.click(
     within(canvasElement).getByRole('button', { name: 'Profile options' }),
   );
-  await userEvent.click(
-    await screen.findByRole('button', { name: /^Boost profile/ }),
-  );
-  return within(await screen.findByRole('dialog', { name: 'Boost profile' }));
+  await userEvent.click(await screen.findByRole('button', { name: /^Boost/ }));
+  return within(await screen.findByRole('dialog', { name: 'Boost' }));
 };
 
 export const BoostLivePreview: Story = {
@@ -383,7 +377,7 @@ export const BoostDialogBefore: Story = {
     await expect(
       dialog.getByRole('button', { name: 'Boost now' }),
     ).toBeEnabled();
-    const modal = screen.getByRole('dialog', { name: 'Boost profile' });
+    const modal = screen.getByRole('dialog', { name: 'Boost' });
     await waitFor(() =>
       expect(modal).toContainElement(document.activeElement as HTMLElement),
     );
@@ -430,12 +424,10 @@ export const BoostActive: Story = {
     await userEvent.click(
       within(canvasElement).getByRole('button', { name: 'Profile options' }),
     );
-    const item = await screen.findByRole('button', { name: /^Boost profile/ });
+    const item = await screen.findByRole('button', { name: /^Boost/ });
     await expect(within(item).getByText('Active')).toBeInTheDocument();
     await userEvent.click(item);
-    const dialog = within(
-      await screen.findByRole('dialog', { name: 'Boost profile' }),
-    );
+    const dialog = within(await screen.findByRole('dialog', { name: 'Boost' }));
     await expect(
       dialog.getByRole('button', { name: 'Boost running' }),
     ).toBeDisabled();
@@ -457,11 +449,9 @@ export const BoostFinalAllowanceRunning: Story = {
       within(canvasElement).getByRole('button', { name: 'Profile options' }),
     );
     await userEvent.click(
-      await screen.findByRole('button', { name: /^Boost profile/ }),
+      await screen.findByRole('button', { name: /^Boost/ }),
     );
-    const dialog = within(
-      await screen.findByRole('dialog', { name: 'Boost profile' }),
-    );
+    const dialog = within(await screen.findByRole('dialog', { name: 'Boost' }));
     await expect(dialog.getByRole('timer')).toBeInTheDocument();
     await expect(
       dialog.getByRole('button', { name: 'Boost running' }),
@@ -516,11 +506,11 @@ export const MobileBoostDialog: Story = {
     const menu = within(
       await screen.findByRole('dialog', { name: 'Profile options' }),
     );
-    fireEvent.click(menu.getByRole('button', { name: /^Boost profile/ }));
+    fireEvent.click(menu.getByRole('button', { name: /^Boost/ }));
     await waitFor(
       () =>
         expect(
-          screen.getByRole('dialog', { name: 'Boost profile' }),
+          screen.getByRole('dialog', { name: 'Boost' }),
         ).toBeInTheDocument(),
       { timeout: 4000 },
     );
@@ -714,7 +704,7 @@ export const LanguageSearchByAnyName: Story = {
       await screen.findByRole('option', { name: 'Estonian' }),
     );
 
-    fireEvent.click(canvas.getByRole('button', { name: 'Save profile' }));
+    fireEvent.click(canvas.getByRole('button', { name: 'Save' }));
     await waitFor(() =>
       expect(args.onSubmit).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -770,7 +760,7 @@ export const CountrySearchAcrossLocales: Story = {
     fireEvent.mouseDown(await screen.findByRole('option', { name: '日本' }));
     await waitFor(() => expect(country).toHaveValue('日本'));
 
-    fireEvent.click(canvas.getByRole('button', { name: 'プロフィールを保存' }));
+    fireEvent.click(canvas.getByRole('button', { name: '保存' }));
     await waitFor(() =>
       expect(args.onSubmit).toHaveBeenCalledWith(
         expect.objectContaining({ country: 'JP' }),
@@ -790,7 +780,7 @@ export const CountrySearchByJapaneseName: Story = {
     fireEvent.mouseDown(await screen.findByRole('option', { name: 'Japan' }));
     await waitFor(() => expect(country).toHaveValue('Japan'));
 
-    fireEvent.click(canvas.getByRole('button', { name: 'Save profile' }));
+    fireEvent.click(canvas.getByRole('button', { name: 'Save' }));
     await waitFor(() =>
       expect(args.onSubmit).toHaveBeenCalledWith(
         expect.objectContaining({ country: 'JP' }),
@@ -851,7 +841,7 @@ export const TimezoneSearch: Story = {
     await selectTimezone(timezone, 'Asia/Tokyo', /Asia\/Tokyo$/);
     await waitFor(() => expect(timezone.value).toMatch(/Asia\/Tokyo$/));
 
-    fireEvent.click(canvas.getByRole('button', { name: 'Save profile' }));
+    fireEvent.click(canvas.getByRole('button', { name: 'Save' }));
     await waitFor(() =>
       expect(args.onSubmit).toHaveBeenCalledWith(
         expect.objectContaining({ timezone: 'Asia/Tokyo' }),
@@ -1077,9 +1067,7 @@ export const LapsedOverLimit: Story = {
       }),
     ).toBeInTheDocument();
 
-    fireEvent.click(
-      await canvas.findByRole('button', { name: 'Save profile' }),
-    );
+    fireEvent.click(await canvas.findByRole('button', { name: 'Save' }));
     await waitFor(() =>
       expect(args.onSubmit).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -1177,7 +1165,7 @@ export const ServerFieldErrors: Story = {
     setFieldValue(bio, `${sampleProfile.bio} Updated for the server check.`);
     await canvas.findByText('You have unsaved changes');
 
-    fireEvent.click(canvas.getByRole('button', { name: 'Save profile' }));
+    fireEvent.click(canvas.getByRole('button', { name: 'Save' }));
 
     await waitFor(() =>
       expect(bio).toHaveAccessibleDescription(
@@ -1217,7 +1205,7 @@ export const SaveError: Story = {
       { timeout: 5000 },
     );
 
-    fireEvent.click(canvas.getByRole('button', { name: 'Save profile' }));
+    fireEvent.click(canvas.getByRole('button', { name: 'Save' }));
 
     await waitFor(
       () =>
@@ -1240,7 +1228,7 @@ export const DirtySaveFlow: Story = {
     const canvas = within(canvasElement);
 
     await expect(
-      canvas.queryByRole('button', { name: 'Save profile' }),
+      canvas.queryByRole('button', { name: 'Save' }),
     ).not.toBeInTheDocument();
 
     const bio = canvas.getByLabelText('Bio') as HTMLTextAreaElement;
@@ -1256,7 +1244,7 @@ export const DirtySaveFlow: Story = {
         ).toBeInTheDocument(),
       { timeout: 5000 },
     );
-    const saveButton = canvas.getByRole('button', { name: 'Save profile' });
+    const saveButton = canvas.getByRole('button', { name: 'Save' });
     await expect(saveButton).toBeEnabled();
 
     fireEvent.click(saveButton);
@@ -1267,14 +1255,14 @@ export const DirtySaveFlow: Story = {
     await waitFor(
       () =>
         expect(
-          canvas.queryByRole('button', { name: 'Save profile' }),
+          canvas.queryByRole('button', { name: 'Save' }),
         ).not.toBeInTheDocument(),
       { timeout: 5000 },
     );
 
     setFieldValue(bio, `${sampleProfile.bio} Weekends work best for me.`);
     await expect(
-      await canvas.findByRole('button', { name: 'Save profile' }),
+      await canvas.findByRole('button', { name: 'Save' }),
     ).toBeEnabled();
   },
 };
@@ -1364,7 +1352,7 @@ export const MobileDockBump: Story = {
     const menu = within(
       await screen.findByRole('dialog', { name: 'Your card' }),
     );
-    fireEvent.click(menu.getByRole('button', { name: 'Bump profile' }));
+    fireEvent.click(menu.getByRole('button', { name: 'Bump' }));
     await waitFor(() => expect(args.onBumpProfile).toHaveBeenCalledOnce());
   },
 };
@@ -1781,7 +1769,7 @@ export const FreeCustomColourPreview: Story = {
     await previewFreeColours(canvasElement);
 
     await expect(
-      canvas.queryByRole('button', { name: 'Save profile' }),
+      canvas.queryByRole('button', { name: 'Save' }),
     ).not.toBeInTheDocument();
     await expect(args.onSubmit).not.toHaveBeenCalled();
 
@@ -1804,9 +1792,7 @@ export const FreeCustomColourPreviewIsNotSaved: Story = {
       canvas.getByLabelText('Bio') as HTMLTextAreaElement,
       'A bio edited while previewing custom colours.',
     );
-    fireEvent.click(
-      await canvas.findByRole('button', { name: 'Save profile' }),
-    );
+    fireEvent.click(await canvas.findByRole('button', { name: 'Save' }));
 
     await waitFor(() =>
       expect(args.onSubmit).toHaveBeenCalledWith(
@@ -1861,9 +1847,7 @@ export const SupporterSavesCustomColours: Story = {
     await userEvent.keyboard('{Escape}');
     await pickColour(canvasElement, 'Choose accent colour', '00ffaa');
     await userEvent.keyboard('{Escape}');
-    fireEvent.click(
-      await canvas.findByRole('button', { name: 'Save profile' }),
-    );
+    fireEvent.click(await canvas.findByRole('button', { name: 'Save' }));
 
     await waitFor(() =>
       expect(args.onSubmit).toHaveBeenCalledWith(
@@ -1916,9 +1900,7 @@ export const SuggestsExistingTags: Story = {
       expect(canvas.getAllByText('Gaming').length).toBeGreaterThanOrEqual(2),
     );
     await expect(canvas.getByText(/4\/5 tags/)).toBeInTheDocument();
-    fireEvent.click(
-      await canvas.findByRole('button', { name: 'Save profile' }),
-    );
+    fireEvent.click(await canvas.findByRole('button', { name: 'Save' }));
 
     await waitFor(() =>
       expect(args.onSubmit).toHaveBeenCalledWith(

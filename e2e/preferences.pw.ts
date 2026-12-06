@@ -87,11 +87,9 @@ test('saving settings keeps navigation in view and usable', async ({
     await choose(page, 'Language name format', 'Short codes');
     const home = page.getByRole('button', { name: 'Polycord', exact: true });
     await expect(home).toBeInViewport();
-    await page
-      .getByRole('button', { name: 'Save settings', exact: true })
-      .click();
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(
-      page.getByRole('button', { name: 'Save settings', exact: true }),
+      page.getByRole('button', { name: 'Save', exact: true }),
     ).toHaveCount(0);
     await expect(home).toBeInViewport();
     await expect
@@ -141,15 +139,13 @@ test('save and discard preferences, then restore them in a fresh browser', async
     await choose(page, 'App language', 'Japanese (JA)');
     await choose(page, 'Time format', '12-hour');
     await choose(page, 'Language name format', 'Short codes');
-    await page
-      .getByRole('button', { name: 'Save settings', exact: true })
-      .click();
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(page).toHaveURL('/ja/settings?from=saved&page=2#appearance');
     await expect(
       page.getByRole('heading', { name: '設定', exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByRole('button', { name: '設定を保存', exact: true }),
+      page.getByRole('button', { name: '保存', exact: true }),
     ).toHaveCount(0);
     await page.screenshot({
       path: testInfo.outputPath('settings-ja.png'),
@@ -298,11 +294,9 @@ test('core pages stay dark and settings expose only supported options', async ({
     });
     await timezone.click();
     const saved = (await timezone.getAttribute('aria-checked')) as string;
-    await page
-      .getByRole('button', { name: 'Save settings', exact: true })
-      .click();
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(
-      page.getByRole('button', { name: 'Save settings', exact: true }),
+      page.getByRole('button', { name: 'Save', exact: true }),
     ).toHaveCount(0);
     await page.reload();
     await page.getByRole('button', { name: 'Privacy', exact: true }).click();

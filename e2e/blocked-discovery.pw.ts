@@ -46,10 +46,10 @@ const blockFromDiscovery = async (page: Page, name: string) => {
       response.url().endsWith('/api/block') &&
       response.request().method() === 'POST',
   );
-  await page.getByRole('button', { name: 'Block user', exact: true }).click();
+  await page.getByRole('button', { name: 'Block', exact: true }).click();
   await page
     .getByRole('dialog', { name: /^Block .+\?$/ })
-    .getByRole('button', { name: 'Block user', exact: true })
+    .getByRole('button', { name: 'Block', exact: true })
     .click();
   expect((await blocked).status()).toBe(200);
   await expect(page.getByText('User blocked')).toBeVisible();
@@ -110,7 +110,7 @@ for (const layout of ['mobile', 'desktop'] as const) {
           .first()
           .click();
         await page
-          .getByRole('button', { name: 'View profile', exact: true })
+          .getByRole('button', { name: 'Profile', exact: true })
           .click();
         await expect(page).toHaveURL(/\/en\/u\//);
       };

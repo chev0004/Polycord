@@ -198,13 +198,13 @@ const mobileBlock = (status: number | null, fromSheet = false): Story => {
         );
       }
       await userEvent.click(
-        await screen.findByRole('button', { name: 'Block user' }),
+        await screen.findByRole('button', { name: 'Block' }),
       );
       await userEvent.click(
         within(
           await screen.findByRole('dialog', { name: 'Block Yuki?' }),
         ).getByRole('button', {
-          name: 'Block user',
+          name: 'Block',
         }),
       );
       const loading = await screen.findByText('Blocking Yuki...');
@@ -840,7 +840,7 @@ export const BumpProfile: Story = {
     if (!avatarButton) throw new Error('User menu trigger not found');
 
     await userEvent.click(avatarButton);
-    await userEvent.click(await screen.findByText('Bump profile'));
+    await userEvent.click(await screen.findByText('Bump'));
     await expect(await canvas.findByText('Profile bumped')).toBeInTheDocument();
   },
 };
@@ -1183,7 +1183,7 @@ export const StaffChipsFollowActions: Story = {
       within(card as HTMLElement).getByRole('button', { name: 'Card menu' }),
     );
     await userEvent.click(
-      await screen.findByRole('button', { name: 'Take action' }),
+      await screen.findByRole('button', { name: 'Moderate' }),
     );
     const panel = within(await screen.findByRole('dialog'));
     await userEvent.click(await panel.findByRole('button', { name: 'Warn' }));

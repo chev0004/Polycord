@@ -200,7 +200,7 @@ test('dismissing the mobile profile sheet preserves scrolling', async ({
       .getByRole('button', { name: 'Card menu' })
       .first()
       .dispatchEvent('click');
-    await page.getByRole('button', { name: 'View profile' }).click();
+    await page.getByRole('button', { name: 'Profile', exact: true }).click();
     await expect(sheet).toBeVisible();
     await sheet.getByRole('button', { name: 'Close' }).click();
     await expect(sheet).toHaveCount(0);
