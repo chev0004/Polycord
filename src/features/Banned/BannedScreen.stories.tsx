@@ -57,6 +57,24 @@ export const Japanese: Story = {
   },
 };
 
+export const WithReason: Story = {
+  args: { reason: 'harassment' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText('Harassment')).toBeInTheDocument();
+    await expect(canvas.queryByText('Guidelines violation')).toBeNull();
+  },
+};
+
+export const JapaneseWithReason: Story = {
+  args: { locale: 'ja', reason: 'spam' },
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByText('スパムまたは詐欺'),
+    ).toBeInTheDocument();
+  },
+};
+
 export const MissingInvite: Story = {
   args: { inviteUrl: '' },
   play: async ({ canvasElement }) => {

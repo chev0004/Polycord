@@ -65,9 +65,12 @@ export const listBanCandidates = () =>
       .where(isNotNull(moderationRestrictions.bannedAt)),
   ]);
 
-export const latestBanNote = async (userId: string) => {
+export const latestBan = async (userId: string) => {
   const [row] = await db
-    .select({ note: moderationActions.note })
+    .select({
+      note: moderationActions.note,
+      category: moderationActions.warningCategory,
+    })
     .from(moderationActions)
     .where(
       and(
@@ -77,7 +80,7 @@ export const latestBanNote = async (userId: string) => {
     )
     .orderBy(desc(moderationActions.createdAt))
     .limit(1);
-  return row?.note ?? undefined;
+  return row;
 };
 
 export const listReportsAgainstUsers = async (userIds: string[]) =>

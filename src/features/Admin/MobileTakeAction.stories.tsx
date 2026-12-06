@@ -264,6 +264,29 @@ export const Warn: Story = {
   },
 };
 
+export const BanNeedsReason: Story = {
+  play: async () => {
+    const sheet = await openedSheet();
+    await userEvent.click(await sheet.findByRole('button', { name: /^Ban/ }));
+    const ban = within(
+      await screen.findByRole('dialog', { name: 'Ban Ryan Mercer?' }),
+    );
+    const confirm = ban.getByRole('button', { name: 'Ban Ryan Mercer' });
+    await expect(confirm).toBeDisabled();
+    await userEvent.click(ban.getByRole('button', { name: 'Spam or scam' }));
+    await userEvent.click(confirm);
+    await waitFor(() =>
+      expect(actionFetch).toHaveBeenCalledWith(
+        expect.objectContaining({
+          userId: 'ryan',
+          action: 'ban',
+          category: 'spam',
+        }),
+      ),
+    );
+  },
+};
+
 export const UnhideConfirmation: Story = {
   play: async ({ args }) => {
     const sheet = await openedSheet();

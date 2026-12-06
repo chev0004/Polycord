@@ -744,19 +744,38 @@ export const useWarnMessage = (open: boolean) => {
   };
 };
 
+export const useBanReason = (open: boolean) => {
+  const [choice, setChoice] = useState<WarnChoice | null>(null);
+
+  useEffect(() => {
+    if (open) setChoice(null);
+  }, [open]);
+
+  return {
+    choice,
+    pick: setChoice,
+    category: choice?.toLowerCase() as WarningCategory | undefined,
+  };
+};
+
 export const WarnPresets = ({
   choice,
   onPick,
   mobile = false,
+  custom = true,
 }: {
   choice: WarnChoice | null;
   onPick: (choice: WarnChoice) => void;
   mobile?: boolean;
+  custom?: boolean;
 }) => {
   const t = useTranslations('Admin');
+  const presets: readonly WarnChoice[] = custom
+    ? [...WARN_PRESETS, 'custom']
+    : WARN_PRESETS;
   return (
     <div className="grid grid-cols-2 gap-1.5">
-      {[...WARN_PRESETS, 'custom' as const].map((preset) => (
+      {presets.map((preset) => (
         <button
           key={preset}
           type="button"
@@ -903,9 +922,10 @@ export const BanDialog = ({
   note: string;
   onNote: (note: string) => void;
   onCancel: () => void;
-  onConfirm: () => void;
+  onConfirm: (category: WarningCategory) => void;
 }) => {
   const t = useTranslations('Admin');
+  const reason = useBanReason(open);
   return (
     <ModDialog
       open={open}
@@ -918,6 +938,7 @@ export const BanDialog = ({
         ),
       })}
     >
+      <WarnPresets choice={reason.choice} onPick={reason.pick} custom={false} />
       <div className="flex flex-col gap-1.5">
         <span className={fieldLabel}>{t('note')}</span>
         <NoteField value={note} onChange={onNote} tall />
@@ -928,7 +949,8 @@ export const BanDialog = ({
         </button>
         <button
           type="button"
-          onClick={onConfirm}
+          disabled={!reason.category}
+          onClick={() => reason.category && onConfirm(reason.category)}
           className={modButton('dangerFill')}
         >
           {t('banConfirm', { name: user.displayName })}
@@ -1188,7 +1210,7 @@ export const ActionBar = ({
         note={note}
         onNote={setNote}
         onCancel={() => setDialog(null)}
-        onConfirm={() => run('ban', undefined, note)}
+        onConfirm={(category) => run('ban', undefined, note, category)}
       />
       {dialog === 'hide_profile' ||
       dialog === 'unhide_profile' ||

@@ -1,19 +1,25 @@
 import { FaDiscord } from 'react-icons/fa';
 import en from '@/locales/en.json';
 import ja from '@/locales/ja.json';
+import type { WarningCategory } from '@/types';
+
+const reasonKey = (reason: WarningCategory) =>
+  `warnPreset${reason[0].toUpperCase()}${reason.slice(1)}` as `warnPreset${Capitalize<WarningCategory>}`;
 
 export const BannedScreen = ({
   locale,
   date,
   reference,
+  reason,
   inviteUrl = process.env.NEXT_PUBLIC_DISCORD_INVITE_URL,
 }: {
   locale: string;
   date: Date;
   reference: string;
+  reason?: WarningCategory;
   inviteUrl?: string;
 }) => {
-  const copy = locale === 'ja' ? ja.Banned : en.Banned;
+  const { Banned: copy, Admin: admin } = locale === 'ja' ? ja : en;
   const formattedDate = new Intl.DateTimeFormat(locale, {
     year: 'numeric',
     month: 'short',
@@ -48,7 +54,7 @@ export const BannedScreen = ({
         </p>
         <dl className="mt-7 grid grid-cols-3 gap-4 rounded-control bg-background-darker px-[18px] py-4 max-md:block max-md:rounded-none max-md:border-[rgba(107,114,128,0.25)] max-md:border-t max-md:bg-transparent max-md:p-0">
           {[
-            [copy.reasonLabel, copy.reason],
+            [copy.reasonLabel, reason ? admin[reasonKey(reason)] : copy.reason],
             [copy.dateLabel, formattedDate],
             [copy.referenceLabel, reference],
           ].map(([label, value]) => (
