@@ -1,10 +1,25 @@
 import { createHmac, randomUUID } from 'node:crypto';
 import { expect, type Locator, test } from '@playwright/test';
 import postgres from 'postgres';
+import {
+  type CardTheme,
+  findCardTheme,
+  getCustomCardTheme,
+  hexToRgb,
+} from '../src/features/Discovery/cardTheme';
 
 const sky = 'rgb(193, 213, 233)';
 const pink = 'rgb(249, 168, 207)';
 const slate = 'rgb(70, 82, 95)';
+const rgbStops = (banner: string) =>
+  banner.replace(/#[0-9a-f]{6}/g, (hex) => {
+    const { r, g, b } = hexToRgb(hex) as { r: number; g: number; b: number };
+    return `rgb(${r}, ${g}, ${b})`;
+  });
+const goldFill = rgbStops((findCardTheme('gold') as CardTheme).banner);
+const customFill = rgbStops(
+  getCustomCardTheme({ from: '#ff5f6d', to: '#ffc371' }).banner,
+);
 
 const background = (locator: Locator) =>
   locator.evaluate((element) => getComputedStyle(element).backgroundColor);
@@ -141,12 +156,12 @@ test('discovery display names fill with their own banner colour on hover', async
     {
       colour: 'gold',
       premium: true,
-      fill: 'linear-gradient(115deg, rgb(236, 159, 10), rgb(240, 177, 51) 60%, rgb(244, 195, 92))',
+      fill: goldFill,
     },
     {
       colour: 'custom',
       premium: true,
-      fill: 'linear-gradient(115deg, rgb(255, 95, 109), rgb(255, 195, 113))',
+      fill: customFill,
     },
     { colour: 'pink', premium: true, accent: '#ff8800', fill: solid(pink) },
   ];
@@ -216,7 +231,7 @@ test('public profile names fill with the banner colour on hover', async ({
     {
       colour: 'gold',
       premium: true,
-      fill: 'linear-gradient(115deg, rgb(236, 159, 10), rgb(240, 177, 51) 60%, rgb(244, 195, 92))',
+      fill: goldFill,
     },
   ];
   const owners =
@@ -335,10 +350,7 @@ test('the progress bar follows the signed-in member profile colour', async ({
     await sql`update users set premium_granted_until = now() + interval '1 day' where id = ${owner.id}`;
     await sql`update profiles set card_color='custom', custom_gradient_from='#ff5f6d', custom_gradient_to='#ffc371' where user_id=${owner.id}`;
     await page.reload();
-    await expect(bar).toHaveCSS(
-      'background-image',
-      'linear-gradient(115deg, rgb(255, 95, 109), rgb(255, 195, 113))',
-    );
+    await expect(bar).toHaveCSS('background-image', customFill);
   } finally {
     await sql`delete from users where id in ${sql([owner.id, other.id])}`;
     await sql.end();
