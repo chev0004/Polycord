@@ -137,7 +137,7 @@ const en: Record<LegalDocumentId, LegalDocumentContent> = {
       {
         heading: 'How we use your information',
         paragraphs: [
-          'We use your data to show your profile in discovery, to power features such as saved profiles and availability overlap, to keep the service secure, and to understand which parts of the product help people connect.',
+          'We use your data to show your profile in discovery, to power features such as saved profiles and availability overlap, and to keep the service secure. Usage data shows us how often people start and finish setting up a profile, save other members’ profiles, and use discovery, bumps, and boosts.',
         ],
       },
       {
