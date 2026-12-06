@@ -73,6 +73,7 @@ export const reportReasonEnum = pgEnum('report_reason', [
   'inappropriate',
   'impersonation',
   'disruptive_profile',
+  'offtopic',
   'other',
 ]);
 

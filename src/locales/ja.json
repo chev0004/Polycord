@@ -192,6 +192,7 @@
     "reason_inappropriate": "不適切",
     "reason_impersonation": "なりすまし",
     "reason_disruptive_profile": "迷惑なプロフィール内容",
+    "reason_offtopic": "出会い目的などの目的外利用",
     "reason_other": "その他",
     "status_reviewed": "確認済み",
     "status_dismissed": "却下",

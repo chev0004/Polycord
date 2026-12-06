@@ -20,6 +20,7 @@ const REPORT_REASONS: ReportReason[] = [
   'inappropriate',
   'impersonation',
   'disruptive_profile',
+  'offtopic',
   'other',
 ];
 
