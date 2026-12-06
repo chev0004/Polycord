@@ -21,7 +21,6 @@ export const LEGAL_DOCUMENT_IDS: LegalDocumentId[] = [
 export const LEGAL_CANONICAL_LOCALE = 'en';
 
 const LAST_UPDATED = '2026-12-06';
-const SUPPORTER_UPDATED = '2026-11-29';
 
 const en: Record<LegalDocumentId, LegalDocumentContent> = {
   terms: {
@@ -111,7 +110,7 @@ const en: Record<LegalDocumentId, LegalDocumentContent> = {
     ],
   },
   privacy: {
-    lastUpdated: SUPPORTER_UPDATED,
+    lastUpdated: LAST_UPDATED,
     intro:
       'Polycord is run by an individual operator, called "we" in this policy. It explains what we collect, why, and the control you have over it. We try to collect as little as we need to run a language-partner discovery service, and we never sell your personal data.',
     sections: [
