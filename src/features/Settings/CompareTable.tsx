@@ -4,6 +4,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { InfoTip } from '@/components/InfoTip';
 import { DISCORD_CARDS, FREE_DISCORD_CARDS } from '@/constants/discordCards';
 import { entitlementLimit } from '@/lib/entitlements';
 
@@ -12,7 +13,7 @@ const COLUMNS =
 
 type CompareRow = {
   feature: string;
-  sub: string;
+  info?: string;
   free: string | null;
   premium: string;
   values?: { free: number; premium: number };
@@ -21,13 +22,13 @@ type CompareRow = {
 const CMP_ROWS: CompareRow[] = [
   {
     feature: 'compareBumpFeature',
-    sub: 'compareBumpSub',
+    info: 'compareBumpSub',
     free: 'compareBumpFree',
     premium: 'compareBumpPremium',
   },
   {
     feature: 'compareBoostsFeature',
-    sub: 'compareBoostsSub',
+    info: 'compareBoostsSub',
     free: 'compareBoostsFree',
     premium: 'compareBoostsPremium',
     values: {
@@ -37,31 +38,27 @@ const CMP_ROWS: CompareRow[] = [
   },
   {
     feature: 'compareLanguagesFeature',
-    sub: 'compareLanguagesSub',
     free: 'compareLanguagesFree',
     premium: 'compareLanguagesPremium',
   },
   {
     feature: 'compareTagsFeature',
-    sub: 'compareTagsSub',
     free: 'compareTagsFree',
     premium: 'compareTagsPremium',
   },
   {
     feature: 'compareColoursFeature',
-    sub: 'compareColoursSub',
     free: 'compareColoursFree',
     premium: 'compareColoursPremium',
   },
   {
     feature: 'compareCustomColoursFeature',
-    sub: 'compareCustomColoursSub',
     free: null,
     premium: 'compareCustomColoursPremium',
   },
   {
     feature: 'compareLayoutsFeature',
-    sub: 'compareLayoutsSub',
+    info: 'compareLayoutsSub',
     free: 'compareLayoutsFree',
     premium: 'compareLayoutsPremium',
     values: {
@@ -71,7 +68,6 @@ const CMP_ROWS: CompareRow[] = [
   },
   {
     feature: 'compareVoiceFeature',
-    sub: 'compareVoiceSub',
     free: 'compareVoiceFree',
     premium: 'compareVoicePremium',
     values: {
@@ -81,25 +77,23 @@ const CMP_ROWS: CompareRow[] = [
   },
   {
     feature: 'compareCopyFeature',
-    sub: 'compareCopySub',
     free: 'compareCopyFree',
     premium: 'compareCopyPremium',
   },
   {
     feature: 'compareViewFeature',
-    sub: 'compareViewSub',
     free: null,
     premium: 'compareViewPremium',
   },
   {
     feature: 'compareHiddenFeature',
-    sub: 'compareHiddenSub',
+    info: 'compareHiddenSub',
     free: null,
     premium: 'compareHiddenPremium',
   },
   {
     feature: 'compareInsightsFeature',
-    sub: 'compareInsightsSub',
+    info: 'compareInsightsSub',
     free: null,
     premium: 'compareInsightsPremium',
   },
@@ -150,8 +144,8 @@ export const CompareTable = () => {
             >
               <p className="font-medium text-[14px] text-foreground">
                 {t(row.feature)}
+                {row.info ? <InfoTip content={t(row.info)} /> : null}
               </p>
-              <p className="mt-0.5 text-[12px] text-subtle">{t(row.sub)}</p>
             </th>
             <td
               role="cell"
