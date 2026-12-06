@@ -459,7 +459,7 @@
     "addPurchase": "Discordの購入を追加",
     "addPurchaseDesc": "ボットが取りこぼした購入を追加します。",
     "premiumConfigured": "設定のサポーター一覧に登録されています。",
-    "premiumStaysActive": "無償付与を取り消しても、サポーター特典は引き続き利用できます。",
+    "premiumStaysActive": "無償特典を取り消しても、サポーター特典は引き続き利用できます。",
     "premiumDuration": "付与期間",
     "premiumAmount": "付与期間",
     "decrease": "減らす",
@@ -997,9 +997,9 @@
     "supporterViaApp": "Discordアプリ経由のサポーター",
     "supporterDiscordBilling": "変更や解約はDiscordの「ユーザー設定」>「サブスクリプション」から行えます。",
     "supporterDiscordEnds": "利用期限: {date}",
-    "supporterComplimentary": "無償サポーター",
+    "supporterComplimentary": "無償特典",
     "manageInDiscordButton": "Discordで管理",
-    "premiumGrantEnds": "無償利用は{date}まで"
+    "premiumGrantEnds": "無償特典は{date}まで"
   },
   "Analytics": {
     "title": "利用状況の分析",
