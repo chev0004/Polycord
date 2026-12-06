@@ -69,7 +69,7 @@
   "discordButton": "Discordボタン",
   "Combobox": {
     "loading": "読み込み中...",
-    "noResults": "結果が見つかりませんでした。"
+    "noResults": "結果が見つかりませんでした"
   },
   "SearchField": {
     "clear": "検索をクリア"
@@ -596,7 +596,7 @@
     "proficiencyOptionNativeLevel": "ネイティブレベル",
     "countryLabel": "国・地域",
     "countryPlaceholder": "国・地域を検索",
-    "countryInvalid": "一覧から国・地域を選択してください",
+    "countryInvalid": "一覧から国・地域を選択してください。",
     "timezoneLabel": "タイムゾーン",
     "timezonePlaceholder": "都市名またはタイムゾーンで検索",
     "aboutMe": "自己紹介",
@@ -659,8 +659,8 @@
     "voicePlayerPlayError": "このクリップを再生できませんでした。",
     "voicePlayerDownloadError": "このクリップをダウンロードできませんでした。",
     "voiceIntroDeleteLabel": "ボイスイントロを削除",
-    "voiceIntroMicError": "マイクにアクセスできません。ブラウザのマイクの許可を確認してください",
-    "voiceIntroError": "ボイスイントロを保存できませんでした。もう一度お試しください",
+    "voiceIntroMicError": "マイクにアクセスできません。ブラウザのマイクの許可を確認してください。",
+    "voiceIntroError": "ボイスイントロを保存できませんでした。もう一度お試しください。",
     "voiceIntroImmediate": "イントロの保存や削除はすぐに反映されます。プロフィールの変更を破棄しても、イントロは元に戻りません。未保存の録音はページを離れると消えます。",
     "privacySettings": "プライバシー設定",
     "privacySettingsDescription": "プロフィールを検索結果に載せるか、何を公開するか、誰がDiscordユーザー名をコピーできるかを設定できます。",
