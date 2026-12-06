@@ -657,6 +657,9 @@ add('inbox', 'Inbox, warnings & push', '/inbox', 'review-general', [
   ['impersonation-warning', 'Impersonation notice', 'mobile'],
   ['privacy-warning', 'Privacy notice', 'mobile'],
   ['offtopic-warning', 'Off-topic notice', 'desktop'],
+  ['report-abuse-warning', 'Report abuse notice', 'desktop'],
+  ['bump-abuse-warning', 'Bump abuse notice', 'mobile'],
+  ['scraping-warning', 'Username scraping notice', 'desktop'],
 ]);
 
 add(
@@ -938,6 +941,30 @@ add('moderation', 'Moderation & bans', '/admin', 'review-admin', [
     'desktop',
     'Admin.warn',
     'Admin.warnPresetOfftopic',
+  ],
+  [
+    'records',
+    'Report abuse warning',
+    'desktop',
+    'Admin.warn',
+    'Admin.warnPresetOther',
+    'Admin.warnPresetReportAbuse',
+  ],
+  [
+    'records',
+    'Bump abuse warning',
+    'desktop',
+    'Admin.warn',
+    'Admin.warnPresetOther',
+    'Admin.warnPresetBumpAbuse',
+  ],
+  [
+    'records',
+    'Username scraping warning',
+    'desktop',
+    'Admin.warn',
+    'Admin.warnPresetOther',
+    'Admin.warnPresetScraping',
   ],
 ]);
 
