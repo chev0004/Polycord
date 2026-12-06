@@ -1178,7 +1178,7 @@
     "bumpedHoursAgo": "{count, plural, one {# hour ago} other {# hours ago}}",
     "bumpedDaysAgo": "{count, plural, one {# day ago} other {# days ago}}",
     "bumpSuccessTitle": "Profile bumped",
-    "bumpSuccessDescription": "You're back near the top of Discovery.",
+    "bumpSuccessDescription": "Your profile moved up in Discovery.",
     "bumpCooldownTitle": "It’s too soon to bump again",
     "bumpCooldownDescription": "You can bump again in {time}.",
     "bumpCooldownMinutes": "{count, plural, one {# minute} other {# minutes}}",

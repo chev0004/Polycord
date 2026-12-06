@@ -1178,7 +1178,7 @@
     "bumpedHoursAgo": "{count, plural, other {#時間前}}",
     "bumpedDaysAgo": "{count, plural, other {#日前}}",
     "bumpSuccessTitle": "プロフィールをバンプしました",
-    "bumpSuccessDescription": "ディスカバリーの上位に戻りました。",
+    "bumpSuccessDescription": "プロフィールの表示順が上がりました。",
     "bumpCooldownTitle": "まだバンプできません",
     "bumpCooldownDescription": "あと{time}でバンプできます。",
     "bumpCooldownMinutes": "{count, plural, other {#分}}",
