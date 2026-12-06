@@ -20,12 +20,12 @@ export const LEGAL_DOCUMENT_IDS: LegalDocumentId[] = [
 
 export const LEGAL_CANONICAL_LOCALE = 'en';
 
-const LAST_UPDATED = '2026-11-26';
+const LAST_UPDATED = '2026-12-06';
 const SUPPORTER_UPDATED = '2026-11-29';
 
 const en: Record<LegalDocumentId, LegalDocumentContent> = {
   terms: {
-    lastUpdated: SUPPORTER_UPDATED,
+    lastUpdated: LAST_UPDATED,
     intro:
       'These terms are an agreement between you and the individual who operates Polycord, called "we" or "us" here. Polycord is a language-exchange service for discovering language partners, made up of this website and the Polycord Discord app. Polycord Supporter is its optional paid subscription. These terms cover all three. By signing in or browsing public profiles you agree to them. We have kept the language plain on purpose, but it is still a binding agreement.',
     sections: [
@@ -62,7 +62,8 @@ const en: Record<LegalDocumentId, LegalDocumentContent> = {
           'share, request, or promote child sexual abuse material, or engage in grooming, sexual solicitation of minors, or child exploitation or abuse',
           'harass, threaten, or abuse other members',
           'use Polycord to spam, scam, or advertise unrelated services',
-          'scrape, copy, or republish member profiles in bulk',
+          'scrape, copy, or republish member profiles or usernames in bulk',
+          'use scripts or bots to bump or use other features, or otherwise get around rate limits',
           'attempt to break, overload, or reverse engineer the service',
           'impersonate another person or misrepresent who you are',
         ],
@@ -249,6 +250,10 @@ const en: Record<LegalDocumentId, LegalDocumentContent> = {
           'spam, scams, phishing, or unsolicited advertising',
           'sharing private information about others without consent',
           'impersonation or deliberately misleading profiles',
+          'false, bad-faith, or mass reports',
+          'using scripts or bots to bump or use other features, or otherwise getting around rate limits',
+          'collecting member profiles or usernames in bulk',
+          'using another account to get around a limit, suspension, or ban',
           "anything that Discord's Terms of Service or Community Guidelines prohibit",
         ],
       },
