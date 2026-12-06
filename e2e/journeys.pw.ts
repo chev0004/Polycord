@@ -525,6 +525,7 @@ test('owners grant and revoke moderators with owner-only actions guarded', async
           await post(modContext, '/api/admin/moderation', {
             userId: target.id,
             action,
+            category: 'spam',
           })
         ).status(),
       ).toBe(403);
@@ -580,7 +581,7 @@ test('owners grant and revoke moderators with owner-only actions guarded', async
       { action: 'warn', note: 'Please be kind.' },
       { action: 'hide_profile' },
       { action: 'suspend', days: 1 },
-      { action: 'ban' },
+      { action: 'ban', category: 'spam' },
     ]) {
       expect(
         (
@@ -620,6 +621,7 @@ test('owners grant and revoke moderators with owner-only actions guarded', async
         await post(staleContext, '/api/admin/moderation', {
           userId: target.id,
           action: 'ban',
+          category: 'spam',
         })
       ).status(),
     ).toBe(401);

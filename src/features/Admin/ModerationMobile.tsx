@@ -79,6 +79,7 @@ import {
   SuspendEnds,
   UserChips,
   useActionConfirmation,
+  useBanReason,
   useEntryNote,
   useLanguageLabels,
   useLogLabel,
@@ -1473,6 +1474,7 @@ export const ActionSheets = ({
   const actions = useRun(store, user, reportIds, onDone);
   const suspend = useSuspendDays(sheet === 'suspend');
   const warn = useWarnMessage(sheet === 'warn');
+  const ban = useBanReason(sheet === 'ban');
   const suspended = isSuspended(user);
   const protection = protectionOf(store, user);
   const protectedAccount = protection !== null;
@@ -1868,8 +1870,8 @@ export const ActionSheets = ({
             </button>
             <button
               type="button"
-              disabled={actions.busy !== null}
-              onClick={() => run('ban', undefined, note)}
+              disabled={actions.busy !== null || !ban.category}
+              onClick={() => run('ban', undefined, note, ban.category)}
               className={mobileButton('danger')}
             >
               {actions.busy ? <Spinner className="h-4 w-4" /> : null}
@@ -1889,12 +1891,18 @@ export const ActionSheets = ({
               ),
             })}
           </p>
+          <WarnPresets
+            choice={ban.choice}
+            onPick={ban.pick}
+            mobile
+            custom={false}
+          />
           <Note value={note} onChange={setNote} />
           {actions.failed ? (
             <ActionError
               mobile
               reauth={actions.failed.reauth}
-              onRetry={() => run('ban', undefined, note)}
+              onRetry={() => run('ban', undefined, note, ban.category)}
             />
           ) : null}
         </div>

@@ -175,6 +175,33 @@ export const ConfirmButtonsHaveNoIcons: Story = {
   },
 };
 
+export const BanNeedsReason: Story = {
+  beforeEach: mockPanelApi('ryan'),
+  play: async () => {
+    const panel = within(await screen.findByRole('dialog'));
+    await userEvent.click(await panel.findByRole('button', { name: 'Ban' }));
+    const ban = within(
+      await screen.findByRole('dialog', { name: 'Ban Ryan Mercer?' }),
+    );
+    const confirm = ban.getByRole('button', { name: 'Ban Ryan Mercer' });
+    await expect(confirm).toBeDisabled();
+    await expect(
+      ban.queryByRole('button', { name: 'Custom message' }),
+    ).toBeNull();
+    await userEvent.click(ban.getByRole('button', { name: 'Harassment' }));
+    await userEvent.click(confirm);
+    await waitFor(() =>
+      expect(actionFetch).toHaveBeenCalledWith(
+        expect.objectContaining({
+          userId: 'ryan',
+          action: 'ban',
+          category: 'harassment',
+        }),
+      ),
+    );
+  },
+};
+
 export const Moderator: Story = {
   args: { meId: 'tomas', meRole: 'moderator' },
   beforeEach: mockPanelApi('ryan'),
