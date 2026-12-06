@@ -54,7 +54,7 @@ export const ProfileMenu: Story = {
     );
 
     await openMenu();
-    await userEvent.click(screen.getByRole('button', { name: 'Bump profile' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Bump' }));
     await waitFor(() => expect(args.onBump).toHaveBeenCalledOnce());
 
     await openMenu();

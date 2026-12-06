@@ -77,12 +77,10 @@ for (const layout of ['desktop', 'mobile'] as const) {
           .getByRole('button', { name: 'Card menu' })
           .first()
           .click();
-        await page
-          .getByRole('button', { name: 'Block user', exact: true })
-          .click();
+        await page.getByRole('button', { name: 'Block', exact: true }).click();
         await page
           .getByRole('dialog', { name: /^Block .+\?$/ })
-          .getByRole('button', { name: 'Block user', exact: true })
+          .getByRole('button', { name: 'Block', exact: true })
           .click();
       };
       const settled = async () => {

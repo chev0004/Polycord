@@ -228,7 +228,7 @@ export const UnavailableActor: Story = {
       portal.getByText('This profile is no longer available to you.'),
     ).toBeInTheDocument();
     await expect(
-      portal.queryByRole('link', { name: 'View profile' }),
+      portal.queryByRole('link', { name: 'Profile' }),
     ).not.toBeInTheDocument();
   },
 };

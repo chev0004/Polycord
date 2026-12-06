@@ -54,9 +54,7 @@ test('a first bump publishes the card at the front in one update @smoke', async 
       0,
     );
     await page.getByRole('button', { name: 'Account menu' }).click();
-    await page
-      .getByRole('button', { name: 'Bump profile', exact: true })
-      .click();
+    await page.getByRole('button', { name: 'Bump', exact: true }).click();
     const first = page.locator('article').first();
     await expect(
       first.getByRole('heading', { name, exact: true }),
@@ -115,7 +113,7 @@ test('a never bumped profile can bump at once on a device clock behind the serve
       await page.goto(path);
       await page.getByRole('button', { name: 'Account menu' }).click();
       await expect(
-        page.getByRole('button', { name: 'Bump profile', exact: true }),
+        page.getByRole('button', { name: 'Bump', exact: true }),
       ).toBeEnabled();
       await expect(
         page.getByRole('button', { name: /^Next bump in / }),
@@ -194,9 +192,7 @@ test('discovery keeps results through refresh, failure and return navigation @sm
     const card = page.locator('article').last();
     const name = await card.locator('h3').innerText();
     await card.getByRole('button', { name: 'Card menu', exact: true }).click();
-    await page
-      .getByRole('button', { name: 'View profile', exact: true })
-      .click();
+    await page.getByRole('button', { name: 'Profile', exact: true }).click();
     await expect(page).toHaveURL(/\/u\/.*from=/);
     await expect(
       page.getByRole('heading', { name, exact: true }),

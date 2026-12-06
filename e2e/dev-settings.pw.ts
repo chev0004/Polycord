@@ -75,7 +75,7 @@ test('an owner turns load tracing on and off without a redeploy', async ({
     (await context.request.get('/en/settings')).headers()['server-timing'],
   ).toBeUndefined();
   await tracing.click();
-  await page.getByRole('button', { name: 'Save settings' }).click();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByText('Reload required')).toBeVisible();
   await expect.poll(() => stored(accountId)).toEqual([true, false]);
   const traced = await context.request.get('/en/settings');
@@ -86,7 +86,7 @@ test('an owner turns load tracing on and off without a redeploy', async ({
   ).toBeChecked();
   await expect(page.getByText('Reload required')).toHaveCount(0);
   await page.getByRole('switch', { name: 'Page load tracing' }).click();
-  await page.getByRole('button', { name: 'Save settings' }).click();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect.poll(() => stored(accountId)).toEqual([false, false]);
   expect(
     (await context.request.get('/en/settings')).headers()['server-timing'],
@@ -108,7 +108,7 @@ test('an owner switches Discovery to the skeleton shell for themselves only', as
   await page
     .getByRole('switch', { name: 'Discovery skeleton loading' })
     .click();
-  await page.getByRole('button', { name: 'Save settings' }).click();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect.poll(() => stored(accountId)).toEqual([false, true]);
   expect(await html()).toContain('skeleton-shimmer');
   const other = await browser.newContext();
@@ -119,7 +119,7 @@ test('an owner switches Discovery to the skeleton shell for themselves only', as
   await page
     .getByRole('switch', { name: 'Discovery skeleton loading' })
     .click();
-  await page.getByRole('button', { name: 'Save settings' }).click();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect.poll(() => stored(accountId)).toEqual([false, false]);
   expect(await html()).not.toContain('skeleton-shimmer');
 });

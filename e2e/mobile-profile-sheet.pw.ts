@@ -96,7 +96,7 @@ test('the mobile inbox opens a profile sheet over the current page', async ({
     await page
       .getByRole('button', { name: /Sheet actor copied your username/ })
       .click();
-    await page.getByRole('button', { name: 'View profile' }).click();
+    await page.getByRole('button', { name: 'Profile', exact: true }).click();
     const loading = page.getByRole('dialog', { name: 'Loading profile...' });
     await expect(loading).toBeVisible({
       timeout: 1000,
@@ -117,7 +117,7 @@ test('the mobile inbox opens a profile sheet over the current page', async ({
     await page
       .getByRole('button', { name: /Sheet actor copied your username/ })
       .click();
-    await page.getByRole('button', { name: 'View profile' }).click();
+    await page.getByRole('button', { name: 'Profile', exact: true }).click();
     await expect(
       page.getByRole('dialog', { name: 'Sheet actor' }),
     ).toBeVisible();
@@ -134,7 +134,7 @@ test('the mobile inbox opens a profile sheet over the current page', async ({
     await page
       .getByRole('button', { name: /Sheet actor copied your username/ })
       .click();
-    await page.getByRole('button', { name: 'View profile' }).click();
+    await page.getByRole('button', { name: 'Profile', exact: true }).click();
     await expect(page.getByRole('dialog', { name: 'Sheet actor' })).toBeVisible(
       { timeout: 1000 },
     );

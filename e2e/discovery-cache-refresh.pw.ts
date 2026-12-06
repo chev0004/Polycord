@@ -28,7 +28,6 @@ const signIn = async (
 
 for (const layout of ['desktop', 'mobile'] as const) {
   test.describe(layout, () => {
-    const saveProfileLabel = layout === 'mobile' ? 'Save' : 'Save profile';
     test.use({
       viewport:
         layout === 'mobile'
@@ -94,11 +93,9 @@ for (const layout of ['desktop', 'mobile'] as const) {
         await page
           .getByLabel('Bio', { exact: true })
           .fill(`Edited bio ${prefix}`);
-        await page
-          .getByRole('button', { name: saveProfileLabel, exact: true })
-          .click();
+        await page.getByRole('button', { name: 'Save', exact: true }).click();
         await expect(
-          page.getByRole('button', { name: saveProfileLabel, exact: true }),
+          page.getByRole('button', { name: 'Save', exact: true }),
         ).toHaveCount(0);
         await sql`update profiles set last_bumped_at = now() where user_id = ${others[0].id}`;
 
@@ -198,11 +195,9 @@ for (const layout of ['desktop', 'mobile'] as const) {
         await page
           .getByLabel('Bio', { exact: true })
           .fill(`Edited bio ${prefix}`);
-        await page
-          .getByRole('button', { name: saveProfileLabel, exact: true })
-          .click();
+        await page.getByRole('button', { name: 'Save', exact: true }).click();
         await expect(
-          page.getByRole('button', { name: saveProfileLabel, exact: true }),
+          page.getByRole('button', { name: 'Save', exact: true }),
         ).toHaveCount(0);
 
         held = true;
@@ -313,11 +308,9 @@ for (const layout of ['desktop', 'mobile'] as const) {
         } else {
           await push('/en/settings#appearance');
           await choose(page, 'Language name format', 'Short codes');
-          await page
-            .getByRole('button', { name: 'Save settings', exact: true })
-            .click();
+          await page.getByRole('button', { name: 'Save', exact: true }).click();
           await expect(
-            page.getByRole('button', { name: 'Save settings', exact: true }),
+            page.getByRole('button', { name: 'Save', exact: true }),
           ).toHaveCount(0);
         }
         await returnHeld(url);
@@ -331,9 +324,7 @@ for (const layout of ['desktop', 'mobile'] as const) {
         await push('/en/profile');
         await expect(page).toHaveURL(/\/en\/profile$/);
         await page.getByRole('button', { name: 'Profile options' }).click();
-        await page
-          .getByRole('button', { name: 'Bump profile', exact: true })
-          .click();
+        await page.getByRole('button', { name: 'Bump', exact: true }).click();
         await expect(
           page.getByText('Your profile moved up in Discovery.'),
         ).toBeVisible();
