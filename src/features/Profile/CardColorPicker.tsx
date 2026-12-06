@@ -12,6 +12,7 @@ import {
   DEFAULT_CUSTOM_GRADIENT,
   FREE_CARD_COLORS,
   isValidHex,
+  oklchGradient,
   PREMIUM_CARD_THEMES,
   rgbToHex,
 } from '@/features/Discovery/cardTheme';
@@ -304,7 +305,7 @@ export const GradientPickerPopover = ({
   const [draftHex, setDraftHex] = useState(gradient.from);
   const activeHex = activeStop === 0 ? gradient.from : gradient.to;
   const activeHsv = safeHexToHsv(isValidHex(draftHex) ? draftHex : activeHex);
-  const gradientCss = `linear-gradient(115deg, ${gradient.from}, ${gradient.to})`;
+  const gradientCss = oklchGradient([gradient.from, 0], [gradient.to, 100]);
 
   useEffect(() => {
     setDraftHex(activeHex);
@@ -381,7 +382,7 @@ export const GradientColorPicker = ({
 }: GradientColorPickerProps) => {
   const t = useTranslations('Profile');
   const ring = previewOnly ? TEASE_RING : SELECTED_RING;
-  const gradientCss = `linear-gradient(115deg, ${gradient.from}, ${gradient.to})`;
+  const gradientCss = oklchGradient([gradient.from, 0], [gradient.to, 100]);
 
   return (
     <Popover.Root>
