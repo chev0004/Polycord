@@ -213,9 +213,10 @@ export const WarnOfftopic: Story = {
     await userEvent.click(
       warn.getByRole('button', { name: 'Dating or off-topic use' }),
     );
-    await expect(
-      warn.getByText(/^We reviewed a report and found that you're using/),
-    ).toBeVisible();
+    const preset = warn.getByText(
+      /^We reviewed a report and found that you're using/,
+    );
+    await waitFor(() => expect(preset).toBeVisible());
     await userEvent.click(warn.getByRole('button', { name: 'Send warning' }));
     await waitFor(() =>
       expect(actionFetch).toHaveBeenCalledWith(
