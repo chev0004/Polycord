@@ -689,6 +689,7 @@ export const WARN_PRESETS = [
   'Inappropriate',
   'Impersonation',
   'Privacy',
+  'Offtopic',
 ] as const;
 
 type WarnChoice = (typeof WARN_PRESETS)[number] | 'custom';

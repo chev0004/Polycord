@@ -6,6 +6,7 @@ export type ReportReason =
   | 'inappropriate'
   | 'impersonation'
   | 'disruptive_profile'
+  | 'offtopic'
   | 'other';
 
 export class ReportProfileError extends Error {

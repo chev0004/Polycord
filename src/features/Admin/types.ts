@@ -36,6 +36,7 @@ export const REPORT_REASONS = [
   'inappropriate',
   'impersonation',
   'disruptive_profile',
+  'offtopic',
   'other',
 ] as const;
 

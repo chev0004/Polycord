@@ -16,6 +16,7 @@ const REPORT_REASONS: ReportReason[] = [
   'inappropriate',
   'impersonation',
   'disruptive_profile',
+  'offtopic',
   'other',
 ];
 
@@ -25,6 +26,7 @@ const reasonLabelKeys: Record<ReportReason, string> = {
   inappropriate: 'reportReasonInappropriate',
   impersonation: 'reportReasonImpersonation',
   disruptive_profile: 'reportReasonDisruptive',
+  offtopic: 'reportReasonOfftopic',
   other: 'reportReasonOther',
 };
 

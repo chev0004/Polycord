@@ -192,6 +192,7 @@
     "reason_inappropriate": "不適切",
     "reason_impersonation": "なりすまし",
     "reason_disruptive_profile": "迷惑なプロフィール内容",
+    "reason_offtopic": "出会い目的などの目的外利用",
     "reason_other": "その他",
     "status_reviewed": "確認済み",
     "status_dismissed": "却下",
@@ -388,6 +389,7 @@
     "warnPresetInappropriate": "不適切なコンテンツ",
     "warnPresetImpersonation": "なりすまし",
     "warnPresetPrivacy": "プライバシーの侵害",
+    "warnPresetOfftopic": "出会い目的などの目的外利用",
     "warnPlaceholder": "相手に送る警告文を入力してください",
     "warnEmpty": "プレビューがここに表示されます",
     "warnEdit": "警告文を編集",
@@ -1149,6 +1151,7 @@
     "reportReasonInappropriate": "不適切な内容",
     "reportReasonImpersonation": "なりすましまたは偽プロフィール",
     "reportReasonDisruptive": "迷惑なプロフィール内容",
+    "reportReasonOfftopic": "出会い目的または言語学習以外の利用",
     "reportReasonOther": "その他",
     "reportDetailsLabel": "詳細（任意）",
     "reportDetailsPlaceholder": "通報内容を詳しく入力してください。",
@@ -1351,7 +1354,8 @@
     "hate": "通報を受けて確認したところ、ヘイトスピーチ、差別的な中傷、または脅迫がありました。これらの行為は、すべてのメンバーが安心して利用できるよう<guidelines>コミュニティガイドライン</guidelines>で禁止されています。\n\nプロフィールに該当する内容があれば削除し、今後このような行為はお控えください。",
     "inappropriate": "通報を受けて確認したところ、プロフィールに性的な内容やその他の不適切な内容がありました。これらの内容は言語を学ぶためのコミュニティにふさわしくないため、<guidelines>コミュニティガイドライン</guidelines>で禁止されています。\n\n該当するプロフィール情報を削除してください。",
     "impersonation": "通報を受けて確認したところ、身元を偽る行為、または他人へのなりすましがありました。これらの行為は、すべてのメンバーが安心してやり取りできるよう<guidelines>コミュニティガイドライン</guidelines>で禁止されています。\n\nプロフィールに該当する内容がある場合は削除してください。",
-    "privacy": "通報を受けて確認したところ、本人の同意のない個人情報の公開、またはほかのメンバーに個人情報を教えるよう迫る行為がありました。これらの行為は、すべてのメンバーが安心して利用できるよう<guidelines>コミュニティガイドライン</guidelines>で禁止されています。\n\nプロフィールに該当する内容がある場合は削除してください。"
+    "privacy": "通報を受けて確認したところ、本人の同意のない個人情報の公開、またはほかのメンバーに個人情報を教えるよう迫る行為がありました。これらの行為は、すべてのメンバーが安心して利用できるよう<guidelines>コミュニティガイドライン</guidelines>で禁止されています。\n\nプロフィールに該当する内容がある場合は削除してください。",
+    "offtopic": "通報を受けて確認したところ、出会い目的など、言語学習と関係のない利用がありました。このような利用は、言語パートナーを探しているメンバーの妨げになるため<guidelines>コミュニティガイドライン</guidelines>で禁止されています。\n\nプロフィールを言語交換に関する内容に更新してください。"
   },
   "WarningNotice": {
     "eyebrow": "運営からのお知らせ",
@@ -1362,6 +1366,7 @@
       "inappropriate": "不適切なコンテンツに関する警告",
       "impersonation": "なりすまし行為に関する警告",
       "privacy": "プライバシーに関する警告",
+      "offtopic": "目的外利用に関する警告",
       "custom": "警告"
     },
     "guidelines": "この行為は<guidelines>コミュニティガイドライン</guidelines>で禁止されています。",

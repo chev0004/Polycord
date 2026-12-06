@@ -251,6 +251,7 @@ export const HateWarning = warning('hate');
 export const InappropriateWarning = warning('inappropriate');
 export const ImpersonationWarning = warning('impersonation');
 export const PrivacyWarning = warning('privacy');
+export const OfftopicWarning = warning('offtopic');
 
 export const RefreshTrace: Story = trace({
   trigger: 'refresh',

@@ -12,6 +12,7 @@ test('a warning needs a non-blank message', () => {
 
 test('a preset warning needs no message', () => {
   expect(parse({ action: 'warn', category: 'spam' }).success).toBe(true);
+  expect(parse({ action: 'warn', category: 'offtopic' }).success).toBe(true);
   expect(parse({ action: 'warn', category: 'nonsense' }).success).toBe(false);
 });
 

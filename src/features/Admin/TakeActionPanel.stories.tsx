@@ -202,6 +202,34 @@ export const BanNeedsReason: Story = {
   },
 };
 
+export const WarnOfftopic: Story = {
+  beforeEach: mockPanelApi('ryan'),
+  play: async () => {
+    const panel = within(await screen.findByRole('dialog'));
+    await userEvent.click(await panel.findByRole('button', { name: 'Warn' }));
+    const warn = within(
+      await screen.findByRole('dialog', { name: 'Warn Ryan Mercer' }),
+    );
+    await userEvent.click(
+      warn.getByRole('button', { name: 'Dating or off-topic use' }),
+    );
+    const preset = warn.getByText(
+      /^We reviewed a report and found that you're using/,
+    );
+    await waitFor(() => expect(preset).toBeVisible());
+    await userEvent.click(warn.getByRole('button', { name: 'Send warning' }));
+    await waitFor(() =>
+      expect(actionFetch).toHaveBeenCalledWith(
+        expect.objectContaining({
+          userId: 'ryan',
+          action: 'warn',
+          category: 'offtopic',
+        }),
+      ),
+    );
+  },
+};
+
 export const Moderator: Story = {
   args: { meId: 'tomas', meRole: 'moderator' },
   beforeEach: mockPanelApi('ryan'),
