@@ -34,6 +34,7 @@ import {
   Toggle,
 } from '@/components/Form';
 import { DraftNotice } from '@/components/Form/DraftNotice';
+import { InfoTip } from '@/components/InfoTip';
 import {
   menuContentClass,
   menuDividerClass,
@@ -160,18 +161,18 @@ const defaultValues: ProfileFormValues = {
 
 const SettingsRow = ({
   label,
-  description,
+  info,
   children,
 }: {
   label: string;
-  description: string;
+  info?: string;
   children: React.ReactNode;
 }) => (
   <div className="flex items-center justify-between gap-6 rounded-xl bg-background-darker px-4 py-3.5 transition-colors hover:bg-background-main">
-    <div className="min-w-0">
-      <p className="font-medium text-[15px] text-foreground">{label}</p>
-      <p className="mt-0.5 text-[12px] text-subtle">{description}</p>
-    </div>
+    <p className="min-w-0 font-medium text-[15px] text-foreground">
+      {label}
+      {info ? <InfoTip content={info} /> : null}
+    </p>
     <div className="shrink-0">{children}</div>
   </div>
 );
@@ -1146,12 +1147,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
             {voiceEditor}
           </SectionCard>
 
-          <SectionCard
-            title={t('cardStyle')}
-            description={t('cardStyleDescription')}
-          >
-            {cardStylePicker}
-          </SectionCard>
+          <SectionCard title={t('cardStyle')}>{cardStylePicker}</SectionCard>
 
           <SectionCard
             title={t('discordCardTitle')}
@@ -1186,7 +1182,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
             <div className="flex flex-col gap-2.5">
               <SettingsRow
                 label={t('makeProfilePublicLabel')}
-                description={t('makeProfilePublicDescription')}
+                info={t('makeProfilePublicDescription')}
               >
                 <Controller
                   name="isPublic"
@@ -1203,7 +1199,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
 
               <SettingsRow
                 label={t('allowAnonymousCopyingLabel')}
-                description={t('allowAnonymousCopyingDescription')}
+                info={t('allowAnonymousCopyingDescription')}
               >
                 <Controller
                   name="allowAnonymousCopy"
@@ -1218,10 +1214,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                 />
               </SettingsRow>
 
-              <SettingsRow
-                label={t('displayTimezoneLabel')}
-                description={t('displayTimezoneDescription')}
-              >
+              <SettingsRow label={t('displayTimezoneLabel')}>
                 <Controller
                   name="displayTimezone"
                   control={control}
@@ -1235,10 +1228,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                 />
               </SettingsRow>
 
-              <SettingsRow
-                label={t('displayAvailabilityLabel')}
-                description={t('displayAvailabilityDescription')}
-              >
+              <SettingsRow label={t('displayAvailabilityLabel')}>
                 <Controller
                   name="displayAvailability"
                   control={control}

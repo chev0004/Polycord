@@ -1239,10 +1239,7 @@ export const MobileCardEditor = ({
                   </FieldError>
                 ) : null}
                 <SheetGroup>
-                  <SettingsToggleRow
-                    label={t('displayTimezoneLabel')}
-                    description={t('displayTimezoneDescription')}
-                  >
+                  <SettingsToggleRow label={t('displayTimezoneLabel')}>
                     <Toggle
                       checked={values.displayTimezone}
                       onCheckedChange={setDisplayTimezone}
@@ -1330,17 +1327,21 @@ export const MobileCardEditor = ({
         <SheetGroup>
           {(
             [
-              ['isPublic', 'makeProfilePublic'],
-              ['allowAnonymousCopy', 'allowAnonymousCopying'],
+              [
+                'isPublic',
+                'makeProfilePublic',
+                t('makeProfilePublicDescription'),
+              ],
+              [
+                'allowAnonymousCopy',
+                'allowAnonymousCopying',
+                t('allowAnonymousCopyingDescription'),
+              ],
               ['displayTimezone', 'displayTimezone'],
               ['displayAvailability', 'displayAvailability'],
             ] as const
-          ).map(([name, key]) => (
-            <SettingsToggleRow
-              key={name}
-              label={t(`${key}Label`)}
-              description={t(`${key}Description`)}
-            >
+          ).map(([name, key, info]) => (
+            <SettingsToggleRow key={name} label={t(`${key}Label`)} info={info}>
               <Controller
                 name={name}
                 control={control}
