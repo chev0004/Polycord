@@ -4,6 +4,7 @@ import {
   type CardTheme,
   findCardTheme,
   getCustomCardTheme,
+  hexToRgb,
 } from '@/features/Discovery/cardTheme';
 import { RouteProgressProvider, useRouteProgress } from './RouteProgress';
 
@@ -35,6 +36,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+const rgbStops = (banner: string) =>
+  banner.replace(/#[0-9a-f]{6}/g, (hex) => {
+    const { r, g, b } = hexToRgb(hex) as { r: number; g: number; b: number };
+    return `rgb(${r}, ${g}, ${b})`;
+  });
+
 const startAndExpect =
   (property: 'backgroundColor' | 'backgroundImage', value: string) =>
   async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -60,26 +67,21 @@ export const Pink: Story = {
   play: startAndExpect('backgroundColor', 'rgb(249, 168, 207)'),
 };
 
+const gold = findCardTheme('gold') as CardTheme;
+const customSolid = getCustomCardTheme({ from: '#2bb673', to: '#2bb673' });
+const customGradient = getCustomCardTheme({ from: '#ff5f6d', to: '#ffc371' });
+
 export const SupporterGradient: Story = {
-  args: { theme: findCardTheme('gold') },
-  play: startAndExpect(
-    'backgroundImage',
-    'linear-gradient(115deg, rgb(236, 159, 10), rgb(240, 177, 51) 60%, rgb(244, 195, 92))',
-  ),
+  args: { theme: gold },
+  play: startAndExpect('backgroundImage', rgbStops(gold.banner)),
 };
 
 export const CustomSolid: Story = {
-  args: { theme: getCustomCardTheme({ from: '#2bb673', to: '#2bb673' }) },
-  play: startAndExpect(
-    'backgroundImage',
-    'linear-gradient(115deg, rgb(43, 182, 115), rgb(43, 182, 115))',
-  ),
+  args: { theme: customSolid },
+  play: startAndExpect('backgroundImage', rgbStops(customSolid.banner)),
 };
 
 export const CustomGradient: Story = {
-  args: { theme: getCustomCardTheme({ from: '#ff5f6d', to: '#ffc371' }) },
-  play: startAndExpect(
-    'backgroundImage',
-    'linear-gradient(115deg, rgb(255, 95, 109), rgb(255, 195, 113))',
-  ),
+  args: { theme: customGradient },
+  play: startAndExpect('backgroundImage', rgbStops(customGradient.banner)),
 };

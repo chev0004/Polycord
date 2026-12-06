@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { expect, waitFor, within } from '@storybook/test';
 import { NextIntlClientProvider, useTranslations } from 'next-intl';
 import { Proficiency } from '@/constants/languages';
+import { PREMIUM_CARD_THEMES } from '@/features/Discovery/cardTheme';
 import en from '@/locales/en.json';
 import ja from '@/locales/ja.json';
 import { buildDiscordCardData } from './data';
@@ -52,10 +53,7 @@ const themes = {
   sky: discordCardVars('#c1d5e9', '#7a8a99'),
   pink: discordCardVars('#f9a8cf', '#7a8a99'),
   slate: discordCardVars('#46525f', '#7a8a99'),
-  indigo: discordCardVars(
-    'linear-gradient(115deg, #3a45ef, #5964f2 55%, #7883f5)',
-    '#5964f2',
-  ),
+  indigo: discordCardVars(PREMIUM_CARD_THEMES[0].banner, '#5964f2'),
 };
 
 const LayoutGallery = ({

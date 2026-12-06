@@ -6,6 +6,7 @@ import {
   type DiscordCardLayout,
 } from '@/constants/discordCards';
 import { Proficiency } from '@/constants/languages';
+import { PREMIUM_CARD_THEMES } from '@/features/Discovery/cardTheme';
 import { DiscordCardPicker } from './DiscordCardPicker';
 import { buildDiscordCardData } from './data';
 import { discordCardVars } from './theme';
@@ -43,10 +44,7 @@ const buildData = (
   });
 
 const SKY = discordCardVars('#c1d5e9', '#7a8a99');
-const INDIGO = discordCardVars(
-  'linear-gradient(115deg, #3a45ef, #5964f2 55%, #7883f5)',
-  '#5964f2',
-);
+const INDIGO = discordCardVars(PREMIUM_CARD_THEMES[0].banner, '#5964f2');
 
 const PickerHarness = ({
   premium,

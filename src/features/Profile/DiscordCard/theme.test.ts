@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'bun:test';
+import { PREMIUM_CARD_THEMES } from '@/features/Discovery/cardTheme';
 import { discordCardVars } from './theme';
 
 const vars = (banner: string, accent: string) =>
@@ -29,7 +30,7 @@ describe('discordCardVars', () => {
   });
 
   it('derives gradient banners from the accent', () => {
-    const banner = 'linear-gradient(115deg, #3a45ef, #5964f2 55%, #7883f5)';
+    const banner = PREMIUM_CARD_THEMES[0].banner;
     const result = vars(banner, '#5964f2');
 
     expect(result['--cf']).toBe(banner);
