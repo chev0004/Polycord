@@ -87,7 +87,7 @@ test('inbox honors server Supporter on every navbar and refreshes without naviga
         actor_user_id: null,
         actor_name: null,
         actor_avatar_url: null,
-        is_guest: true,
+        is_guest: false,
       },
     ]);
     const copy = await page.request.post('/api/notifications', {

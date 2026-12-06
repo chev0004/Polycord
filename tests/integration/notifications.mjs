@@ -87,6 +87,7 @@ try {
     await notifyProfileView({
       ownerUserId: owner.id,
       actor: { id: actor.id, name: actor.displayName, avatarUrl: null },
+      isGuest: false,
     });
   }
   const views = (await listNotificationsForUser(owner.id)).filter(
@@ -97,7 +98,11 @@ try {
     await hasRecentViewNotification(owner.id, first.id, new Date(0)),
     true,
   );
-  await notifyProfileView({ ownerUserId: owner.id, actor: null });
+  await notifyProfileView({
+    ownerUserId: owner.id,
+    actor: null,
+    isGuest: true,
+  });
   const anonymous = (await listNotificationsForUser(owner.id)).find(
     (row) => row.notification.isGuest,
   );
