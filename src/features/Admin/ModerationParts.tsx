@@ -692,7 +692,15 @@ export const WARN_PRESETS = [
   'Offtopic',
 ] as const;
 
-type WarnChoice = (typeof WARN_PRESETS)[number] | 'custom';
+const OTHER_PRESETS = ['ReportAbuse', 'BumpAbuse', 'Scraping'] as const;
+
+type WarnChoice =
+  | (typeof WARN_PRESETS)[number]
+  | (typeof OTHER_PRESETS)[number]
+  | 'custom';
+
+const categoryOf = (preset: WarnChoice) =>
+  `${preset[0].toLowerCase()}${preset.slice(1)}` as WarningCategory;
 
 export const usePresetText = () => {
   const t = useTranslations('WarningPresets');
@@ -718,9 +726,7 @@ export const useWarnMessage = (open: boolean) => {
   }, [open]);
 
   const preset =
-    choice !== null && choice !== 'custom'
-      ? (choice.toLowerCase() as WarningCategory)
-      : undefined;
+    choice !== null && choice !== 'custom' ? categoryOf(choice) : undefined;
   const mode = preset ? 'preset' : choice === 'custom' ? 'custom' : 'none';
   const message = text.trim();
 
@@ -755,7 +761,7 @@ export const useBanReason = (open: boolean) => {
   return {
     choice,
     pick: setChoice,
-    category: choice?.toLowerCase() as WarningCategory | undefined,
+    category: choice ? categoryOf(choice) : undefined,
   };
 };
 
@@ -771,26 +777,35 @@ export const WarnPresets = ({
   custom?: boolean;
 }) => {
   const t = useTranslations('Admin');
-  const presets: readonly WarnChoice[] = custom
-    ? [...WARN_PRESETS, 'custom']
-    : WARN_PRESETS;
+  const [other, setOther] = useState(false);
+  const tile = (on: boolean) =>
+    mobile
+      ? `flex min-h-12 items-center justify-center rounded-xl border px-2 text-center font-medium text-sm ${on ? 'border-primary bg-primary-darker font-semibold text-primary-light' : 'border-[rgba(107,114,128,0.5)] text-gray-200'}`
+      : `${durationTile(on)} min-h-[38px] px-2 py-1`;
+  const button = (preset: WarnChoice) => (
+    <button
+      key={preset}
+      type="button"
+      aria-pressed={choice === preset}
+      onClick={() => onPick(preset)}
+      className={tile(choice === preset)}
+    >
+      {preset === 'custom' ? t('warnCustom') : t(`warnPreset${preset}`)}
+    </button>
+  );
   return (
     <div className="grid grid-cols-2 gap-1.5">
-      {presets.map((preset) => (
-        <button
-          key={preset}
-          type="button"
-          aria-pressed={choice === preset}
-          onClick={() => onPick(preset)}
-          className={
-            mobile
-              ? `flex min-h-12 items-center justify-center rounded-xl border px-2 text-center font-medium text-sm ${choice === preset ? 'border-primary bg-primary-darker font-semibold text-primary-light' : 'border-[rgba(107,114,128,0.5)] text-gray-200'}`
-              : `${durationTile(choice === preset)} min-h-[38px] px-2 py-1`
-          }
-        >
-          {preset === 'custom' ? t('warnCustom') : t(`warnPreset${preset}`)}
-        </button>
-      ))}
+      {WARN_PRESETS.map(button)}
+      <button
+        type="button"
+        aria-expanded={other}
+        onClick={() => setOther(!other)}
+        className={tile(false)}
+      >
+        {t('warnPresetOther')}
+      </button>
+      {other ? OTHER_PRESETS.map(button) : null}
+      {custom ? button('custom') : null}
     </div>
   );
 };
