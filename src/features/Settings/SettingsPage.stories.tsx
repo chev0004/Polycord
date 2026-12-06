@@ -76,7 +76,7 @@ export const DevTabHiddenFromMembers: Story = {
       canvas.getByRole('button', { name: 'Privacy' }),
     ).toBeInTheDocument();
     await expect(
-      canvas.queryByRole('button', { name: 'Developer settings' }),
+      canvas.queryByRole('button', { name: 'Developer' }),
     ).toBeNull();
   },
 };
@@ -85,9 +85,9 @@ export const OwnerDevTab: Story = {
   args: ownerArgs,
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    fireEvent.click(canvas.getByRole('button', { name: 'Developer settings' }));
+    fireEvent.click(canvas.getByRole('button', { name: 'Developer' }));
     await expect(
-      await canvas.findByRole('heading', { name: 'Developer settings' }),
+      await canvas.findByRole('heading', { name: 'Developer' }),
     ).toBeInTheDocument();
     await expect(canvas.getByText('Diagnostics')).toBeInTheDocument();
     await expect(canvas.getByText('Rendering')).toBeInTheDocument();
@@ -130,7 +130,7 @@ export const OwnerDevMobile: Story = {
     fireEvent.click(await canvas.findByRole('button', { name: /^Dev/ }));
     await expect(
       await canvas.findByRole('heading', {
-        name: 'Developer settings',
+        name: 'Developer',
         level: 1,
       }),
     ).toBeInTheDocument();
@@ -166,7 +166,7 @@ export const OwnerDevJapanese: Story = {
   globals: { locale: 'ja' },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    fireEvent.click(canvas.getByRole('button', { name: '開発者向け設定' }));
+    fireEvent.click(canvas.getByRole('button', { name: '開発者' }));
     await expect(
       await canvas.findByRole('switch', { name: '読み込みトレース' }),
     ).toBeInTheDocument();
@@ -242,11 +242,13 @@ export const PrivacyTab: Story = {
     await waitFor(() =>
       expect(canvas.getByText('Share usage data')).toBeInTheDocument(),
     );
+    const notice =
+      'Polycord collects usage data linked to your account to improve the service. Turn this off to stop that collection while you’re logged in.';
+    await expect(canvas.queryByText(notice)).toBeNull();
+    await userEvent.click(canvas.getByRole('button', { name: notice }));
     await expect(
-      canvas.getByText(
-        'Polycord collects usage data linked to your account to improve the service. Turn this off to stop that collection while you’re logged in.',
-      ),
-    ).toBeInTheDocument();
+      await within(canvasElement.ownerDocument.body).findByRole('dialog'),
+    ).toHaveTextContent(notice);
   },
 };
 

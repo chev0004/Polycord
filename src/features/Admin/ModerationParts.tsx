@@ -517,7 +517,12 @@ const ModDialog = ({
 
 const fieldLabel = 'font-medium text-[13px] text-soft';
 
-export type ConfirmAction = 'hide_profile' | 'unhide_profile' | 'dismiss';
+export type ConfirmAction =
+  | 'hide_profile'
+  | 'unhide_profile'
+  | 'unsuspend'
+  | 'unban'
+  | 'dismiss';
 
 export const useActionConfirmation = (
   action: ConfirmAction,
@@ -525,18 +530,34 @@ export const useActionConfirmation = (
   count: number,
 ) => {
   const t = useTranslations('Admin');
+  const { date, time } = useModFormat();
   const key = {
     hide_profile: 'hide',
     unhide_profile: 'unhide',
+    unsuspend: 'unsuspend',
+    unban: 'unban',
     dismiss: 'dismiss',
   }[action];
+  const when = action === 'unban' ? user.bannedAt : user.suspendedUntil;
   return {
     title: t(`${key}Title`, { name: user.displayName, count }),
-    body: t(`${key}Body`, { username: user.username, count }),
+    body: t(`${key}Body`, {
+      username: user.username,
+      count,
+      date: when ? date(when) : '',
+      time: when ? time(new Date(when)) : '',
+    }),
     label:
       action === 'dismiss'
         ? t(count === 1 ? 'dismissReport' : 'dismissReports', { count })
-        : t(action === 'hide_profile' ? 'hideProfile' : 'unhideProfile'),
+        : t(
+            {
+              hide_profile: 'hideProfile',
+              unhide_profile: 'unhideProfile',
+              unsuspend: 'liftSuspension',
+              unban: 'unban',
+            }[action],
+          ),
   };
 };
 
@@ -1078,8 +1099,7 @@ export const ActionBar = ({
     if (key === 'w') open('warn');
     if (key === 'h') open(user.hidden ? 'unhide_profile' : 'hide_profile');
     if (key === 's') {
-      if (suspended) void run('unsuspend');
-      else open('suspend');
+      open(suspended ? 'unsuspend' : 'suspend');
     }
   });
 
@@ -1163,14 +1183,28 @@ export const ActionBar = ({
                 () => open('hide_profile'),
               )}
           {suspended
-            ? cell('unsuspend', MdLockOpen, t('liftSuspension'), 'restore', 'S')
+            ? cell(
+                'unsuspend',
+                MdLockOpen,
+                t('liftSuspension'),
+                'restore',
+                'S',
+                () => open('unsuspend'),
+              )
             : cell('suspend', MdSchedule, t('suspend'), 'danger', 'S', () =>
                 open('suspend'),
               )}
           {store.meRole !== 'owner'
             ? null
             : user.bannedAt
-              ? cell('unban', MdSettingsBackupRestore, t('unban'), 'restore')
+              ? cell(
+                  'unban',
+                  MdSettingsBackupRestore,
+                  t('unban'),
+                  'restore',
+                  undefined,
+                  () => open('unban'),
+                )
               : cell('ban', MdGavel, t('ban'), 'danger', undefined, () =>
                   open('ban'),
                 )}
@@ -1228,9 +1262,10 @@ export const ActionBar = ({
         onCancel={() => setDialog(null)}
         onConfirm={(category) => run('ban', undefined, note, category)}
       />
-      {dialog === 'hide_profile' ||
-      dialog === 'unhide_profile' ||
-      dialog === 'dismiss' ? (
+      {dialog &&
+      dialog !== 'warn' &&
+      dialog !== 'suspend' &&
+      dialog !== 'ban' ? (
         <ConfirmActionDialog
           action={dialog}
           user={user}

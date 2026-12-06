@@ -67,7 +67,7 @@ test('an owner turns load tracing on and off without a redeploy', async ({
   await sql`delete from user_settings where user_id = ${accountId}`;
   await page.goto('/en/settings#dev');
   await expect(
-    page.getByRole('heading', { name: 'Developer settings' }),
+    page.getByRole('heading', { name: 'Developer', exact: true }),
   ).toBeVisible();
   const tracing = page.getByRole('switch', { name: 'Page load tracing' });
   await expect(tracing).not.toBeChecked();
@@ -153,7 +153,7 @@ test('members never see or write the dev toggles', async ({
   await page.goto('/en/settings');
   await expect(page.getByRole('button', { name: 'Privacy' })).toBeVisible();
   await expect(
-    page.getByRole('button', { name: 'Developer settings' }),
+    page.getByRole('button', { name: 'Developer', exact: true }),
   ).toHaveCount(0);
   await page.goto('/en/settings#dev');
   await expect(page.getByRole('heading', { name: 'Account' })).toBeVisible();

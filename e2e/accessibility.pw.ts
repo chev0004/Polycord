@@ -95,7 +95,7 @@ test('core pages expose named controls and support keyboard navigation', async (
     }
     expect(violations).toEqual([]);
     for (const name of [
-      'Appearance',
+      'Language and formats',
       'Privacy',
       'Notifications',
       'Supporter',

@@ -1467,7 +1467,7 @@ export const ActionSheets = ({
   setSheet: (sheet: SheetKind | null) => void;
 }) => {
   const t = useTranslations('Admin');
-  const { date } = useModFormat();
+  const { date, time } = useModFormat();
   const [note, setNote] = useState('');
   const grant = useGrant(store, user, () => setSheet(null));
   const purchase = usePurchase(store, user, () => setSheet(null));
@@ -1506,24 +1506,16 @@ export const ActionSheets = ({
     action: ModAction,
     icon: IconType,
     label: string,
-    description: string,
     danger = false,
-    onClick: () => void = () => run(action),
+    onClick: () => void,
   ) => (
     <SheetRow
       key={action}
       icon={icon}
       label={label}
-      description={description}
       danger={danger}
       disabled={actions.busy !== null && actions.busy !== action}
-      chevron={
-        action === 'warn' ||
-        action === 'suspend' ||
-        action === 'ban' ||
-        action === 'hide_profile' ||
-        action === 'unhide_profile'
-      }
+      chevron
       onClick={onClick}
     >
       {actions.busy === action ? (
@@ -1562,15 +1554,12 @@ export const ActionSheets = ({
                 />
               ) : null}
               <SheetGroup>
-                {row('warn', MdCampaign, t('warn'), t('warnDesc'), true, () =>
-                  open('warn'),
-                )}
+                {row('warn', MdCampaign, t('warn'), true, () => open('warn'))}
                 {user.hidden
                   ? row(
                       'unhide_profile',
                       MdVisibility,
                       t('unhideProfile'),
-                      t('unhideDesc'),
                       false,
                       () => open('unhide_profile'),
                     )
@@ -1578,7 +1567,6 @@ export const ActionSheets = ({
                       'hide_profile',
                       MdVisibilityOff,
                       t('hideProfile'),
-                      t('hideDesc'),
                       true,
                       () => open('hide_profile'),
                     )}
@@ -1587,15 +1575,11 @@ export const ActionSheets = ({
                       'unsuspend',
                       MdLockOpen,
                       t('liftSuspension'),
-                      t('liftDesc', { date: date(user.suspendedUntil) }),
+                      false,
+                      () => open('unsuspend'),
                     )
-                  : row(
-                      'suspend',
-                      MdSchedule,
-                      t('suspend'),
-                      t('suspendDesc'),
-                      true,
-                      () => open('suspend'),
+                  : row('suspend', MdSchedule, t('suspend'), true, () =>
+                      open('suspend'),
                     )}
                 {store.meRole !== 'owner'
                   ? null
@@ -1604,11 +1588,10 @@ export const ActionSheets = ({
                         'unban',
                         MdSettingsBackupRestore,
                         t('unban'),
-                        t('unbanDesc'),
+                        false,
+                        () => open('unban'),
                       )
-                    : row('ban', MdGavel, t('ban'), t('banDesc'), true, () =>
-                        open('ban'),
-                      )}
+                    : row('ban', MdGavel, t('ban'), true, () => open('ban'))}
               </SheetGroup>
             </>
           )}
@@ -1617,18 +1600,12 @@ export const ActionSheets = ({
               <SheetRow
                 icon={MdWorkspacePremium}
                 label={t(grant.granted ? 'replacePremium' : 'grantPremium')}
-                description={
-                  grant.granted && user.premium.grantedUntil
-                    ? t('extendDesc', { date: date(user.premium.grantedUntil) })
-                    : t('grantDesc')
-                }
                 chevron
                 onClick={() => open('grant')}
               />
               <SheetRow
                 icon={MdReceiptLong}
                 label={t('addPurchase')}
-                description={t('addPurchaseDesc')}
                 chevron
                 onClick={() => open('purchase')}
               />
@@ -1636,7 +1613,6 @@ export const ActionSheets = ({
                 <SheetRow
                   icon={MdPersonRemove}
                   label={t('revokeSupporter')}
-                  description={t('revokeDesc')}
                   danger
                   disabled={grant.busy !== null}
                   onClick={grant.revoke}
@@ -1691,6 +1667,17 @@ export const ActionSheets = ({
         }
       >
         <div className="flex flex-col gap-3.5">
+          {grant.granted && user.premium.grantedUntil ? (
+            <p className="text-[15px] text-muted leading-normal">
+              {t.rich('premiumGrantActive', {
+                date: date(user.premium.grantedUntil),
+                time: time(new Date(user.premium.grantedUntil)),
+                b: (chunks) => (
+                  <b className="font-semibold text-foreground">{chunks}</b>
+                ),
+              })}
+            </p>
+          ) : null}
           <p className="text-[15px] text-muted leading-normal">
             {t(grant.granted ? 'extendBody' : 'grantBody', {
               username: user.username,
@@ -1909,6 +1896,8 @@ export const ActionSheets = ({
       </Sheet>
       {sheet === 'hide_profile' ||
       sheet === 'unhide_profile' ||
+      sheet === 'unsuspend' ||
+      sheet === 'unban' ||
       sheet === 'dismiss' ? (
         <ConfirmActionSheet
           action={sheet}

@@ -25,6 +25,17 @@ const tomas = moderationSnapshot.users.find(
 const kenji = moderationSnapshot.users.find(
   (user) => user.id === 'kenji',
 ) as ModUser;
+const restricted = {
+  ...flagged,
+  suspendedUntil: new Date(Date.now() + 5 * 86400000).toISOString(),
+  bannedAt: '2026-11-20T09:30:00.000Z',
+  premium: {
+    configured: false,
+    discord: false,
+    discordApp: false,
+    grantedUntil: new Date(Date.now() + 30 * 86400000).toISOString(),
+  },
+};
 let subject = flagged;
 
 const mockCaseApi = () => {
@@ -356,5 +367,76 @@ export const HideConfirmation: Story = {
         }),
       ),
     );
+  },
+};
+
+const asRestricted = () => {
+  clearCases();
+  subject = restricted;
+  return () => {
+    subject = flagged;
+  };
+};
+
+export const LiftSuspensionConfirmation: Story = {
+  beforeEach: asRestricted,
+  play: async () => {
+    const sheet = await openedSheet();
+    await userEvent.click(
+      await sheet.findByRole('button', { name: /^Lift suspension/ }),
+    );
+    let lift = within(
+      await screen.findByRole('dialog', {
+        name: "Lift Ryan Mercer's suspension?",
+      }),
+    );
+    await expect(lift.getByText(/is suspended until/)).toBeInTheDocument();
+    await expect(actionFetch).not.toHaveBeenCalled();
+    await userEvent.click(lift.getByRole('button', { name: 'Cancel' }));
+    await userEvent.click(
+      await (await openedSheet()).findByRole('button', {
+        name: /^Lift suspension/,
+      }),
+    );
+    lift = within(
+      await screen.findByRole('dialog', {
+        name: "Lift Ryan Mercer's suspension?",
+      }),
+    );
+    await userEvent.click(
+      lift.getByRole('button', { name: 'Lift suspension' }),
+    );
+    await waitFor(() =>
+      expect(actionFetch).toHaveBeenCalledWith(
+        expect.objectContaining({ userId: 'ryan', action: 'unsuspend' }),
+      ),
+    );
+  },
+};
+
+export const UnbanConfirmation: Story = {
+  beforeEach: asRestricted,
+  play: async () => {
+    const sheet = await openedSheet();
+    await userEvent.click(await sheet.findByRole('button', { name: /^Unban/ }));
+    const unban = within(
+      await screen.findByRole('dialog', { name: 'Unban Ryan Mercer?' }),
+    );
+    await expect(unban.getByText(/was banned on/)).toBeInTheDocument();
+    await expect(actionFetch).not.toHaveBeenCalled();
+  },
+};
+
+export const ExtendGrantShowsEnd: Story = {
+  beforeEach: asRestricted,
+  play: async () => {
+    const sheet = await openedSheet();
+    await userEvent.click(
+      await sheet.findByRole('button', { name: /^Extend grant/ }),
+    );
+    const extend = within(
+      await screen.findByRole('dialog', { name: 'Extend grant' }),
+    );
+    await expect(extend.getByText(/Granted until/)).toBeInTheDocument();
   },
 };
