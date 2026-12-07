@@ -14,6 +14,7 @@ import { MdChevronLeft, MdChevronRight } from 'react-icons/md';
 import { DatePicker, dayKey } from '@/components/DatePicker';
 import {
   type CachedPage,
+  dayFilterKey,
   loadDayCounts,
   pageCache,
   peekDayCounts,
@@ -56,11 +57,16 @@ const pageKey = (
 const FRESH_MS = 15000;
 const CACHE_LIMIT = 120;
 
-const knownEmpty = (kind: ActivityKind | undefined, day: Date) => {
+const knownEmpty = (
+  kind: ActivityKind | undefined,
+  day: Date,
+  filters: string,
+) => {
   if (!kind || toInputValue(day) === toInputValue(today())) return false;
   const counts = peekFreshDayCounts(
     kind,
     new Date(day.getFullYear(), day.getMonth(), 1),
+    filters,
   );
   return counts !== undefined && !counts[dayKey(day)];
 };
@@ -101,6 +107,7 @@ export const useActivityPages = <T,>(
   revision: number,
   scope: string,
   kind?: ActivityKind,
+  reportView?: ReportView,
 ) => {
   const first = useContext(FirstPageContext);
   const seed = first?.scope === scope && !viewCache.has(scope) ? first : null;
@@ -110,6 +117,13 @@ export const useActivityPages = <T,>(
   );
   const [filters, setFilters] = useState<ActivityFilters>(
     () => viewCache.get(scope)?.filters ?? {},
+  );
+  const calendarFilters = dayFilterKey(
+    kind === 'reports'
+      ? { ...filters, status: reportView ?? '' }
+      : kind === 'log'
+        ? filters
+        : {},
   );
   const [cursors, setCursors] = useState<(string | undefined)[]>([undefined]);
   const [loaded, setLoaded] = useState<{
@@ -153,7 +167,7 @@ export const useActivityPages = <T,>(
     (target: Date) => {
       const targetRange = rangeOf(target);
       if (cache.current.has(keyFor(targetRange))) return;
-      if (knownEmpty(kind, target)) {
+      if (knownEmpty(kind, target, calendarFilters)) {
         const empty = { rows: [] };
         cache.current.set(keyFor(targetRange), {
           at: Date.now(),
@@ -164,7 +178,7 @@ export const useActivityPages = <T,>(
       }
       start(targetRange).request.catch(() => {});
     },
-    [keyFor, kind, start],
+    [keyFor, kind, start, calendarFilters],
   );
 
   useEffect(() => {
@@ -214,6 +228,7 @@ export const useActivityPages = <T,>(
     range,
     day,
     filters,
+    calendarFilters,
     filtered: Object.values(filters).some(Boolean),
     isToday: toInputValue(day) === toInputValue(today()),
     rows: stale && failed ? undefined : page?.rows,
@@ -267,6 +282,7 @@ export const useReportPages = (store: ModerationStore, active: boolean) => {
     store.revision,
     `reports:${view}`,
     'reports',
+    view,
   );
 
   const prefetchOtherView = () => {
@@ -309,11 +325,18 @@ export const ActivityDayBar = ({
 }) => {
   const t = useTranslations('Admin');
   const { date } = useModFormat();
-  const load = useCallback((month: Date) => loadDayCounts(kind, month), [kind]);
-  const peek = useCallback((month: Date) => peekDayCounts(kind, month), [kind]);
+  const { calendarFilters } = pages;
+  const load = useCallback(
+    (month: Date) => loadDayCounts(kind, month, calendarFilters),
+    [kind, calendarFilters],
+  );
+  const peek = useCallback(
+    (month: Date) => peekDayCounts(kind, month, calendarFilters),
+    [kind, calendarFilters],
+  );
   const prefetch = useCallback(
-    (month: Date) => prefetchDayCounts(kind, month),
-    [kind],
+    (month: Date) => prefetchDayCounts(kind, month, calendarFilters),
+    [kind, calendarFilters],
   );
 
   return (
@@ -327,6 +350,7 @@ export const ActivityDayBar = ({
         <MdChevronLeft size={20} />
       </button>
       <DatePicker
+        key={calendarFilters}
         value={pages.day}
         onChange={pages.chooseDay}
         today={today()}

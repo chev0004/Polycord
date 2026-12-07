@@ -95,27 +95,19 @@ const isTimeZone = (value: string) => {
 
 const daysSchema = z.object({
   kind: z.enum(ACTIVITY_KINDS),
-  from: z.string().datetime(),
-  to: z.string().datetime(),
+  ...schema.omit({ cursor: true }).shape,
   timeZone: z.string().max(64).refine(isTimeZone),
 });
 
-export type ActivityDaysQuery = {
+export type ActivityDaysQuery = Omit<ActivityWindow, 'cursor'> & {
   kind: ActivityKind;
-  from: Date;
-  to: Date;
   timeZone: string;
 };
 
 export const parseActivityDays = (
   params: URLSearchParams,
 ): ActivityDaysQuery | null => {
-  const parsed = daysSchema.safeParse({
-    kind: params.get('kind') ?? undefined,
-    from: params.get('from') ?? undefined,
-    to: params.get('to') ?? undefined,
-    timeZone: params.get('timeZone') ?? undefined,
-  });
+  const parsed = daysSchema.safeParse(Object.fromEntries(params));
   if (!parsed.success) return null;
 
   const from = new Date(parsed.data.from);
@@ -124,9 +116,8 @@ export const parseActivityDays = (
   if (span <= 0 || span > MAX_MONTH_MS) return null;
 
   return {
-    kind: parsed.data.kind,
+    ...parsed.data,
     from,
     to,
-    timeZone: parsed.data.timeZone,
   };
 };

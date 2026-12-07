@@ -366,9 +366,8 @@ export const loadSuspiciousEvents = async (
 
 export const loadActivityDays = async ({
   kind,
-  from,
-  to,
   timeZone,
+  ...window
 }: ActivityDaysQuery) => ({
-  days: await countActivityByDay(kind, { from, to }, timeZone),
+  days: await countActivityByDay(kind, window, timeZone),
 });

@@ -234,6 +234,19 @@ export const listModerationActions = async (targetUserIds?: string[]) =>
     .orderBy(desc(moderationActions.createdAt))
     .limit(200);
 
+const logFilters = ({ action, staffId }: ActivityWindow) =>
+  and(
+    action ? eq(moderationActions.action, action) : undefined,
+    staffId ? eq(moderationActions.adminUserId, staffId) : undefined,
+  );
+
+const reportFilters = ({ reason, status }: ActivityWindow) =>
+  and(
+    reason ? eq(reports.reason, reason) : undefined,
+    status === 'pending' ? eq(reports.status, 'pending') : undefined,
+    status === 'resolved' ? ne(reports.status, 'pending') : undefined,
+  );
+
 export const listModerationActionsPage = async (window: ActivityWindow) =>
   db
     .select({
@@ -244,10 +257,7 @@ export const listModerationActionsPage = async (window: ActivityWindow) =>
     .where(
       and(
         withinWindow(moderationActions.createdAt, window),
-        window.action ? eq(moderationActions.action, window.action) : undefined,
-        window.staffId
-          ? eq(moderationActions.adminUserId, window.staffId)
-          : undefined,
+        logFilters(window),
         afterCursor(
           moderationActions.createdAt,
           moderationActions.id,
@@ -268,11 +278,7 @@ export const listReportsPage = async (window: ActivityWindow) =>
     .where(
       and(
         withinWindow(reports.createdAt, window),
-        window.reason ? eq(reports.reason, window.reason) : undefined,
-        window.status === 'pending' ? eq(reports.status, 'pending') : undefined,
-        window.status === 'resolved'
-          ? ne(reports.status, 'pending')
-          : undefined,
+        reportFilters(window),
         afterCursor(reports.createdAt, reports.id, window.cursor),
       ),
     )
@@ -532,7 +538,13 @@ export const countActivityByDay = async (
   const rows = await db
     .select({ day: dayOf(createdAt, timeZone), total })
     .from(table)
-    .where(withinWindow(createdAt, window))
+    .where(
+      and(
+        withinWindow(createdAt, window),
+        kind === 'log' ? logFilters(window) : undefined,
+        kind === 'reports' ? reportFilters(window) : undefined,
+      ),
+    )
     .groupBy(sql`1`);
 
   return Object.fromEntries(rows.map(({ day, total: count }) => [day, count]));
