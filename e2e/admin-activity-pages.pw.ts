@@ -183,7 +183,9 @@ test.describe('admin activity pages', () => {
     await expect(page.getByText('actions this month')).toBeVisible();
     await page.keyboard.press('Escape');
     await page.getByRole('button', { name: 'All actions' }).click();
-    await page.getByRole('button', { name: 'Ban', exact: true }).click();
+    await page
+      .getByRole('button', { name: 'Banned user', exact: true })
+      .click();
     await page.getByRole('button', { name: 'Select a date' }).click();
     await expect(
       page.getByRole('button', { name: `${label(0)}, 3 actions` }),
