@@ -170,6 +170,7 @@ const ListRow = ({
   stacked = false,
   add = false,
   flash = false,
+  hidden = false,
   onClick,
   children,
 }: {
@@ -179,6 +180,7 @@ const ListRow = ({
   stacked?: boolean;
   add?: boolean;
   flash?: boolean;
+  hidden?: boolean;
   onClick: () => void;
   children?: ReactNode;
 }) => (
@@ -190,7 +192,7 @@ const ListRow = ({
     <span className="flex min-w-0 flex-1 flex-col gap-1.5">
       <span className="flex min-w-0 items-center gap-2">
         <span
-          className={`truncate ${
+          className={`truncate ${hidden ? 'text-muted' : ''} ${
             stacked
               ? 'text-[13px] text-subtle'
               : add
@@ -364,7 +366,7 @@ export const MobileCardEditor = ({
   const languageCap = premium ? PREMIUM_LANGUAGE_CAP : FREE_LANGUAGE_CAP;
   const tagCap = entitlementLimit('profile.tags', premium);
   const hiddenBadge = (
-    <span className="rounded bg-overlay px-1.5 py-0.5 font-bold text-[10px] text-soft uppercase tracking-[0.04em]">
+    <span className="shrink-0 rounded bg-overlay px-1.5 py-0.5 font-semibold text-soft text-xs">
       {t('hiddenBadge')}
     </span>
   );
@@ -655,6 +657,7 @@ export const MobileCardEditor = ({
                   <ListRow
                     key={row.language}
                     label={getLanguageName(row.language, locale)}
+                    hidden={index >= languageCap}
                     meta={index >= languageCap ? hiddenBadge : null}
                     value={row.level ? <LevelMeter level={row.level} /> : null}
                     flash={flash === 'languages'}
@@ -745,11 +748,16 @@ export const MobileCardEditor = ({
                 >
                   <span className="flex flex-wrap gap-2">
                     {tags.map((tag, index) => (
-                      <Chip
+                      <span
                         key={tag}
-                        label={tag}
-                        className={index >= tagCap ? 'opacity-60' : undefined}
-                      />
+                        className="inline-flex items-center gap-1"
+                      >
+                        <Chip
+                          label={tag}
+                          className={index >= tagCap ? 'opacity-75' : undefined}
+                        />
+                        {index >= tagCap ? hiddenBadge : null}
+                      </span>
                     ))}
                   </span>
                 </ListRow>
@@ -1023,8 +1031,9 @@ export const MobileCardEditor = ({
                     <div className="flex flex-col gap-1.5 rounded-xl bg-background-darker p-1.5 pb-2">
                       <div className="flex items-center gap-1.5">
                         {index >= languageCap ? (
-                          <p className="flex h-11 min-w-0 flex-1 items-center px-2.5 text-muted text-sm">
+                          <p className="flex min-h-11 min-w-0 flex-1 flex-wrap items-center gap-2 px-2.5 text-muted text-sm">
                             {getLanguageName(row.language, locale)}
+                            {hiddenBadge}
                           </p>
                         ) : (
                           <button
