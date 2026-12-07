@@ -6,6 +6,7 @@ import {
   FitText,
   TagChips,
 } from '../CardParts';
+import { Dashed } from '../Dashed';
 import type { DiscordCardLayoutProps } from '../types';
 import '../characterSelect.css';
 
@@ -40,7 +41,9 @@ export const CharacterSelectCard = ({
           <div className="dc-cs-in">
             <TagChips tags={data.tags} small />
             <span>
-              {data.availability ? `${data.availability.text} · ` : null}
+              {data.availability ? (
+                <Dashed text={`${data.availability.text} · `} />
+              ) : null}
               {data.country}
               {data.country && data.time ? ' · ' : null}
               {data.time}

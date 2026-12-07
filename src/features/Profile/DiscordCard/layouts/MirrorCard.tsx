@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl';
 import { BrandName, CardAvatar, Cycle, FitText, TagChips } from '../CardParts';
+import { Dashed } from '../Dashed';
 import type { DiscordCardLayoutProps } from '../types';
 import '../mirror.css';
 
@@ -42,7 +43,11 @@ export const MirrorCard = ({ data, active }: DiscordCardLayoutProps) => {
         ) : null}
       </div>
       <div className="dc-mi-f">
-        {data.availability ? <span>{data.availability.text}</span> : null}
+        {data.availability ? (
+          <span>
+            <Dashed text={data.availability.text} />
+          </span>
+        ) : null}
         <span>
           {data.country}
           {data.country && data.time ? ' · ' : null}

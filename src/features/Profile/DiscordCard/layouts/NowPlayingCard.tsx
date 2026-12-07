@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl';
 import { BrandName, CardAvatar, TagChips } from '../CardParts';
+import { Dashed } from '../Dashed';
 import type { DiscordCardLayoutProps } from '../types';
 import '../nowPlaying.css';
 
@@ -63,7 +64,11 @@ export const NowPlayingCard = ({ data, active }: DiscordCardLayoutProps) => {
             <i key={active} />
           </div>
           <div className="dc-np-ft">
-            {data.availability ? <span>{data.availability.text}</span> : null}
+            {data.availability ? (
+              <span>
+                <Dashed text={data.availability.text} />
+              </span>
+            ) : null}
             <TagChips tags={data.tags} small style={{ flex: '1 1 0' }} />
           </div>
         </div>

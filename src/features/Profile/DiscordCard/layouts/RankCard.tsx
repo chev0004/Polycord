@@ -2,6 +2,7 @@ import { useTranslations } from 'next-intl';
 import type { CSSProperties } from 'react';
 import { MdSchedule } from 'react-icons/md';
 import { BrandName, CardAvatar, Cycle, Icon, TagChips } from '../CardParts';
+import { Dashed } from '../Dashed';
 import type { DiscordCardLayoutProps } from '../types';
 import '../rank.css';
 
@@ -78,7 +79,9 @@ export const RankCard = ({ data, active }: DiscordCardLayoutProps) => {
                 icon={MdSchedule}
                 style={{ fontSize: 20, color: 'var(--color-primary)' }}
               />
-              <span>{data.availability.short}</span>
+              <span>
+                <Dashed text={data.availability.short} />
+              </span>
             </div>
           ) : null}
         </div>

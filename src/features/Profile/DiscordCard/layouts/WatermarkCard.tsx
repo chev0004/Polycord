@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl';
 import { BrandName, CardAvatar, Cycle, TagChips } from '../CardParts';
+import { Dashed } from '../Dashed';
 import type { DiscordCardLayoutProps } from '../types';
 import '../watermark.css';
 
@@ -43,7 +44,11 @@ export const WatermarkCard = ({ data, active }: DiscordCardLayoutProps) => {
         ) : null}
       </div>
       <div className="dc-t-f">
-        {data.availability ? <span>{data.availability.text}</span> : null}
+        {data.availability ? (
+          <span>
+            <Dashed text={data.availability.text} />
+          </span>
+        ) : null}
         <span>
           {data.country}
           {data.country && data.time ? ' · ' : null}

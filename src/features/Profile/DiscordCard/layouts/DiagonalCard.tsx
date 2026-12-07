@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl';
 import { BrandName, CardAvatar, Cycle, FitText, TagChips } from '../CardParts';
+import { Dashed } from '../Dashed';
 import type { DiscordCardLayoutProps } from '../types';
 import '../diagonal.css';
 
@@ -27,7 +28,7 @@ export const DiagonalCard = ({ data, active }: DiscordCardLayoutProps) => {
       <div className="dc-dg-tr">
         {data.availability ? (
           <>
-            {data.availability.text}
+            <Dashed text={data.availability.text} />
             <br />
           </>
         ) : null}

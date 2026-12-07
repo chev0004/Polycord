@@ -2,7 +2,7 @@ import type { CardFont } from './fonts';
 
 type Metrics = { unitsPerEm: number; advance: (code: number) => number | null };
 
-const readMetrics = (buffer: ArrayBuffer): Metrics => {
+export const readFont = (buffer: ArrayBuffer) => {
   const view = new DataView(buffer);
   const tables = new Map<string, number>();
   for (let index = 0; index < view.getUint16(4); index++) {
@@ -13,7 +13,6 @@ const readMetrics = (buffer: ArrayBuffer): Metrics => {
     tables.set(tag, view.getUint32(record + 8));
   }
   const table = (tag: string) => tables.get(tag) ?? 0;
-  const metricCount = view.getUint16(table('hhea') + 34);
   const cmap = table('cmap');
   const subtables = [...Array(view.getUint16(cmap + 2)).keys()].map(
     (index) => cmap + view.getUint32(cmap + 8 + index * 8),
@@ -51,6 +50,13 @@ const readMetrics = (buffer: ArrayBuffer): Metrics => {
     }
     return 0;
   };
+
+  return { view, table, glyph };
+};
+
+const readMetrics = (buffer: ArrayBuffer): Metrics => {
+  const { view, table, glyph } = readFont(buffer);
+  const metricCount = view.getUint16(table('hhea') + 34);
 
   return {
     unitsPerEm: view.getUint16(table('head') + 18),
