@@ -110,6 +110,7 @@ type MobileCardEditorProps = {
   onSubmit: (
     data: ProfileFormValues,
   ) => Promise<FieldErrors<ProfileFormValues> | undefined>;
+  onInvalidSubmit: () => void;
   onDiscard: () => void;
   previewErrors: Partial<
     Record<'cardColor' | 'accentOverride' | 'discordCard', string>
@@ -310,6 +311,7 @@ const footerButton = (label: string, onClick: () => void) => (
 export const MobileCardEditor = ({
   form,
   onSubmit,
+  onInvalidSubmit,
   onDiscard,
   previewErrors,
   premium,
@@ -481,10 +483,16 @@ export const MobileCardEditor = ({
   return (
     <form
       noValidate
-      onSubmit={handleSubmit(async (data) => {
-        const invalid = await onSubmit(data);
-        if (invalid && Object.keys(invalid).length > 0) onInvalid(invalid);
-      }, onInvalid)}
+      onSubmit={handleSubmit(
+        async (data) => {
+          const invalid = await onSubmit(data);
+          if (invalid && Object.keys(invalid).length > 0) onInvalid(invalid);
+        },
+        (invalid) => {
+          onInvalidSubmit();
+          onInvalid(invalid);
+        },
+      )}
       className="mx-auto w-full max-w-xl pb-24 font-figtree"
     >
       <div className="flex min-h-[52px] items-center justify-between gap-3 pt-1 pr-3 pb-2 pl-4">

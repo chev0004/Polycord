@@ -1789,13 +1789,21 @@ export const FreeCustomColourPreviewBlocksSave: Story = {
 
     await previewFreeColours(canvasElement);
     fireEvent.click(canvas.getByRole('button', { name: 'Mirror (Supporter)' }));
-    setFieldValue(
-      canvas.getByLabelText('Bio') as HTMLTextAreaElement,
-      'A bio edited while previewing custom colours.',
-    );
+    const bio = canvas.getByLabelText('Bio') as HTMLTextAreaElement;
+    setFieldValue(bio, 'Short');
     fireEvent.click(await canvas.findByRole('button', { name: 'Save' }));
 
     const error = 'Preview only. Clear it or choose a Free option to save.';
+    await expect(
+      await canvas.findByText(
+        'Please enter at least 10 characters for your bio.',
+      ),
+    ).toBeInTheDocument();
+    await waitFor(() => expect(canvas.getAllByText(error)).toHaveLength(3));
+    await expect(args.onSubmit).not.toHaveBeenCalled();
+
+    setFieldValue(bio, 'A bio edited while previewing custom colours.');
+    fireEvent.click(await canvas.findByRole('button', { name: 'Save' }));
     await waitFor(() => expect(canvas.getAllByText(error)).toHaveLength(3));
     await expect(args.onSubmit).not.toHaveBeenCalled();
 
@@ -1852,8 +1860,13 @@ export const MobileFreeCustomColourPreview: Story = {
     fireEvent.click(screen.getByRole('button', { name: 'Done' }));
     const bio = canvas.getByLabelText('Bio') as HTMLTextAreaElement;
     fireEvent.focusIn(bio);
-    setFieldValue(bio, 'A mobile edit that should be kept.');
+    setFieldValue(bio, 'Short');
     fireEvent.click(await canvas.findByRole('button', { name: 'Save' }));
+    await expect(
+      await canvas.findByText(
+        'Please enter at least 10 characters for your bio.',
+      ),
+    ).toBeInTheDocument();
     await expect(
       await canvas.findByText(
         'Preview only. Clear it or choose a Free option to save.',
@@ -1861,6 +1874,7 @@ export const MobileFreeCustomColourPreview: Story = {
     ).toBeInTheDocument();
     await expect(args.onSubmit).not.toHaveBeenCalled();
 
+    setFieldValue(bio, 'A mobile edit that should be kept.');
     fireEvent.click(canvas.getByRole('button', { name: 'Card style' }));
     fireEvent.click(
       await screen.findByRole('button', { name: 'Sky banner colour' }),

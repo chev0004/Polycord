@@ -454,6 +454,11 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
     profileDraftSchema,
   );
 
+  const flagPreviewErrors = () =>
+    setShowPreviewErrors(
+      restrictedBanner || restrictedAccent || restrictedCard,
+    );
+
   const onSubmit = async (data: ProfileFormValues) => {
     setSessionExpired(false);
     setTagError(null);
@@ -461,15 +466,14 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
     setVoiceSaveFailed(false);
     setDeleteFailed(false);
 
+    flagPreviewErrors();
     if (restrictedBanner || restrictedAccent || restrictedCard) {
-      setShowPreviewErrors(true);
       return {
         ...(restrictedBanner ? { cardColor: { type: 'preview' } } : {}),
         ...(restrictedAccent ? { accentOverride: { type: 'preview' } } : {}),
         ...(restrictedCard ? { discordCard: { type: 'preview' } } : {}),
       };
     }
-    setShowPreviewErrors(false);
 
     if (onSubmitProp) {
       try {
@@ -962,6 +966,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
         <MobileCardEditor
           form={form}
           onSubmit={onSubmit}
+          onInvalidSubmit={flagPreviewErrors}
           onDiscard={handleDiscard}
           previewErrors={previewErrors}
           premium={premium}
@@ -993,7 +998,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
 
   return (
     <form
-      onSubmit={handleSubmit(onSubmit)}
+      onSubmit={handleSubmit(onSubmit, flagPreviewErrors)}
       className={`mx-auto w-full max-w-[1140px] px-6 pt-8 pb-24 ${
         mobile === null ? 'max-md:invisible' : ''
       }`}
