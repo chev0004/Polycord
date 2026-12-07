@@ -115,12 +115,6 @@ const en: Record<LegalDocumentId, LegalDocumentContent> = {
       'This policy covers the Polycord website and the Polycord Discord app. In this policy, “we,” “us,” and “our” refer to the individual who operates Polycord. We aim to collect only the information needed for the purposes described in this policy.',
     sections: [
       {
-        heading: 'Minors',
-        paragraphs: [
-          'Polycord is for people aged 13 or older who meet any higher minimum age where they live. We do not knowingly collect personal data from people below that age. If you believe an underage child has provided personal data, contact the moderators as described below. We will review the report and remove the account and personal data as appropriate.',
-        ],
-      },
-      {
         heading: 'Information we collect',
         list: [
           'When you log in, Discord provides your account ID, username, display name, and avatar. We do not request or store your email address when you log in through Discord.',
@@ -129,6 +123,12 @@ const en: Record<LegalDocumentId, LegalDocumentContent> = {
           'We store saved profiles, blocks, reports, moderation records, notifications, preferences, and technical logs. We record IP addresses to prevent abuse.',
           'If you enable browser push notifications, we store the browser’s subscription address and delivery keys.',
           'If you have Supporter access, we record when it ends and the records described under Supporter purchases.',
+        ],
+      },
+      {
+        heading: 'Minors',
+        paragraphs: [
+          'Polycord is for people aged 13 or older who meet any higher minimum age where they live. We do not knowingly collect personal data from people below that age. If you believe an underage child has provided personal data, contact the moderators as described below. We will review the report and remove the account and personal data as appropriate.',
         ],
       },
       {
