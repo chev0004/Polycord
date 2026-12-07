@@ -50,7 +50,7 @@ test('mobile sheet views, copies, and shares reach Supporter profile insights', 
       insert into profiles (last_bumped_at, user_id, is_public, primary_language, target_language, proficiency_level, bio)
       values (now(), ${owner.id}, true, 'en', 'ja', 'beginner', 'A profile collecting received stats.'),
              (now(), ${viewer.id}, true, 'ja', 'en', 'beginner', 'A profile that views and copies.')`;
-    await sql`insert into user_settings (user_id, profile_view_alert, product_analytics) values (${owner.id}, true, true), (${viewer.id}, false, false)`;
+    await sql`insert into user_settings (user_id, profile_view_alert, product_analytics, hide_profile_visits) values (${owner.id}, true, true, null), (${viewer.id}, false, false, false)`;
     await sql`update users set premium_granted_until = ${new Date(Date.now() + 3600000)} where id = ${owner.id}`;
 
     const context = await browser.newContext({

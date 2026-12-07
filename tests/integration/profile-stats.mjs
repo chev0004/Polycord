@@ -75,7 +75,7 @@ try {
 
   await db.insert(userSettings).values([
     { userId: owner.id, profileViewAlert: true },
-    { userId: viewer.id, productAnalytics: false },
+    { userId: viewer.id, productAnalytics: false, hideProfileVisits: false },
   ]);
   await receiveProfileView({
     ownerUserId: owner.id,
