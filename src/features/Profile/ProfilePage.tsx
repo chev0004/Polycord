@@ -674,8 +674,11 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                         label={tag}
                         onRemove={() => handleRemoveTag(tagCap + offset)}
                         removeLabel={t('removeTag', { tag })}
-                        className="opacity-60"
+                        className="opacity-75"
                       />
+                      <span className="shrink-0 rounded bg-overlay px-1.5 py-0.5 font-semibold text-soft text-xs">
+                        {t('hiddenBadge')}
+                      </span>
                       <button
                         type="button"
                         onClick={() =>
