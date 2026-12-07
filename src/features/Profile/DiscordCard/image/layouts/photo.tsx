@@ -169,13 +169,7 @@ export const PhotoImage = ({
           }}
         >
           <ScheduleRow data={data} palette={palette} size={16} iconSize={20} />
-          <LocationRow
-            data={data}
-            palette={palette}
-            measure={measure}
-            size={16}
-            iconSize={20}
-          />
+          <LocationRow data={data} palette={palette} size={16} iconSize={20} />
         </div>
       </div>
     </div>

@@ -239,11 +239,7 @@ export const ExchangePassImage = ({
               lineHeight: 1,
             }}
           >
-            <Clock
-              time={data.time}
-              measure={measure}
-              style={{ size: 44, weight: 800 }}
-            />
+            <Clock time={data.time} />
           </span>
         ) : null}
         <Kicker palette={palette} style={{ fontSize: 12 }}>

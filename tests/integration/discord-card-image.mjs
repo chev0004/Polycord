@@ -37,7 +37,7 @@ const { renderDiscordCardPart, renderDiscordCardStill } = await import(
 const { BASE_PARTS, joinFrames } = await import(
   '../../src/features/Profile/DiscordCard/image/gif'
 );
-const { CLOCK_FILES } = await import(
+const { CLOCK_FRAME } = await import(
   '../../src/features/Profile/DiscordCard/image/clock'
 );
 const { DISCORD_CARDS } = await import('../../src/constants/discordCards');
@@ -122,37 +122,32 @@ try {
   process.env.POLYCORD_PREMIUM_USER_IDS = member.discordUserId;
   assert.equal((await save({ discordCard: 'metal' })).status, 200);
   const still = await row();
-  const stillPath = discordCardImagePath(still);
+  const at1111 = new Date('2026-01-01T02:11:00Z');
+  const at1945 = new Date('2026-01-01T10:45:00Z');
+  const stillPath = discordCardImagePath(still, at1945);
   assert.match(stillPath, /\/\d+\.png$/);
   const png = await image(stillPath);
   assert.equal(png.status, 200);
   assert.equal(png.headers.get('content-type'), 'image/png');
   assert.match(
     png.headers.get('server-timing'),
-    /^pc_db;dur=[\d.]+, pc_cached;dur=[\d.]+, pc_decode;dur=[\d.]+, pc_compose;dur=[\d.]+$/,
+    /^pc_db;dur=[\d.]+, pc_prepare;dur=[\d.]+, pc_draw;dur=[\d.]+, pc_encode;dur=[\d.]+$/,
   );
   const pasted = Buffer.from(await png.arrayBuffer());
   const { format, width, height } = await sharp(pasted).metadata();
   assert.deepEqual([format, width, height], ['png', 934, 320]);
-  const minute = new Date(Number(/(\d+)\.png$/.exec(stillPath)[1]) * 60000);
   const pixels = (bytes) => sharp(bytes).ensureAlpha().raw().toBuffer();
   const drawn = await pixels(
-    await renderDiscordCardStill(discordCardFor(still, minute)),
+    await renderDiscordCardStill(discordCardFor(still, at1945)),
   );
   const served = await pixels(pasted);
-  assert.ok(drawn.every((value, at) => Math.abs(value - served[at]) <= 10));
-  const digit = await image(stillPath.replace(/\d+\.png$/, 'clock-17.png'));
-  assert.equal(digit.status, 200);
-  assert.match(digit.headers.get('x-clock-box'), /^\d+,\d+,\d+,\d+$/);
+  assert.deepEqual(served, drawn);
   assert.equal(
-    (await image(stillPath.replace(/\d+\.png$/, 'clock-07.png'))).status,
+    (await image(stillPath.replace(/\d+\.png$/, CLOCK_FRAME))).status,
     404,
   );
   assert.equal((await image(stillPath.replace(/png$/, 'gif'))).status, 404);
-  assert.deepEqual(
-    await runAfterSave(),
-    CLOCK_FILES.map((file) => stillPath.replace(/\d+\.png$/, file)),
-  );
+  assert.deepEqual(await runAfterSave(), []);
 
   assert.equal(
     (
@@ -168,10 +163,10 @@ try {
   );
   const supporter = await row();
   assert.equal(discordCardFor(supporter).layout, 'metal');
-  const supporterPath = discordCardImagePath(supporter);
+  const supporterPath = discordCardImagePath(supporter, at1111);
   assert.deepEqual(
     await runAfterSave(),
-    [...BASE_PARTS, ...CLOCK_FILES].map((file) =>
+    [...BASE_PARTS, CLOCK_FRAME].map((file) =>
       supporterPath.replace(/\d+\.gif$/, file),
     ),
   );
@@ -181,9 +176,13 @@ try {
   const response = await image(supporterPath);
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('content-type'), 'image/gif');
-  assert.match(
-    response.headers.get('server-timing'),
-    /^pc_db;dur=[\d.]+, pc_cached;dur=[\d.]+, pc_decode;dur=[\d.]+, pc_compose;dur=[\d.]+$/,
+  assert.deepEqual(
+    response.headers
+      .get('server-timing')
+      .split(', ')
+      .map((span) => span.split(';')[0])
+      .sort(),
+    ['pc_cached', 'pc_compose', 'pc_db', 'pc_decode', 'pc_draw', 'pc_prepare'],
   );
   assert.equal(
     response.headers.get('cache-control'),
@@ -211,6 +210,16 @@ try {
   );
   assert.equal(await assertAnimation(base), 5600);
   assert.notDeepEqual(base, stamped);
+  const later = await image(discordCardImagePath(supporter, at1945));
+  assert.equal(later.status, 200);
+  assert.notDeepEqual(
+    await pixels(stamped),
+    await pixels(Buffer.from(await later.arrayBuffer())),
+  );
+  assert.equal(
+    (await image(supporterPath.replace(/\d+\.gif$/, 'clock-17.png'))).status,
+    404,
+  );
   assert.equal(
     (await image(supporterPath.replace(/\d+\.gif$/, 'base.gif'))).status,
     404,
@@ -278,5 +287,5 @@ try {
   console.log('discord card image passed');
 } finally {
   await db.delete(users).where(inArray(users.id, [member.id]));
-  process.exit(0);
 }
+process.exit(0);

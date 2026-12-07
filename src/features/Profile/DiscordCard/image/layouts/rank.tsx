@@ -194,11 +194,7 @@ export const RankImage = (props: CardImageProps) => {
                   lineHeight: 1,
                 }}
               >
-                <Clock
-                  time={data.time}
-                  measure={measure}
-                  style={{ size: 38, weight: 800 }}
-                />
+                <Clock time={data.time} />
               </span>
               <span style={{ fontSize: 15, color: palette.subtle }}>
                 {t('localTime', { country: data.country })}

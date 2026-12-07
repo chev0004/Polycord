@@ -147,13 +147,7 @@ export const GreetingImage = ({
             >
               {data.country ? <Strong>{data.country}</Strong> : null}
               {data.country && data.time ? <span> · </span> : null}
-              {data.time ? (
-                <Clock
-                  time={data.time}
-                  measure={measure}
-                  style={{ size: 17 }}
-                />
-              ) : null}
+              {data.time ? <Clock time={data.time} /> : null}
             </Row>
           ) : null}
         </div>

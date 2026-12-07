@@ -21,7 +21,7 @@ import {
   states,
 } from './animation';
 import { createArabic } from './arabic';
-import { CLOCK_PLACEHOLDER, encodeClockDigit, encodeClockFrame } from './clock';
+import { CLOCK_PLACEHOLDER } from './clock';
 import { loadFigtree, loadMono, loadZen } from './fonts';
 import { BASE_PARTS, encodeFrames } from './gif';
 import { BleedImage, BleedName } from './layouts/bleed';
@@ -230,36 +230,13 @@ export const renderDiscordCardStill = async (
   );
 };
 
-const prepareClock = (card: DiscordCard, measure: LoadMeasure) => {
-  const data = { ...card.data, time: CLOCK_PLACEHOLDER };
-  return measure('prepare', async () => ({
-    data,
-    ...(await prepare({ ...card, data })),
-  }));
-};
-
 export const renderDiscordCardClock = async (
-  card: DiscordCard,
-  still: boolean,
-  measure: LoadMeasure = measureLoad,
-) => {
-  const { motion, data, ...stage } = await prepareClock(card, measure);
-  const frame = await measure('draw', async () =>
-    still
-      ? (await motion({ ...stage, data, t, count: 1 })).paint(beatAt(0, 1))
-      : stage.shot({ data }),
-  );
-  return measure('encode', () => encodeClockFrame(frame));
-};
-
-export const renderDiscordCardDigit = async (
   card: DiscordCard,
   time: string,
   measure: LoadMeasure = measureLoad,
 ) => {
-  const { data, shot } = await prepareClock(card, measure);
-  const [zero, digit] = await measure('digits', () =>
-    Promise.all([shot({ data }), shot({ data: { ...data, time } })]),
+  const { shot } = await measure('prepare', () =>
+    prepare({ ...card, data: { ...card.data, time } }),
   );
-  return measure('encode', () => encodeClockDigit(zero, digit));
+  return measure('draw', () => shot());
 };

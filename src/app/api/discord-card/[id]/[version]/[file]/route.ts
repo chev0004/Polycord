@@ -3,13 +3,10 @@ import { z } from 'zod';
 import { getPublicProfileById } from '@/db';
 import { scopedRoute } from '@/db/client';
 import {
-  CLOCK_FILES,
   CLOCK_FRAME,
-  clockBox,
-  clockDigitFiles,
-  clockDigitTime,
-  clockStill,
-  decodeClockImage,
+  CLOCK_PLACEHOLDER,
+  decodeClockFrame,
+  encodeClockFrame,
   stampClock,
 } from '@/features/Profile/DiscordCard/image/clock';
 import {
@@ -18,7 +15,6 @@ import {
 } from '@/features/Profile/DiscordCard/image/gif';
 import {
   renderDiscordCardClock,
-  renderDiscordCardDigit,
   renderDiscordCardPart,
   renderDiscordCardStill,
 } from '@/features/Profile/DiscordCard/image/render';
@@ -67,7 +63,7 @@ export const GET = scopedRoute(
       discordCardVersion(row) !== version ||
       !(
         BASE_PARTS.includes(file) ||
-        (card.data.time && CLOCK_FILES.includes(file)) ||
+        (!still && card.data.time && file === CLOCK_FRAME) ||
         (minute && extension === discordCardExtension(card))
       )
     ) {
@@ -103,63 +99,40 @@ export const GET = scopedRoute(
     };
 
     if (file === CLOCK_FRAME) {
-      const png = await renderDiscordCardClock(card, still, measure);
-      return image('image/png', png, { 'Server-Timing': header() });
-    }
-
-    const digitTime = clockDigitTime(file);
-    if (digitTime) {
-      const { png, box } = await renderDiscordCardDigit(
+      const frame = await renderDiscordCardClock(
         card,
-        digitTime,
+        CLOCK_PLACEHOLDER,
         measure,
       );
-      return image('image/png', png, {
-        'Server-Timing': header(),
-        'X-Clock-Box': box,
-      });
-    }
-
-    if (!card.data.time) {
-      if (still) {
-        const png = await renderDiscordCardStill(card, measure);
-        return image('image/png', png, { 'Server-Timing': header() });
-      }
-      const gif = await measure('cached', animation);
-      if (!gif) return notFound();
-      return image('image/gif', gif, { 'Server-Timing': header() });
-    }
-
-    const [clock, base, digitFiles] = await measure('cached', () =>
-      Promise.all([
-        cached(CLOCK_FRAME),
-        still ? null : animation(),
-        Promise.all(clockDigitFiles(card.data.time).map(cached)),
-      ]),
-    );
-    const found = digitFiles.filter((digit) => digit !== null);
-    if (!clock || (!still && !base) || found.length < digitFiles.length)
-      return notFound();
-    const [frame, digits] = await measure('decode', () =>
-      Promise.all([
-        clock.arrayBuffer().then((body) => decodeClockImage(Buffer.from(body))),
-        Promise.all(
-          found.map(async (digit) => ({
-            box: clockBox(digit.headers.get('x-clock-box') ?? ''),
-            pixels: await decodeClockImage(
-              Buffer.from(await digit.arrayBuffer()),
-            ),
-          })),
-        ),
-      ]),
-    );
-
-    if (!base) {
-      const png = await measure('compose', () => clockStill(frame, digits));
+      const png = await measure('encode', () => encodeClockFrame(frame));
       return image('image/png', png, { 'Server-Timing': header() });
     }
+
+    if (still) {
+      const png = await renderDiscordCardStill(card, measure);
+      return image('image/png', png, { 'Server-Timing': header() });
+    }
+
+    const time = card.data.time;
+    const [base, reference] = await measure('cached', () =>
+      Promise.all([
+        animation(),
+        time && time !== CLOCK_PLACEHOLDER ? cached(CLOCK_FRAME) : null,
+      ]),
+    );
+    if (!base) return notFound();
+    if (!time || time === CLOCK_PLACEHOLDER)
+      return image('image/gif', base, { 'Server-Timing': header() });
+    if (!reference) return notFound();
+
+    const [frame, current] = await Promise.all([
+      measure('decode', async () =>
+        decodeClockFrame(await reference.arrayBuffer()),
+      ),
+      renderDiscordCardClock(card, time, measure),
+    ]);
     const stamped = await measure('compose', () =>
-      stampClock(base, frame, digits),
+      stampClock(base, frame, current),
     );
     return image('image/gif', stamped, { 'Server-Timing': header() });
   },

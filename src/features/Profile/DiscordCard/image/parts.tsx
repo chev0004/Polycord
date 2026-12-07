@@ -177,60 +177,23 @@ export const ScheduleRow = ({ data, palette, size, iconSize }: RowProps) =>
     </Row>
   ) : null;
 
-const DIGITS = [...'0123456789'];
-
-const clockCell = (measure: Measure, style: MeasureStyle) =>
-  Math.max(...DIGITS.map((digit) => measure(digit, style)));
-
-export const clockWidth = (measure: Measure, style: MeasureStyle) =>
-  4 * clockCell(measure, style) + measure(':', style);
-
-export const Clock = ({
-  time,
-  measure,
-  style,
-}: {
-  time: string;
-  measure: Measure;
-  style: MeasureStyle;
-}) => {
-  const cell = clockCell(measure, style);
-  return (
-    <span style={{ display: 'flex', flexShrink: 0 }}>
-      {[...time].map((char, index) => (
-        <span
-          // biome-ignore lint/suspicious/noArrayIndexKey: clock cells are positional
-          key={index}
-          style={{
-            display: 'flex',
-            justifyContent: 'center',
-            ...(char === ':' ? {} : { width: cell }),
-          }}
-        >
-          {char}
-        </span>
-      ))}
-    </span>
-  );
-};
+export const Clock = ({ time }: { time: string }) => (
+  <span style={{ flexShrink: 0, whiteSpace: 'nowrap' }}>{time}</span>
+);
 
 export const ClockLine = ({
   parts,
   time,
-  measure,
-  style,
 }: {
   parts: (string | undefined)[];
   time: string;
-  measure: Measure;
-  style: MeasureStyle;
 }) => {
   const text = parts.filter(Boolean).join(' · ');
   if (!time) return <span>{text}</span>;
   return (
     <span style={{ display: 'flex', whiteSpace: 'pre' }}>
       {text ? <span>{`${text} · `}</span> : null}
-      <Clock time={time} measure={measure} style={style} />
+      <Clock time={time} />
     </span>
   );
 };
@@ -241,19 +204,16 @@ export const clockLineWidth = (
   measure: Measure,
   style: MeasureStyle,
 ) => {
-  const text = parts.filter(Boolean).join(' · ');
-  if (!time) return measure(text, style);
-  return (text ? measure(`${text} · `, style) : 0) + clockWidth(measure, style);
+  return measure([...parts, time].filter(Boolean).join(' · '), style);
 };
 
 export const LocationRow = ({
   data,
   palette,
-  measure,
   size = 18,
   iconSize,
   label = '',
-}: RowProps & { measure: Measure; label?: string }) =>
+}: RowProps & { label?: string }) =>
   data.country || data.time ? (
     <Row
       icon={ICONS.location}
@@ -264,9 +224,7 @@ export const LocationRow = ({
       {data.country ? <Strong>{data.country}</Strong> : null}
       {data.country && data.time ? <span> · </span> : null}
       {data.time && label ? <span>{label}</span> : null}
-      {data.time ? (
-        <Clock time={data.time} measure={measure} style={{ size }} />
-      ) : null}
+      {data.time ? <Clock time={data.time} /> : null}
     </Row>
   ) : null;
 

@@ -210,9 +210,7 @@ export const SplitImage = ({
               {data.country}
             </span>
             {data.time ? <span> · </span> : null}
-            {data.time ? (
-              <Clock time={data.time} measure={measure} style={{ size: 16 }} />
-            ) : null}
+            {data.time ? <Clock time={data.time} /> : null}
           </span>
         </div>
       </div>

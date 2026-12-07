@@ -156,11 +156,7 @@ export const ClassicImage = (props: CardImageProps) => {
           }}
         >
           <ScheduleRow {...props} />
-          <LocationRow
-            {...props}
-            label={t('currently', { time: '' })}
-            measure={measure}
-          />
+          <LocationRow {...props} label={t('currently', { time: '' })} />
           <Chips
             tags={data.tags}
             palette={palette}
