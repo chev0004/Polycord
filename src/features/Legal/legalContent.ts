@@ -4,6 +4,7 @@ export type LegalSection = {
   heading: string;
   paragraphs?: string[];
   list?: string[];
+  contact?: string;
 };
 
 export type LegalDocumentContent = {
@@ -20,272 +21,259 @@ export const LEGAL_DOCUMENT_IDS: LegalDocumentId[] = [
 
 export const LEGAL_CANONICAL_LOCALE = 'en';
 
-const LAST_UPDATED = '2026-12-06';
+const LAST_UPDATED = '2026-12-07';
 
 const en: Record<LegalDocumentId, LegalDocumentContent> = {
   terms: {
     lastUpdated: LAST_UPDATED,
     intro:
-      'These terms are an agreement between you and the individual who operates Polycord, called "we" or "us" here. Polycord is a language-exchange service for discovering language partners, made up of this website and the Polycord Discord app. Polycord Supporter is its optional paid subscription. These terms cover all three. By signing in or browsing public profiles you agree to them. We have kept the language plain on purpose, but it is still a binding agreement.',
+      'These terms apply to the Polycord website and the Polycord Discord app. They are an agreement between you and the individual who operates Polycord. By logging in or browsing public profiles, you agree to these terms.',
     sections: [
       {
         heading: 'Who can use Polycord',
         paragraphs: [
-          'You must be at least 13 years old, or the minimum digital-consent age in your country if it is higher, to use Polycord. By signing in with Discord, you confirm that you meet this age. Polycord is built for finding language partners, not for dating or any adult activity.',
+          'You must be at least 13 years old and meet any higher minimum digital consent age in your country. By logging in with Discord, you confirm that you meet the applicable age requirement.',
           'If you are under the age of majority where you live, your parent or guardian must review and agree to these terms.',
-          'If you use Polycord on behalf of an organisation, you confirm that you may accept these terms for it.',
+          'If you use Polycord on behalf of an organisation, you confirm that you are authorized to accept these terms on its behalf.',
         ],
       },
       {
-        heading: 'Your account and Discord sign-in',
+        heading: 'Your account and Discord login',
         paragraphs: [
-          'Polycord uses Discord to sign you in. We never see or store your Discord password. You are responsible for keeping your Discord account secure, and for everything that happens under your Polycord account.',
-          'You can delete your Polycord account at any time from Settings. This removes your profile from discovery and signs out your sessions. It does not delete your Discord account or revoke Polycord’s Discord authorization; remove Polycord under Discord User Settings > Authorized Apps to do that.',
+          'Polycord uses Discord for login. We do not receive or store your Discord password. You are responsible for securing your Discord account and for activity on your Polycord account.',
+          'You can delete your Polycord account at any time in Settings. This removes your profile from Discovery and ends your sessions. Your Discord account and its authorisation for Polycord are separate. To revoke access, remove Polycord from Authorized Apps in Discord User Settings.',
         ],
       },
       {
         heading: 'Your profile and content',
         paragraphs: [
-          'You own what you write in your profile. By making a profile public you give us permission to display it to other people in discovery and on shareable public profile links.',
-          'Keep your profile honest and appropriate. Do not post other people’s private information, illegal content, or anything that breaks the Community Guidelines.',
+          'You retain ownership of what you write in your profile. When you publish it, you give us permission to display it in Discovery and through its public profile link.',
+          'Use accurate profile information. Do not post another person’s private information, illegal content, or material prohibited by the Community Guidelines.',
         ],
       },
       {
         heading: 'Acceptable use',
-        paragraphs: ['You agree not to:'],
         list: [
-          'post sexual, pornographic, or otherwise NSFW content anywhere on your profile',
-          'use discovery for anything other than finding language partners, including dating, hookups, or promotion',
-          'solicit, advertise, trade, sell, or buy sexual content or services, or use your profile to arrange any of that',
-          'post, link to, or request illegal content or activity of any kind',
-          'share, request, or promote child sexual abuse material, or engage in grooming, sexual solicitation of minors, or child exploitation or abuse',
-          'harass, threaten, or abuse other members',
-          'use Polycord to spam, scam, or advertise unrelated services',
-          'scrape, copy, or republish member profiles or usernames in bulk',
-          'use scripts or bots to bump or use other features, or otherwise get around rate limits',
-          'attempt to break, overload, or reverse engineer the service',
-          'impersonate another person or misrepresent who you are',
+          'Do not post sexual or other NSFW content on your profile.',
+          'Use Discovery only to find language partners. Dating, hookups, and promotion are prohibited.',
+          'Do not solicit, advertise, trade, sell, or buy sexual content or services, or use your profile to arrange them.',
+          'Do not post, link to, or request illegal content or activity.',
+          'Do not share, request, or promote child sexual abuse material, groom or sexually solicit minors, or otherwise exploit or abuse children.',
+          'Do not harass, threaten, or abuse other members.',
+          'Do not spam, scam, or advertise unrelated services.',
+          'Do not scrape, copy, or republish member profiles or usernames in bulk.',
+          'Do not automate bumps or other features with scripts or bots, or bypass rate limits.',
+          'Do not attempt to disrupt, overload, or reverse engineer the service.',
+          'Do not impersonate another person or misrepresent your identity.',
         ],
       },
       {
-        heading: "Discord's rules apply too",
+        heading: 'Discord terms and guidelines',
         paragraphs: [
-          "Polycord is built on top of Discord: every profile belongs to a Discord account and every connection happens there. Anything that Discord's Terms of Service or Community Guidelines prohibit is also prohibited on Polycord, and we treat it exactly like a breach of these terms.",
+          'Discord’s Terms of Service and Community Guidelines also apply to your use of Polycord. Conduct prohibited under either Discord policy is a violation of these terms.',
         ],
       },
       {
         heading: 'Reports and enforcement',
         paragraphs: [
-          'Use the report action on a profile to flag violations. We may warn members, hide profiles, and suspend or ban accounts, and we may report unlawful activity to Discord or the appropriate authorities. For suspected child exploitation, report the profile or account without downloading, copying, or forwarding abusive material.',
+          'Use the report option on a Polycord profile to report a violation. Report suspected child exploitation through the profile’s report option or by reporting the account to Discord.',
+          'We may issue warnings, hide profiles, suspend or ban accounts, and refer unlawful activity to Discord or the relevant authorities.',
         ],
       },
       {
         heading: 'Supporter and payments',
         paragraphs: [
-          'Polycord Supporter is an optional paid subscription that adds the features listed in Settings. It is sold for US$2.99 a month in two places in Discord: as the Polycord Supporter subscription tier in the Polycord Discord server, and as an app subscription in the Polycord Discord app’s store. Both give the same Supporter, so you only need one. We are the seller. You check out in Discord, which collects the payment on our behalf under its own terms. We do not take payments on this website and never receive your card or bank details.',
-          'Supporter applies to the Polycord account that signs in with the Discord account you subscribe with. Either subscription renews each month until you cancel it in Discord under User Settings > Subscriptions. Deleting your Polycord account does not cancel it.',
-          'The server tier requires joining the Polycord Discord server. You have Supporter while you hold the tier role, including during a free trial. Each purchase or renewal also gives you one calendar month of Supporter from its date. If you leave the server or are removed from it, Discord cancels your next renewal, and you keep Supporter until that paid month ends. A free trial adds no paid month, and rejoining the server adds no time.',
-          'The app subscription does not require joining the server. You have Supporter while it is active. If you cancel it, you keep Supporter until the period you paid for ends. If Discord refunds it, Supporter from it ends.',
-          'If Settings does not show your subscription, message the moderators in the Polycord Discord server. For a server tier purchase, include the date shown in your Discord billing details. If we give your account Supporter without charge, Settings shows when it ends.',
+          'The operator sells Supporter through Discord for US$2.99 per month. You can subscribe through the Polycord Discord server or the Polycord app’s store in Discord. You only need one subscription to use the Supporter features listed in Settings. Discord collects payment on the operator’s behalf under its own terms. We do not collect payments on this website or receive card or bank details.',
+          'Supporter applies to the Polycord account linked to the Discord account used to subscribe. Subscriptions renew monthly unless cancelled under Subscriptions in Discord User Settings. Deleting your Polycord account does not cancel your subscription.',
+          'The server subscription requires membership in the Polycord Discord server. Supporter is active while you have the subscription role, including during a free trial. Each paid purchase or renewal grants one calendar month of access from the payment date. If you leave the server or are removed, server-role access ends and any remaining paid access continues until it expires. Check your subscription in Discord and cancel it there if it is still set to renew. A free trial or rejoining the server does not add paid time.',
+          'The app subscription does not require server membership. If you cancel, access continues until the end of the paid period. If Discord refunds the subscription, access from that subscription ends.',
+          'If your subscription does not appear in Settings, contact the moderators. For a server subscription, include the purchase date shown in your Discord billing history. Settings shows when any Supporter access granted at no charge expires.',
         ],
       },
       {
         heading: 'Changes and availability',
         paragraphs: [
-          'Polycord keeps evolving, so features may change, pause, or be removed. We may update these terms as the service grows; when we make a material change we will update the date at the top of this page.',
+          'We may change, suspend, or remove features. For material changes to these terms, we will update the date shown on this page.',
         ],
       },
       {
         heading: 'Disclaimers and liability',
         paragraphs: [
-          'Polycord helps you find people, but we cannot vet every member, so use your own judgement before sharing personal details or meeting anyone. The service is provided "as is" without warranties, and to the extent the law allows, we are not liable for indirect or incidental damages arising from your use of it.',
+          'We do not verify every member. Use your judgement before sharing personal information or meeting another member. The service is provided “as is” without warranties. To the extent permitted by law, the operator is not liable for indirect or incidental damages arising from use of the service.',
         ],
       },
       {
         heading: 'Contact',
-        paragraphs: [
-          'For questions about these terms, message the moderators in the Polycord Discord server, linked at the bottom of every page.',
-        ],
+        contact:
+          'For questions about these terms, contact the moderators in the',
       },
     ],
   },
   privacy: {
-    lastUpdated: '2026-12-07',
+    lastUpdated: LAST_UPDATED,
     intro:
-      'Polycord is run by an individual operator, called "we" in this policy. It explains what we collect, why, and the control you have over it. We try to collect as little as we need to run a language-partner discovery service, and we never sell your personal data.',
+      'This policy covers the Polycord website and the Polycord Discord app. In this policy, “we,” “us,” and “our” refer to the individual who operates Polycord. We aim to collect only the information needed for the purposes described in this policy.',
     sections: [
       {
-        heading: 'Minors',
-        paragraphs: [
-          'Polycord is for users aged 13 and above, subject to any higher minimum age where they live. We do not knowingly collect personal information from users below that age. If you believe an underage child has provided information, message the moderators in the Polycord Discord server, linked at the bottom of every page so we can review and remove the account and personal data as appropriate.',
+        heading: 'Information we collect',
+        list: [
+          'When you log in, Discord provides your account ID, username, display name, and avatar. We do not request or store your email address when you log in through Discord.',
+          'When you create or edit your profile, we store the information you add, including your languages, proficiency, country or region, time zone, availability, bio, tags, card styling, and voice introduction.',
+          'As you use Polycord, we record usage events, timestamps, and information about the action taken. See Analytics for details.',
+          'We store saved profiles, blocks, reports, moderation records, notifications, preferences, and technical logs. We record IP addresses to prevent abuse.',
+          'If you enable browser push notifications, we store the browser’s subscription address and delivery keys.',
+          'If you have Supporter access, we record when it ends and the records described under Supporter purchases.',
         ],
       },
       {
-        heading: 'Information we collect',
+        heading: 'Minors',
         paragraphs: [
-          'We collect information when you sign in and use Polycord:',
-        ],
-        list: [
-          'Discord account data you authorise at sign-in: your Discord ID, username, display name, and avatar. Polycord does not request or save your email address at sign-in.',
-          'Profile data you choose to add: languages, proficiency, country, timezone, availability, bio, tags, card styling, and voice introductions.',
-          'Usage data: product events, timestamps, locale, and limited feature metadata. Events from signed-in users can be linked to their account.',
-          'Service data: saved profiles, blocks, reports, moderation records, notifications, preferences, and technical logs, including IP addresses for abuse prevention.',
-          'If you enable browser push notifications, we store your browser subscription endpoint and delivery keys. For Supporter, we store when your Supporter access ends and the details listed under Supporter purchases.',
+          'Polycord is for people aged 13 or older who meet any higher minimum age where they live. We do not knowingly collect personal data from people below that age. If you believe an underage child has provided personal data, contact the moderators as described below. We will review the report and remove the account and personal data as appropriate.',
         ],
       },
       {
         heading: 'How we use your information',
         paragraphs: [
-          'We use your data to show your profile in discovery, to power features such as saved profiles and availability overlap, and to keep the service secure. Usage data shows us how often people start and finish setting up a profile, save other members’ profiles, and use discovery, bumps, and boosts.',
+          'We use this information to display profiles in Discovery, provide features such as saved profiles and availability comparisons, and prevent abuse. We use usage data to measure how often members start and finish setting up a profile, save other members’ profiles, and use Discovery, bumps, and boosts.',
         ],
       },
       {
-        heading: 'What is public on your profile',
+        heading: 'Public profiles and notifications',
         paragraphs: [
-          'When your profile is set to public, the details you add to it are visible to other members and to anyone with your public profile link, including people who are not signed in.',
-          'Signed-in members can see and copy your Discord username. Logged-out visitors can see and copy it only if you allow anonymous copying in Settings. You choose whether your timezone is displayed in Settings or the profile editor, and whether your availability is displayed in the profile editor.',
-          'Blocking hides two signed-in accounts from each other. A public profile can still be viewed by anyone who is signed out.',
-          'Viewing or sharing someone’s profile, or copying their Discord username, can notify them. By default, profile owners with Supporter can see your display name and avatar in those notifications when you are signed in. Turn on Browse profiles anonymously in Settings to hide your name and avatar. Signed-out activity is anonymous.',
+          'Making a profile public allows it to appear in Discovery and makes it available through its public link, including to visitors who are logged out.',
+          'Members who are logged in can view and copy the Discord username on a public profile. Logged-out visitors can do so only if you enable Allow guests to copy your username. You can choose whether to show your time zone in Settings or the profile editor and whether to show availability in the profile editor.',
+          'Blocking hides your profiles from each other while both accounts are logged in. A profile that remains public is still accessible to visitors who are logged out.',
+          'We can notify profile owners of views, shares, and Discord username copies. When a notification is sent, a profile owner with Supporter sees the display name and avatar of a member who was logged in and browsing by name. Browse profiles anonymously in Settings hides your name and avatar from these notifications. Activity while logged out is anonymous.',
         ],
       },
       {
         heading: 'Analytics',
         paragraphs: [
-          'Product analytics records events such as sign-ups, profile saves, searches, views, and username copies. Events may include your account ID, locale, language selections, country, and the profile owner’s account ID. We do not collect Discord message content.',
-          'Turn off Product analytics in Settings to stop future product events associated with your signed-in account, including browser and server events. This does not erase earlier events or disable records needed for features, notifications, security, or billing. Signed-out events are not associated with your signed-in preference.',
-          'Discovery can show sponsored spots, which Supporters do not see. Polycord serves their images itself and counts how often each spot is shown and clicked only as totals, without recording who saw or clicked it. Sponsors receive only those totals, and receive nothing from your browser unless you follow their link.',
+          'We record activity such as sign-ups, edits to your profile, visits to Discovery, and username copies. We record your account ID when you edit your profile and the site language when you sign up or log in. When you finish setting up your profile, we record your primary language and the number of languages you’re learning. When you edit it, we record the number of languages you’re learning. When we record a username copy for a profile owner, that event includes the owner’s Polycord account ID. We do not collect Discord message content for analytics.',
+          'Turn off Share usage data in Settings to stop future analytics events linked to your account, including events recorded in the browser or on the server. This does not delete earlier events or prevent records needed for features, notifications, security, or billing. Logged-out events are recorded separately from your account preference.',
+          'Discovery displays sponsored spots to visitors without Supporter. We host the images and counts impressions and clicks in aggregate without identifying who saw or clicked each spot. Sponsors receive aggregate counts. Your browser contacts a sponsor’s site only if you follow its link.',
         ],
       },
       {
         heading: 'The Polycord Discord app',
         paragraphs: [
-          'When you use a Polycord app command in Discord, Discord sends the app your Discord account details, the server or conversation you used it in, and what you entered in the command. The app uses your Discord ID only to find your public profile and answer the command, and we do not store any of it.',
-          'The /profile command posts your profile card where you used it. The card shows the same details as your public profile, and nothing is posted if your profile is not public.',
+          'When you use a Polycord command, Discord sends the app your account details, where you used the command, and what you entered. The app uses your Discord ID to identify your public profile and respond. We do not retain the command data Discord sends.',
+          'The /profile command posts a card with your public profile details where you used the command. It posts no profile card if your profile is private.',
         ],
       },
       {
         heading: 'Supporter purchases',
         paragraphs: [
-          'Supporter is bought in Discord, which handles your payment under its own privacy policy. We never receive your card or bank details.',
-          'The Polycord Discord app watches the Supporter tier role and the purchase and renewal messages in the Polycord Discord server. It sends polycord.net the Discord ID of the member, whether they hold the role, and details of each purchase or renewal. We keep whether you hold the role, the ID of each purchase message, which shows when it was sent, and the date each paid month ends. We keep these under your Discord ID even if you have no Polycord account, so Supporter applies when you sign in. If we add a missed purchase by hand, we use the date from your Discord billing details.',
-          'For the app subscription, Discord tells the Polycord Discord app when a subscription starts, is cancelled, ends, or is refunded. The app sends polycord.net the subscriber’s Discord ID, Discord’s ID for the subscription, and when it ends. We keep these under your Discord ID in the same way, and remove a subscription’s record when Discord refunds it.',
+          'Discord processes payments under its own privacy policy. We do not receive card or bank details.',
+          'For server subscriptions, we record your Discord ID, whether you have the Supporter role, and the Discord purchase message ID and paid-through date for each purchase or renewal. If moderators add a missing purchase, they use the date in your Discord billing history.',
+          'For app subscriptions, we record your Discord ID, the subscription ID supplied by Discord, and when access ends. A refund removes that subscription record.',
+          'We store these records under your Discord ID, including before you create a Polycord account, to apply Supporter access when you log in.',
         ],
       },
       {
         heading: 'Cookies and browser storage',
         paragraphs: [
-          'We use cookies to keep you signed in, to secure the Discord sign-in, and to remember your language. Your other preferences are stored with your account. Session storage in your browser keeps unsaved profile, settings, and onboarding drafts and your place in discovery until the tab is closed.',
+          'We use cookies to keep you logged in, secure Discord login, and remember your language. Other preferences are stored with your account. Browser session storage keeps unsaved profile, settings, and onboarding drafts and your place in Discovery until you close the tab.',
         ],
       },
       {
         heading: 'How we share information',
         paragraphs: [
-          'We share data with providers that host Polycord and run its infrastructure, Discord for sign-in, and your browser’s push service when you enable notifications. We may disclose information if the law requires it or to protect members’ safety. We never sell your personal data.',
+          'We share data with our hosting and infrastructure providers, with Discord for login, and with your browser’s push service if you enable notifications. We may disclose information where required by law or to protect members’ safety. We do not sell personal data.',
         ],
       },
       {
         heading: 'Data retention',
         paragraphs: [
-          'Deleting your account removes your account, profile, settings, voice introduction, saved profiles, blocks, reports involving you, inbox notifications, boosts, and push subscriptions, and stops your existing sessions.',
-          'Analytics events, moderation actions, and abuse-prevention logs remain with the link to your account cleared, and their metadata, notes, or IP addresses can remain. Rate-limit counters, your display name and avatar in notifications already delivered to other members, payment-provider records, and backups are not removed by deletion. Your Supporter role status, purchase records and app subscription records stay under your Discord ID, so paid time still applies if you sign in again. If your account has a moderation restriction, your Discord ID and that restriction are kept to prevent ban evasion.',
+          'Deleting your account removes your account, profile, settings, voice introduction, saved profiles, blocks, reports involving you, inbox notifications, boosts, and push subscriptions. It also ends your sessions.',
+          'Analytics events, moderation actions, and abuse prevention logs are retained after their link to your account is removed. Those records can still contain event details, moderation notes, or IP addresses. Deletion does not remove rate-limit counters, your display name or avatar in notifications already delivered to other members, payment provider records, or backups.',
+          'We retain Supporter role and purchase records and app subscription records under your Discord ID so any remaining paid access applies if you return. If a moderation restriction applies to your account, we retain your Discord ID and the restriction to enforce it.',
         ],
       },
       {
         heading: 'Export and deletion',
         paragraphs: [
-          'You can download your account, complete profile, settings, voice introduction, saved profiles, blocks, submitted reports, inbox state, boosts, push registrations, Supporter records, and account-linked activity as JSON from Settings. The export leaves out other people’s private data and delivery credentials. You can also delete your account there. For access, correction, deletion, or restriction requests beyond those controls, message the moderators in the Polycord Discord server, linked at the bottom of every page.',
+          'In Settings, you can delete your account or download a JSON export of your account, complete profile, settings, voice introduction, saved profiles, blocks, submitted reports, inbox status, boosts, push registrations, Supporter records, and account activity. The export excludes other people’s private data and push delivery credentials.',
+          'Contact the moderators as described below for other requests to access, correct, delete, or restrict processing of your personal data.',
         ],
       },
       {
         heading: 'Security',
         paragraphs: [
-          'Polycord is served only over HTTPS. You sign in through Discord, so we never see your password, and we use your Discord sign-in token once without keeping it. No online service is perfectly secure, so please keep your Discord account protected, since it is how you sign in.',
+          'Polycord uses HTTPS. Discord handles authentication. We do not receive your Discord password. We use the access token Discord provides to retrieve your account details during login and do not retain it.',
         ],
       },
       {
         heading: 'Contact',
-        paragraphs: [
-          'For privacy questions, message the moderators in the Polycord Discord server, linked at the bottom of every page.',
-        ],
+        contact:
+          'For questions or requests about your personal data, contact the moderators in the',
       },
     ],
   },
   guidelines: {
     lastUpdated: LAST_UPDATED,
     intro:
-      'Polycord works when people feel safe reaching out. These guidelines describe what we expect from everyone here and what happens when someone crosses the line. They apply to your profile and to how you treat other members.',
+      'These guidelines apply to Polycord profiles and to conduct involving other members, including contact through Discord related to your use of Polycord.',
     sections: [
       {
-        heading: 'Be respectful',
+        heading: 'Conduct toward other members',
         paragraphs: [
-          'Treat other learners the way you would want to be treated. People come here from many countries and cultures, at every level of fluency. Be patient with mistakes and welcoming to beginners.',
+          'Respect other members’ boundaries and language proficiency. Stop contacting anyone who asks you to stop.',
         ],
       },
       {
-        heading: 'Keep it about language learning',
+        heading: 'Use of profiles',
         paragraphs: [
-          'Polycord is for finding language partners and study buddies. It is not a dating service, and it is never a place for adult content. Keep your profile and your first messages focused on learning, and respect people who only want a study partner.',
-          'Profiles exist to find language partners, full stop. Profiles set up for anything else, whether that is seeking dates, self-promotion, or advertising, trading, selling, or buying explicit material, will be removed even when nothing explicit appears on the profile itself.',
+          'Use Polycord to find language exchange partners. Keep your profile and initial messages focused on language learning.',
+          'We hide profiles used for dating, hookups, self-promotion, or solicitation, advertising, trading, selling, or buying sexual content or services, even if the profile contains no explicit material.',
         ],
       },
       {
-        heading: 'Respect privacy and consent',
+        heading: 'Privacy and consent',
         paragraphs: [
-          'Do not share anyone’s personal information without their consent, and do not pressure others to move to private channels, share contact details, or send money. Only share what you are comfortable making public.',
+          'Do not share another person’s private information without consent. Do not pressure other members to share contact details or send money. Share only information you are comfortable making public.',
         ],
       },
       {
-        heading: 'What is not allowed',
-        paragraphs: [
-          'The following will get content removed or accounts actioned:',
-        ],
+        heading: 'Prohibited conduct',
         list: [
-          'harassment, hate speech, or threats of any kind',
-          'sexual or otherwise NSFW content anywhere on a profile',
-          'soliciting, advertising, trading, selling, or buying sexual content or services',
-          'child sexual abuse material, grooming, sexual solicitation of minors, or any child exploitation or abuse',
-          'illegal content or activity of any kind',
-          'using discovery for dating, hookups, or anything else that is not language learning',
-          'spam, scams, phishing, or unsolicited advertising',
-          'sharing private information about others without consent',
-          'impersonation or deliberately misleading profiles',
-          'false, bad-faith, or mass reports',
-          'using scripts or bots to bump or use other features, or otherwise getting around rate limits',
-          'collecting member profiles or usernames in bulk',
-          'using another account to get around a limit, suspension, or ban',
-          "anything that Discord's Terms of Service or Community Guidelines prohibit",
+          'Harassment, hate speech, or threats',
+          'Sexual or other NSFW content on a profile',
+          'Soliciting, advertising, trading, selling, or buying sexual content or services',
+          'Child sexual abuse material, grooming, sexual solicitation of minors, or other child exploitation or abuse',
+          'Illegal content or activity',
+          'Using Discovery for dating, hookups, or purposes unrelated to language learning',
+          'Spam, scams, phishing, or unsolicited advertising',
+          'Sharing another person’s private information without consent',
+          'Impersonation or deliberately misleading profiles',
+          'False reports, bad-faith reports, or mass reporting',
+          'Using scripts or bots to automate bumps or other features, or bypassing rate limits',
+          'Collecting member profiles or usernames in bulk',
+          'Using another account to bypass a limit, suspension, or ban',
         ],
       },
       {
-        heading: "Discord's rules apply here",
+        heading: 'Discord terms and guidelines',
         paragraphs: [
-          "Every Polycord profile is attached to a Discord account, so Discord's Terms of Service and Community Guidelines are the baseline everywhere on Polycord. If something would get you actioned on Discord, it gets you actioned here too, and we may also report it to Discord.",
+          'Conduct prohibited by Discord’s Terms of Service or Community Guidelines is also prohibited on Polycord. We may refer violations to Discord.',
         ],
       },
       {
         heading: 'Reporting and blocking',
         paragraphs: [
-          'If someone makes you uncomfortable, you can block them so that, while you are both signed in, neither of you sees the other’s profile and their activity no longer reaches your inbox. A public profile can still be viewed by anyone who is signed out. You can also report a profile so our team can review it. Reports are confidential. Blocking is immediate and does not notify the other person.',
-          'For suspected child exploitation, report the profile or account. Do not download, copy, or forward abusive material.',
+          'Use the report option on a profile to submit a confidential report. For suspected child exploitation, report the profile on Polycord or report the account to Discord.',
+          'Blocking takes effect immediately and the other member is not notified. While you are both logged in, neither of you can see the other’s profile, and their activity no longer reaches your inbox. A public profile remains accessible to logged-out visitors.',
         ],
       },
       {
-        heading: 'How we enforce the rules',
+        heading: 'Enforcement',
         paragraphs: [
-          'Depending on what happened, we may warn a member, hide a profile, or suspend or ban an account. Warnings appear in the member’s inbox. Serious safety issues, especially anything involving the safety of minors, may be reported to the relevant authorities.',
-        ],
-      },
-      {
-        heading: 'Staying safe',
-        paragraphs: [
-          'Take normal precautions when talking to people you have just met online. Be cautious about sharing personal details, and trust your instincts. If something feels wrong, stop and report it.',
+          'We may warn members, hide profiles, or suspend or ban accounts. Warnings appear in the member’s inbox. We may report serious safety issues, including threats to minors, to the relevant authorities.',
         ],
       },
       {
         heading: 'Contact',
-        paragraphs: [
-          'You can report a profile in the app or message the moderators in the Polycord Discord server, linked at the bottom of every page.',
-        ],
+        contact: 'Contact the moderators in the',
       },
     ],
   },

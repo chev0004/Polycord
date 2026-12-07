@@ -4,7 +4,7 @@ test('japanese policies use an accurate english fallback', async ({
   page,
 }, testInfo) => {
   for (const [route, heading] of [
-    ['terms', 'Your account and Discord sign-in'],
+    ['terms', 'Your account and Discord login'],
     ['privacy', 'Data retention'],
     ['guidelines', 'Reporting and blocking'],
   ]) {
@@ -24,10 +24,10 @@ test('japanese policies use an accurate english fallback', async ({
     page.getByText(/agreement between you and the individual who operates/),
   ).toBeVisible();
   await expect(
-    page.getByText(/as an app subscription in the Polycord Discord app/),
+    page.getByText(/through the Polycord Discord server or the Polycord app/),
   ).toBeVisible();
   await expect(
-    page.getByText(/By signing in with Discord, you confirm that you meet/),
+    page.getByText(/By logging in with Discord, you confirm that you meet/),
   ).toBeVisible();
   await page.screenshot({
     path: testInfo.outputPath('en-terms.png'),
@@ -40,10 +40,10 @@ test('japanese policies use an accurate english fallback', async ({
   for (const lang of ['en', 'ja']) {
     await page.goto(`/${lang}/legal/guidelines`);
     for (const rule of [
-      'false, bad-faith, or mass reports',
-      'using scripts or bots to bump or use other features, or otherwise getting around rate limits',
-      'collecting member profiles or usernames in bulk',
-      'using another account to get around a limit, suspension, or ban',
+      'False reports, bad-faith reports, or mass reporting',
+      'Using scripts or bots to automate bumps or other features, or bypassing rate limits',
+      'Collecting member profiles or usernames in bulk',
+      'Using another account to bypass a limit, suspension, or ban',
     ]) {
       await expect(page.getByText(rule, { exact: true })).toBeVisible();
     }
@@ -56,26 +56,26 @@ test('japanese policies use an accurate english fallback', async ({
   await page.goto('/en/legal/privacy');
   await expect(page.getByText(/fallback|only in English/)).toHaveCount(0);
   await expect(
-    page.getByText(/Polycord is run by an individual operator/),
+    page.getByText(/refer to the individual who operates Polycord/),
   ).toBeVisible();
   await expect(
-    page.getByText(/Logged-out visitors can see and copy it only if/),
+    page.getByText(
+      /Logged-out visitors can do so only if you enable Allow guests to copy your username/,
+    ),
   ).toBeVisible();
-  await expect(page.getByText(/never sell your personal data/)).toHaveCount(2);
+  await expect(page.getByText(/We do not sell personal data/)).toHaveCount(1);
   await expect(page.getByText(/to advertisers|industry-standard/)).toHaveCount(
     0,
   );
   await expect(
     page.getByText(
-      /Anonymous browsing, a Supporter setting, keeps your name and avatar out/,
+      /Browse profiles anonymously in Settings hides your name and avatar/,
     ),
   ).toBeVisible();
-  await expect(
-    page.getByText(/Polycord is served only over HTTPS/),
-  ).toBeVisible();
+  await expect(page.getByText(/Polycord uses HTTPS/)).toBeVisible();
   await expect(
     page.getByText(
-      /start and finish setting up a profile, save other members’ profiles, and use discovery, bumps, and boosts/,
+      /start and finish setting up a profile, save other members’ profiles, and use Discovery, bumps, and boosts/,
     ),
   ).toBeVisible();
   await expect(page.getByText(/help people connect/)).toHaveCount(0);
