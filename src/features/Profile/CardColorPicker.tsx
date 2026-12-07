@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { MdColorize, MdPalette, MdRestartAlt } from 'react-icons/md';
-import { FormGroup, Label } from '@/components/Form';
+import { FieldError, FormGroup, Label } from '@/components/Form';
 import {
   CUSTOM_CARD_THEME_ID,
   type CustomGradient,
@@ -504,6 +504,8 @@ type CardColorPickerProps = {
   customGradient?: CustomGradient;
   accentOverride?: string | null;
   autoAccent?: string;
+  bannerError?: string;
+  accentError?: string;
   onCustomGradient?: (gradient: CustomGradient) => void;
   onAccentOverride?: (color: string | null) => void;
 };
@@ -517,6 +519,8 @@ export const CardColorPicker = ({
   customGradient = DEFAULT_CUSTOM_GRADIENT,
   accentOverride = null,
   autoAccent = DEFAULT_CUSTOM_GRADIENT.from,
+  bannerError,
+  accentError,
   onCustomGradient,
   onAccentOverride,
 }: CardColorPickerProps) => {
@@ -624,6 +628,9 @@ export const CardColorPicker = ({
           />
         </div>
 
+        {bannerError ? (
+          <FieldError id="banner-preview-error">{bannerError}</FieldError>
+        ) : null}
         {premium ? (
           <p className="text-[12px] text-subtle">{t('cardColorHintPremium')}</p>
         ) : null}
@@ -658,6 +665,9 @@ export const CardColorPicker = ({
           previewOnly={!premium}
           onChange={(color) => onAccentOverride?.(color)}
         />
+        {accentError ? (
+          <FieldError id="accent-preview-error">{accentError}</FieldError>
+        ) : null}
         <p className="text-[12px] text-subtle">
           {premium
             ? t('accentColourHint')

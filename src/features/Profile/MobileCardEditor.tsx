@@ -111,7 +111,9 @@ type MobileCardEditorProps = {
     data: ProfileFormValues,
   ) => Promise<FieldErrors<ProfileFormValues> | undefined>;
   onDiscard: () => void;
-  onStyleClose: () => void;
+  previewErrors: Partial<
+    Record<'cardColor' | 'accentOverride' | 'discordCard', string>
+  >;
   premium: boolean;
   premiumLook: boolean;
   theme: CardTheme;
@@ -309,7 +311,7 @@ export const MobileCardEditor = ({
   form,
   onSubmit,
   onDiscard,
-  onStyleClose,
+  previewErrors,
   premium,
   premiumLook,
   theme,
@@ -379,13 +381,13 @@ export const MobileCardEditor = ({
   )?.label;
   const discordCard = resolveDiscordCard(values.discordCard, premium);
   const discordCardLayout =
-    DISCORD_CARD_LAYOUTS.find((layout) => layout.id === discordCard) ??
-    DISCORD_CARD_LAYOUTS[0];
+    DISCORD_CARD_LAYOUTS.find(
+      (layout) =>
+        layout.id === ((premium ? null : discordCardTease) ?? discordCard),
+    ) ?? DISCORD_CARD_LAYOUTS[0];
   const cardStyle = deriveCardAccent(premiumLook ? theme.accent : FREE_ACCENT);
 
   const closeSheet = () => {
-    if (sheet === 'style') onStyleClose();
-    if (sheet === 'discordCard') onDiscordCardTease(null);
     cancelPick();
     setSheet(null);
     setFlash(sheet);
@@ -609,6 +611,20 @@ export const MobileCardEditor = ({
                   className="mb-2 flex-shrink-0 text-subtle"
                 />
               </button>
+              {previewErrors.cardColor || previewErrors.accentOverride ? (
+                <div className="flex flex-col gap-1 px-3.5 pb-3">
+                  {previewErrors.cardColor ? (
+                    <FieldError id="mobile-banner-preview-error">
+                      {previewErrors.cardColor}
+                    </FieldError>
+                  ) : null}
+                  {previewErrors.accentOverride ? (
+                    <FieldError id="mobile-accent-preview-error">
+                      {previewErrors.accentOverride}
+                    </FieldError>
+                  ) : null}
+                </div>
+              ) : null}
             </div>
 
             <EditGroup
@@ -817,6 +833,11 @@ export const MobileCardEditor = ({
                   </span>
                 </span>
               </ListRow>
+              {previewErrors.discordCard ? (
+                <FieldError id="mobile-card-preview-error">
+                  {previewErrors.discordCard}
+                </FieldError>
+              ) : null}
             </EditGroup>
 
             <EditGroup title={t('visibilityTitle')}>
@@ -1317,6 +1338,11 @@ export const MobileCardEditor = ({
           data={discordCardData}
           vars={discordCardTheme}
         />
+        {previewErrors.discordCard ? (
+          <FieldError id="mobile-card-picker-preview-error">
+            {previewErrors.discordCard}
+          </FieldError>
+        ) : null}
       </Sheet>
 
       <Sheet
