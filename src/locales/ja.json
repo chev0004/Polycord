@@ -744,6 +744,7 @@
     "cardColorHintPremium": "選んだ色やグラデーションがカード上部のバナーに反映されます。",
     "cardColorTeaseUpsell": "<strong>{theme}</strong> テーマは<premiumLink>サポーター</premiumLink>限定です。",
     "cardColorCustomPreviewUpsell": "<premiumLink>サポーター</premiumLink>なら<strong>カスタムグラデーション</strong>をバナーに使えます。",
+    "supporterPreviewSaveError": "プレビュー専用です。保存するには解除するか、無料の項目を選んでください。",
     "customPreviewOnlyNote": "プレビューのみです。保存にはサポーターが必要です。",
     "previewOnlyTag": "プレビューのみ",
     "accentColourHintFree": "<premiumLink>サポーター</premiumLink>でカードのラベルやアイコンを好きな色に変えられます。",

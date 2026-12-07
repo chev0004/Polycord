@@ -1782,18 +1782,41 @@ export const FreeCustomColourPreview: Story = {
   },
 };
 
-export const FreeCustomColourPreviewIsNotSaved: Story = {
+export const FreeCustomColourPreviewBlocksSave: Story = {
   args: { initialValues: sampleProfile },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
 
     await previewFreeColours(canvasElement);
-    setFieldValue(
-      canvas.getByLabelText('Bio') as HTMLTextAreaElement,
-      'A bio edited while previewing custom colours.',
-    );
+    fireEvent.click(canvas.getByRole('button', { name: 'Mirror (Supporter)' }));
+    const bio = canvas.getByLabelText('Bio') as HTMLTextAreaElement;
+    setFieldValue(bio, 'Short');
     fireEvent.click(await canvas.findByRole('button', { name: 'Save' }));
 
+    const error = 'Preview only. Clear it or choose a Free option to save.';
+    await expect(
+      await canvas.findByText(
+        'Please enter at least 10 characters for your bio.',
+      ),
+    ).toBeInTheDocument();
+    await waitFor(() => expect(canvas.getAllByText(error)).toHaveLength(3));
+    await expect(args.onSubmit).not.toHaveBeenCalled();
+
+    setFieldValue(bio, 'A bio edited while previewing custom colours.');
+    fireEvent.click(await canvas.findByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(canvas.getAllByText(error)).toHaveLength(3));
+    await expect(args.onSubmit).not.toHaveBeenCalled();
+
+    fireEvent.click(canvas.getByRole('button', { name: 'Sky banner colour' }));
+    await waitFor(() => expect(canvas.getAllByText(error)).toHaveLength(2));
+    fireEvent.click(canvas.getByRole('button', { name: /reset to auto/i }));
+    await waitFor(() => expect(canvas.getAllByText(error)).toHaveLength(1));
+    fireEvent.click(canvas.getByRole('button', { name: 'Classic card' }));
+    await waitFor(() =>
+      expect(canvas.queryByText(error)).not.toBeInTheDocument(),
+    );
+
+    fireEvent.click(canvas.getByRole('button', { name: 'Save' }));
     await waitFor(() =>
       expect(args.onSubmit).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -1834,7 +1857,36 @@ export const MobileFreeCustomColourPreview: Story = {
       ).toHaveAttribute('aria-pressed', 'true'),
     );
     await expect(gradient.getByText('custom gradient')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    const bio = canvas.getByLabelText('Bio') as HTMLTextAreaElement;
+    fireEvent.focusIn(bio);
+    setFieldValue(bio, 'Short');
+    fireEvent.click(await canvas.findByRole('button', { name: 'Save' }));
+    await expect(
+      await canvas.findByText(
+        'Please enter at least 10 characters for your bio.',
+      ),
+    ).toBeInTheDocument();
+    await expect(
+      await canvas.findByText(
+        'Preview only. Clear it or choose a Free option to save.',
+      ),
+    ).toBeInTheDocument();
     await expect(args.onSubmit).not.toHaveBeenCalled();
+
+    setFieldValue(bio, 'A mobile edit that should be kept.');
+    fireEvent.click(canvas.getByRole('button', { name: 'Card style' }));
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Sky banner colour' }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    fireEvent.click(await canvas.findByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(args.onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ bio: 'A mobile edit that should be kept.' }),
+        null,
+      ),
+    );
   },
 };
 

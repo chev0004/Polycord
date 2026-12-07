@@ -49,6 +49,7 @@ import {
 import {
   DEFAULT_DISCORD_CARD,
   type DiscordCardLayout,
+  isPremiumDiscordCard,
 } from '@/constants/discordCards';
 import { type DiscoveryProfile, ProfileCard } from '@/features/Discovery';
 import { BumpProfileError } from '@/features/Discovery/bumpProfileRequest';
@@ -57,6 +58,7 @@ import {
   type CustomGradient,
   DEFAULT_CARD_COLOR,
   DEFAULT_CUSTOM_GRADIENT,
+  FREE_CARD_COLORS,
   findCardTheme,
   getCustomCardTheme,
   getFreeCardTheme,
@@ -279,6 +281,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
   );
   const [previewAccent, setPreviewAccent] = useState<string | null>(null);
   const [cardTease, setCardTease] = useState<DiscordCardLayout | null>(null);
+  const [showPreviewErrors, setShowPreviewErrors] = useState(false);
   const [bumpStatus, setBumpStatus] = useState<
     'idle' | 'bumping' | 'success' | 'cooldown' | 'error'
   >('idle');
@@ -353,7 +356,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
     setError,
     setValue,
     watch,
-    formState: { errors, isDirty, isSubmitting },
+    formState: { defaultValues: saved, errors, isDirty, isSubmitting },
   } = form;
 
   const displayTimezone = watch('displayTimezone');
@@ -369,6 +372,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
   const cardColor = watch('cardColor') ?? DEFAULT_CARD_COLOR;
   const customGradient = watch('customGradient') ?? DEFAULT_CUSTOM_GRADIENT;
   const accentOverride = watch('accentOverride') ?? null;
+  const discordCard = watch('discordCard') ?? DEFAULT_DISCORD_CARD;
   const voiceIntroSeconds = watch('voiceIntroSeconds') ?? 0;
   const activeTargetLanguages = useMemo(
     () =>
@@ -383,11 +387,44 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
     null,
   );
 
+  const restrictedBanner =
+    !premium &&
+    (Boolean(tease) ||
+      (!FREE_CARD_COLORS.some(({ id }) => id === cardColor) &&
+        (cardColor !== saved?.cardColor ||
+          (cardColor === CUSTOM_CARD_THEME_ID &&
+            (customGradient.from !==
+              (saved?.customGradient ?? DEFAULT_CUSTOM_GRADIENT).from ||
+              customGradient.to !==
+                (saved?.customGradient ?? DEFAULT_CUSTOM_GRADIENT).to)))));
+  const restrictedAccent =
+    !premium &&
+    Boolean(
+      previewAccent ||
+        (accentOverride && accentOverride !== saved?.accentOverride),
+    );
+  const restrictedCard =
+    !premium &&
+    (Boolean(cardTease) ||
+      (discordCard !== saved?.discordCard &&
+        isPremiumDiscordCard(discordCard)));
+  const previewError = showPreviewErrors
+    ? t('supporterPreviewSaveError')
+    : undefined;
+  const previewErrors = {
+    cardColor: restrictedBanner ? previewError : undefined,
+    accentOverride: restrictedAccent ? previewError : undefined,
+    discordCard: restrictedCard ? previewError : undefined,
+  };
+
   const effectiveCardColor = premium ? cardColor : (tease ?? cardColor);
   const activeGradient = premium
     ? customGradient
     : (previewGradient ?? customGradient);
-  const activeAccent = premium ? accentOverride : previewAccent;
+  const activeAccent =
+    premium || (restrictedAccent && !previewAccent)
+      ? accentOverride
+      : previewAccent;
   const basePreviewTheme =
     (premium || tease) && effectiveCardColor === CUSTOM_CARD_THEME_ID
       ? getCustomCardTheme(activeGradient)
@@ -396,7 +433,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
     ? { ...basePreviewTheme, accent: activeAccent }
     : basePreviewTheme;
   const autoAccent = basePreviewTheme.accent;
-  const previewIsPremiumLook = premium || Boolean(tease || previewAccent);
+  const previewIsPremiumLook = premium || Boolean(tease || activeAccent);
 
   const initialTimezone = initialValues?.timezone;
   useEffect(() => {
@@ -417,12 +454,26 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
     profileDraftSchema,
   );
 
+  const flagPreviewErrors = () =>
+    setShowPreviewErrors(
+      restrictedBanner || restrictedAccent || restrictedCard,
+    );
+
   const onSubmit = async (data: ProfileFormValues) => {
     setSessionExpired(false);
     setTagError(null);
     setSaveFailed(false);
     setVoiceSaveFailed(false);
     setDeleteFailed(false);
+
+    flagPreviewErrors();
+    if (restrictedBanner || restrictedAccent || restrictedCard) {
+      return {
+        ...(restrictedBanner ? { cardColor: { type: 'preview' } } : {}),
+        ...(restrictedAccent ? { accentOverride: { type: 'preview' } } : {}),
+        ...(restrictedCard ? { discordCard: { type: 'preview' } } : {}),
+      };
+    }
 
     if (onSubmitProp) {
       try {
@@ -478,6 +529,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
     setDeleteFailed(false);
     setCardTease(null);
     clearColourPreviews();
+    setShowPreviewErrors(false);
     setBumpStatus('idle');
   };
 
@@ -792,6 +844,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
           customGradient={activeGradient}
           accentOverride={activeAccent}
           autoAccent={autoAccent}
+          bannerError={previewErrors.cardColor}
+          accentError={previewErrors.accentOverride}
           onCustomGradient={(gradient) =>
             premium
               ? setValue('customGradient', gradient, {
@@ -800,14 +854,20 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                 })
               : setPreviewGradient(gradient)
           }
-          onAccentOverride={(color) =>
-            premium
-              ? setValue('accentOverride', color, {
+          onAccentOverride={(color) => {
+            if (premium) {
+              setValue('accentOverride', color, {
+                shouldDirty: true,
+                shouldValidate: true,
+              });
+            } else {
+              setPreviewAccent(color);
+              if (!color && accentOverride !== (saved?.accentOverride ?? null))
+                setValue('accentOverride', saved?.accentOverride ?? null, {
                   shouldDirty: true,
-                  shouldValidate: true,
-                })
-              : setPreviewAccent(color)
-          }
+                });
+            }
+          }}
         />
       )}
     />
@@ -906,8 +966,9 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
         <MobileCardEditor
           form={form}
           onSubmit={onSubmit}
+          onInvalidSubmit={flagPreviewErrors}
           onDiscard={handleDiscard}
-          onStyleClose={clearColourPreviews}
+          previewErrors={previewErrors}
           premium={premium}
           premiumLook={previewIsPremiumLook}
           theme={previewTheme}
@@ -937,7 +998,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
 
   return (
     <form
-      onSubmit={handleSubmit(onSubmit)}
+      onSubmit={handleSubmit(onSubmit, flagPreviewErrors)}
       className={`mx-auto w-full max-w-[1140px] px-6 pt-8 pb-24 ${
         mobile === null ? 'max-md:invisible' : ''
       }`}
@@ -1166,9 +1227,10 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                   data={discordCardData}
                   vars={discordCardTheme}
                   error={
-                    errors.discordCard?.message
+                    previewErrors.discordCard ??
+                    (errors.discordCard?.message
                       ? t(errors.discordCard.message as string)
-                      : undefined
+                      : undefined)
                   }
                 />
               )}

@@ -744,6 +744,7 @@
     "cardColorHintPremium": "The colour or gradient you choose appears in the banner at the top of your card.",
     "cardColorTeaseUpsell": "The <strong>{theme}</strong> theme is only available with <premiumLink>Supporter</premiumLink>.",
     "cardColorCustomPreviewUpsell": "With <premiumLink>Supporter</premiumLink> you can use this <strong>custom gradient</strong> on your banner.",
+    "supporterPreviewSaveError": "Preview only. Clear it or choose a Free option to save.",
     "customPreviewOnlyNote": "Preview only. Saving this needs Supporter.",
     "previewOnlyTag": "Preview only",
     "accentColourHintFree": "With <premiumLink>Supporter</premiumLink>, you can customise the colour of labels and icons on your card.",
