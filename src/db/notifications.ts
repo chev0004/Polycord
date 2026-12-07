@@ -98,7 +98,10 @@ export const hasRecentViewNotification = async (
         eq(notifications.userId, userId),
         eq(notifications.kind, 'view'),
         actorUserId === null
-          ? eq(notifications.isGuest, true)
+          ? and(
+              isNull(notifications.actorUserId),
+              isNull(notifications.actorName),
+            )
           : eq(notifications.actorUserId, actorUserId),
         gte(notifications.createdAt, windowStart),
       ),

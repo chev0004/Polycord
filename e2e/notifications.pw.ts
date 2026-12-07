@@ -69,6 +69,9 @@ for (const anonymous of [true, false]) {
       expect(
         (await page.request.post('/api/profile/view', interaction)).ok(),
       ).toBe(true);
+      expect(
+        (await page.request.post('/api/profile/view', interaction)).ok(),
+      ).toBe(true);
       expect(await readAlerts()).toEqual([
         {
           kind: 'view',
