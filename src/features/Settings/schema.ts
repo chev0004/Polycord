@@ -8,7 +8,7 @@ export const settingsSchema = z.object({
   pushNotifications: z.boolean(),
   profileInteractionAlert: z.boolean(),
   profileViewAlert: z.boolean(),
-  hideProfileVisits: z.boolean(),
+  hideProfileVisits: z.boolean().nullable(),
   productAnalytics: z.boolean(),
   loadTracing: z.boolean().optional(),
   discoverySkeleton: z.boolean().optional(),
@@ -20,6 +20,6 @@ export const settingsSchema = z.object({
 export type SettingsFormValues = z.infer<typeof settingsSchema>;
 
 export const settingsDraftSchema = settingsSchema
-  .omit({ pushNotifications: true })
+  .omit({ pushNotifications: true, hideProfileVisits: true })
   .extend({ applicationLanguage: z.string() })
   .partial();

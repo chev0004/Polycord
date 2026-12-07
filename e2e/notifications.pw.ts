@@ -51,6 +51,76 @@ const fixture = async (context: BrowserContext) => {
 
 test.afterAll(() => sql.end());
 
+for (const anonymous of [true, false]) {
+  test(`free members can choose ${anonymous ? 'anonymous' : 'named'} browsing before appearing in alerts @smoke`, async ({
+    page,
+    context,
+  }) => {
+    const data = await fixture(context);
+    try {
+      await sql`update users set premium_granted_until = ${new Date(Date.now() + 3600000)} where id = ${data.actor.id}`;
+      await sql`insert into user_settings (user_id, profile_view_alert) values (${data.actor.id}, true)`;
+      const interaction = { data: { profileId: data.actorProfile } };
+      const readAlerts = () => sql`
+        select kind, actor_user_id, actor_name, actor_avatar_url, is_guest
+        from notifications where user_id = ${data.actor.id}
+        order by kind::text`;
+
+      expect(
+        (await page.request.post('/api/profile/view', interaction)).ok(),
+      ).toBe(true);
+      expect(
+        (await page.request.post('/api/profile/view', interaction)).ok(),
+      ).toBe(true);
+      expect(await readAlerts()).toEqual([
+        {
+          kind: 'view',
+          actor_user_id: null,
+          actor_name: null,
+          actor_avatar_url: null,
+          is_guest: false,
+        },
+      ]);
+      await sql`delete from notifications where user_id = ${data.actor.id}`;
+
+      const notice = page.getByRole('region', {
+        name: 'Choose how you appear in alerts',
+      });
+      await page.goto('/en/saved');
+      await expect(notice).toBeVisible();
+      await page.goto('/en');
+      await expect(notice).toBeVisible();
+      await notice
+        .getByRole('button', {
+          name: anonymous ? 'Stay anonymous' : 'Show my name and avatar',
+        })
+        .click();
+      await expect(notice).toBeHidden();
+      await page.reload();
+      await expect(notice).toBeHidden();
+
+      for (const route of [
+        '/api/profile/view',
+        '/api/profile/share',
+        '/api/notifications',
+      ]) {
+        expect((await page.request.post(route, interaction)).ok()).toBe(true);
+      }
+      expect(await readAlerts()).toEqual(
+        ['copy', 'share', 'view'].map((kind) => ({
+          kind,
+          actor_user_id: anonymous ? null : data.owner.id,
+          actor_name: anonymous ? null : data.owner.display_name,
+          actor_avatar_url: null,
+          is_guest: false,
+        })),
+      );
+    } finally {
+      await data.cleanup();
+    }
+  });
+}
+
 test('inbox honors server Supporter on every navbar and refreshes without navigation', async ({
   page,
   context,

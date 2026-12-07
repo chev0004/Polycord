@@ -342,7 +342,7 @@ export const userSettings = pgTable(
       .default(true)
       .notNull(),
     profileViewAlert: boolean('profile_view_alert').default(false).notNull(),
-    hideProfileVisits: boolean('hide_profile_visits').default(false).notNull(),
+    hideProfileVisits: boolean('hide_profile_visits'),
     productAnalytics: boolean('product_analytics').default(true).notNull(),
     loadTracing: boolean('load_tracing').default(false).notNull(),
     discoverySkeleton: boolean('discovery_skeleton').default(false).notNull(),

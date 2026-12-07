@@ -86,12 +86,6 @@ const CMP_ROWS: CompareRow[] = [
     premium: 'compareViewPremium',
   },
   {
-    feature: 'compareHiddenFeature',
-    info: 'compareHiddenSub',
-    free: null,
-    premium: 'compareHiddenPremium',
-  },
-  {
     feature: 'compareInsightsFeature',
     info: 'compareInsightsSub',
     free: null,

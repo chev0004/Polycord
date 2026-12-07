@@ -39,11 +39,18 @@ type SettingsRouteClientProps = {
   userDisplayName: string;
 };
 
-const saveSettings = async (data: SettingsFormValues) => {
+const saveSettings = async (
+  { hideProfileVisits, ...data }: SettingsFormValues,
+  initialPrivacy: SettingsFormValues['hideProfileVisits'],
+) => {
   const response = await fetch('/api/settings', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data),
+    body: JSON.stringify({
+      ...data,
+      browsingPrivacy:
+        hideProfileVisits === initialPrivacy ? undefined : hideProfileVisits,
+    }),
   });
 
   if (!response.ok) {
@@ -93,7 +100,7 @@ export const SettingsRouteClient = ({
     pushNotifications: initialSettings?.pushNotifications ?? true,
     profileInteractionAlert: initialSettings?.profileInteractionAlert ?? true,
     profileViewAlert: initialSettings?.profileViewAlert ?? false,
-    hideProfileVisits: initialSettings?.hideProfileVisits ?? false,
+    hideProfileVisits: initialSettings?.hideProfileVisits ?? null,
     productAnalytics: initialSettings?.productAnalytics ?? true,
     ...(owner && {
       loadTracing: initialSettings?.loadTracing ?? false,
@@ -129,7 +136,7 @@ export const SettingsRouteClient = ({
       }}
       onExportData={downloadAccountData}
       onSubmit={async (data) => {
-        await saveSettings(data);
+        await saveSettings(data, defaultSettings.hideProfileVisits);
         const currentPath = `${window.location.pathname}${window.location.search}${window.location.hash}`;
         const nextPath = localizePath(currentPath, data.applicationLanguage);
 

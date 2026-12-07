@@ -5,6 +5,7 @@ import {
 import { withRenderPool } from '@/db/client';
 import { AppShell } from '@/features/Navigation/AppShell';
 import { RouteProgressProvider } from '@/features/Navigation/RouteProgress';
+import { BrowsingPrivacyNotice } from '@/features/Settings/BrowsingPrivacyNotice';
 import { LanguageDisplayProvider } from '@/features/Settings/LanguageDisplay';
 import { TimeFormatProvider } from '@/features/Settings/TimeFormat';
 import { loadStaffNav } from '@/lib/admin';
@@ -57,6 +58,9 @@ async function renderFrame({ children, params }: AppFrameProps) {
             userAvatarUrl={user?.avatarUrl}
             pendingCases={staffNav?.pendingCases}
           >
+            {user && settings?.hideProfileVisits == null && (
+              <BrowsingPrivacyNotice key={user.accountId} />
+            )}
             {children}
           </AppShell>
         </RouteProgressProvider>

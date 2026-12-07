@@ -60,6 +60,25 @@ export const Default: Story = {
   args: {},
 };
 
+export const FreeBrowsingPrivacy: Story = {
+  args: { defaultValues: { ...defaultSettings, hideProfileVisits: null } },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    fireEvent.click(canvas.getByRole('button', { name: 'Privacy' }));
+    const toggle = await canvas.findByRole('switch', {
+      name: 'Browse profiles anonymously',
+    });
+    await expect(toggle).toBeChecked();
+    fireEvent.click(toggle);
+    fireEvent.click(await canvas.findByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(args.onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ hideProfileVisits: false }),
+      ),
+    );
+  },
+};
+
 const ownerArgs = {
   owner: true,
   defaultValues: {
@@ -443,7 +462,7 @@ export const SupporterTabFree: Story = {
         'Name shown for logged-in users who aren’t browsing anonymously',
       ),
     ).toHaveLength(2);
-    expect(canvas.getAllByText('No')).toHaveLength(4);
+    expect(canvas.getAllByText('No')).toHaveLength(3);
 
     expect(
       canvas.getByText('$2.99 a month in the Polycord Discord server.'),

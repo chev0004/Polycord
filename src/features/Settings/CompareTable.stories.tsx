@@ -39,6 +39,9 @@ export const Default: Story = {
     await expect(canvas.getByText('15 layouts')).toBeInTheDocument();
     await expect(canvas.getByText('Up to 8 seconds')).toBeInTheDocument();
     await expect(canvas.getByText('Up to 20 seconds')).toBeInTheDocument();
-    await expect(canvas.getAllByText('No')).toHaveLength(4);
+    await expect(canvas.getAllByText('No')).toHaveLength(3);
+    await expect(
+      canvas.queryByText('Anonymous browsing'),
+    ).not.toBeInTheDocument();
   },
 };

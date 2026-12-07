@@ -20,5 +20,6 @@ export type DiscoveryViewer = {
   cardTheme?: CardTheme;
   languageDisplay?: 'long' | 'short';
   timeFormat?: TimeFormat;
+  browsingPrivacyPending?: boolean;
   sponsors?: DiscoverySponsors | null;
 };

@@ -750,46 +750,22 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                   />
                 </SettingRow>
 
-                {premium ? (
-                  <SettingRow
-                    label={t('hideProfileVisitsLabel')}
-                    info={t('hideProfileVisitsDescriptionPremium')}
-                  >
-                    <Controller
-                      name="hideProfileVisits"
-                      control={control}
-                      render={({ field }) => (
-                        <Toggle
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
-                        />
-                      )}
-                    />
-                  </SettingRow>
-                ) : (
-                  <div className="flex items-center justify-between gap-6 rounded-xl bg-background-darker px-4 py-3.5 transition-colors hover:bg-background-main">
-                    <div className="min-w-0">
-                      <p className="flex items-center gap-2 font-medium text-[15px] text-foreground">
-                        <span>
-                          {t('hideProfileVisitsLabel')}
-                          <InfoTip
-                            content={t('hideProfileVisitsDescriptionPremium')}
-                          />
-                        </span>
-                        <span className="inline-flex items-center rounded-full bg-overlay px-[9px] py-0.5 font-bold text-[10.5px] text-soft uppercase tracking-[0.05em]">
-                          {t('premiumTag')}
-                        </span>
-                      </p>
-                    </div>
-                    <div className="shrink-0">
+                <SettingRow
+                  label={t('hideProfileVisitsLabel')}
+                  info={t('hideProfileVisitsDescription')}
+                >
+                  <Controller
+                    name="hideProfileVisits"
+                    control={control}
+                    render={({ field }) => (
                       <Toggle
-                        checked={false}
-                        onCheckedChange={() => jumpToSection('supporter')}
+                        checked={field.value ?? true}
+                        onCheckedChange={field.onChange}
                         aria-label={t('hideProfileVisitsLabel')}
                       />
-                    </div>
-                  </div>
-                )}
+                    )}
+                  />
+                </SettingRow>
 
                 <SettingRow
                   label={t('productAnalyticsLabel')}
