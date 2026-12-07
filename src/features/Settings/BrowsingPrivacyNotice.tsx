@@ -5,7 +5,11 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Button } from '@/components/Button';
 
-export const BrowsingPrivacyNotice = () => {
+export const BrowsingPrivacyNotice = ({
+  onSaved,
+}: {
+  onSaved?: () => void;
+}) => {
   const t = useTranslations('Settings');
   const pathname = usePathname();
   const router = useRouter();
@@ -25,7 +29,8 @@ export const BrowsingPrivacyNotice = () => {
       });
       if (!response.ok) throw new Error('Browsing privacy save failed');
       setStatus('saved');
-      router.refresh();
+      if (onSaved) onSaved();
+      else router.refresh();
     } catch {
       setStatus('error');
     }

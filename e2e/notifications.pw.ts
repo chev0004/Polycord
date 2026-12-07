@@ -83,10 +83,13 @@ for (const anonymous of [true, false]) {
       ]);
       await sql`delete from notifications where user_id = ${data.actor.id}`;
 
-      await page.goto('/en');
       const notice = page.getByRole('region', {
         name: 'Choose how you appear in alerts',
       });
+      await page.goto('/en/saved');
+      await expect(notice).toBeVisible();
+      await page.goto('/en');
+      await expect(notice).toBeVisible();
       await notice
         .getByRole('button', {
           name: anonymous ? 'Stay anonymous' : 'Show my name and avatar',
