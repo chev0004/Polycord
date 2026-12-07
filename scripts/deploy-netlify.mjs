@@ -135,11 +135,13 @@ export async function deployNetlify(target, run = spawnSync, request = fetch) {
   }
   if (!current())
     return console.log(`Skip ${name}: ${branch} has newer deployable changes.`);
-  const validation = await validate();
+  const validation = target.validateHotfix ? null : await validate();
 
   const site = await api(`sites/${siteId}`);
   assert.equal(site.id, siteId);
   assert.equal(site.custom_domain, domain);
+  const evidence =
+    validation ?? (await target.validateHotfix(site, sha, github));
   const buildSettings = site.build_settings;
   if (target.repoBranch)
     assert.equal(buildSettings?.repo_branch, target.repoBranch);
@@ -195,6 +197,12 @@ export async function deployNetlify(target, run = spawnSync, request = fetch) {
   );
   if (!current())
     return console.log(`Skip ${name}: ${branch} changed during packaging.`);
+  if (target.validateHotfix)
+    assert.equal(
+      (await api(`sites/${siteId}`)).published_deploy?.id,
+      site.published_deploy.id,
+      'Published production changed during packaging',
+    );
   const uploaded = JSON.parse(
     cli(
       [
@@ -206,6 +214,9 @@ export async function deployNetlify(target, run = spawnSync, request = fetch) {
         '--site',
         siteId,
         '--json',
+        ...(target.deployMessage
+          ? ['--message', target.deployMessage(sha)]
+          : []),
       ],
       env,
     ),
@@ -228,7 +239,7 @@ export async function deployNetlify(target, run = spawnSync, request = fetch) {
     const summary = [
       `${name} deployed: ${deploy.id}`,
       `Source: ${sha}`,
-      `Validation: ${validation}`,
+      `Validation: ${evidence}`,
       `Server SHA-256: ${digest}`,
       'Netlify build job: none',
       ...checks,
