@@ -759,7 +759,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                     control={control}
                     render={({ field }) => (
                       <Toggle
-                        checked={field.value ?? true}
+                        checked={field.value}
                         onCheckedChange={field.onChange}
                         aria-label={t('hideProfileVisitsLabel')}
                       />

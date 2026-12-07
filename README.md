@@ -213,7 +213,7 @@ The inbox refreshes on mount, opening, window focus, and returning to a visible 
 
 Copy/view preferences govern new notifications in both inbox and push. Changing a preference does not delete existing history. Profile views deduplicate by actor account for one hour; guests and hidden visits share an anonymous bucket and store no actor identity. Deleted, private, moderated, or blocked actors have no disclosed identity or destination. Legacy notifications without an actor account remain unattributed because display names cannot safely identify an account.
 
-Apply migration `0046_profile_visit_privacy.sql` before releasing free anonymous browsing. Existing anonymous choices carry forward. Members with the old default can choose whether to share their identity, and their activity is anonymous until they choose. For an application rollback, use a build that respects the free privacy setting. Verify with `bun test tests/notifications.test.js` and `bun run test:e2e e2e/notifications.pw.ts` against a disposable local `TEST_DATABASE_URL`.
+Signed-in activity can generate named alerts by default. Any signed-in member can turn on anonymous browsing in Settings. Existing anonymous choices carry forward. Apply migration `0046_profile_visit_privacy.sql` before releasing free anonymous browsing. For an application rollback, use a build that respects the free privacy setting. Verify with `bun test tests/notifications.test.js` and `bun run test:e2e e2e/notifications.pw.ts` against a disposable local `TEST_DATABASE_URL`.
 
 ## Account sessions and data
 

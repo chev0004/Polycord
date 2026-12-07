@@ -313,7 +313,7 @@ export const MobileSettings = ({
         control={control}
         render={({ field }) => (
           <Toggle
-            checked={field.value ?? true}
+            checked={field.value}
             onCheckedChange={(checked) => void save(name, checked)}
             aria-label={label}
           />

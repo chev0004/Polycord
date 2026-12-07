@@ -100,7 +100,7 @@ export const SettingsRouteClient = ({
     pushNotifications: initialSettings?.pushNotifications ?? true,
     profileInteractionAlert: initialSettings?.profileInteractionAlert ?? true,
     profileViewAlert: initialSettings?.profileViewAlert ?? false,
-    hideProfileVisits: initialSettings?.hideProfileVisits ?? null,
+    hideProfileVisits: initialSettings?.hideProfileVisits ?? false,
     productAnalytics: initialSettings?.productAnalytics ?? true,
     ...(owner && {
       loadTracing: initialSettings?.loadTracing ?? false,
