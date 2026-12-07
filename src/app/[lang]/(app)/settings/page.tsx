@@ -46,7 +46,7 @@ async function SettingsRoute({
             ? {
                 profileInteractionAlert: settings.profileInteractionAlert,
                 profileViewAlert: settings.profileViewAlert,
-                hideProfileVisits: settings.hideProfileVisits,
+                hideProfileVisits: settings.hideProfileVisits ?? false,
                 productAnalytics: settings.productAnalytics,
                 loadTracing: owner ? settings.loadTracing : undefined,
                 discoverySkeleton: owner
