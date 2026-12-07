@@ -20,6 +20,7 @@ export const LegalDocument = ({
 }: LegalDocumentProps) => {
   const t = useTranslations('Legal');
   const router = useRouteProgressRouter();
+  const inviteUrl = process.env.NEXT_PUBLIC_DISCORD_INVITE_URL;
   const formattedDate = new Intl.DateTimeFormat(locale, {
     dateStyle: 'long',
     timeZone: 'UTC',
@@ -72,6 +73,22 @@ export const LegalDocument = ({
                   {paragraph}
                 </p>
               ))}
+              {section.contact ? (
+                <p className="mt-3 text-[15px] text-soft leading-relaxed">
+                  {section.contact}{' '}
+                  {inviteUrl ? (
+                    <a
+                      href={inviteUrl}
+                      className="text-primary underline hover:text-primary-lighter"
+                    >
+                      Polycord Discord server
+                    </a>
+                  ) : (
+                    'Polycord Discord server'
+                  )}
+                  .
+                </p>
+              ) : null}
               {section.list ? (
                 <ul className="mt-3 flex flex-col gap-2">
                   {section.list.map((item) => (
