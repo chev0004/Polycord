@@ -34,7 +34,7 @@ const en: Record<LegalDocumentId, LegalDocumentContent> = {
         paragraphs: [
           'You must be at least 13 years old and meet any higher minimum digital consent age in your country. By logging in with Discord, you confirm that you meet the applicable age requirement.',
           'If you are under the age of majority where you live, your parent or guardian must review and agree to these terms.',
-          'If you use Polycord on behalf of an organisation, you confirm that you are authorised to accept these terms on its behalf.',
+          'If you use Polycord on behalf of an organisation, you confirm that you are authorized to accept these terms on its behalf.',
         ],
       },
       {
