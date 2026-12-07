@@ -181,6 +181,19 @@ test.describe('admin activity pages', () => {
       await page.getByRole('button', { name: 'Previous month' }).click();
     await expect(yesterday).toBeVisible();
     await expect(page.getByText('actions this month')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'All actions' }).click();
+    await page.getByRole('button', { name: 'Ban', exact: true }).click();
+    await page.getByRole('button', { name: 'Select a date' }).click();
+    await expect(
+      page.getByRole('button', { name: `${label(0)}, 3 actions` }),
+    ).toBeVisible();
+    const emptyYesterday = page.getByRole('button', {
+      name: `${label(1)}, 0 actions`,
+    });
+    if (new Date().getUTCDate() === 1)
+      await page.getByRole('button', { name: 'Previous month' }).click();
+    await expect(emptyYesterday).toBeVisible();
     const log = counts.filter((url) => url.includes('kind=log'));
     expect(new Set(counts).size).toBe(counts.length);
     expect(log.length).toBeGreaterThan(0);
