@@ -462,7 +462,7 @@ export const SupporterTabFree: Story = {
         'Name shown for logged-in users who aren’t browsing anonymously',
       ),
     ).toHaveLength(2);
-    expect(canvas.getAllByText('No')).toHaveLength(4);
+    expect(canvas.getAllByText('No')).toHaveLength(3);
 
     expect(
       canvas.getByText('$2.99 a month in the Polycord Discord server.'),
