@@ -179,12 +179,7 @@ export const MirrorImage = ({
       >
         {data.availability ? <span>{data.availability.text}</span> : null}
         {data.country || data.time ? (
-          <ClockLine
-            parts={[data.country]}
-            time={data.time}
-            measure={measure}
-            style={footerStyle}
-          />
+          <ClockLine parts={[data.country]} time={data.time} />
         ) : null}
         <Chips
           tags={data.tags}

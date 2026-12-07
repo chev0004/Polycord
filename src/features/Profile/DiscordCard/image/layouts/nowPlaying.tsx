@@ -287,12 +287,7 @@ export const NowPlayingImage = ({
             overflow: 'hidden',
           }}
         >
-          <ClockLine
-            parts={[data.handle, data.country]}
-            time={data.time}
-            measure={measure}
-            style={{ size: 16 }}
-          />
+          <ClockLine parts={[data.handle, data.country]} time={data.time} />
         </span>
         <div
           style={{

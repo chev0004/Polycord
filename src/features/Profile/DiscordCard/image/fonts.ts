@@ -2,6 +2,7 @@ import 'server-only';
 import { mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { liftDash } from './dash';
 
 const TTF_AGENT =
   'Mozilla/5.0 (Macintosh; U; Intel Mac OS X 10_6_8; de-at) AppleWebKit/533.21.1 (KHTML, like Gecko) Version/5.0.5 Safari/533.21.1';
@@ -42,7 +43,13 @@ export const loadFigtree = () => {
   figtree ??= googleFonts(
     'family=Figtree:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,900',
   )
-    .then((files) => files.map((file) => ({ ...file, name: 'Figtree' })))
+    .then((files) =>
+      files.map((file) => ({
+        ...file,
+        name: 'Figtree',
+        data: liftDash(file.data),
+      })),
+    )
     .catch((error) => {
       figtree = undefined;
       throw error;

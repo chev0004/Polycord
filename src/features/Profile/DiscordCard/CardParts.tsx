@@ -8,6 +8,7 @@ import {
 } from 'react';
 import type { IconType } from 'react-icons';
 import { MdLocationOn, MdSchedule } from 'react-icons/md';
+import { Dashed } from './Dashed';
 import type { DiscordCardData, DiscordCardTarget } from './types';
 import './base.css';
 
@@ -245,7 +246,8 @@ export const ScheduleRow = ({ data }: { data: DiscordCardData }) =>
     <div className="dc-row">
       <Icon icon={MdSchedule} />
       <span>
-        <b>{data.availability.days}</b> {data.availability.range}
+        <b>{data.availability.days}</b>{' '}
+        <Dashed text={data.availability.range} />
       </span>
     </div>
   ) : null;

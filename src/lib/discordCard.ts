@@ -46,7 +46,7 @@ export const discordCardFor = (row: PublicProfileRow, now = new Date()) => {
   };
 };
 
-const DISCORD_CARD_DESIGN = 2;
+const DISCORD_CARD_DESIGN = 4;
 
 export const discordCardVersion = (row: PublicProfileRow) => {
   const updated = Math.max(
@@ -59,9 +59,7 @@ export const discordCardVersion = (row: PublicProfileRow) => {
     .update(JSON.stringify([banner, accent, data.avatarUrl, ...shaped]))
     .digest('base64url')
     .slice(0, 8);
-  const design =
-    layout === 'now-playing' || layout === 'bleed' ? 3 : DISCORD_CARD_DESIGN;
-  return `${updated.toString(36)}-${layout}-${look}-${design}`;
+  return `${updated.toString(36)}-${layout}-${look}-${DISCORD_CARD_DESIGN}`;
 };
 
 export const discordCardExtension = ({

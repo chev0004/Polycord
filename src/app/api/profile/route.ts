@@ -14,7 +14,7 @@ import {
   FREE_CARD_COLORS,
   PREMIUM_CARD_THEMES,
 } from '@/features/Discovery/cardTheme';
-import { CLOCK_FILES } from '@/features/Profile/DiscordCard/image/clock';
+import { CLOCK_FRAME } from '@/features/Profile/DiscordCard/image/clock';
 import { BASE_PARTS } from '@/features/Profile/DiscordCard/image/gif';
 import { profileSchema } from '@/features/Profile/schema';
 import { ANALYTICS_EVENTS } from '@/lib/analytics/events';
@@ -202,10 +202,8 @@ export const POST = scopedRoute(async (request: Request) => {
       const row = await getPublicProfileById(profile.id);
       if (!row) return;
       const card = discordCardFor(row);
-      const files = [
-        ...(discordCardExtension(card) === 'gif' ? BASE_PARTS : []),
-        ...(card.data.time ? CLOCK_FILES : []),
-      ];
+      if (discordCardExtension(card) !== 'gif') return;
+      const files = card.data.time ? [...BASE_PARTS, CLOCK_FRAME] : BASE_PARTS;
       await Promise.all(
         files.map((file) =>
           fetch(new URL(discordCardFilePath(row, file), request.url)),

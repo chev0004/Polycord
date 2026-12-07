@@ -7,6 +7,7 @@ import {
   FitText,
   TagChips,
 } from '../CardParts';
+import { Dashed } from '../Dashed';
 import type { DiscordCardLayoutProps } from '../types';
 import '../bleed.css';
 
@@ -66,7 +67,7 @@ export const BleedCard = ({ data, active }: DiscordCardLayoutProps) => {
         <div className="dc-bl-f">
           {data.availability ? (
             <>
-              {data.availability.text}
+              <Dashed text={data.availability.text} />
               <br />
             </>
           ) : null}

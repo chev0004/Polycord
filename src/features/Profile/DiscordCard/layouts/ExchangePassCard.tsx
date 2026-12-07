@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl';
 import { MdFlight } from 'react-icons/md';
 import { BrandName, CardAvatar, Cycle, Icon, TagsText } from '../CardParts';
+import { Dashed } from '../Dashed';
 import type { DiscordCardLayoutProps } from '../types';
 import '../exchangePass.css';
 
@@ -57,7 +58,9 @@ export const ExchangePassCard = ({ data, active }: DiscordCardLayoutProps) => {
           {data.availability ? (
             <div>
               <span className="dc-k">{t('freeTime')}</span>
-              <span className="dc-d-v">{data.availability.text}</span>
+              <span className="dc-d-v">
+                <Dashed text={data.availability.text} />
+              </span>
             </div>
           ) : null}
         </div>

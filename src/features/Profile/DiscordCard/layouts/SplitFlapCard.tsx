@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { BrandName, CardAvatar, TagChips } from '../CardParts';
+import { Dashed } from '../Dashed';
 import type { DiscordCardLayoutProps } from '../types';
 import '../splitFlap.css';
 
@@ -143,7 +144,7 @@ export const SplitFlapCard = ({ data, active }: DiscordCardLayoutProps) => {
             <span className="dc-k">{t('freeTime')}</span>
             <span className="dc-sf-v">
               <b style={{ fontWeight: 700 }}>{data.availability.days}</b>{' '}
-              {data.availability.range}
+              <Dashed text={data.availability.range} />
             </span>
           </div>
         ) : null}

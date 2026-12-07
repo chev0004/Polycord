@@ -221,8 +221,6 @@ export const OrbitImage = ({
           <ClockLine
             parts={[data.handle, data.availability?.text, data.country]}
             time={data.time}
-            measure={measure}
-            style={{ size: 16 }}
           />
         </span>
         <Chips

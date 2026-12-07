@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl';
 import { BrandName, CardAvatar, Cycle, FitText, TagChips } from '../CardParts';
+import { Dashed } from '../Dashed';
 import type { DiscordCardLayoutProps } from '../types';
 import '../split.css';
 
@@ -57,7 +58,8 @@ export const SplitCard = ({ data, active }: DiscordCardLayoutProps) => {
         <div className="dc-g-f">
           {data.availability ? (
             <span>
-              <b>{data.availability.days}</b> {data.availability.range}
+              <b>{data.availability.days}</b>{' '}
+              <Dashed text={data.availability.range} />
             </span>
           ) : null}
           <span>

@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl';
 import { MdLocationOn, MdSchedule } from 'react-icons/md';
 import { BrandName, CardAvatar, Cycle, Icon, TagChips } from '../CardParts';
+import { Dashed } from '../Dashed';
 import type { DiscordCardLayoutProps } from '../types';
 import '../greeting.css';
 
@@ -22,7 +23,8 @@ export const GreetingCard = ({ data, active }: DiscordCardLayoutProps) => {
             <div className="dc-row">
               <Icon icon={MdSchedule} />
               <span>
-                <b>{data.availability.days}</b> {data.availability.rangeShort}
+                <b>{data.availability.days}</b>{' '}
+                <Dashed text={data.availability.rangeShort} />
               </span>
             </div>
           ) : null}

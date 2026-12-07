@@ -273,8 +273,6 @@ export const CharacterSelectImage = ({
             <ClockLine
               parts={[data.availability?.text, data.country]}
               time={data.time}
-              measure={measure}
-              style={{ size: 14 }}
             />
           </div>
         </div>

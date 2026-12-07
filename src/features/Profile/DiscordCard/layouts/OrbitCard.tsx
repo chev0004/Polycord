@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { BrandName, CardAvatar, Cycle, FitText, TagChips } from '../CardParts';
+import { Dashed } from '../Dashed';
 import type { DiscordCardLayoutProps } from '../types';
 import '../orbit.css';
 
@@ -98,7 +99,9 @@ export const OrbitCard = ({ data, active }: DiscordCardLayoutProps) => {
         <div className="dc-ob-nm">{data.name}</div>
         <div className="dc-ob-un">
           {data.handle}
-          {data.availability ? ` · ${data.availability.text}` : null}
+          {data.availability ? (
+            <Dashed text={` · ${data.availability.text}`} />
+          ) : null}
           {data.country ? ` · ${data.country}` : null}
           {data.time ? ` · ${data.time}` : null}
         </div>

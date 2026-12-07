@@ -336,6 +336,7 @@ const FIRST_CONTROL = 13 + 19;
 
 export const replaceFirstFrame = async (
   gif: Buffer,
+  reference: Pixels,
   frame: Pixels,
   box: Box,
 ) => {
@@ -354,11 +355,19 @@ export const replaceFirstFrame = async (
     new Uint16Array(WIDTH * HEIGHT).fill(CLEAR),
     box,
   );
-  for (let row = 0; row < box.height; row++)
-    keys.set(
-      fresh.subarray(row * box.width, (row + 1) * box.width),
-      (box.y + row) * WIDTH + box.x,
-    );
+  const before = new Uint32Array(
+    reference.buffer,
+    reference.byteOffset,
+    keys.length,
+  );
+  const after = new Uint32Array(frame.buffer, frame.byteOffset, keys.length);
+  for (let row = 0; row < box.height; row++) {
+    const start = (box.y + row) * WIDTH + box.x;
+    for (let column = 0; column < box.width; column++) {
+      const at = start + column;
+      if (before[at] !== after[at]) keys[at] = fresh[row * box.width + column];
+    }
+  }
 
   const start = FIRST_CONTROL + 8;
   let end = start + 10;

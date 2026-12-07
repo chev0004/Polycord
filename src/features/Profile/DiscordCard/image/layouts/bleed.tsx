@@ -223,12 +223,7 @@ export const BleedImage = ({
           }}
         >
           {data.availability ? <span>{data.availability.text}</span> : null}
-          <ClockLine
-            parts={[data.country]}
-            time={data.time}
-            measure={measure}
-            style={{ size: 15 }}
-          />
+          <ClockLine parts={[data.country]} time={data.time} />
         </div>
       </div>
       <Brand
