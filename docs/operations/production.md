@@ -66,6 +66,14 @@ node scripts/deploy-production.mjs
 
 It then builds offline, uploads with `--no-build`, and checks that the published server digest matches the package, the runtime is Node 22 and no hosted build ran. A database-backed health check runs against the new deploy permalink, where Netlify supplies the masked credential to the app. If a check fails after upload, the script reports the failure and restores the previous deploy when one exists. The summary records the deploy ID, source commit, validation, digest, origin, approved project reference, number of administrators, analytics setting and seed state. Paste it into the release record.
 
+## Production hotfixes
+
+Restore the last healthy deploy first when you need to recover production quickly. Once production is stable, use the hotfix lane for a small UI fix. The candidate must descend from the commit currently published on Netlify and change at most five text files and 100 added or removed lines. Eligible paths are components and features (`.tsx` and `.css`), English and Japanese locale files, Playwright specs, and Markdown under `docs/`. Use the full release process for migrations and changes outside these paths.
+
+1. In Netlify, open the currently published deploy and copy the SHA from its `Polycord production <sha>` title. If the title is unavailable, use the full release process. The next owner-run deploy records its commit in the title.
+2. Verify staging and push the candidate to `prod` as in the normal release process. Dispatch the Tests workflow on `prod` with `hotfix_base` set to the published SHA. Wait for the Production hotfix checks job. It verifies the diff, runs static checks, script and unit tests, browser smoke tests, and affected Storybook tests. CI applies migrations only to its disposable test database.
+3. From a clean checkout of the current `prod` tip with the published commit available in Git history, use the same owner environment and run `POLYCORD_PRODUCTION_HOTFIX=1 node scripts/deploy-production.mjs`. The deploy independently checks eligibility and requires the green job for that candidate and its current published base. It uses the normal package, migration-history, health and rollback checks. The hotfix procedure does not apply production migrations.
+
 ## Indexing
 
 `POLYCORD_PUBLIC_URL` controls indexing at build time:
