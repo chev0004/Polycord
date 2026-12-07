@@ -52,7 +52,7 @@ const fixture = async (context: BrowserContext) => {
 test.afterAll(() => sql.end());
 
 for (const anonymous of [true, false]) {
-  test(`free members can choose ${anonymous ? 'anonymous' : 'named'} browsing before appearing in alerts @smoke`, async ({
+  test(`free members ${anonymous ? 'can hide their identity' : 'are named by default'} in alerts @smoke`, async ({
     page,
     context,
   }) => {
@@ -66,40 +66,40 @@ for (const anonymous of [true, false]) {
         from notifications where user_id = ${data.actor.id}
         order by kind::text`;
 
-      expect(
-        (await page.request.post('/api/profile/view', interaction)).ok(),
-      ).toBe(true);
-      expect(
-        (await page.request.post('/api/profile/view', interaction)).ok(),
-      ).toBe(true);
-      expect(await readAlerts()).toEqual([
-        {
-          kind: 'view',
-          actor_user_id: null,
-          actor_name: null,
-          actor_avatar_url: null,
-          is_guest: false,
-        },
-      ]);
-      await sql`delete from notifications where user_id = ${data.actor.id}`;
-
       const notice = page.getByRole('region', {
         name: 'Choose how you appear in alerts',
       });
       await page.goto('/en/saved');
-      await expect(notice).toBeVisible();
+      await expect(notice).toHaveCount(0);
       await page.goto('/en');
-      await expect(notice).toBeVisible();
-      await notice
-        .getByRole('button', {
-          name: anonymous ? 'Stay anonymous' : 'Show my name and avatar',
-        })
-        .click();
-      await expect(notice).toBeHidden();
-      await page.reload();
-      await expect(notice).toBeHidden();
+      await expect(
+        page
+          .getByText('An isolated inbox actor profile.')
+          .filter({ visible: true })
+          .first(),
+      ).toBeVisible();
+      await expect(notice).toHaveCount(0);
+
+      await page.goto('/en/settings#privacy');
+      const toggle = page.getByRole('switch', {
+        name: 'Browse profiles anonymously',
+      });
+      await expect(toggle).not.toBeChecked();
+      if (anonymous) {
+        await toggle.click();
+        const saved = page.waitForResponse(
+          (response) =>
+            response.url().endsWith('/api/settings') &&
+            response.request().method() === 'POST',
+        );
+        await page.getByRole('button', { name: 'Save', exact: true }).click();
+        expect((await saved).ok()).toBe(true);
+        await page.reload();
+        await expect(toggle).toBeChecked();
+      }
 
       for (const route of [
+        '/api/profile/view',
         '/api/profile/view',
         '/api/profile/share',
         '/api/notifications',

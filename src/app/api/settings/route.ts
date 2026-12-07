@@ -17,22 +17,9 @@ const savedResponse = (locale: (typeof locales)[number]) => {
 };
 
 export const PATCH = scopedRoute(async (request: Request) => {
-  const body: unknown = await request.json().catch(() => null);
-  const privacy = settingsSchema
-    .pick({ hideProfileVisits: true })
-    .safeParse(body);
-  if (privacy.success && privacy.data.hideProfileVisits !== null) {
-    const currentUser = await getActiveUser();
-    if (!currentUser) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-    await upsertUserSettings(currentUser.accountId, privacy.data);
-    return NextResponse.json({ saved: true });
-  }
-
   const payload = settingsSchema
     .pick({ applicationLanguage: true })
-    .safeParse(body);
+    .safeParse(await request.json().catch(() => null));
   if (!payload.success) {
     return NextResponse.json({ error: 'Invalid locale' }, { status: 400 });
   }
@@ -61,7 +48,9 @@ export const POST = scopedRoute(async (request: Request) => {
   const payload = settingsSchema
     .omit({ hideProfileVisits: true })
     .extend({
-      browsingPrivacy: settingsSchema.shape.hideProfileVisits.optional(),
+      browsingPrivacy: settingsSchema.shape.hideProfileVisits
+        .nullable()
+        .optional(),
     })
     .safeParse(body);
 

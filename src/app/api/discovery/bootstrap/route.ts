@@ -66,7 +66,6 @@ export const GET = gatedRoute(async ({ user, measure }, request: Request) => {
           cardTheme: discoveryProfile?.cardTheme,
           languageDisplay: settings?.languageDisplay,
           timeFormat: settings?.timeFormat,
-          browsingPrivacyPending: settings?.hideProfileVisits == null,
           staff: role ? { meId: user.accountId, role } : undefined,
           skeleton: role === 'owner' ? settings?.discoverySkeleton : undefined,
           pendingCases,

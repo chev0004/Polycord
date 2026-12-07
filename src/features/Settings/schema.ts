@@ -8,7 +8,7 @@ export const settingsSchema = z.object({
   pushNotifications: z.boolean(),
   profileInteractionAlert: z.boolean(),
   profileViewAlert: z.boolean(),
-  hideProfileVisits: z.boolean().nullable(),
+  hideProfileVisits: z.boolean(),
   productAnalytics: z.boolean(),
   loadTracing: z.boolean().optional(),
   discoverySkeleton: z.boolean().optional(),

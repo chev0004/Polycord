@@ -54,13 +54,13 @@ export type Viewer = Awaited<ReturnType<typeof getCurrentUser>>;
 
 export const interactionActor = async (viewer: NonNullable<Viewer>) => {
   const settings = await getUserSettingsByUserId(viewer.accountId);
-  return settings?.hideProfileVisits === false
-    ? {
+  return settings?.hideProfileVisits
+    ? null
+    : {
         id: viewer.accountId,
         name: viewer.name,
         avatarUrl: viewer.avatarUrl ?? null,
-      }
-    : null;
+      };
 };
 
 export const receiveProfileView = async ({

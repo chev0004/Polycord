@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AppShell } from '@/features/Navigation/AppShell';
 import { RouteProgressProvider } from '@/features/Navigation/RouteProgress';
-import { BrowsingPrivacyNotice } from '@/features/Settings/BrowsingPrivacyNotice';
 import { LanguageDisplayProvider } from '@/features/Settings/LanguageDisplay';
 import { TimeFormatProvider } from '@/features/Settings/TimeFormat';
 import { DiscoveryPage } from './DiscoveryPage';
@@ -42,16 +41,6 @@ export const DiscoveryShell = ({ locale }: { locale: string }) => {
               userAvatarUrl={viewer?.userAvatarUrl}
               pendingCases={viewer?.pendingCases}
             >
-              {viewer?.browsingPrivacyPending && (
-                <BrowsingPrivacyNotice
-                  key={viewer.viewerUserId}
-                  onSaved={() => {
-                    const next = { ...viewer, browsingPrivacyPending: false };
-                    discoveryCache.setViewer(next);
-                    onViewer(next);
-                  }}
-                />
-              )}
               <DiscoveryPage
                 {...viewer}
                 locale={locale}
