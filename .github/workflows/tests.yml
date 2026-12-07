@@ -57,7 +57,20 @@ jobs:
       - run: bun test
       - uses: ./.github/actions/playwright
         timeout-minutes: 8
-      - run: bun run test:e2e --grep @smoke --no-deps
+      - name: Run browser checks
+        env:
+          HOTFIX_BASE: ${{ inputs.hotfix_base }}
+        shell: bash
+        run: |
+          pattern='@smoke'
+          if [ -n "$HOTFIX_BASE" ]; then
+            pattern=$(git diff --name-only --diff-filter=ACMRT -z "$HOTFIX_BASE" HEAD -- 'e2e/*.pw.ts' |
+              bun -e '
+                const specs = (await Bun.stdin.text()).split("\0").filter(Boolean);
+                console.log(["@smoke", ...specs.map((spec) => " " + RegExp.escape(spec.slice(4)) + " ")].join("|"));
+              ')
+          fi
+          bun run test:e2e --grep "$pattern" --no-deps
       - run: bun run build-storybook
         env:
           NODE_OPTIONS: --max-old-space-size=8192
