@@ -56,14 +56,14 @@ test('japanese policies use an accurate english fallback', async ({
   await page.goto('/en/legal/privacy');
   await expect(page.getByText(/fallback|only in English/)).toHaveCount(0);
   await expect(
-    page.getByText(/how the individual who operates Polycord collects/),
+    page.getByText(/refer to the individual who operates Polycord/),
   ).toBeVisible();
   await expect(
     page.getByText(
       /Logged-out visitors can do so only if you enable Allow guests to copy your username/,
     ),
   ).toBeVisible();
-  await expect(page.getByText(/does not sell personal data/)).toHaveCount(1);
+  await expect(page.getByText(/We do not sell personal data/)).toHaveCount(1);
   await expect(page.getByText(/to advertisers|industry-standard/)).toHaveCount(
     0,
   );
@@ -75,7 +75,7 @@ test('japanese policies use an accurate english fallback', async ({
   await expect(page.getByText(/Polycord uses HTTPS/)).toBeVisible();
   await expect(
     page.getByText(
-      /profile setup starts and completions, profile saves, and use of Discovery, bumps, and boosts/,
+      /start and finish setting up a profile, save other members’ profiles, and use Discovery, bumps, and boosts/,
     ),
   ).toBeVisible();
   await expect(page.getByText(/help people connect/)).toHaveCount(0);
