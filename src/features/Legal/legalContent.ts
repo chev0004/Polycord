@@ -27,7 +27,7 @@ const en: Record<LegalDocumentId, LegalDocumentContent> = {
   terms: {
     lastUpdated: LAST_UPDATED,
     intro:
-      'These terms govern use of the Polycord website, the Polycord Discord app, and the optional Polycord Supporter subscription. They are an agreement between you and the individual who operates Polycord. By logging in or browsing public profiles, you agree to these terms.',
+      'These terms apply to the Polycord website and the Polycord Discord app. They are an agreement between you and the individual who operates Polycord. By logging in or browsing public profiles, you agree to these terms.',
     sections: [
       {
         heading: 'Who can use Polycord',
