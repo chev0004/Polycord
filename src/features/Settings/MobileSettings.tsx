@@ -313,7 +313,7 @@ export const MobileSettings = ({
         control={control}
         render={({ field }) => (
           <Toggle
-            checked={field.value}
+            checked={field.value ?? true}
             onCheckedChange={(checked) => void save(name, checked)}
             aria-label={label}
           />
@@ -392,13 +392,9 @@ export const MobileSettings = ({
                 { info: t('allowAnonymousCopyingDescription') },
               )}
               {toggleRow('displayTimezone', t('displayTimezoneLabel'))}
-              {premium
-                ? toggleRow('hideProfileVisits', t('hideProfileVisitsLabel'), {
-                    info: t('hideProfileVisitsDescriptionPremium'),
-                  })
-                : lockedRow(t('hideProfileVisitsLabel'), {
-                    info: t('hideProfileVisitsDescriptionPremium'),
-                  })}
+              {toggleRow('hideProfileVisits', t('hideProfileVisitsLabel'), {
+                info: t('hideProfileVisitsDescription'),
+              })}
               {toggleRow('productAnalytics', t('productAnalyticsLabel'), {
                 info: t('productAnalyticsDescription'),
               })}

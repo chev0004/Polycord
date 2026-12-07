@@ -15,7 +15,6 @@ export type LimitEntitlement = keyof typeof ENTITLEMENT_LIMITS;
 
 export const PREMIUM_FEATURES = [
   'profile.cardThemes',
-  'privacy.hiddenVisits',
   'notifications.profileViews',
 ] as const;
 

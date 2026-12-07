@@ -7,8 +7,6 @@ import {
   recordProfileInteraction,
 } from '@/db';
 import type { getCurrentUser } from '@/lib/auth';
-import { hasEntitlement } from '@/lib/entitlements';
-import { isPremiumUser } from '@/lib/entitlements.server';
 
 const VIEW_DEDUPE_WINDOW_MS = 60 * 60 * 1000;
 
@@ -55,19 +53,14 @@ export const notifyProfileView = async ({
 export type Viewer = Awaited<ReturnType<typeof getCurrentUser>>;
 
 export const interactionActor = async (viewer: NonNullable<Viewer>) => {
-  const [settings, premium] = await Promise.all([
-    getUserSettingsByUserId(viewer.accountId),
-    isPremiumUser(viewer),
-  ]);
-
-  return hasEntitlement('privacy.hiddenVisits', premium) &&
-    settings?.hideProfileVisits
-    ? null
-    : {
+  const settings = await getUserSettingsByUserId(viewer.accountId);
+  return settings?.hideProfileVisits === false
+    ? {
         id: viewer.accountId,
         name: viewer.name,
         avatarUrl: viewer.avatarUrl ?? null,
-      };
+      }
+    : null;
 };
 
 export const receiveProfileView = async ({
