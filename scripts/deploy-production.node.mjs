@@ -11,6 +11,8 @@ const siteId = 'production-site';
 const project = 'abcdefghijklmnopqrst';
 const runtimeUrl = `postgresql://postgres.${project}:test@aws-1-us-west-2.pooler.supabase.com:6543/postgres`;
 const sha = 'c'.repeat(40);
+const base = 'b'.repeat(40);
+const hotfixName = `Production hotfix checks (${base})`;
 const origin = 'https://polycord.example';
 const deployUrl = 'https://uploaded--polycord-production.netlify.app';
 const digest = createHash('sha256').update('server archive').digest('hex');
@@ -20,6 +22,8 @@ let calls;
 let values;
 let functionValues;
 let fullJobs;
+let hotfixJobs;
+let hotfixDiff;
 let seedRows;
 let site;
 let healthy;
@@ -38,6 +42,7 @@ beforeEach(async () => {
     POLYCORD_PRODUCTION_DOMAIN: 'polycord.example',
   };
   delete process.env.TEST_DATABASE_URL;
+  delete process.env.POLYCORD_PRODUCTION_HOTFIX;
   process.chdir(await mkdtemp(join(tmpdir(), 'polycord-production-')));
   await mkdir('.netlify/static/_next/static', { recursive: true });
   await mkdir('.netlify/functions', { recursive: true });
@@ -79,13 +84,23 @@ beforeEach(async () => {
     POLYCORD_PRODUCTION_SUPABASE_PROJECT_REF: project,
   };
   fullJobs = [{ id: 9, conclusion: 'success' }];
+  hotfixJobs = [
+    {
+      id: 10,
+      name: hotfixName,
+      head_sha: sha,
+      app: { slug: 'github-actions' },
+      conclusion: 'success',
+    },
+  ];
+  hotfixDiff = '3\t2\tsrc/components/Button/Button.tsx\0';
   seedRows = 0;
   healthy = true;
   site = {
     id: siteId,
     custom_domain: 'polycord.example',
     build_settings: { stop_builds: true },
-    published_deploy: { id: 'previous' },
+    published_deploy: { id: 'previous', title: `Polycord production ${base}` },
   };
 });
 
@@ -94,10 +109,13 @@ afterEach(() => {
   process.env = { ...originalEnv };
 });
 
-function run(command, args, options) {
+function run(command, args, options = {}) {
   calls.push({ command, args });
   let stdout = '';
   if (args[0] === 'rev-parse') stdout = sha;
+  if (args[0] === 'merge-base')
+    assert.deepEqual(args, ['merge-base', '--is-ancestor', base, sha]);
+  if (args[0] === 'diff') stdout = hotfixDiff;
   if (args[0] === 'ls-tree') stdout = 'policy files';
   if (args[0] === 'ls-remote') {
     assert.equal(args[2], 'refs/heads/prod');
@@ -118,6 +136,12 @@ async function request(url, { method = 'GET' } = {}) {
   calls.push({ url, method });
   if (url.includes(`/commits/${sha}/check-runs?check_name=Full%20suite&`))
     return { ok: true, json: async () => ({ check_runs: fullJobs }) };
+  if (
+    url.includes(
+      `/commits/${sha}/check-runs?check_name=${encodeURIComponent(hotfixName)}&`,
+    )
+  )
+    return { ok: true, json: async () => ({ check_runs: hotfixJobs }) };
   if (url === `${deployUrl}/api/health`)
     return {
       ok: healthy,
@@ -210,6 +234,41 @@ test('refuses the staging site', async () => {
 test('refuses a candidate whose Full suite job was skipped without local validation', async () => {
   fullJobs = [{ id: 9, conclusion: 'skipped' }];
   await assert.rejects(deploy(), /No green full Tests run/);
+  assert.equal(built(), false);
+});
+
+test('accepts exact hotfix evidence for a small eligible production change', async () => {
+  process.env.POLYCORD_PRODUCTION_HOTFIX = '1';
+  fullJobs = [];
+  await deploy();
+  assert.equal(site.published_deploy.id, 'uploaded');
+  assert.ok(
+    calls.some(({ args }) => args?.includes(`Polycord production ${sha}`)),
+  );
+});
+
+test('rejects hotfix evidence for another SHA or an unsuccessful check', async () => {
+  process.env.POLYCORD_PRODUCTION_HOTFIX = '1';
+  const [passing] = hotfixJobs;
+  hotfixJobs = [
+    { ...passing, conclusion: 'failure' },
+    { ...passing, head_sha: base },
+    { ...passing, name: 'PR checks' },
+  ];
+  await assert.rejects(deploy(), /No green production hotfix checks/);
+  assert.equal(built(), false);
+});
+
+test('rejects hotfixes with no published baseline, with migrations, or over the line limit', async () => {
+  process.env.POLYCORD_PRODUCTION_HOTFIX = '1';
+  const published = site.published_deploy;
+  site.published_deploy = { id: published.id };
+  await assert.rejects(deploy(), /published production commit is required/);
+  site.published_deploy = published;
+  hotfixDiff = '1\t0\tsrc/db/migrations/001.sql\0';
+  await assert.rejects(deploy(), /ineligible file/);
+  hotfixDiff = '100\t1\tsrc/components/Button/Button.tsx\0';
+  await assert.rejects(deploy(), /100 lines/);
   assert.equal(built(), false);
 });
 

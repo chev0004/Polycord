@@ -10,6 +10,11 @@ on:
     - cron: '30 9 * * *'
     - cron: '30 21 * * *'
   workflow_dispatch:
+    inputs:
+      hotfix_base:
+        description: Published production commit SHA for the hotfix
+        type: string
+        required: false
 
 concurrency:
   group: tests-${{ github.event.pull_request.number || github.run_id }}
@@ -17,8 +22,8 @@ concurrency:
 
 jobs:
   pr:
-    name: PR checks
-    if: github.event_name == 'pull_request'
+    name: ${{ inputs.hotfix_base && format('Production hotfix checks ({0})', inputs.hotfix_base) || 'PR checks' }}
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/prod' && inputs.hotfix_base != '')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     services:
@@ -40,8 +45,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: ${{ inputs.hotfix_base && '0' || '2' }}
       - uses: ./.github/actions/setup
+      - if: github.event_name == 'workflow_dispatch'
+        env:
+          HOTFIX_BASE: ${{ inputs.hotfix_base }}
+        run: node scripts/production-hotfix.mjs "$HOTFIX_BASE" "$GITHUB_SHA"
       - run: bun run check:all
       - run: bun run db:migrate
       - run: node --test scripts/*.node.mjs
@@ -52,9 +61,12 @@ jobs:
       - run: bun run build-storybook
         env:
           NODE_OPTIONS: --max-old-space-size=8192
-      - run: git diff --name-only HEAD^1 HEAD | bun .storybook/affected.ts
+      - env:
+          DIFF_BASE: ${{ inputs.hotfix_base || 'HEAD^1' }}
+        run: git diff --name-only "$DIFF_BASE" HEAD | bun .storybook/affected.ts
       - run: bun run test:storybook
       - id: packaging
+        if: github.event_name == 'pull_request'
         run: |
           if git diff --name-only HEAD^1 HEAD | grep -qE '^(package\.json|bun\.lock|next\.config\.ts|netlify\.toml|src/middleware\.ts)$'; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
@@ -94,7 +106,7 @@ jobs:
     needs: untested
     if: >-
       always() &&
-      (github.event_name == 'workflow_dispatch' ||
+      ((github.event_name == 'workflow_dispatch' && inputs.hotfix_base == '') ||
       (github.event_name == 'push' && github.ref == 'refs/heads/prod') ||
       needs.untested.outputs.untested == 'true')
     runs-on: ubuntu-latest

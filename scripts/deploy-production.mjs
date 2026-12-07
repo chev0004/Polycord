@@ -5,6 +5,7 @@ import { matchesSupabaseProject } from '../src/db/supabase-project.mjs';
 import supabaseCa from '../src/db/supabaseCa.json' with { type: 'json' };
 import { deployNetlify, runDeploy } from './deploy-netlify.mjs';
 import { stagingSiteId } from './deploy-staging.mjs';
+import { hotfixCheckName, verifyHotfixDiff } from './production-hotfix.mjs';
 
 async function seedRows() {
   const url = new URL(process.env.DATABASE_URL);
@@ -55,6 +56,34 @@ export async function deployProduction(
       domain,
       branch: 'prod',
       events: [],
+      deployMessage: (sha) => `Polycord production ${sha}`,
+      validateHotfix:
+        process.env.POLYCORD_PRODUCTION_HOTFIX === '1'
+          ? async (site, sha, github) => {
+              const base = /^Polycord production ([a-f0-9]{40})$/.exec(
+                site.published_deploy?.title ?? '',
+              )?.[1];
+              verifyHotfixDiff(base, sha, run);
+              const name = hotfixCheckName(base);
+              const response = await github(
+                `commits/${sha}/check-runs?check_name=${encodeURIComponent(name)}&app_id=15368&status=completed&per_page=100`,
+              );
+              assert.ok(response.ok, 'Cannot read production hotfix checks');
+              const { check_runs: checks } = await response.json();
+              const passed = checks.find(
+                (check) =>
+                  check.app?.slug === 'github-actions' &&
+                  check.head_sha === sha &&
+                  check.name === name &&
+                  check.conclusion === 'success',
+              );
+              assert.ok(
+                passed,
+                'No green production hotfix checks for this commit and published base',
+              );
+              return `Production hotfix job ${passed.id} (base ${base})`;
+            }
+          : undefined,
       checkValues: async (values, readEnv) => {
         assert.ok(
           matchesSupabaseProject(process.env.DATABASE_URL, project),
