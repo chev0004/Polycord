@@ -176,6 +176,44 @@ test.describe('admin report and actioned pages', () => {
     await context.close();
   });
 
+  test('report calendars count only the active status and reason', async ({
+    browser,
+  }) => {
+    const { context, page } = await open(browser);
+    await page.goto('/en/admin');
+
+    const day = new Date().toLocaleDateString('en-US', {
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+      timeZone: 'UTC',
+    });
+    const openCalendar = () =>
+      page.getByRole('button', { name: 'Select a date' }).click();
+    const expectCount = async (count: number) => {
+      await openCalendar();
+      await expect(
+        page.getByRole('button', { name: `${day}, ${count} reports` }),
+      ).toBeVisible();
+      await page.keyboard.press('Escape');
+    };
+
+    const queue = page.getByRole('region', { name: 'Reports', exact: true });
+    await expectCount(30);
+    await queue.getByRole('button', { name: 'All reasons' }).click();
+    await page.getByRole('button', { name: 'Harassment', exact: true }).click();
+    await expectCount(10);
+    await queue.getByRole('button', { name: 'Clear', exact: true }).click();
+    await expectCount(30);
+
+    await queue.getByRole('tab', { name: 'Resolved' }).click();
+    await expectCount(3);
+    await queue.getByRole('button', { name: 'All reasons' }).click();
+    await page.getByRole('button', { name: 'Harassment', exact: true }).click();
+    await expectCount(0);
+    await context.close();
+  });
+
   test('reports open on today, page, filter and move between days', async ({
     browser,
   }) => {
