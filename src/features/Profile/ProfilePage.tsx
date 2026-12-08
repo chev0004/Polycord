@@ -712,19 +712,20 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
               </div>
             )}
             {currentTags.length > tagCap && (
-              <div className="flex flex-col gap-2 rounded-xl border border-line border-dashed p-2.5">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  {currentTags.slice(tagCap).map((tag, offset) => (
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                {currentTags.slice(tagCap).map((tag, offset) => (
+                  <div key={tag} className="inline-flex items-center gap-1">
                     <Chip
-                      key={tag}
                       label={tag}
                       onRemove={() => handleRemoveTag(tagCap + offset)}
                       removeLabel={t('removeTag', { tag })}
                       className="opacity-60"
                     />
-                  ))}
-                </div>
-                <HiddenItemsTooltip kind="tags" cap={tagCap} />
+                    {tagCap + offset === currentTags.length - 1 && (
+                      <HiddenItemsTooltip kind="tags" cap={tagCap} />
+                    )}
+                  </div>
+                ))}
               </div>
             )}
             <div className="flex gap-2">
