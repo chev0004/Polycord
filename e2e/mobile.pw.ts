@@ -377,16 +377,20 @@ test('settings drill-in pages reach and save every setting on phones', async ({
     await page.goto('/en/settings');
     await main.getByRole('button', { name: /^Privacy/ }).click();
     await main.getByRole('switch', { name: 'Make profile public' }).click();
-    await main
-      .getByRole('switch', { name: 'Browse profiles anonymously' })
-      .click();
+    const anonymousBrowsing = main.getByRole('switch', {
+      name: 'Browse profiles anonymously',
+    });
+    await expect(anonymousBrowsing).not.toBeChecked();
+    await anonymousBrowsing.click();
+    await expect(anonymousBrowsing).toBeChecked();
+    await expect(page).toHaveURL(/#privacy$/);
+    await main.getByRole('button', { name: 'Settings', exact: true }).click();
+    await main.getByRole('button', { name: /^Supporter/ }).click();
     await expect(page).toHaveURL(/#supporter$/);
     await expect(page.getByRole('table')).toBeVisible();
     await expect(
       main.getByText('$2.99 a month in the Polycord Discord server.'),
     ).toBeVisible();
-    await main.getByRole('button', { name: 'Settings', exact: true }).click();
-    await expect(page).toHaveURL(/#privacy$/);
     await main.getByRole('button', { name: 'Settings', exact: true }).click();
     await main.getByRole('button', { name: /^Notifications/ }).click();
     await main.getByRole('switch', { name: 'Username copy alerts' }).click();
@@ -427,11 +431,12 @@ test('settings drill-in pages reach and save every setting on phones', async ({
       animations: 'disabled',
     });
     const [settings] =
-      await sql`select time_format, language_display, profile_interaction_alert from user_settings where user_id = ${owner.id}`;
+      await sql`select time_format, language_display, profile_interaction_alert, hide_profile_visits from user_settings where user_id = ${owner.id}`;
     expect(settings).toMatchObject({
       time_format: '12hr',
       language_display: 'short',
       profile_interaction_alert: false,
+      hide_profile_visits: true,
     });
     const [profile] =
       await sql`select is_public from profiles where user_id = ${owner.id}`;
