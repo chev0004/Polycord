@@ -1045,12 +1045,6 @@ export const LapsedOverLimit: Story = {
 
     await expect(canvas.getByText(/5\/5 tags/)).toBeInTheDocument();
     await expect(canvas.getByText(/2\/2 languages/)).toBeInTheDocument();
-    const languageHelp = canvas.getByRole('button', {
-      name: /Only your first 2 target languages/,
-    });
-    const tagHelp = canvas.getByRole('button', {
-      name: /Only your first 5 tags/,
-    });
     await expect(canvas.queryByText('Hidden', { exact: true })).toBeNull();
     await expect(canvas.queryByText('Show on profile')).toBeNull();
     const language = canvas.getByRole('combobox', {
@@ -1063,16 +1057,6 @@ export const LapsedOverLimit: Story = {
     await expect(language).toHaveValue('French');
     await expect(level).toBeDisabled();
     await expect(level).toHaveTextContent('Beginner');
-    fireEvent.click(languageHelp);
-    await expect(
-      await screen.findByText(/^Only your first 2 target languages/),
-    ).toBeInTheDocument();
-    fireEvent.click(languageHelp);
-    fireEvent.click(tagHelp);
-    await expect(
-      await screen.findByText(/^Only your first 5 tags/),
-    ).toBeInTheDocument();
-    fireEvent.click(tagHelp);
 
     fireEvent.change(canvas.getByRole('textbox', { name: 'Bio' }), {
       target: { value: 'Updated bio' },
@@ -1123,12 +1107,6 @@ export const MobileLapsedOverLimit: Story = {
     ).toBeDisabled();
     await expect(sheet.queryByText('Hidden', { exact: true })).toBeNull();
     await expect(sheet.queryByText('Show on profile')).toBeNull();
-    fireEvent.click(
-      sheet.getByRole('button', { name: /Only your first 2 target languages/ }),
-    );
-    await expect(
-      await screen.findByText(/^Only your first 2 target languages/),
-    ).toBeInTheDocument();
   },
 };
 

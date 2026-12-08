@@ -79,7 +79,6 @@ import { MobileDiscordCardPicker } from './DiscordCard/MobileDiscordCardPicker';
 import { DISCORD_CARD_LAYOUTS } from './DiscordCard/registry';
 import { ScaledDiscordCard } from './DiscordCard/ScaledDiscordCard';
 import type { DiscordCardData } from './DiscordCard/types';
-import { HiddenItemsTooltip } from './HiddenItemsTooltip';
 import {
   FREE_LANGUAGE_CAP,
   PREMIUM_LANGUAGE_CAP,
@@ -1068,9 +1067,6 @@ export const MobileCardEditor = ({
                     </div>
                   </div>
                 ))}
-                {targetLanguages.length > languageCap && (
-                  <HiddenItemsTooltip kind="languages" cap={languageCap} />
-                )}
                 {targetError ? (
                   <FieldError id="mobile-targets-error">
                     {t(targetError)}

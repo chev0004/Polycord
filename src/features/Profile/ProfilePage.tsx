@@ -78,7 +78,6 @@ import { CardColorPicker } from './CardColorPicker';
 import { DiscordCardPicker } from './DiscordCard/DiscordCardPicker';
 import { discordCardVars } from './DiscordCard/theme';
 import { useDiscordCardData } from './DiscordCard/useDiscordCardData';
-import { HiddenItemsTooltip } from './HiddenItemsTooltip';
 import { MobileCardEditor } from './MobileCardEditor';
 import { SectionCard } from './SectionCard';
 import {
@@ -714,17 +713,13 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
             {currentTags.length > tagCap && (
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 {currentTags.slice(tagCap).map((tag, offset) => (
-                  <div key={tag} className="inline-flex items-center gap-1">
-                    <Chip
-                      label={tag}
-                      onRemove={() => handleRemoveTag(tagCap + offset)}
-                      removeLabel={t('removeTag', { tag })}
-                      className="opacity-60"
-                    />
-                    {tagCap + offset === currentTags.length - 1 && (
-                      <HiddenItemsTooltip kind="tags" cap={tagCap} />
-                    )}
-                  </div>
+                  <Chip
+                    key={tag}
+                    label={tag}
+                    onRemove={() => handleRemoveTag(tagCap + offset)}
+                    removeLabel={t('removeTag', { tag })}
+                    className="opacity-60"
+                  />
                 ))}
               </div>
             )}

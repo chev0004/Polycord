@@ -576,8 +576,6 @@
     "levelPlaceholder": "Level",
     "levelSelectLabel": "Proficiency level",
     "languageCounterHint": "{count}/{cap} languages",
-    "hiddenLanguagesNote": "Only your first {cap} target languages show on your profile and in Discovery. Hidden ones stay saved and come back with Supporter.",
-    "hiddenTagsNote": "Only your first {cap} tags show on your profile and in Discovery. Hidden ones stay saved and come back with Supporter.",
     "languageCapUpsell": "You can add up to {freeCap} languages you’re learning. Become a <premiumLink>Supporter</premiumLink> to raise the limit to {premiumCap}.",
     "duplicateLanguage": "You have already added this language",
     "maxLanguages": "You have reached the maximum number of target languages.",

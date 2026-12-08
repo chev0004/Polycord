@@ -20,7 +20,6 @@ import {
 } from '@/components/Form';
 import { languageOptions, Proficiency, proficiencyOptions } from '@/constants';
 import { searchOptions } from '@/lib/searchOptions';
-import { HiddenItemsTooltip } from './HiddenItemsTooltip';
 import {
   FREE_LANGUAGE_CAP,
   PREMIUM_LANGUAGE_CAP,
@@ -160,9 +159,6 @@ export const TargetLanguagesEditor = ({
             </div>
           );
         })}
-        {fields.length > cap && (
-          <HiddenItemsTooltip kind="languages" cap={cap} />
-        )}
       </div>
 
       <button
