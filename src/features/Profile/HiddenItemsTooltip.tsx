@@ -1,6 +1,5 @@
 import { useTranslations } from 'next-intl';
-import { MdVisibilityOff } from 'react-icons/md';
-import { Tooltip } from '@/components/Tooltip';
+import { InfoTip } from '@/components/InfoTip';
 
 export const HiddenItemsTooltip = ({
   kind,
@@ -12,20 +11,12 @@ export const HiddenItemsTooltip = ({
   const t = useTranslations('Profile');
 
   return (
-    <Tooltip
-      content={t(kind === 'tags' ? 'hiddenTagsNote' : 'hiddenLanguagesNote', {
-        cap,
-      })}
-      side="top"
-      openOnClick
-    >
-      <button
-        type="button"
-        aria-label={t('hiddenOnFreeTitle')}
-        className="flex size-8 items-center justify-center self-end rounded-full text-subtle hover:bg-overlay hover:text-foreground focus-visible:bg-overlay focus-visible:text-foreground"
-      >
-        <MdVisibilityOff size={16} aria-hidden />
-      </button>
-    </Tooltip>
+    <span className={kind === 'languages' ? 'self-end' : undefined}>
+      <InfoTip
+        content={t(kind === 'tags' ? 'hiddenTagsNote' : 'hiddenLanguagesNote', {
+          cap,
+        })}
+      />
+    </span>
   );
 };

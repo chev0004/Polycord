@@ -1045,26 +1045,34 @@ export const LapsedOverLimit: Story = {
 
     await expect(canvas.getByText(/5\/5 tags/)).toBeInTheDocument();
     await expect(canvas.getByText(/2\/2 languages/)).toBeInTheDocument();
-    const tooltips = canvas.getAllByRole('button', {
-      name: 'Hidden: over your limit',
+    const languageHelp = canvas.getByRole('button', {
+      name: /Only your first 2 target languages/,
     });
-    await expect(tooltips).toHaveLength(2);
+    const tagHelp = canvas.getByRole('button', {
+      name: /Only your first 5 tags/,
+    });
     await expect(canvas.queryByText('Hidden', { exact: true })).toBeNull();
     await expect(canvas.queryByText('Show on profile')).toBeNull();
+    const language = canvas.getByRole('combobox', {
+      name: 'Target languages 3',
+    });
+    const level = canvas.getAllByRole('combobox', {
+      name: 'Proficiency level',
+    })[2];
+    await expect(language).toBeDisabled();
+    await expect(language).toHaveValue('French');
+    await expect(level).toBeDisabled();
+    await expect(level).toHaveTextContent('Beginner');
+    fireEvent.click(languageHelp);
     await expect(
-      canvas.queryByRole('combobox', { name: 'Target languages 3' }),
-    ).toBeNull();
-    await expect(canvas.getByText('French', { selector: 'p' })).toHaveClass(
-      'text-subtle',
-    );
-    fireEvent.click(tooltips[0]);
-    await expect(await screen.findByRole('tooltip')).toHaveTextContent(
-      'Only your first 2 target languages',
-    );
-    fireEvent.click(tooltips[1]);
-    await expect(
-      await screen.findByRole('tooltip', { name: /Only your first 5 tags/ }),
+      await screen.findByText(/^Only your first 2 target languages/),
     ).toBeInTheDocument();
+    fireEvent.click(languageHelp);
+    fireEvent.click(tagHelp);
+    await expect(
+      await screen.findByText(/^Only your first 5 tags/),
+    ).toBeInTheDocument();
+    fireEvent.click(tagHelp);
 
     fireEvent.change(canvas.getByRole('textbox', { name: 'Bio' }), {
       target: { value: 'Updated bio' },
@@ -1109,15 +1117,18 @@ export const MobileLapsedOverLimit: Story = {
 
     fireEvent.click(hiddenLanguage);
     const sheet = within(await screen.findByRole('dialog'));
-    await expect(sheet.queryByRole('button', { name: 'French' })).toBeNull();
+    await expect(sheet.getByRole('button', { name: 'French' })).toBeDisabled();
+    await expect(
+      sheet.getAllByRole('button', { name: 'Beginner' })[2],
+    ).toBeDisabled();
     await expect(sheet.queryByText('Hidden', { exact: true })).toBeNull();
     await expect(sheet.queryByText('Show on profile')).toBeNull();
     fireEvent.click(
-      sheet.getByRole('button', { name: 'Hidden: over your limit' }),
+      sheet.getByRole('button', { name: /Only your first 2 target languages/ }),
     );
-    await expect(await screen.findByRole('tooltip')).toHaveTextContent(
-      'Only your first 2 target languages',
-    );
+    await expect(
+      await screen.findByText(/^Only your first 2 target languages/),
+    ).toBeInTheDocument();
   },
 };
 

@@ -101,9 +101,6 @@ export const TargetLanguagesEditor = ({
         {fields.map((rowField, index) => {
           const currentLanguage = rows[index]?.language ?? '';
           const hidden = index >= cap;
-          const languageLabel =
-            allLanguageOptions.find(({ value }) => value === currentLanguage)
-              ?.label ?? currentLanguage;
           const options = allLanguageOptions.filter(
             (option) =>
               option.value === currentLanguage ||
@@ -115,47 +112,42 @@ export const TargetLanguagesEditor = ({
               key={rowField.id}
               className="grid grid-cols-[minmax(0,1fr)_40px] items-center gap-2 sm:grid-cols-[minmax(0,1fr)_170px_40px]"
             >
-              {hidden ? (
-                <p className="col-span-2 text-sm text-subtle">
-                  {languageLabel}
-                </p>
-              ) : (
-                <>
-                  <Controller
-                    control={control}
-                    name={`targetLanguages.${index}.language`}
-                    render={({ field }) => (
-                      <Combobox
-                        {...field}
-                        id={`target-language-${index}`}
-                        ariaLabel={`${t('targetLanguagesLabel')} ${index + 1}`}
-                        className="col-span-2 sm:col-span-1"
-                        value={field.value || ''}
-                        onValueChange={field.onChange}
-                        options={options}
-                        filter={searchOptions}
-                        placeholder={t('languageSelectPlaceholder')}
-                        error={Boolean(errorMessage) && !currentLanguage}
-                        errorId="target-languages-error"
-                      />
-                    )}
+              <Controller
+                control={control}
+                name={`targetLanguages.${index}.language`}
+                render={({ field }) => (
+                  <Combobox
+                    {...field}
+                    id={`target-language-${index}`}
+                    ariaLabel={`${t('targetLanguagesLabel')} ${index + 1}`}
+                    className="col-span-2 sm:col-span-1"
+                    value={field.value || ''}
+                    disabled={hidden}
+                    onValueChange={field.onChange}
+                    options={options}
+                    filter={searchOptions}
+                    placeholder={t('languageSelectPlaceholder')}
+                    error={!hidden && Boolean(errorMessage) && !currentLanguage}
+                    errorId="target-languages-error"
                   />
-                  <Controller
-                    control={control}
-                    name={`targetLanguages.${index}.level`}
-                    render={({ field }) => (
-                      <Select
-                        {...field}
-                        value={field.value}
-                        onValueChange={field.onChange}
-                        options={levelOptions}
-                        placeholder={t('levelPlaceholder')}
-                        ariaLabel={t('levelSelectLabel')}
-                      />
-                    )}
+                )}
+              />
+              <Controller
+                control={control}
+                name={`targetLanguages.${index}.level`}
+                render={({ field }) => (
+                  <Select
+                    {...field}
+                    value={field.value}
+                    disabled={hidden}
+                    className={hidden ? 'opacity-50' : undefined}
+                    onValueChange={field.onChange}
+                    options={levelOptions}
+                    placeholder={t('levelPlaceholder')}
+                    ariaLabel={t('levelSelectLabel')}
                   />
-                </>
-              )}
+                )}
+              />
               <button
                 type="button"
                 onClick={() => remove(index)}
