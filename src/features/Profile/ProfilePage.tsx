@@ -78,13 +78,13 @@ import { CardColorPicker } from './CardColorPicker';
 import { DiscordCardPicker } from './DiscordCard/DiscordCardPicker';
 import { discordCardVars } from './DiscordCard/theme';
 import { useDiscordCardData } from './DiscordCard/useDiscordCardData';
+import { HiddenItemsTooltip } from './HiddenItemsTooltip';
 import { MobileCardEditor } from './MobileCardEditor';
 import { SectionCard } from './SectionCard';
 import {
   type ProfileFormValues,
   profileDraftSchema,
   profileSchema,
-  showHiddenEntry,
 } from './schema';
 import { TagAutocomplete } from './TagAutocomplete';
 import {
@@ -713,40 +713,18 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
             )}
             {currentTags.length > tagCap && (
               <div className="flex flex-col gap-2 rounded-xl border border-line border-dashed p-2.5">
-                <p className="font-semibold text-[11px] text-subtle uppercase tracking-[0.06em]">
-                  {t('hiddenOnFreeTitle')}
-                </p>
-                <p className="text-[12px] text-subtle">
-                  {t('hiddenTagsNote', { cap: tagCap })}
-                </p>
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                   {currentTags.slice(tagCap).map((tag, offset) => (
-                    <span key={tag} className="flex items-center gap-1.5">
-                      <Chip
-                        label={tag}
-                        onRemove={() => handleRemoveTag(tagCap + offset)}
-                        removeLabel={t('removeTag', { tag })}
-                        className="opacity-60"
-                      />
-                      <button
-                        type="button"
-                        onClick={() =>
-                          field.onChange(
-                            showHiddenEntry(
-                              currentTags,
-                              tagCap + offset,
-                              tagCap,
-                            ),
-                          )
-                        }
-                        aria-label={t('showTagOnProfile', { tag })}
-                        className="font-semibold text-[12px] text-primary-light focus:outline-none focus-visible:text-primary-lighter"
-                      >
-                        {t('showOnProfile')}
-                      </button>
-                    </span>
+                    <Chip
+                      key={tag}
+                      label={tag}
+                      onRemove={() => handleRemoveTag(tagCap + offset)}
+                      removeLabel={t('removeTag', { tag })}
+                      className="opacity-60"
+                    />
                   ))}
                 </div>
+                <HiddenItemsTooltip kind="tags" cap={tagCap} />
               </div>
             )}
             <div className="flex gap-2">

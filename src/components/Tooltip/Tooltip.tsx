@@ -9,6 +9,7 @@ type TooltipProps = {
   side?: 'top' | 'right' | 'bottom' | 'left';
   align?: 'start' | 'center' | 'end';
   delayDuration?: number;
+  openOnClick?: boolean;
 };
 
 export const Tooltip = ({
@@ -17,13 +18,30 @@ export const Tooltip = ({
   side = 'right',
   align = 'center',
   delayDuration = 200,
+  openOnClick = false,
 }: TooltipProps) => {
   if (!content) return <>{children}</>;
 
   return (
     <TooltipPrimitive.Provider delayDuration={delayDuration}>
       <TooltipPrimitive.Root>
-        <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
+        <TooltipPrimitive.Trigger
+          asChild
+          onPointerDown={
+            openOnClick ? (event) => event.preventDefault() : undefined
+          }
+          onClick={
+            openOnClick
+              ? (event) => {
+                  event.preventDefault();
+                  event.currentTarget.blur();
+                  event.currentTarget.focus();
+                }
+              : undefined
+          }
+        >
+          {children}
+        </TooltipPrimitive.Trigger>
         <TooltipPrimitive.Portal>
           <TooltipPrimitive.Content
             side={side}
