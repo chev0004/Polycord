@@ -123,11 +123,8 @@ export const TargetLanguagesEditor = ({
               ) : null}
               <div className="grid grid-cols-[minmax(0,1fr)_40px] items-center gap-2 sm:grid-cols-[minmax(0,1fr)_170px_40px]">
                 {hidden ? (
-                  <p className="flex min-w-0 flex-wrap items-center gap-2 text-muted text-sm sm:col-span-2">
+                  <p className="col-span-2 text-muted text-sm">
                     {languageLabel}
-                    <span className="shrink-0 rounded bg-overlay px-1.5 py-0.5 font-semibold text-soft text-xs">
-                      {t('hiddenBadge')}
-                    </span>
                   </p>
                 ) : (
                   <>

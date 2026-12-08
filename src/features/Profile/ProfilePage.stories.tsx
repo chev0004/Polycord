@@ -1045,9 +1045,6 @@ export const LapsedOverLimit: Story = {
 
     await expect(canvas.getByText(/5\/5 tags/)).toBeInTheDocument();
     await expect(canvas.getByText(/2\/2 languages/)).toBeInTheDocument();
-    await expect(canvas.getAllByText('Hidden', { exact: true })).toHaveLength(
-      4,
-    );
     await expect(canvas.getAllByText('Hidden: over your limit')).toHaveLength(
       2,
     );
@@ -1110,18 +1107,12 @@ export const MobileLapsedOverLimit: Story = {
     fireEvent.click(canvas.getByRole('button', { name: /^French/ }));
     const sheet = within(await screen.findByRole('dialog'));
     await expect(sheet.queryByRole('button', { name: 'French' })).toBeNull();
-    await expect(sheet.getByText('French').parentElement).toHaveTextContent(
-      'Hidden',
-    );
     fireEvent.click(
       sheet.getByRole('button', { name: 'Show French on your profile' }),
     );
     await expect(
       await sheet.findByRole('button', { name: 'Show Korean on your profile' }),
     ).toBeInTheDocument();
-    await expect(sheet.getByText('Korean').parentElement).toHaveTextContent(
-      'Hidden',
-    );
   },
 };
 
