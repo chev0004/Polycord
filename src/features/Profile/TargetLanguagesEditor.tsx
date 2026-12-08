@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
-import { Fragment, useMemo } from 'react';
+import { useMemo } from 'react';
 import {
   type Control,
   Controller,
@@ -47,7 +47,7 @@ export const TargetLanguagesEditor = ({
 }: TargetLanguagesEditorProps) => {
   const t = useTranslations('Profile');
   const locale = useLocale();
-  const { fields, append, remove, swap } = useFieldArray({
+  const { fields, append, remove } = useFieldArray({
     control,
     name: 'targetLanguages',
   });
@@ -100,9 +100,6 @@ export const TargetLanguagesEditor = ({
         {fields.map((rowField, index) => {
           const currentLanguage = rows[index]?.language ?? '';
           const hidden = index >= cap;
-          const languageLabel =
-            allLanguageOptions.find(({ value }) => value === currentLanguage)
-              ?.label ?? currentLanguage;
           const options = allLanguageOptions.filter(
             (option) =>
               option.value === currentLanguage ||
@@ -110,85 +107,56 @@ export const TargetLanguagesEditor = ({
           );
 
           return (
-            <Fragment key={rowField.id}>
-              {index === cap ? (
-                <div className="mt-1 flex flex-col gap-0.5">
-                  <p className="font-semibold text-[11px] text-subtle uppercase tracking-[0.06em]">
-                    {t('hiddenOnFreeTitle')}
-                  </p>
-                  <p className="text-[12px] text-subtle">
-                    {t('hiddenLanguagesNote', { cap })}
-                  </p>
-                </div>
-              ) : null}
-              <div className="grid grid-cols-[minmax(0,1fr)_40px] items-center gap-2 sm:grid-cols-[minmax(0,1fr)_170px_40px]">
-                {hidden ? (
-                  <p className="flex min-w-0 flex-wrap items-center gap-2 text-muted text-sm sm:col-span-2">
-                    {languageLabel}
-                    <span className="shrink-0 rounded bg-overlay px-1.5 py-0.5 font-semibold text-soft text-xs">
-                      {t('hiddenBadge')}
-                    </span>
-                  </p>
-                ) : (
-                  <>
-                    <Controller
-                      control={control}
-                      name={`targetLanguages.${index}.language`}
-                      render={({ field }) => (
-                        <Combobox
-                          {...field}
-                          id={`target-language-${index}`}
-                          ariaLabel={`${t('targetLanguagesLabel')} ${index + 1}`}
-                          className="col-span-2 sm:col-span-1"
-                          value={field.value || ''}
-                          onValueChange={field.onChange}
-                          options={options}
-                          filter={searchOptions}
-                          placeholder={t('languageSelectPlaceholder')}
-                          error={Boolean(errorMessage) && !currentLanguage}
-                          errorId="target-languages-error"
-                        />
-                      )}
-                    />
-                    <Controller
-                      control={control}
-                      name={`targetLanguages.${index}.level`}
-                      render={({ field }) => (
-                        <Select
-                          {...field}
-                          value={field.value}
-                          onValueChange={field.onChange}
-                          options={levelOptions}
-                          placeholder={t('levelPlaceholder')}
-                          ariaLabel={t('levelSelectLabel')}
-                        />
-                      )}
-                    />
-                  </>
+            <div
+              key={rowField.id}
+              className="grid grid-cols-[minmax(0,1fr)_40px] items-center gap-2 sm:grid-cols-[minmax(0,1fr)_170px_40px]"
+            >
+              <Controller
+                control={control}
+                name={`targetLanguages.${index}.language`}
+                render={({ field }) => (
+                  <Combobox
+                    {...field}
+                    id={`target-language-${index}`}
+                    ariaLabel={`${t('targetLanguagesLabel')} ${index + 1}`}
+                    className="col-span-2 sm:col-span-1"
+                    value={field.value || ''}
+                    disabled={hidden}
+                    onValueChange={field.onChange}
+                    options={options}
+                    filter={searchOptions}
+                    placeholder={t('languageSelectPlaceholder')}
+                    error={!hidden && Boolean(errorMessage) && !currentLanguage}
+                    errorId="target-languages-error"
+                  />
                 )}
-                <button
-                  type="button"
-                  onClick={() => remove(index)}
-                  disabled={fields.length <= 1}
-                  aria-label={t('removeLanguage')}
-                  className="flex h-10 w-10 items-center justify-center rounded-full text-subtle transition-colors hover:bg-background-darker hover:text-danger focus:outline-none disabled:cursor-not-allowed disabled:opacity-35"
-                >
-                  <MdClose size={18} />
-                </button>
-                {hidden ? (
-                  <button
-                    type="button"
-                    onClick={() => swap(index, cap - 1)}
-                    aria-label={t('showLanguageOnProfile', {
-                      language: languageLabel,
-                    })}
-                    className="col-span-full justify-self-start font-semibold text-[12px] text-primary-light focus:outline-none focus-visible:text-primary-lighter"
-                  >
-                    {t('showOnProfile')}
-                  </button>
-                ) : null}
-              </div>
-            </Fragment>
+              />
+              <Controller
+                control={control}
+                name={`targetLanguages.${index}.level`}
+                render={({ field }) => (
+                  <Select
+                    {...field}
+                    value={field.value}
+                    disabled={hidden}
+                    className={hidden ? 'opacity-50' : undefined}
+                    onValueChange={field.onChange}
+                    options={levelOptions}
+                    placeholder={t('levelPlaceholder')}
+                    ariaLabel={t('levelSelectLabel')}
+                  />
+                )}
+              />
+              <button
+                type="button"
+                onClick={() => remove(index)}
+                disabled={fields.length <= 1}
+                aria-label={t('removeLanguage')}
+                className="flex h-10 w-10 items-center justify-center rounded-full text-subtle transition-colors hover:bg-background-darker hover:text-danger focus:outline-none disabled:cursor-not-allowed disabled:opacity-35"
+              >
+                <MdClose size={18} />
+              </button>
+            </div>
           );
         })}
       </div>

@@ -84,7 +84,6 @@ import {
   type ProfileFormValues,
   profileDraftSchema,
   profileSchema,
-  showHiddenEntry,
 } from './schema';
 import { TagAutocomplete } from './TagAutocomplete';
 import {
@@ -712,44 +711,16 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
               </div>
             )}
             {currentTags.length > tagCap && (
-              <div className="flex flex-col gap-2 rounded-xl border border-line border-dashed p-2.5">
-                <p className="font-semibold text-[11px] text-subtle uppercase tracking-[0.06em]">
-                  {t('hiddenOnFreeTitle')}
-                </p>
-                <p className="text-[12px] text-subtle">
-                  {t('hiddenTagsNote', { cap: tagCap })}
-                </p>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  {currentTags.slice(tagCap).map((tag, offset) => (
-                    <span key={tag} className="flex items-center gap-1.5">
-                      <Chip
-                        label={tag}
-                        onRemove={() => handleRemoveTag(tagCap + offset)}
-                        removeLabel={t('removeTag', { tag })}
-                        className="opacity-75"
-                      />
-                      <span className="shrink-0 rounded bg-overlay px-1.5 py-0.5 font-semibold text-soft text-xs">
-                        {t('hiddenBadge')}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          field.onChange(
-                            showHiddenEntry(
-                              currentTags,
-                              tagCap + offset,
-                              tagCap,
-                            ),
-                          )
-                        }
-                        aria-label={t('showTagOnProfile', { tag })}
-                        className="font-semibold text-[12px] text-primary-light focus:outline-none focus-visible:text-primary-lighter"
-                      >
-                        {t('showOnProfile')}
-                      </button>
-                    </span>
-                  ))}
-                </div>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                {currentTags.slice(tagCap).map((tag, offset) => (
+                  <Chip
+                    key={tag}
+                    label={tag}
+                    onRemove={() => handleRemoveTag(tagCap + offset)}
+                    removeLabel={t('removeTag', { tag })}
+                    className="opacity-60"
+                  />
+                ))}
               </div>
             )}
             <div className="flex gap-2">

@@ -3,7 +3,6 @@
 import { useLocale, useTranslations } from 'next-intl';
 import {
   type CSSProperties,
-  Fragment,
   type ReactNode,
   type RefObject,
   useLayoutEffect,
@@ -84,7 +83,6 @@ import {
   FREE_LANGUAGE_CAP,
   PREMIUM_LANGUAGE_CAP,
   type ProfileFormValues,
-  showHiddenEntry,
 } from './schema';
 import { createEmptyLanguageRow } from './TargetLanguagesEditor';
 import { timezoneOptions } from './timezoneOptions';
@@ -168,9 +166,9 @@ const ListRow = ({
   value,
   meta,
   stacked = false,
+  muted = false,
   add = false,
   flash = false,
-  hidden = false,
   onClick,
   children,
 }: {
@@ -178,21 +176,21 @@ const ListRow = ({
   value?: ReactNode;
   meta?: ReactNode;
   stacked?: boolean;
+  muted?: boolean;
   add?: boolean;
   flash?: boolean;
-  hidden?: boolean;
   onClick: () => void;
   children?: ReactNode;
 }) => (
   <button
     type="button"
     onClick={onClick}
-    className={`flex min-h-[52px] w-full items-center gap-2.5 py-3 pr-3 pl-4 text-left transition-colors duration-150 active:bg-overlay ${rowDivider} ${flash ? flashClass : ''}`}
+    className={`flex min-h-[52px] w-full items-center gap-2.5 py-3 pr-3 pl-4 text-left transition-colors duration-150 active:bg-overlay ${rowDivider} ${flash ? flashClass : ''} ${muted ? 'opacity-60' : ''}`}
   >
     <span className="flex min-w-0 flex-1 flex-col gap-1.5">
       <span className="flex min-w-0 items-center gap-2">
         <span
-          className={`truncate ${hidden ? 'text-muted' : ''} ${
+          className={`truncate ${
             stacked
               ? 'text-[13px] text-subtle'
               : add
@@ -365,11 +363,6 @@ export const MobileCardEditor = ({
   const voiceSeconds = values.voiceIntroSeconds ?? 0;
   const languageCap = premium ? PREMIUM_LANGUAGE_CAP : FREE_LANGUAGE_CAP;
   const tagCap = entitlementLimit('profile.tags', premium);
-  const hiddenBadge = (
-    <span className="shrink-0 rounded bg-overlay px-1.5 py-0.5 font-semibold text-soft text-xs">
-      {t('hiddenBadge')}
-    </span>
-  );
   const allLanguages = useMemo(() => languageOptions(locale), [locale]);
   const levels = useMemo(() => proficiencyOptions(locale), [locale]);
   const countries = useMemo(() => countryOptions(locale), [locale]);
@@ -657,8 +650,7 @@ export const MobileCardEditor = ({
                   <ListRow
                     key={row.language}
                     label={getLanguageName(row.language, locale)}
-                    hidden={index >= languageCap}
-                    meta={index >= languageCap ? hiddenBadge : null}
+                    muted={index >= languageCap}
                     value={row.level ? <LevelMeter level={row.level} /> : null}
                     flash={flash === 'languages'}
                     onClick={() => openSheet('languages')}
@@ -748,16 +740,11 @@ export const MobileCardEditor = ({
                 >
                   <span className="flex flex-wrap gap-2">
                     {tags.map((tag, index) => (
-                      <span
+                      <Chip
                         key={tag}
-                        className="inline-flex items-center gap-1"
-                      >
-                        <Chip
-                          label={tag}
-                          className={index >= tagCap ? 'opacity-75' : undefined}
-                        />
-                        {index >= tagCap ? hiddenBadge : null}
-                      </span>
+                        label={tag}
+                        className={index >= tagCap ? 'opacity-60' : undefined}
+                      />
                     ))}
                   </span>
                 </ListRow>
@@ -1017,104 +1004,68 @@ export const MobileCardEditor = ({
               </SheetLabel>
               <div className="flex flex-col gap-2.5">
                 {targetLanguages.map((row, index) => (
-                  <Fragment key={row.language || `new-${index}`}>
-                    {index === languageCap ? (
-                      <div className="mt-1 flex flex-col gap-0.5 px-1">
-                        <p className="font-semibold text-[11px] text-subtle uppercase tracking-[0.06em]">
-                          {t('hiddenOnFreeTitle')}
-                        </p>
-                        <p className="text-[12px] text-subtle">
-                          {t('hiddenLanguagesNote', { cap: languageCap })}
-                        </p>
-                      </div>
-                    ) : null}
-                    <div className="flex flex-col gap-1.5 rounded-xl bg-background-darker p-1.5 pb-2">
-                      <div className="flex items-center gap-1.5">
-                        {index >= languageCap ? (
-                          <p className="flex min-h-11 min-w-0 flex-1 flex-wrap items-center gap-2 px-2.5 text-muted text-sm">
-                            {getLanguageName(row.language, locale)}
-                            {hiddenBadge}
-                          </p>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setLanguagePick({ kind: 'target', index })
-                            }
-                            className={`flex h-11 min-w-0 flex-1 items-center rounded-lg px-2.5 text-left text-[15px] ${
-                              row.language
-                                ? 'font-semibold'
-                                : 'font-medium text-subtle'
-                            }`}
-                          >
-                            <span className="truncate">
-                              {row.language
-                                ? getLanguageName(row.language, locale)
-                                : t('chooseLanguage')}
-                            </span>
-                          </button>
-                        )}
-                        <SheetIconButton
-                          label={t('removeLanguage')}
-                          disabled={targetLanguages.length <= 1}
-                          onClick={() =>
-                            setTargets(
-                              targetLanguages.filter((_, i) => i !== index),
-                            )
-                          }
-                        >
-                          <MdDeleteOutline size={20} className="text-muted" />
-                        </SheetIconButton>
-                      </div>
-                      {index < languageCap ? (
-                        <div className="grid grid-cols-2 gap-1.5">
-                          {levels.map((level) => (
-                            <button
-                              key={level.value}
-                              type="button"
-                              aria-pressed={row.level === level.value}
-                              onClick={() =>
-                                setTargets(
-                                  targetLanguages.map((entry, i) =>
-                                    i === index
-                                      ? { ...entry, level: level.value }
-                                      : entry,
-                                  ),
-                                )
-                              }
-                              className={`h-9 truncate rounded-full px-2 font-semibold text-[13px] transition-colors duration-200 ${
-                                row.level === level.value
-                                  ? 'bg-primary-dark text-foreground'
-                                  : 'bg-background-dark text-muted'
-                              }`}
-                            >
-                              {level.label}
-                            </button>
-                          ))}
-                        </div>
-                      ) : null}
-                      {index >= languageCap ? (
+                  <div
+                    key={row.language || `new-${index}`}
+                    className={`flex flex-col gap-1.5 rounded-xl bg-background-darker p-1.5 pb-2 ${index >= languageCap ? 'opacity-60' : ''}`}
+                  >
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={index >= languageCap}
+                        onClick={() =>
+                          setLanguagePick({ kind: 'target', index })
+                        }
+                        className={`flex h-11 min-w-0 flex-1 items-center rounded-lg px-2.5 text-left text-[15px] ${
+                          row.language
+                            ? 'font-semibold'
+                            : 'font-medium text-subtle'
+                        }`}
+                      >
+                        <span className="truncate">
+                          {row.language
+                            ? getLanguageName(row.language, locale)
+                            : t('chooseLanguage')}
+                        </span>
+                      </button>
+                      <SheetIconButton
+                        label={t('removeLanguage')}
+                        disabled={targetLanguages.length <= 1}
+                        onClick={() =>
+                          setTargets(
+                            targetLanguages.filter((_, i) => i !== index),
+                          )
+                        }
+                      >
+                        <MdDeleteOutline size={20} className="text-muted" />
+                      </SheetIconButton>
+                    </div>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {levels.map((level) => (
                         <button
+                          key={level.value}
                           type="button"
+                          disabled={index >= languageCap}
+                          aria-pressed={row.level === level.value}
                           onClick={() =>
                             setTargets(
-                              showHiddenEntry(
-                                targetLanguages,
-                                index,
-                                languageCap,
+                              targetLanguages.map((entry, i) =>
+                                i === index
+                                  ? { ...entry, level: level.value }
+                                  : entry,
                               ),
                             )
                           }
-                          aria-label={t('showLanguageOnProfile', {
-                            language: getLanguageName(row.language, locale),
-                          })}
-                          className="h-9 rounded-full bg-primary-darker font-semibold text-[13px] text-primary-light"
+                          className={`h-9 truncate rounded-full px-2 font-semibold text-[13px] transition-colors duration-200 ${
+                            row.level === level.value
+                              ? 'bg-primary-dark text-foreground'
+                              : 'bg-background-dark text-muted'
+                          }`}
                         >
-                          {t('showOnProfile')}
+                          {level.label}
                         </button>
-                      ) : null}
+                      ))}
                     </div>
-                  </Fragment>
+                  </div>
                 ))}
                 {targetError ? (
                   <FieldError id="mobile-targets-error">
