@@ -389,9 +389,6 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
         <h1 className="font-bold font-figtree text-[30px] text-foreground leading-[1.1]">
           {t('settingsTitle')}
         </h1>
-        <p className="mt-1.5 font-light text-[15px] text-muted">
-          {t('settingsSubtitle')}
-        </p>
       </div>
 
       {userId ? (

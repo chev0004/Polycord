@@ -129,14 +129,10 @@ export const SavedRouteClient = ({
           href={`/${locale}`}
           label={tNavigation('backToDiscovery')}
         />
-        <header className="mb-[26px] flex flex-col gap-1.5">
-          <span className="font-semibold text-primary text-xs uppercase tracking-wide">
-            {t('eyebrow')}
-          </span>
+        <header className="mb-[26px]">
           <h1 className="font-figtree font-semibold text-2xl text-foreground">
             {t('title')}
           </h1>
-          <p className="text-muted text-sm">{t('subtitle')}</p>
         </header>
 
         {loadError ? (
