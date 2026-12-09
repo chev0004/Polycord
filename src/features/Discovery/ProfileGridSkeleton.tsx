@@ -19,6 +19,12 @@ const splitIntoColumns = <T,>(items: T[], columnCount: number) => {
 
 const LINE_WIDTHS = ['w-full', 'w-[90%]', 'w-[96%]', 'w-[92%]', 'w-[94%]'];
 
+const descriptionLines = (count: number) =>
+  Array.from({ length: count }, (_, id) => ({
+    id,
+    width: id === count - 1 ? 'w-[60%]' : LINE_WIDTHS[id % LINE_WIDTHS.length],
+  }));
+
 export const SkeletonCard = ({ lines = 3 }: { lines?: number }) => (
   <article className="mb-6 flex w-full flex-col gap-4 rounded-2xl bg-background-dark shadow-lg">
     <div className="-mb-2 h-16 rounded-t-2xl bg-primary-darker" />
@@ -52,9 +58,9 @@ export const SkeletonCard = ({ lines = 3 }: { lines?: number }) => (
         <div className="flex flex-col gap-2">
           <div className="skeleton-shimmer h-2.5 w-10 rounded" />
           <div className="flex flex-col gap-1.5">
-            {[...LINE_WIDTHS.slice(0, lines - 1), 'w-[60%]'].map((width) => (
+            {descriptionLines(lines).map(({ id, width }) => (
               <div
-                key={width}
+                key={id}
                 className={`skeleton-shimmer h-3 ${width} rounded`}
               />
             ))}
