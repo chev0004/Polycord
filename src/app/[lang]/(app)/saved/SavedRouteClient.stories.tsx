@@ -84,7 +84,9 @@ export const SearchFilterAndSort: Story = {
       await userEvent.click(canvas.getByRole('button', { name }));
       return within(
         await waitFor(() => {
-          const content = doc.querySelector<HTMLElement>('.PopoverContent');
+          const content = doc.querySelector<HTMLElement>(
+            '.dropdown-menu-animated, .PopoverContent',
+          );
           if (!content) throw new Error(`${name} popover did not open`);
           return content;
         }),

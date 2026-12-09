@@ -146,9 +146,9 @@ export const ResultsTransition: Story = {
 
     await userEvent.type(input, 'ja');
     const list = (await screen.findByRole('listbox')).closest(
-      '.PopoverContent',
+      '.dropdown-menu-animated',
     ) as HTMLElement;
-    await expect(getComputedStyle(list).animationName).toBe('slideUpAndFade');
+    await expect(getComputedStyle(list).animationName).toBe('growDown');
     await userEvent.keyboard('p');
     await waitFor(() => expect(input).toHaveValue('jap'));
     await expect(list.isConnected).toBe(true);
