@@ -274,13 +274,11 @@ export const BoostDialog = ({
                     ? t('boostNoneLeft')
                     : t('boostNow')}
               </Button>
-              <p className="text-center text-[12px] text-subtle">
-                {active
-                  ? t('boostFineRunning')
-                  : depleted
-                    ? t('boostFineDepleted')
-                    : t('boostFineAvailable', { count: remaining })}
-              </p>
+              {(active || depleted) && (
+                <p className="text-center text-[12px] text-subtle">
+                  {active ? t('boostFineRunning') : t('boostFineDepleted')}
+                </p>
+              )}
             </div>
           </Dialog.Content>
         </div>
