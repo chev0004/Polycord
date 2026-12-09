@@ -1,8 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { MdArrowBack, MdInfoOutline } from 'react-icons/md';
-import { useRouteProgressRouter } from '@/features/Navigation/RouteProgress';
+import { MdInfoOutline } from 'react-icons/md';
 import type { LegalDocumentContent, LegalDocumentId } from './legalContent';
 
 type LegalDocumentProps = {
@@ -19,7 +18,6 @@ export const LegalDocument = ({
   isFallback,
 }: LegalDocumentProps) => {
   const t = useTranslations('Legal');
-  const router = useRouteProgressRouter();
   const inviteUrl = process.env.NEXT_PUBLIC_DISCORD_INVITE_URL;
   const formattedDate = new Intl.DateTimeFormat(locale, {
     dateStyle: 'long',
@@ -29,15 +27,6 @@ export const LegalDocument = ({
   return (
     <main className="flex-1">
       <article className="mx-auto w-full max-w-3xl px-4 py-10 font-figtree sm:px-8">
-        <button
-          type="button"
-          onClick={() => router.push(`/${locale}/legal`)}
-          className="mb-6 inline-flex items-center gap-1.5 text-muted text-sm transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:underline"
-        >
-          <MdArrowBack size={18} />
-          {t('backToLegal')}
-        </button>
-
         <p className="font-semibold text-primary text-sm uppercase tracking-wide">
           {t('eyebrow')}
         </p>
