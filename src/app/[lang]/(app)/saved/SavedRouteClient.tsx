@@ -4,7 +4,11 @@ import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { MdBookmarkBorder, MdErrorOutline } from 'react-icons/md';
 import { Button } from '@/components/Button';
-import { siteContainerClass } from '@/components/Container';
+import {
+  pageContainerClass,
+  pageHeaderClass,
+  pageTitleClass,
+} from '@/components/Container';
 import { FilterBar } from '@/components/Filter';
 import type { AvailabilityPattern } from '@/constants/availability';
 import {
@@ -124,15 +128,13 @@ export const SavedRouteClient = ({
 
   return (
     <>
-      <main className={`${siteContainerClass} py-8`}>
+      <main className={pageContainerClass}>
         <BackButton
           href={`/${locale}`}
           label={tNavigation('backToDiscovery')}
         />
-        <header className="mb-[26px]">
-          <h1 className="font-figtree font-semibold text-2xl text-foreground">
-            {t('title')}
-          </h1>
+        <header className={pageHeaderClass}>
+          <h1 className={pageTitleClass}>{t('title')}</h1>
         </header>
 
         {loadError ? (
@@ -155,7 +157,7 @@ export const SavedRouteClient = ({
           </div>
         ) : profiles.length > 0 ? (
           <>
-            <div className="max-md:-mx-4 max-md:-mt-2 mb-[14px] max-md:sticky max-md:top-0 max-md:z-10 max-md:bg-background-main max-md:px-4 max-md:py-2">
+            <div className="max-md:-mx-6 max-md:-mt-2 mb-[14px] max-md:sticky max-md:top-0 max-md:z-10 max-md:bg-background-main max-md:px-6 max-md:py-2">
               <SearchBar value={searchQuery} onChange={setSearchQuery} />
             </div>
             <FilterBar
