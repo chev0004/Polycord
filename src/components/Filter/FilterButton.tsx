@@ -134,7 +134,7 @@ export const FilterButton = React.forwardRef<
         </Popover.Trigger>
         <Popover.Portal>
           <Popover.Content
-            className="PopoverContent z-50 w-[280px] rounded-popover border border-gray-500/50 bg-background-dark p-4 shadow-[0_10px_15px_-3px_rgba(0,0,0,0.5),0_4px_6px_-4px_rgba(0,0,0,0.5)]"
+            className="dropdown-menu-animated z-50 w-[280px] rounded-popover border border-gray-500/50 bg-background-dark p-4 shadow-[0_10px_15px_-3px_rgba(0,0,0,0.5),0_4px_6px_-4px_rgba(0,0,0,0.5)]"
             side="bottom"
             align="start"
             sideOffset={8}
@@ -176,7 +176,7 @@ export const FilterButton = React.forwardRef<
                       type="button"
                       onClick={() => toggleOption(option.value)}
                       aria-pressed={on}
-                      className={`flex min-h-[38px] w-full flex-shrink-0 items-center gap-2.5 rounded-full px-3 text-left text-sm transition-colors duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                      className={`dropdown-item flex min-h-[38px] w-full flex-shrink-0 items-center gap-2.5 rounded-full px-3 text-left text-sm transition-colors duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                         on
                           ? 'bg-background-main text-primary-light'
                           : 'text-foreground hover:bg-primary-darker'
