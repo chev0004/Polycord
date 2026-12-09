@@ -680,7 +680,6 @@
     "boostNow": "今すぐブースト",
     "boostRunning": "ブースト実行中",
     "boostNoneLeft": "今月分は使い切りました",
-    "boostFineAvailable": "ブーストを1回分使います。",
     "boostFineRunning": "このブーストが終了すると、もう一度ブーストできます。",
     "boostFineDepleted": "月が変わるとブーストの回数が戻ります。",
     "boostAllowanceHeading": "今月分のブースト",
