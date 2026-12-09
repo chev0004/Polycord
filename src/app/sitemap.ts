@@ -4,7 +4,6 @@ import { locales } from '@/utils/locales';
 
 const publicPaths = [
   '',
-  '/legal',
   '/legal/terms',
   '/legal/privacy',
   '/legal/guidelines',
