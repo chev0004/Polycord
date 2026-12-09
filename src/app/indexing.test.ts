@@ -57,5 +57,5 @@ test('public pages link their canonical url and both language versions', () => {
 
 test('without a public origin pages carry no canonical or language links', () => {
   delete process.env.POLYCORD_PUBLIC_URL;
-  expect(localeAlternates('en', '/legal')).toBeUndefined();
+  expect(localeAlternates('en', '/legal/terms')).toBeUndefined();
 });

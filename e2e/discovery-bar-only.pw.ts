@@ -74,7 +74,7 @@ test('navigating into discovery keeps the previous page until it is ready', asyn
   page,
 }) => {
   const bar = page.locator('div.fixed.top-0.h-1');
-  await page.goto('/en/legal');
+  await page.goto('/en/legal/terms');
   const legalHeading = page.getByRole('heading', { level: 1 });
   await expect(legalHeading).toBeVisible();
   const heading = await legalHeading.innerText();
@@ -96,7 +96,7 @@ test('navigating into discovery keeps the previous page until it is ready', asyn
   await page.waitForTimeout(1000);
   await expect(page).toHaveURL(/\/en\/legal$/);
   await expect(page.getByRole('heading', { name: heading })).toBeVisible();
-  await expect(page.locator('article')).toHaveCount(0);
+  await expect(page.locator('article')).toHaveCount(1);
   release();
   await expect(page).toHaveURL(/\/en$/);
   await expect(page.locator('article').first()).toBeVisible();

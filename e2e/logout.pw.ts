@@ -30,7 +30,7 @@ test('logging out lands on the locale home with no query @smoke', async ({
     },
   ]);
   try {
-    await page.goto('/ja/legal');
+    await page.goto('/ja/legal/terms');
     await page.getByRole('button', { name: 'アカウントメニュー' }).click();
     await page.getByRole('button', { name: 'ログアウト', exact: true }).click();
     await expect(page).toHaveURL(`${origin}/ja`);

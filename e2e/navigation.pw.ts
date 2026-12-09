@@ -133,7 +133,6 @@ test('every product route shares navigation and returns to discovery @smoke', as
       'settings',
       'saved',
       `u/${profileId}`,
-      'legal',
       'legal/privacy',
     ];
     for (const width of [1280, 375]) {

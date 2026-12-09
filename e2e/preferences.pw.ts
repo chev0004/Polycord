@@ -239,7 +239,6 @@ test('core pages stay dark and settings expose only supported options', async ({
       'onboarding',
       'saved',
       'analytics',
-      'legal',
       `u/${account.profileId}`,
       '',
     ]) {

@@ -147,7 +147,7 @@ test('layout database failures expose recovery without internal details', async 
     await sql`insert into users (id, discord_user_id, discord_username, display_name) values (${accountId}, ${id}, 'failure', 'Failure fixture')`;
     await sql`alter table user_settings rename to user_settings_recovery_test`;
     try {
-      await page.goto('/ja/legal');
+      await page.goto('/ja/legal/terms');
       await expect(
         page.getByRole('heading', { name: '問題が発生しました' }),
       ).toBeVisible();
