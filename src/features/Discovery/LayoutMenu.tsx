@@ -5,7 +5,6 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { MdSettings } from 'react-icons/md';
 import { menuContentClass } from '@/components/Menu';
-import { Sheet } from '@/components/Sheet';
 import {
   DISCOVERY_LAYOUTS,
   type DiscoveryLayout,
@@ -19,18 +18,10 @@ type LayoutMenuProps = {
 };
 
 type LayoutOptionsProps = LayoutMenuProps & {
-  columns: number;
-  zoom: number;
   onPick: () => void;
 };
 
-const LayoutOptions = ({
-  value,
-  onChange,
-  columns,
-  zoom,
-  onPick,
-}: LayoutOptionsProps) => {
+const LayoutOptions = ({ value, onChange, onPick }: LayoutOptionsProps) => {
   const t = useTranslations('Discovery');
 
   return (
@@ -54,7 +45,7 @@ const LayoutOptions = ({
             }`}
           >
             <div className="flex-1 rounded-lg bg-background-main p-2">
-              <LayoutPreview layout={layout} columns={columns} zoom={zoom} />
+              <LayoutPreview layout={layout} />
             </div>
             <span className="px-0.5 font-semibold text-[13px]">
               {t(layoutLabelKeys[layout])}
@@ -95,41 +86,9 @@ export const LayoutMenu = (props: LayoutMenuProps) => {
           <div className="px-1 pt-1 pb-2 font-semibold text-[11px] text-subtle uppercase tracking-[0.06em]">
             {t('layoutLabel')}
           </div>
-          <LayoutOptions
-            {...props}
-            columns={3}
-            zoom={0.285}
-            onPick={() => setOpen(false)}
-          />
+          <LayoutOptions {...props} onPick={() => setOpen(false)} />
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
-  );
-};
-
-export const LayoutSheet = (props: LayoutMenuProps) => {
-  const t = useTranslations('Discovery');
-  const [open, setOpen] = useState(false);
-
-  return (
-    <>
-      <button
-        type="button"
-        aria-label={t('layoutLabel')}
-        title={t('layoutLabel')}
-        onClick={() => setOpen(true)}
-        className="grid h-9 w-9 place-items-center rounded-full text-subtle transition-[background-color,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:bg-overlay active:scale-[0.97]"
-      >
-        <MdSettings size={17} aria-hidden />
-      </button>
-      <Sheet open={open} onOpenChange={setOpen} title={t('layoutLabel')}>
-        <LayoutOptions
-          {...props}
-          columns={2}
-          zoom={0.15}
-          onPick={() => setOpen(false)}
-        />
-      </Sheet>
-    </>
   );
 };

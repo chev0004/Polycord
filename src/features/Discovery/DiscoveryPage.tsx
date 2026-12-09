@@ -62,7 +62,7 @@ import {
   parseDiscoveryState,
 } from './discoveryUrlState';
 import type { DiscoveryViewer } from './discoveryViewer';
-import { LayoutMenu, LayoutSheet } from './LayoutMenu';
+import { LayoutMenu } from './LayoutMenu';
 import {
   beginGridLoad,
   finishLoadTrace,
@@ -1443,7 +1443,6 @@ export const DiscoveryPage = ({
                   : t('resultsCount', { count: totalResults })}
               </span>
               <div className="ml-auto flex min-w-0 items-center gap-1 md:hidden">
-                <LayoutSheet value={layout} onChange={setLayout} />
                 <SortSheet
                   value={sortValue}
                   options={sortOptions}
