@@ -983,9 +983,6 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
           <h1 className="font-bold font-figtree text-[30px] text-foreground leading-[1.1]">
             {isCreate ? t('createTitle') : t('editProfile')}
           </h1>
-          <p className="mt-1.5 font-light text-[15px] text-muted">
-            {isCreate ? t('createSubtitle') : t('editProfileSubtitle')}
-          </p>
         </div>
 
         {onBumpProfile ||
