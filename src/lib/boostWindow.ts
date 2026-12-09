@@ -1,4 +1,4 @@
-export const BOOST_DURATION_MS = 24 * 60 * 60 * 1000;
+export const BOOST_DURATION_MS = 12 * 60 * 60 * 1000;
 
 export const monthStart = (now = new Date()) =>
   new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
