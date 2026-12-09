@@ -126,7 +126,7 @@ export const LayoutSheet = (props: LayoutMenuProps) => {
         <LayoutOptions
           {...props}
           columns={2}
-          zoom={0.19}
+          zoom={0.15}
           onPick={() => setOpen(false)}
         />
       </Sheet>
