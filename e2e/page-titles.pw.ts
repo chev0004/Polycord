@@ -9,7 +9,6 @@ test('pages are titled Polycord | page in both locales', async ({
   for (const [path, title] of [
     ['/en', 'Polycord | Discovery'],
     ['/ja', 'Polycord | パートナー検索'],
-    ['/en/legal', 'Polycord | Legal'],
     ['/en/legal/terms', 'Polycord | Terms of Service'],
     ['/ja/legal/privacy', 'Polycord | プライバシーポリシー'],
     ['/ja/legal/guidelines', 'Polycord | コミュニティガイドライン'],

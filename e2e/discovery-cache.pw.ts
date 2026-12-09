@@ -31,7 +31,7 @@ test('returning to discovery shows cached results while the refresh is pending',
         window as unknown as {
           next: { router: { push: (to: string) => void } };
         }
-      ).next.router.push('/en/legal');
+      ).next.router.push('/en/legal/terms');
     });
     await expect(page).toHaveURL(/\/en\/legal$/);
     await sql`update users set display_name = ${`${prefix} Fresh 01`} where id = ${ids[0]}`;

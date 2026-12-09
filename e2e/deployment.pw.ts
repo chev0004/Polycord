@@ -69,7 +69,7 @@ test('the server reports the build it is running', async ({ request }) => {
 test('an open page reloads once onto a newer build', async ({ page }) => {
   await newBuild(page);
   const loads = countLoads(page);
-  await page.goto('/en/legal');
+  await page.goto('/en/legal/terms');
   await expect.poll(() => loads.count).toBe(2);
   await checkAgain(page);
   await page.goto('/en/legal/privacy');
@@ -80,7 +80,7 @@ test('an open page reloads once onto a newer build', async ({ page }) => {
 
 test('a page on the current build is left alone', async ({ page }) => {
   const loads = countLoads(page);
-  await page.goto('/en/legal');
+  await page.goto('/en/legal/terms');
   await checkAgain(page);
   await page.waitForTimeout(1500);
   expect(loads.count).toBe(1);
@@ -90,7 +90,7 @@ test('a failed lazy chunk recovers with a single reload', async ({ page }) => {
   const loads = countLoads(page);
   const watcherReady = () =>
     page.waitForResponse((response) => response.url().endsWith('/api/build'));
-  await Promise.all([watcherReady(), page.goto('/en/legal')]);
+  await Promise.all([watcherReady(), page.goto('/en/legal/terms')]);
   await Promise.all([watcherReady(), failChunk(page)]);
   await expect.poll(() => loads.count).toBe(2);
   await failChunk(page);

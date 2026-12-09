@@ -1293,17 +1293,11 @@
   },
   "Legal": {
     "eyebrow": "規約とポリシー",
-    "backToLegal": "規約とポリシーに戻る",
     "lastUpdated": "最終更新日 {date}",
     "fallbackNotice": "この文書は英語版のみです。英語版が正式な内容です。",
     "termsTitle": "利用規約",
-    "termsSummary": "Polycordを利用する際に同意する内容。",
     "privacyTitle": "プライバシーポリシー",
-    "privacySummary": "収集する情報、その利用方法、設定できる項目。",
-    "guidelinesTitle": "コミュニティガイドライン",
-    "guidelinesSummary": "安心して交流するためのルール。",
-    "hubTitle": "ポリシーとガイドライン",
-    "hubDescription": "個人情報やプロフィールの取り扱いと、安全に利用するためのルール"
+    "guidelinesTitle": "コミュニティガイドライン"
   },
   "Navigation": {
     "backToDiscovery": "パートナー検索に戻る",
@@ -1387,7 +1381,6 @@
     "onboarding": "プロフィール作成",
     "moderation": "モデレーション",
     "analytics": "分析",
-    "legal": "法的情報",
     "terms": "利用規約",
     "privacy": "プライバシーポリシー",
     "guidelines": "コミュニティガイドライン",
