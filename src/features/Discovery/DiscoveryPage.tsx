@@ -44,6 +44,7 @@ import {
   type DiscoveryFilterValues,
   useDiscoveryFilterDefs,
 } from './discoveryFilters';
+import { useDiscoveryLayout } from './discoveryLayout';
 import { applyDiscoverySearch } from './discoverySearch';
 import {
   applyDiscoverySort,
@@ -61,6 +62,7 @@ import {
   parseDiscoveryState,
 } from './discoveryUrlState';
 import type { DiscoveryViewer } from './discoveryViewer';
+import { LayoutMenu } from './LayoutMenu';
 import {
   beginGridLoad,
   finishLoadTrace,
@@ -237,6 +239,7 @@ export const DiscoveryPage = ({
   const t = useTranslations('Discovery');
   const skeleton = useDiscoverySkeleton();
   const mobile = useIsMobile();
+  const [layout, setLayout] = useDiscoveryLayout();
   const viewerHasAvailability = Boolean(viewerAvailability);
   const viewerContext = useMemo(
     () => ({
@@ -1392,11 +1395,14 @@ export const DiscoveryPage = ({
             onFilterChange={handleFilterChange}
             onClearFilters={handleClearFilters}
             sortControl={
-              <SortMenu
-                value={sortValue}
-                onChange={handleSortChange}
-                options={sortOptions}
-              />
+              <>
+                <LayoutMenu value={layout} onChange={setLayout} />
+                <SortMenu
+                  value={sortValue}
+                  onChange={handleSortChange}
+                  options={sortOptions}
+                />
+              </>
             }
           />
         </div>
@@ -1457,6 +1463,7 @@ export const DiscoveryPage = ({
               <ProfileGridSkeleton />
             ) : (
               <ProfileGrid
+                layout={layout}
                 profiles={displayedItems}
                 onReady={handleGridReady}
                 isLoggedIn={isLoggedIn}

@@ -20,11 +20,13 @@ import {
 import { type ToastData, useToastStack } from '@/hooks/useToast';
 import { trackClientEvent } from '@/lib/analytics/client';
 import { ANALYTICS_EVENTS } from '@/lib/analytics/events';
+import { DEFAULT_LAYOUT, type DiscoveryLayout } from './discoveryLayout';
 import { type DiscoveryProfile, ProfileCard } from './ProfileCard';
 import { SponsoredCard } from './Sponsored';
 
 type ProfileGridProps = {
   profiles: DiscoveryProfile[];
+  layout?: DiscoveryLayout;
   onReady?: () => void;
   showBoostedBadge?: boolean;
   emptyState?: ReactNode;
@@ -77,11 +79,15 @@ const layOutMasonry = (grid: HTMLDivElement | null) => {
   return () => {
     sizes.disconnect();
     cards.disconnect();
+    grid.style.gridAutoRows = '';
+    for (const card of grid.children as HTMLCollectionOf<HTMLElement>)
+      card.style.gridRowEnd = '';
   };
 };
 
 export const ProfileGrid = ({
   profiles,
+  layout = DEFAULT_LAYOUT,
   onReady,
   showBoostedBadge = true,
   emptyState,
@@ -273,7 +279,7 @@ export const ProfileGrid = ({
       <section className="flex flex-col gap-6">
         {hasProfiles ? (
           <div
-            ref={layOutMasonry}
+            ref={layout === 'packed' ? layOutMasonry : undefined}
             className="mx-auto grid w-full max-w-[1180px] grid-flow-row-dense grid-cols-1 items-start gap-x-6 md:grid-cols-2 lg:grid-cols-3"
           >
             {keyedProfiles.map(({ profile, key }, index) => {
