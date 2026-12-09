@@ -115,7 +115,7 @@ const filterAndClearPlay = async ({
 
   const popover = within(
     await waitFor(() => {
-      const content = doc.querySelector<HTMLElement>('.PopoverContent');
+      const content = doc.querySelector<HTMLElement>('.dropdown-menu-animated');
       if (!content) throw new Error('Filter popover did not open');
       return content;
     }),
@@ -371,7 +371,9 @@ export const VoiceIntroFilter: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Voice intro' }));
     const popover = within(
       await waitFor(() => {
-        const content = doc.querySelector<HTMLElement>('.PopoverContent');
+        const content = doc.querySelector<HTMLElement>(
+          '.dropdown-menu-animated',
+        );
         if (!content) throw new Error('Filter popover did not open');
         return content;
       }),
@@ -518,7 +520,9 @@ export const Tags: Story = {
 
     const popover = within(
       await waitFor(() => {
-        const content = doc.querySelector<HTMLElement>('.PopoverContent');
+        const content = doc.querySelector<HTMLElement>(
+          '.dropdown-menu-animated',
+        );
         if (!content) throw new Error('Filter popover did not open');
         return content;
       }),
@@ -610,7 +614,9 @@ export const AvailabilityFilter: Story = {
 
     const popover = within(
       await waitFor(() => {
-        const content = doc.querySelector<HTMLElement>('.PopoverContent');
+        const content = doc.querySelector<HTMLElement>(
+          '.dropdown-menu-animated',
+        );
         if (!content) throw new Error('Filter popover did not open');
         return content;
       }),
@@ -666,7 +672,9 @@ export const Paginated: Story = {
 
     const popover = within(
       await waitFor(() => {
-        const content = doc.querySelector<HTMLElement>('.PopoverContent');
+        const content = doc.querySelector<HTMLElement>(
+          '.dropdown-menu-animated',
+        );
         if (!content) throw new Error('Filter popover did not open');
         return content;
       }),
@@ -952,10 +960,9 @@ const openFilterPopover = async (canvasElement: HTMLElement, name: string) => {
   await userEvent.click(within(canvasElement).getByRole('button', { name }));
   return within(
     await waitFor(() => {
-      const content =
-        canvasElement.ownerDocument.querySelector<HTMLElement>(
-          '.PopoverContent',
-        );
+      const content = canvasElement.ownerDocument.querySelector<HTMLElement>(
+        '.dropdown-menu-animated',
+      );
       if (!content) throw new Error('Filter popover did not open');
       return content;
     }),
