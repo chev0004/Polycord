@@ -2,6 +2,11 @@
 
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
+import {
+  pageContainerClass,
+  pageHeaderClass,
+  pageTitleClass,
+} from '@/components/Container';
 import { ACTIVATION_FUNNEL } from '@/lib/analytics/events';
 
 const DAILY_CHART_HEIGHT = 152;
@@ -106,11 +111,9 @@ export const AnalyticsDashboard = ({
     });
 
   return (
-    <div className="mx-auto w-full max-w-[1140px] px-6 pt-8 pb-24">
-      <div className="mb-6">
-        <h1 className="font-bold font-figtree text-[30px] text-foreground leading-[1.1]">
-          {t('title')}
-        </h1>
+    <div className={pageContainerClass}>
+      <div className={pageHeaderClass}>
+        <h1 className={pageTitleClass}>{t('title')}</h1>
         <p className="mt-1.5 font-light text-[15px] text-muted">
           {t('subtitle', { days: rangeDays })}
         </p>
