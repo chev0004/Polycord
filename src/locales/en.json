@@ -1294,17 +1294,11 @@
   },
   "Legal": {
     "eyebrow": "Terms and policies",
-    "backToLegal": "Back to terms and policies",
     "lastUpdated": "Last updated {date}",
     "fallbackNotice": "This document is available only in English. The English version applies.",
     "termsTitle": "Terms of Service",
-    "termsSummary": "What you agree to when you use Polycord.",
     "privacyTitle": "Privacy Policy",
-    "privacySummary": "What data we collect, how we use it, and what you can control.",
-    "guidelinesTitle": "Community Guidelines",
-    "guidelinesSummary": "Rules for interacting safely with other members.",
-    "hubTitle": "Policies and guidelines",
-    "hubDescription": "How we handle your personal information and profile, and the rules for using Polycord safely."
+    "guidelinesTitle": "Community Guidelines"
   },
   "Navigation": {
     "backToDiscovery": "Back to Discovery",
@@ -1388,7 +1382,6 @@
     "onboarding": "Create profile",
     "moderation": "Moderation",
     "analytics": "Analytics",
-    "legal": "Legal",
     "terms": "Terms of Service",
     "privacy": "Privacy Policy",
     "guidelines": "Community Guidelines",
