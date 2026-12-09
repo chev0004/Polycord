@@ -109,6 +109,9 @@ export const Disabled: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await expect(canvas.getByRole('combobox')).toBeDisabled();
+    const select = canvas.getByRole('combobox');
+
+    await expect(select).toBeDisabled();
+    await expect(getComputedStyle(select).cursor).toBe('not-allowed');
   },
 };
