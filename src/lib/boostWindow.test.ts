@@ -84,4 +84,16 @@ describe('boost allowance tiles', () => {
       }),
     ).toEqual({ ready: 3, live: 0, used: 0 });
   });
+
+  test('a 12 hour boost started just after the boundary is live', () => {
+    const boundary = at('2026-11-01T00:00:00Z');
+    expect(
+      boostAllowance({
+        total: 3,
+        remaining: 2,
+        boostedUntil: boundary + 60000 + BOOST_DURATION_MS,
+        now: boundary + 120000,
+      }),
+    ).toEqual({ ready: 2, live: 1, used: 0 });
+  });
 });
