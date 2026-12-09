@@ -549,9 +549,7 @@
     "bumpError": "Your profile could not be bumped. Please try again.",
     "bumpProfileCooldown": "Next bump in {time}",
     "editProfile": "Edit profile",
-    "editProfileSubtitle": "Shape how you appear to potential language partners.",
     "createTitle": "Create your language profile",
-    "createSubtitle": "Set up the card language partners see in Discovery.",
     "defaultDisplayName": "Your profile",
     "saveProfile": "Save",
     "publish": "Publish",
@@ -854,7 +852,6 @@
     "previewBlockedUserLabel": "Show {name}'s profile",
     "blockedPreviewTitle": "Profile preview",
     "settingsTitle": "Settings",
-    "settingsSubtitle": "Manage your account, appearance, privacy, and notifications.",
     "accountTitle": "Account",
     "accountDescription": "Manage your Discord connection, account data, and Supporter access.",
     "privacyTitle": "Privacy",
@@ -1188,9 +1185,7 @@
     "sponsored": "Sponsored"
   },
   "Saved": {
-    "eyebrow": "Saved",
     "title": "Saved profiles",
-    "subtitle": "Profiles are hidden from this list if they’re no longer public or have been deleted.",
     "emptyTitle": "No saved profiles yet",
     "emptyDescription": "Choose “Save profile” from the profile card menu.",
     "emptyAction": "Browse profiles",

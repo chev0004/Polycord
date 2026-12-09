@@ -549,9 +549,7 @@
     "bumpError": "プロフィールをバンプできませんでした。もう一度お試しください。",
     "bumpProfileCooldown": "次のバンプまであと{time}",
     "editProfile": "プロフィールを編集",
-    "editProfileSubtitle": "言語パートナーにどう表示されるかを設定しましょう。",
     "createTitle": "プロフィールを作成",
-    "createSubtitle": "パートナー検索で言語パートナーに表示されるカードを作成しましょう。",
     "defaultDisplayName": "あなたのプロフィール",
     "saveProfile": "保存",
     "publish": "公開",
@@ -854,7 +852,6 @@
     "previewBlockedUserLabel": "{name}さんのプロフィールを表示",
     "blockedPreviewTitle": "プロフィールのプレビュー",
     "settingsTitle": "設定",
-    "settingsSubtitle": "アカウント、表示、プライバシー、通知の設定を変更できます。",
     "accountTitle": "アカウント",
     "accountDescription": "Discord連携やサポーター、アカウント情報を管理します。",
     "privacyTitle": "プライバシー",
@@ -1188,9 +1185,7 @@
     "sponsored": "スポンサー"
   },
   "Saved": {
-    "eyebrow": "保存済み",
     "title": "保存したプロフィール",
-    "subtitle": "非公開になったプロフィールや削除されたプロフィールは一覧に表示されません。",
     "emptyTitle": "保存したプロフィールはまだありません",
     "emptyDescription": "プロフィールカードのメニューで「プロフィールを保存」を選んでください。",
     "emptyAction": "プロフィールを探す",
