@@ -26,6 +26,11 @@ import { Button } from '@/components/Button';
 import { Chip } from '@/components/Chip';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import {
+  pageContainerClass,
+  pageHeaderClass,
+  pageTitleClass,
+} from '@/components/Container';
+import {
   Combobox,
   FieldError,
   FormGroup,
@@ -973,14 +978,16 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
   return (
     <form
       onSubmit={handleSubmit(onSubmit, flagPreviewErrors)}
-      className={`mx-auto w-full max-w-[1140px] px-6 pt-8 pb-24 ${
+      className={`${pageContainerClass} ${
         mobile === null ? 'max-md:invisible' : ''
       }`}
     >
       <ReturnLink />
-      <div className="mb-6 flex items-end justify-between gap-5">
+      <div
+        className={`${pageHeaderClass} flex items-end justify-between gap-5`}
+      >
         <div className="min-w-0">
-          <h1 className="font-bold font-figtree text-[30px] text-foreground leading-[1.1]">
+          <h1 className={pageTitleClass}>
             {isCreate ? t('createTitle') : t('editProfile')}
           </h1>
         </div>

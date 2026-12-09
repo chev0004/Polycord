@@ -9,6 +9,11 @@ import { FaDiscord } from 'react-icons/fa';
 import { MdChevronLeft, MdChevronRight, MdRefresh } from 'react-icons/md';
 import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button';
+import {
+  pageContainerClass,
+  pageHeaderClass,
+  pageTitleClass,
+} from '@/components/Container';
 import { FormGroup, Label, Select, TextInput, Toggle } from '@/components/Form';
 import { DraftNotice } from '@/components/Form/DraftNotice';
 import { InfoTip } from '@/components/InfoTip';
@@ -380,15 +385,13 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
     <form
       noValidate
       onSubmit={handleSubmit(onSubmit)}
-      className={`mx-auto w-full max-w-[1140px] px-6 pt-8 pb-24 ${
+      className={`${pageContainerClass} ${
         mobile === null ? 'max-md:invisible' : ''
       }`}
     >
       <ReturnLink />
-      <div className="mb-6">
-        <h1 className="font-bold font-figtree text-[30px] text-foreground leading-[1.1]">
-          {t('settingsTitle')}
-        </h1>
+      <div className={pageHeaderClass}>
+        <h1 className={pageTitleClass}>{t('settingsTitle')}</h1>
       </div>
 
       {userId ? (

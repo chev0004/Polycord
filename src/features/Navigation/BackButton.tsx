@@ -3,6 +3,9 @@
 import { MdArrowBack } from 'react-icons/md';
 import { useRouteProgressRouter } from './RouteProgress';
 
+export const backLinkClass =
+  'mb-5 inline-flex items-center gap-1.5 py-2 text-muted text-sm hover:text-foreground focus-visible:text-foreground';
+
 export const BackButton = ({
   href,
   label,
@@ -16,7 +19,7 @@ export const BackButton = ({
     <button
       type="button"
       onClick={() => router.push(href)}
-      className="mb-4 inline-flex h-9 items-center gap-1.5 rounded-full pr-3.5 pl-2.5 text-muted text-sm transition-colors hover:bg-background-dark hover:text-foreground focus:outline-none focus-visible:bg-background-dark focus-visible:text-foreground"
+      className={backLinkClass}
     >
       <MdArrowBack size={18} />
       {label}
