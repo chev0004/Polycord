@@ -33,7 +33,7 @@ export const Default: Story = {
     await expect(canvas.getByText('Profile boosts')).toBeInTheDocument();
     await expect(canvas.getByText('0 per month')).toBeInTheDocument();
     await expect(
-      canvas.getByText('24 hours × 3 per month'),
+      canvas.getByText('12 hours × 3 per month'),
     ).toBeInTheDocument();
     await expect(canvas.getByText('6 layouts')).toBeInTheDocument();
     await expect(canvas.getByText('15 layouts')).toBeInTheDocument();
