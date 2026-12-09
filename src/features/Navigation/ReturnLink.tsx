@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { MdArrowBack } from 'react-icons/md';
 import { isLocale, localizePath } from '@/utils/localePaths';
+import { backLinkClass } from './BackButton';
 import { useRouteProgressRouter } from './RouteProgress';
 
 export const DISCOVERY_RETURN_KEY = 'polycord:discovery-return';
@@ -23,11 +24,7 @@ export const ReturnLink = () => {
   };
 
   return (
-    <button
-      type="button"
-      onClick={goBack}
-      className="mb-5 inline-flex items-center gap-1.5 py-2 text-muted text-sm hover:text-foreground focus-visible:text-foreground"
-    >
+    <button type="button" onClick={goBack} className={backLinkClass}>
       <MdArrowBack size={18} />
       {t('backToDiscovery')}
     </button>

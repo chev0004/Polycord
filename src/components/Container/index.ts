@@ -1,1 +1,6 @@
-export { siteContainerClass } from './container';
+export {
+  pageContainerClass,
+  pageHeaderClass,
+  pageTitleClass,
+  siteContainerClass,
+} from './container';
