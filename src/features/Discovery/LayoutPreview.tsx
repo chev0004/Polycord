@@ -1,16 +1,16 @@
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { DiscoveryLayout } from './discoveryLayout';
 import { SkeletonCard } from './ProfileGridSkeleton';
 
 const CARDS = [
   { id: 'a', lines: 3 },
-  { id: 'b', lines: 4 },
+  { id: 'b', lines: 10 },
   { id: 'c', lines: 2 },
-  { id: 'd', lines: 15 },
+  { id: 'd', lines: 4 },
   { id: 'e', lines: 3 },
   { id: 'f', lines: 5 },
 ];
 const COLUMNS = 3;
-const ZOOM = 0.27;
 const CARD_WIDTH = 360;
 const GAP = 24;
 const WIDTH = COLUMNS * CARD_WIDTH + (COLUMNS - 1) * GAP;
@@ -30,34 +30,50 @@ const packIntoColumns = () => {
   return lanes.map((lane) => lane.cards);
 };
 
-export const LayoutPreview = ({ layout }: { layout: DiscoveryLayout }) => (
-  <div
-    aria-hidden="true"
-    style={{ zoom: ZOOM, width: WIDTH }}
-    className="[&_.skeleton-shimmer::after]:hidden"
-  >
-    {layout === 'packed' ? (
-      <div className="flex items-start" style={{ gap: GAP }}>
-        {packIntoColumns().map((cards) => (
-          <div key={cards[0].id} className="flex-1">
-            {cards.map(({ id, lines }) => (
+export const LayoutPreview = ({ layout }: { layout: DiscoveryLayout }) => {
+  const frame = useRef<HTMLDivElement>(null);
+  const [zoom, setZoom] = useState(0);
+
+  useLayoutEffect(() => {
+    const element = frame.current;
+    if (!element) return;
+    const fit = () => setZoom(element.clientWidth / WIDTH);
+    fit();
+    const sizes = new ResizeObserver(fit);
+    sizes.observe(element);
+    return () => sizes.disconnect();
+  }, []);
+
+  return (
+    <div ref={frame} aria-hidden="true">
+      <div
+        style={{ zoom, width: WIDTH }}
+        className="[&_.skeleton-shimmer::after]:hidden"
+      >
+        {layout === 'packed' ? (
+          <div className="flex items-start" style={{ gap: GAP }}>
+            {packIntoColumns().map((cards) => (
+              <div key={cards[0].id} className="flex-1">
+                {cards.map(({ id, lines }) => (
+                  <SkeletonCard key={id} lines={lines} />
+                ))}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div
+            className="grid items-start"
+            style={{
+              columnGap: GAP,
+              gridTemplateColumns: `repeat(${COLUMNS}, 1fr)`,
+            }}
+          >
+            {CARDS.map(({ id, lines }) => (
               <SkeletonCard key={id} lines={lines} />
             ))}
           </div>
-        ))}
+        )}
       </div>
-    ) : (
-      <div
-        className="grid items-start"
-        style={{
-          columnGap: GAP,
-          gridTemplateColumns: `repeat(${COLUMNS}, 1fr)`,
-        }}
-      >
-        {CARDS.map(({ id, lines }) => (
-          <SkeletonCard key={id} lines={lines} />
-        ))}
-      </div>
-    )}
-  </div>
-);
+    </div>
+  );
+};
