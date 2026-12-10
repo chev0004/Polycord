@@ -78,6 +78,7 @@ export const LayoutMenu = (props: LayoutMenuProps) => {
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content
+          aria-label={t('layoutLabel')}
           className={`${menuContentClass} w-[720px] max-w-[calc(100vw-32px)]`}
           side="bottom"
           align="end"

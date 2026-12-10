@@ -514,6 +514,7 @@ export const ProfileCard = ({
                   </Popover.Trigger>
                   <Popover.Portal>
                     <Popover.Content
+                      aria-label={t('cardMenu')}
                       className={`${menuContentClass} w-[200px]`}
                       side="bottom"
                       align="end"
@@ -710,6 +711,9 @@ export const ProfileCard = ({
               </Popover.Trigger>
               <Popover.Portal>
                 <Popover.Content
+                  aria-label={t('showMoreLanguages', {
+                    count: remainingLanguagesCount,
+                  })}
                   className="PopoverContent z-50 w-[240px] rounded-menu border border-gray-500/50 bg-background-dark p-3 shadow-lg"
                   onCloseAutoFocus={(event) => {
                     if (closedOutOfView.current) event.preventDefault();

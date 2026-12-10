@@ -478,6 +478,7 @@ export const ProfileDetail = ({
               <Popover.Trigger asChild>{menuTrigger}</Popover.Trigger>
               <Popover.Portal>
                 <Popover.Content
+                  aria-label={t('moreActions')}
                   className={`${menuContentClass} w-[200px]`}
                   side="bottom"
                   align="end"

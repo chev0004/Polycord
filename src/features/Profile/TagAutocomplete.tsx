@@ -206,6 +206,7 @@ export const TagAutocomplete = ({
       </Popover.Anchor>
       <Popover.Portal>
         <Popover.Content
+          aria-label={placeholder}
           className="PopoverContent z-50 w-[var(--radix-popover-trigger-width)] overflow-hidden rounded-list border border-gray-500/50 bg-background-dark p-1.5 shadow-lg"
           sideOffset={6}
           align="start"

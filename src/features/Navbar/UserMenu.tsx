@@ -127,6 +127,7 @@ export const UserMenu: React.FC<UserMenuProps> = ({
       <Popover.Trigger asChild>{triggerButton}</Popover.Trigger>
       <Popover.Portal>
         <Popover.Content
+          aria-label={t('accountMenu')}
           className={`${menuContentClass} w-[200px]`}
           side="bottom"
           align="end"

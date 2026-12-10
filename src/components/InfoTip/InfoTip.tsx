@@ -16,6 +16,7 @@ export const InfoTip = ({ content }: { content: string }) => (
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content
+          aria-label={content}
           side="top"
           sideOffset={6}
           collisionPadding={12}

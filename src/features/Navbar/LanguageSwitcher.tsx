@@ -58,6 +58,7 @@ export const LanguageSwitcher: React.FC = () => {
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content
+          aria-label={t('changeLanguage')}
           className={`${menuContentClass} w-[120px]`}
           side="bottom"
           align="end"

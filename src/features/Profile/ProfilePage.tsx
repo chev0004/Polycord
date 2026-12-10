@@ -1009,6 +1009,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
             </Popover.Trigger>
             <Popover.Portal>
               <Popover.Content
+                aria-label={t('profileOptions')}
                 className={`${menuContentClass} w-[220px]`}
                 side="bottom"
                 align="end"
