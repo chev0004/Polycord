@@ -21,14 +21,7 @@ const settle = async (page: Page) => {
   );
 };
 
-test('core pages expose named controls and support keyboard navigation', async ({
-  page,
-  context,
-}) => {
-  const id = randomUUID().replaceAll('-', '');
-  const accountId = randomUUID();
-  const sql = postgres(process.env.TEST_DATABASE_URL as string);
-  await sql`insert into users (id, discord_user_id, discord_username, display_name) values (${accountId}, ${id}, ${id}, 'Keyboard test')`;
+const sessionValue = (id: string, accountId: string) => {
   const payload = Buffer.from(
     JSON.stringify({
       user: {
@@ -43,10 +36,35 @@ test('core pages expose named controls and support keyboard navigation', async (
   const signature = createHmac('sha256', 'polycord-isolated-audit-secret')
     .update(payload)
     .digest('base64url');
+  return `${payload}.${signature}`;
+};
+
+const profileData = {
+  isPublic: true,
+  allowAnonymousCopy: true,
+  displayTimezone: true,
+  displayAvailability: false,
+  primaryLanguage: 'ja',
+  targetLanguages: [{ language: 'en', level: 'intermediate' }],
+  bio: 'Looking for a patient English conversation partner.',
+  tags: ['Cooking'],
+  country: 'JP',
+  timezone: 'Asia/Tokyo',
+};
+
+test('core pages expose named controls and support keyboard navigation', async ({
+  page,
+  context,
+  request,
+}) => {
+  const id = randomUUID().replaceAll('-', '');
+  const accountId = randomUUID();
+  const sql = postgres(process.env.TEST_DATABASE_URL as string);
+  await sql`insert into users (id, discord_user_id, discord_username, display_name) values (${accountId}, ${id}, ${id}, 'Keyboard test')`;
   await context.addCookies([
     {
       name: 'polycord_session',
-      value: `${payload}.${signature}`,
+      value: sessionValue(id, accountId),
       domain: 'localhost',
       path: '/',
     },
@@ -59,23 +77,39 @@ test('core pages expose named controls and support keyboard navigation', async (
       .analyze();
     expect(onboarding.violations).toEqual([]);
     const profile = await context.request.post('/api/profile', {
-      data: {
-        isPublic: true,
-        allowAnonymousCopy: true,
-        displayTimezone: true,
-        displayAvailability: false,
-        primaryLanguage: 'ja',
-        targetLanguages: [{ language: 'en', level: 'intermediate' }],
-        bio: 'Looking for a patient English conversation partner.',
-        tags: ['Cooking'],
-        country: 'JP',
-        timezone: 'Asia/Tokyo',
-      },
+      data: profileData,
     });
     expect(profile.status()).toBe(200);
+    const partnerId = randomUUID().replaceAll('-', '');
+    const partnerAccountId = randomUUID();
+    await sql`insert into users (id, discord_user_id, discord_username, display_name) values (${partnerAccountId}, ${partnerId}, ${partnerId}, 'Saved partner')`;
+    const partner = await request.post('/api/profile', {
+      headers: {
+        cookie: `polycord_session=${sessionValue(partnerId, partnerAccountId)}`,
+      },
+      data: profileData,
+    });
+    expect(partner.status()).toBe(200);
+    const [{ id: partnerProfileId }] =
+      await sql`select id from profiles where user_id = ${partnerAccountId}`;
+    const saved = await context.request.post('/api/saved', {
+      data: { profileId: partnerProfileId },
+    });
+    expect(saved.ok()).toBe(true);
     await sql`update profiles set last_bumped_at = now() where user_id = ${accountId}`;
     const violations = [];
-    for (const route of ['/en', '/en/profile', '/en/inbox', '/en/settings']) {
+    for (const route of [
+      '/en',
+      '/en/profile',
+      '/en/inbox',
+      '/en/saved',
+      `/en/u/${partnerProfileId}`,
+      '/en/advertise',
+      '/en/legal/terms',
+      '/en/legal/privacy',
+      '/en/legal/guidelines',
+      '/en/settings',
+    ]) {
       await page.goto(route);
       await settle(page);
       const scan = await new AxeBuilder({ page })
