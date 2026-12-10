@@ -1248,7 +1248,6 @@
     "joinDiscord": "Discordサーバーに参加"
   },
   "Advertise": {
-    "eyebrow": "広告掲載",
     "title": "Discordで語学を学ぶ人たちに届ける",
     "intro": "PolycordはDiscordで言語交換のパートナーを探せるサービスです。パートナー検索のスポンサー枠は{days}日単位で掲載できます。",
     "audienceTitle": "Polycordの利用者",

@@ -3,6 +3,11 @@
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { FaDiscord } from 'react-icons/fa';
+import {
+  pageContainerClass,
+  pageHeaderClass,
+  pageTitleClass,
+} from '@/components/Container';
 import { countryOptions } from '@/constants/countries';
 import { getLanguageName } from '@/constants/languages';
 import {
@@ -14,6 +19,7 @@ import {
 } from '@/constants/sponsors';
 import type { AudienceGroup, AudienceTotals } from '@/db/audience';
 import { SkeletonCard } from '@/features/Discovery/ProfileGridSkeleton';
+import { ReturnLink } from '@/features/Navigation/ReturnLink';
 
 const IMAGE_RULES = [
   'imageRule1',
@@ -217,16 +223,14 @@ export const AdvertisePage = ({
 
   return (
     <main className="flex-1">
-      <div className="mx-auto w-full max-w-5xl px-4 py-12 font-figtree sm:px-8">
-        <p className="font-semibold text-primary text-sm uppercase tracking-wide">
-          {t('eyebrow')}
-        </p>
-        <h1 className="mt-2 font-black text-3xl text-foreground tracking-[-0.01em] sm:text-4xl">
-          {t('title')}
-        </h1>
-        <p className="mt-3 max-w-2xl text-[15px] text-muted leading-relaxed">
-          {t('intro', { days: SPONSOR_BOOKING_DAYS })}
-        </p>
+      <div className={`${pageContainerClass} font-figtree`}>
+        <ReturnLink />
+        <div className={`${pageHeaderClass} max-w-2xl`}>
+          <h1 className={pageTitleClass}>{t('title')}</h1>
+          <p className="mt-3 text-[15px] text-muted leading-relaxed">
+            {t('intro', { days: SPONSOR_BOOKING_DAYS })}
+          </p>
+        </div>
 
         <Section title={t('audienceTitle')}>
           {audience ? (
