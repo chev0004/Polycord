@@ -19,10 +19,10 @@ Everything that must change between the current staging deployment and a public 
 | `/robots.txt` | `Disallow: /` | Allows public routes, disallows `/api/`, `/banned`, profile routes and signed-in routes including the inbox, links the sitemap |
 | `/sitemap.xml` | Empty | Discovery and legal pages in both locales, with hreflang alternates |
 | `X-Robots-Tag` on pages, from `next.config.ts` | `noindex, nofollow` on every host | Sent on every host except the `POLYCORD_PUBLIC_URL` host |
-| `X-Robots-Tag` on static files, from `netlify.toml` | `noindex, nofollow` | `noindex, nofollow` |
+| `X-Robots-Tag` on static files | None | None |
 
 - [x] Set `POLYCORD_PUBLIC_URL` in the production build environment. `robots.txt` and `sitemap.xml` are generated at build time, so rebuild after changing it. Every production deploy checks it matches the production origin.
-- [x] Scope the page `X-Robots-Tag` header by environment in `next.config.ts`, based on `POLYCORD_PUBLIC_URL`. `netlify.toml` keeps it on static files, which never pass through Next.js.
+- [x] Scope the page `X-Robots-Tag` header by environment in `next.config.ts`, based on `POLYCORD_PUBLIC_URL`. Static files carry none: `robots.txt` already keeps staging's from being crawled, and production needs its favicon and preview images indexable.
 - [x] After the first staging deploy with this change, confirm `X-Robots-Tag` on pages and static files on `polycord.chev.dev`, `polycord-staging.netlify.app` and a deploy permalink. Confirmed on 2026-11-26, along with `noindex` on a production deploy permalink and none on `polycord.net` pages.
 - [x] Confirm `polycord.net` and `www.polycord.net` serve HTTPS and `www` redirects to the apex domain.
 - [x] Verify the domain with the search console of choice after launch. `polycord.net` is a Google Search Console domain property, verified on 2026-11-26 by a DNS TXT record at Porkbun that must stay in place. Its sitemap was read successfully the same day, with 10 pages.
