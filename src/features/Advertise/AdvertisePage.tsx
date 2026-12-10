@@ -232,6 +232,14 @@ export const AdvertisePage = ({
           </p>
         </div>
 
+        <Section title={t('placementsTitle')}>
+          <div className="grid gap-4 md:grid-cols-2">
+            <Placement tier="card" />
+            <Placement tier="banner" />
+          </div>
+          <p className="text-sm text-subtle">{t('supporterNote')}</p>
+        </Section>
+
         {audience ? (
           <Section title={t('audienceTitle')}>
             <dl className="grid gap-4 sm:grid-cols-2">
@@ -277,12 +285,10 @@ export const AdvertisePage = ({
           </Section>
         ) : null}
 
-        <Section title={t('placementsTitle')}>
-          <div className="grid gap-4 md:grid-cols-2">
-            <Placement tier="card" />
-            <Placement tier="banner" />
-          </div>
-          <p className="text-sm text-subtle">{t('supporterNote')}</p>
+        <Section title={t('reportingTitle')}>
+          <p className="max-w-2xl text-[15px] text-muted leading-relaxed">
+            {t('reporting')}
+          </p>
         </Section>
 
         <Section title={t('rulesTitle')}>
@@ -293,12 +299,6 @@ export const AdvertisePage = ({
               <Rules title={t('contentRulesTitle')} keys={CONTENT_RULES} />
             </div>
           </div>
-        </Section>
-
-        <Section title={t('reportingTitle')}>
-          <p className="max-w-2xl text-[15px] text-muted leading-relaxed">
-            {t('reporting')}
-          </p>
         </Section>
 
         <Section title={t('contactTitle')}>
