@@ -138,7 +138,13 @@ const en: Record<LegalDocumentId, LegalDocumentContent> = {
       {
         heading: 'How we use your information',
         paragraphs: [
-          'We use this information to display profiles in Discovery, provide features such as saved profiles and availability comparisons, and prevent abuse. We use usage data to measure how often members start and finish setting up a profile, save other members’ profiles, and use Discovery, bumps, and boosts.',
+          'We use your information only for the following purposes and purposes related to them:',
+        ],
+        list: [
+          'To provide our service, including showing profiles in Discovery, saved profiles, availability comparisons, and notifications.',
+          'To provide Supporter to members who subscribe.',
+          'To prevent abuse and use that violates the Terms.',
+          'To measure how often members start and finish setting up a profile, save other members’ profiles, and use Discovery, bumps, and boosts, and to improve our service.',
         ],
       },
       {
@@ -183,7 +189,17 @@ const en: Record<LegalDocumentId, LegalDocumentContent> = {
       {
         heading: 'How we share information',
         paragraphs: [
-          'We share data with our hosting and infrastructure providers, with Discord for login, and with your browser’s push service if you enable notifications. We may disclose information where required by law or to protect members’ safety. We do not sell personal data.',
+          'We may disclose information where required by law or to protect members’ safety. We do not sell personal data.',
+          'Netlify and Supabase process your information in the United States. The other providers below may process it in the United States or other countries.',
+          'We use the following third-party services to provide our service, and your information is sent to these providers:',
+        ],
+        list: [
+          'Netlify: hosting of the website. It receives what you send to the website, your IP address, and browser information.',
+          'Supabase: the database. It stores your account, profile, voice introduction, and the other records described in this policy.',
+          'Discord: login, avatar images, Supporter payments, and the Polycord app. Discord receives your login requests, your IP address and browser information when avatars load, and the cards the app posts.',
+          'bot-hosting.net: runs the Polycord app. It receives your Discord account details, where you used a command, and what you entered.',
+          'Google Fonts: fonts for Discord card images. Our server sends the Japanese characters used on a card.',
+          'Your browser’s push service: delivery of notifications if you enable them. It receives your push subscription and the notification delivery data.',
         ],
       },
       {
@@ -198,8 +214,19 @@ const en: Record<LegalDocumentId, LegalDocumentContent> = {
         heading: 'Export and deletion',
         paragraphs: [
           'In Settings, you can delete your account or download a JSON export of your account, complete profile, settings, voice introduction, saved profiles, blocks, submitted reports, inbox status, boosts, push registrations, Supporter records, and account activity. The export excludes other people’s private data and push delivery credentials.',
-          'Contact the moderators as described below for other requests to access, correct, delete, or restrict processing of your personal data.',
         ],
+      },
+      {
+        heading: 'Your rights',
+        paragraphs: ['Every user is entitled to the following:'],
+        list: [
+          'The right to access: you can request a copy of your personal data.',
+          'The right to rectification: you can request that we correct information you believe is inaccurate.',
+          'The right to erasure: you can request that we erase your personal data, under certain conditions.',
+          'The right to object: you can object to how we use your personal data, under certain conditions.',
+        ],
+        contact:
+          'If you make a request, we have one month to respond. To exercise any of these rights, send a support ticket in the <link>Polycord Discord server</link>.',
       },
       {
         heading: 'Security',
@@ -402,7 +429,13 @@ const ja: Record<LegalDocumentId, LegalDocumentContent> = {
       {
         heading: '利用目的',
         paragraphs: [
-          '収集した情報は、パートナー検索でのプロフィールの表示、プロフィールの保存や空き時間の比較などの機能の提供、不正利用の防止に使用します。利用状況のデータは、プロフィール設定の開始と完了、ほかの利用者のプロフィールの保存、パートナー検索・バンプ・ブーストの利用がどのくらいあるかを把握するために使用します。',
+          '運営者は、以下の目的およびこれに関連する目的のためにのみ、収集した情報を利用します。',
+        ],
+        list: [
+          '本サービスを提供するため（パートナー検索でのプロフィールの表示、プロフィールの保存、空き時間の比較、通知を含みます）',
+          'サポーターに登録した利用者にサポーター特典を提供するため',
+          '不正利用や利用規約に違反する利用を防止するため',
+          'プロフィール設定の開始と完了、ほかの利用者のプロフィールの保存、パートナー検索・バンプ・ブーストの利用がどのくらいあるかを把握し、本サービスを改善するため',
         ],
       },
       {
@@ -447,7 +480,17 @@ const ja: Record<LegalDocumentId, LegalDocumentContent> = {
       {
         heading: '第三者への提供',
         paragraphs: [
-          'データは、ホスティングおよびインフラの事業者、ログインのためのDiscord、通知を有効にしている場合はブラウザのプッシュ通知サービスと共有します。法令で求められる場合や、利用者の安全を守るために必要な場合は、情報を開示することがあります。個人データを販売することはありません。',
+          '法令で求められる場合や、利用者の安全を守るために必要な場合は、情報を開示することがあります。個人データを販売することはありません。',
+          'NetlifyとSupabaseは、利用者の情報を米国で処理します。以下のその他の事業者は、米国またはその他の国で処理する場合があります。',
+          '運営者は、本サービスの提供のために以下の第三者のサービスを利用しており、利用者の情報がこれらの事業者に送信されます。',
+        ],
+        list: [
+          'Netlify：ウェブサイトのホスティング。ウェブサイトに送信した内容、IPアドレス、ブラウザの情報が送信されます。',
+          'Supabase：データベース。アカウント、プロフィール、ボイスイントロ、その他本ポリシーに記載する記録を保存します。',
+          'Discord：ログイン、アバター画像、サポーターの支払い、Polycordアプリ。ログインの情報、アバターの読み込み時のIPアドレスとブラウザの情報、アプリが投稿するカードが送信されます。',
+          'bot-hosting.net：Polycordアプリの実行。Discordのアカウント情報、コマンドを使った場所、入力した内容が送信されます。',
+          'Google Fonts：Discordカード画像のフォント。カードで使う日本語の文字を運営者のサーバーから送信します。',
+          'ブラウザのプッシュ通知サービス：通知を有効にした場合の配信。プッシュ通知の登録情報と配信に必要なデータが送信されます。',
         ],
       },
       {
@@ -462,8 +505,19 @@ const ja: Record<LegalDocumentId, LegalDocumentContent> = {
         heading: 'データのエクスポートと削除',
         paragraphs: [
           '設定から、アカウントの削除と、JSON形式でのデータのダウンロードができます。ダウンロードできるのは、アカウント情報、プロフィール全体、設定、ボイスイントロ、保存したプロフィール、ブロック、送信した通報、受信トレイの状態、ブースト、プッシュ通知の登録情報、サポーターの記録、アカウントの利用履歴です。他人の非公開データと、プッシュ通知の配信に使う認証情報は含まれません。',
-          '個人データの開示、訂正、削除、処理の制限に関するその他のご請求は、下記の方法でモデレーターにご連絡ください。',
         ],
+      },
+      {
+        heading: '利用者の権利',
+        paragraphs: ['利用者には、以下の権利があります。'],
+        list: [
+          '開示権：自身の個人データの写しを請求する権利',
+          '訂正権：不正確だと考える情報の訂正を請求する権利',
+          '削除権：一定の条件の下で、自身の個人データの削除を請求する権利',
+          '異議申立権：一定の条件の下で、個人データの利用に異議を申し立てる権利',
+        ],
+        contact:
+          'ご請求があった場合、運営者は1か月以内に対応します。これらの権利を行使する場合は、<link>PolycordのDiscordサーバー</link>でサポートチケットを送ってください。',
       },
       {
         heading: 'セキュリティ',

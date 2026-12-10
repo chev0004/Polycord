@@ -73,11 +73,6 @@ export const LegalDocument = ({
                   {paragraph}
                 </p>
               ))}
-              {section.contact ? (
-                <p className="mt-3 text-[15px] text-soft leading-relaxed">
-                  <ContactText text={section.contact} url={inviteUrl} />
-                </p>
-              ) : null}
               {section.list ? (
                 <ul className="mt-3 flex flex-col gap-2">
                   {section.list.map((item) => (
@@ -93,6 +88,11 @@ export const LegalDocument = ({
                     </li>
                   ))}
                 </ul>
+              ) : null}
+              {section.contact ? (
+                <p className="mt-3 text-[15px] text-soft leading-relaxed">
+                  <ContactText text={section.contact} url={inviteUrl} />
+                </p>
               ) : null}
             </section>
           ))}
