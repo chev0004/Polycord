@@ -472,9 +472,6 @@ export const SupporterTabFree: Story = {
     expect(
       canvas.queryByRole('link', { name: 'Subscribe in app' }),
     ).not.toBeInTheDocument();
-    expect(
-      canvas.queryByRole('link', { name: 'Manage in Discord' }),
-    ).not.toBeInTheDocument();
   },
 };
 
@@ -692,9 +689,6 @@ export const SupporterGranted: Story = {
     expect(
       canvas.queryByText('Supporter via Discord server'),
     ).not.toBeInTheDocument();
-    expect(
-      canvas.queryByRole('link', { name: 'Manage in Discord' }),
-    ).not.toBeInTheDocument();
   },
 };
 
@@ -713,9 +707,6 @@ export const MobileSupporterTabFree: Story = {
     await expect(
       await canvas.findByRole('link', { name: 'Subscribe in server' }),
     ).toBeInTheDocument();
-    expect(
-      canvas.queryByRole('link', { name: 'Manage in Discord' }),
-    ).not.toBeInTheDocument();
   },
 };
 
@@ -731,9 +722,6 @@ export const MobileSupporterGranted: Story = {
       await canvas.findByText('Granted Supporter'),
     ).toBeInTheDocument();
     expect(canvas.getByText(/Grant ends/)).toBeInTheDocument();
-    expect(
-      canvas.queryByRole('link', { name: 'Manage in Discord' }),
-    ).not.toBeInTheDocument();
   },
 };
 
@@ -746,11 +734,10 @@ export const SupporterViaDiscord: Story = {
       await canvas.findByText('Supporter via Discord server'),
     ).toBeInTheDocument();
     expect(
-      canvas.getByRole('link', { name: 'Manage in Discord' }),
-    ).toHaveAttribute(
-      'href',
-      'https://support.discord.com/hc/articles/4415163187607',
-    );
+      canvas.getByText(
+        'Change or cancel it in Discord under User Settings > Subscriptions.',
+      ),
+    ).toBeInTheDocument();
     expect(canvas.queryByText('Granted Supporter')).not.toBeInTheDocument();
     expect(canvas.queryByText(/Grant ends/)).not.toBeInTheDocument();
   },
@@ -768,7 +755,9 @@ export const MobileSupporterViaDiscord: Story = {
       await canvas.findByText('Supporter via Discord server'),
     ).toBeInTheDocument();
     expect(
-      canvas.getByRole('link', { name: 'Manage in Discord' }),
+      canvas.getByText(
+        'Change or cancel it in Discord under User Settings > Subscriptions.',
+      ),
     ).toBeInTheDocument();
     expect(canvas.queryByText('Granted Supporter')).not.toBeInTheDocument();
   },
@@ -798,18 +787,12 @@ export const SupporterViaDiscordAndGrant: Story = {
     expect(
       canvas.getByText(/Granted Supporter.*Grant ends/),
     ).toBeInTheDocument();
-    expect(
-      canvas.getByRole('link', { name: 'Manage in Discord' }),
-    ).toBeInTheDocument();
     await fireEvent.click(canvas.getByRole('button', { name: 'Supporter' }));
     await expect(
       await canvas.findByText('Supporter via Discord server'),
     ).toBeInTheDocument();
     expect(canvas.getByText('Granted Supporter')).toBeInTheDocument();
     expect(canvas.getByText(/Grant ends/)).toBeInTheDocument();
-    expect(
-      canvas.getByRole('link', { name: 'Manage in Discord' }),
-    ).toBeInTheDocument();
   },
 };
 
@@ -826,9 +809,6 @@ export const MobileSupporterViaDiscordAndGrant: Story = {
     ).toBeInTheDocument();
     expect(canvas.getByText('Granted Supporter')).toBeInTheDocument();
     expect(canvas.getByText(/Grant ends/)).toBeInTheDocument();
-    expect(
-      canvas.getByRole('link', { name: 'Manage in Discord' }),
-    ).toBeInTheDocument();
   },
 };
 
@@ -842,7 +822,9 @@ export const SupporterViaDiscordApp: Story = {
       await canvas.findByText('Supporter via Discord app'),
     ).toBeInTheDocument();
     expect(
-      canvas.getByRole('link', { name: 'Manage in Discord' }),
+      canvas.getByText(
+        'Change or cancel it in Discord under User Settings > Subscriptions.',
+      ),
     ).toBeInTheDocument();
     expect(canvas.queryByText('Granted Supporter')).not.toBeInTheDocument();
     expect(
@@ -866,7 +848,9 @@ export const MobileSupporterViaDiscordApp: Story = {
       await canvas.findByText('Supporter via Discord app'),
     ).toBeInTheDocument();
     expect(
-      canvas.getByRole('link', { name: 'Manage in Discord' }),
+      canvas.getByText(
+        'Change or cancel it in Discord under User Settings > Subscriptions.',
+      ),
     ).toBeInTheDocument();
     expect(
       canvas.queryByRole('link', { name: 'Subscribe in app' }),
@@ -899,7 +883,9 @@ export const SupporterViaServerAndApp: Story = {
     ).toBeInTheDocument();
     expect(canvas.getByText('Supporter via Discord app')).toBeInTheDocument();
     expect(
-      canvas.getAllByRole('link', { name: 'Manage in Discord' }),
+      canvas.getAllByText(
+        'Change or cancel it in Discord under User Settings > Subscriptions.',
+      ),
     ).toHaveLength(2);
     expect(canvas.queryByText('Granted Supporter')).not.toBeInTheDocument();
   },

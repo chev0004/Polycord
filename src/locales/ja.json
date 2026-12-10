@@ -965,7 +965,6 @@
     "supporterDiscordBilling": "変更や解約はDiscordの「ユーザー設定」>「サブスクリプション」から行えます。",
     "supporterDiscordEnds": "利用期限：{date}",
     "supporterComplimentary": "無償特典",
-    "manageInDiscordButton": "Discordで管理",
     "premiumGrantEnds": "無償特典は{date}まで"
   },
   "Analytics": {

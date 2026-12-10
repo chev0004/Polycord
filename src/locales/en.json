@@ -965,7 +965,6 @@
     "supporterDiscordBilling": "Change or cancel it in Discord under User Settings > Subscriptions.",
     "supporterDiscordEnds": "Access ends {date}",
     "supporterComplimentary": "Granted Supporter",
-    "manageInDiscordButton": "Manage in Discord",
     "premiumGrantEnds": "Grant ends {date}"
   },
   "Analytics": {

@@ -37,7 +37,6 @@ import {
 } from './schema';
 import {
   type DiscordSupporter,
-  ManageInDiscord,
   SupporterOffer,
   SupporterSources,
   useSupporterSources,
@@ -473,11 +472,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                     : null
                 }
               >
-                {premium ? (
-                  discordSupporter || discordApp ? (
-                    <ManageInDiscord />
-                  ) : null
-                ) : (
+                {premium ? null : (
                   <Button
                     variant="outline"
                     onClick={() => jumpToSection('supporter')}
