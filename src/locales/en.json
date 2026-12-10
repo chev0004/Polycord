@@ -651,7 +651,7 @@
     "voiceIntroDeleteLabel": "Remove voice intro",
     "voiceIntroMicError": "Can’t use the microphone. Check your browser’s microphone permissions.",
     "voiceIntroError": "Voice intro could not be saved. Please try again.",
-    "voiceIntroImmediate": "Saving or removing your voice intro takes effect immediately. Discarding profile edits won’t undo either action. You’ll lose any unsaved recording when you leave this page.",
+    "voiceIntroImmediate": "Anyone who can see your profile can play your voice intro. Saving or removing your voice intro takes effect immediately. Discarding profile edits won’t undo either action. You’ll lose any unsaved recording when you leave this page.",
     "privacySettings": "Privacy settings",
     "privacySettingsDescription": "Choose whether your profile appears in search results, what it shows, and who can copy your Discord username.",
     "allowAnonymousCopyingLabel": "Allow guests to copy your username",
