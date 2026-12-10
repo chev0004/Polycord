@@ -68,7 +68,7 @@ export const ConfirmDialog = ({
                 <button
                   type="button"
                   onClick={handleConfirm}
-                  className="flex select-none items-center justify-center rounded-control bg-red-700 px-4 py-2 font-figtree text-sm text-white transition-colors hover:bg-red-600 focus:outline-none focus-visible:bg-red-600 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex select-none items-center justify-center rounded-control bg-red-700 px-4 py-2 font-figtree text-sm text-white transition-colors hover:bg-red-600 focus-visible:bg-red-600 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {confirmLabel}
                 </button>

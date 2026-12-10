@@ -743,7 +743,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                 type="button"
                 onClick={() => handleAddTag(tagInput)}
                 aria-label={t('addTag')}
-                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary text-on-primary transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-primary-light focus:outline-none focus-visible:bg-primary-light active:scale-[0.98]"
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary text-on-primary transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-primary-light focus-visible:bg-primary-light active:scale-[0.98]"
               >
                 <MdAdd size={20} />
               </button>
@@ -1001,7 +1001,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
               <button
                 ref={optionsTrigger}
                 type="button"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-background-dark text-soft transition-colors hover:bg-background-darker hover:text-foreground focus:outline-none focus-visible:bg-background-darker focus-visible:text-foreground"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-background-dark text-soft transition-colors hover:bg-background-darker hover:text-foreground focus-visible:bg-background-darker focus-visible:text-foreground"
                 aria-label={t('profileOptions')}
               >
                 <MdMoreVert size={20} />

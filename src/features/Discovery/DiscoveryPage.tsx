@@ -1309,7 +1309,7 @@ export const DiscoveryPage = ({
             <button
               type="button"
               onClick={() => router.push(`/${locale}/onboarding`)}
-              className="min-w-0 flex-1 text-left focus:outline-none focus-visible:bg-background-main focus-visible:text-foreground"
+              className="min-w-0 flex-1 text-left focus-visible:bg-background-main focus-visible:text-foreground"
             >
               <p className="font-figtree font-semibold text-foreground">
                 {t('onboardingPromptTitle')}
@@ -1334,7 +1334,7 @@ export const DiscoveryPage = ({
             <button
               type="button"
               onClick={dismissPrompt}
-              className="absolute top-3 right-3 flex h-7 w-7 items-center justify-center rounded-full text-muted transition-colors hover:bg-background-main hover:text-foreground focus:outline-none focus-visible:bg-background-main focus-visible:text-foreground"
+              className="absolute top-3 right-3 flex h-7 w-7 items-center justify-center rounded-full text-muted transition-colors hover:bg-background-main hover:text-foreground focus-visible:bg-background-main focus-visible:text-foreground"
               aria-label={t('onboardingPromptDismiss')}
             >
               <MdClose size={16} />

@@ -13,7 +13,7 @@ const getLocaleName = (code: string) => {
 };
 
 const triggerClassName =
-  'flex h-9 select-none items-center gap-1.5 rounded-lg px-1 font-figtree font-semibold text-foreground text-sm uppercase tracking-[0.04em] outline-none transition-colors duration-200 hover:text-muted focus-visible:bg-primary-dark';
+  'flex h-9 select-none items-center gap-1.5 rounded-lg px-1 font-figtree font-semibold text-foreground text-sm uppercase tracking-[0.04em] transition-colors duration-200 hover:text-muted focus-visible:bg-primary-dark';
 
 export const LanguageSwitcher: React.FC = () => {
   const t = useTranslations('LanguageSwitcher');

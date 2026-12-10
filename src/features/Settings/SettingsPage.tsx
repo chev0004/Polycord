@@ -424,7 +424,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                     type="button"
                     onClick={() => jumpToSection(section.id)}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`flex items-center rounded-full px-3 py-2.5 text-left font-medium text-[14px] transition-colors focus:outline-none focus-visible:bg-background-main lg:rounded-settings-nav-item ${
+                    className={`flex items-center rounded-full px-3 py-2.5 text-left font-medium text-[14px] transition-colors focus-visible:bg-background-main lg:rounded-settings-nav-item ${
                       isActive
                         ? 'bg-primary-darker text-primary-light'
                         : 'text-muted hover:bg-background-main hover:text-foreground focus-visible:text-foreground'

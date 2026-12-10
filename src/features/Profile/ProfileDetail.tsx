@@ -414,7 +414,7 @@ export const ProfileDetail = ({
       type="button"
       onClick={mobile ? () => setMenuOpen(true) : undefined}
       aria-label={t('moreActions')}
-      className="flex h-10 w-10 items-center justify-center rounded-full border border-line text-muted transition-colors hover:bg-background-main hover:text-foreground focus:outline-none focus-visible:bg-background-main focus-visible:text-foreground"
+      className="flex h-10 w-10 items-center justify-center rounded-full border border-line text-muted transition-colors hover:bg-background-main hover:text-foreground focus-visible:bg-background-main focus-visible:text-foreground"
     >
       <MdMoreHoriz size={20} />
     </button>
@@ -457,7 +457,7 @@ export const ProfileDetail = ({
               onClick={onShare}
               aria-label={t('copyProfileLink')}
               title={t('copyProfileLink')}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-line text-muted transition-colors hover:bg-background-main hover:text-foreground focus:outline-none focus-visible:bg-background-main focus-visible:text-foreground"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-line text-muted transition-colors hover:bg-background-main hover:text-foreground focus-visible:bg-background-main focus-visible:text-foreground"
             >
               <MdLink size={20} />
             </button>
@@ -528,7 +528,7 @@ export const ProfileDetail = ({
                   ? tDiscovery('copyUsername')
                   : tDiscovery('signInToViewUsername')
               }
-              className="group flex max-w-full items-center gap-2.5 text-left focus:outline-none"
+              className="group flex max-w-full items-center gap-2.5 text-left"
             >
               <span
                 lang={chineseLang(profile.displayName)}
@@ -601,7 +601,7 @@ export const ProfileDetail = ({
               <button
                 type="button"
                 onClick={() => onLanguageClick(profile.primaryLanguage, true)}
-                className="font-semibold text-[15px] text-foreground hover:underline focus:outline-none focus-visible:underline"
+                className="font-semibold text-[15px] text-foreground hover:underline focus-visible:underline"
               >
                 {languageName(profile.primaryLanguage)}
               </button>
@@ -627,7 +627,7 @@ export const ProfileDetail = ({
                       <button
                         type="button"
                         onClick={() => onLanguageClick(language, false)}
-                        className="truncate text-left font-semibold text-[15px] text-foreground hover:underline focus:outline-none focus-visible:underline"
+                        className="truncate text-left font-semibold text-[15px] text-foreground hover:underline focus-visible:underline"
                       >
                         {languageName(language)}
                       </button>
@@ -659,7 +659,7 @@ export const ProfileDetail = ({
                 <button
                   type="button"
                   onClick={() => onCountryClick(profile.country as string)}
-                  className="break-words text-left font-semibold text-[15px] text-foreground hover:underline focus:outline-none focus-visible:underline"
+                  className="break-words text-left font-semibold text-[15px] text-foreground hover:underline focus-visible:underline"
                 >
                   {countryName}
                 </button>

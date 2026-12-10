@@ -21,7 +21,7 @@ export const MemberEmptyState = ({
       </p>
       <Link
         href={`/${locale}`}
-        className="mt-2 rounded-lg border border-primary-dark px-4 py-2 font-figtree text-primary-light text-sm transition-colors hover:bg-primary-darker focus:outline-none focus-visible:bg-primary-darker"
+        className="mt-2 rounded-lg border border-primary-dark px-4 py-2 font-figtree text-primary-light text-sm transition-colors hover:bg-primary-darker focus-visible:bg-primary-darker"
       >
         {t('backToDiscover')}
       </Link>

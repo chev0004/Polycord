@@ -64,7 +64,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             type="button"
             onClick={onHomeClick}
             aria-label={t('disspeak')}
-            className="flex select-none items-center focus:outline-none focus-visible:opacity-80"
+            className="flex select-none items-center focus-visible:opacity-80"
           >
             <Image
               src="/polycord-wordmark.svg"

@@ -51,7 +51,7 @@ export const ManageInDiscord = () => {
       href={MANAGE_URL}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-control border border-primary-dark px-4 text-primary-light text-sm transition-colors hover:bg-primary-darker focus:outline-none focus-visible:bg-primary-darker"
+      className="flex h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-control border border-primary-dark px-4 text-primary-light text-sm transition-colors hover:bg-primary-darker focus-visible:bg-primary-darker"
     >
       {t('manageInDiscordButton')}
     </a>
@@ -77,7 +77,7 @@ export const SupporterOffer = ({
             href={inviteUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex h-10 items-center justify-center whitespace-nowrap rounded-control bg-primary px-4 font-semibold text-on-primary text-sm transition-colors hover:bg-primary-light focus:outline-none focus-visible:bg-primary-light"
+            className="flex h-10 items-center justify-center whitespace-nowrap rounded-control bg-primary px-4 font-semibold text-on-primary text-sm transition-colors hover:bg-primary-light focus-visible:bg-primary-light"
           >
             {t('premiumSubscribeButton')}
           </a>
@@ -87,7 +87,7 @@ export const SupporterOffer = ({
             href={storeUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex h-10 items-center justify-center whitespace-nowrap rounded-control border border-primary-dark px-4 text-primary-light text-sm transition-colors hover:bg-primary-darker focus:outline-none focus-visible:bg-primary-darker"
+            className="flex h-10 items-center justify-center whitespace-nowrap rounded-control border border-primary-dark px-4 text-primary-light text-sm transition-colors hover:bg-primary-darker focus-visible:bg-primary-darker"
           >
             {t('premiumStoreButton')}
           </a>

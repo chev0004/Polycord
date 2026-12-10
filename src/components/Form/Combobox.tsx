@@ -211,7 +211,7 @@ export const Combobox = React.forwardRef<HTMLInputElement, ComboboxProps>(
       <PopoverPrimitive.Root open={open} onOpenChange={setOpen}>
         <PopoverPrimitive.Anchor asChild>
           <div
-            className={`flex h-12 w-full items-center justify-between rounded-field border bg-background-darker px-4 text-foreground outline-none transition-colors duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+            className={`flex h-12 w-full items-center justify-between rounded-field border bg-background-darker px-4 text-foreground transition-colors duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
               error
                 ? 'border-red-500'
                 : readOnly || disabled
@@ -309,7 +309,7 @@ export const Combobox = React.forwardRef<HTMLInputElement, ComboboxProps>(
                         onMouseEnter={() =>
                           setHighlightedIndex(virtualItem.index)
                         }
-                        className="flex h-10 items-center justify-between gap-2 rounded-list-item px-3 text-left text-foreground text-sm transition-colors duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-background-main hover:text-primary-light focus:outline-none data-[highlighted]:bg-background-main data-[highlighted]:text-primary-light"
+                        className="flex h-10 items-center justify-between gap-2 rounded-list-item px-3 text-left text-foreground text-sm transition-colors duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-background-main hover:text-primary-light data-[highlighted]:bg-background-main data-[highlighted]:text-primary-light"
                       >
                         <span className="min-w-0 flex-1 truncate">
                           {option.label}

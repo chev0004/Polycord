@@ -77,7 +77,7 @@ export const AvailabilityEditor = ({
                 type="button"
                 onClick={() => patch({ days: day.id })}
                 aria-pressed={active}
-                className={`flex-1 whitespace-nowrap rounded-lg border px-1 py-[9px] font-medium text-[13px] transition-colors focus:outline-none ${
+                className={`flex-1 whitespace-nowrap rounded-lg border px-1 py-[9px] font-medium text-[13px] transition-colors ${
                   active
                     ? 'border-primary-dark bg-primary-darker text-primary-light'
                     : 'border-line bg-background-darker text-soft enabled:hover:bg-background-main enabled:hover:text-foreground'
