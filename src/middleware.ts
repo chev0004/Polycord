@@ -11,6 +11,7 @@ import {
 import { BAN_CHECK_PATH, findBan } from './lib/banGate';
 import { isGatedPath } from './lib/gatedPaths';
 import { createLoadTrace, type LoadMeasure } from './lib/loadTrace';
+import { publicPaths } from './lib/publicPaths';
 import { isSameOrigin } from './lib/sameOrigin';
 import { locales } from './utils/locales';
 
@@ -135,7 +136,8 @@ async function routeMiddleware(request: NextRequest, measure: LoadMeasure) {
   }
 
   const locale = request.nextUrl.pathname.split('/')[1];
-  if (locale && !locales.includes(locale as (typeof locales)[number])) {
+  const localized = locales.includes(locale as (typeof locales)[number]);
+  if (locale && !localized && !publicPaths.includes(request.nextUrl.pathname)) {
     return NextResponse.rewrite(new URL('/en/missing', request.url), {
       status: 404,
     });
