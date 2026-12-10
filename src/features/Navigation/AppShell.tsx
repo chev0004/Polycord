@@ -1,6 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import {
   type CSSProperties,
   createContext,
@@ -81,6 +82,7 @@ export const AppShell = ({
   pendingCases,
   children,
 }: AppShellProps) => {
+  const t = useTranslations();
   const router = useRouteProgressRouter();
   const persistentProfileSheet = useProfileSheetLayout();
   const languageDisplay = useLanguageDisplay();
@@ -128,6 +130,12 @@ export const AppShell = ({
               : undefined
           }
         >
+          <a
+            href="#content"
+            className="sr-only rounded-control bg-primary font-semibold text-on-primary text-sm focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2"
+          >
+            {t('skipToContent')}
+          </a>
           <Navbar
             iconUrl={userAvatarUrl}
             isLoggedIn={isLoggedIn}
@@ -147,7 +155,13 @@ export const AppShell = ({
               window.location.assign(`/api/auth/logout?locale=${locale}`)
             }
           />
-          <div className="flex flex-1 flex-col">{children}</div>
+          <div
+            id="content"
+            tabIndex={-1}
+            className="flex flex-1 flex-col outline-none"
+          >
+            {children}
+          </div>
           <Footer locale={locale} />
           {persistentProfileSheet ? null : <ProfileSheetHost />}
           {docked ? (
