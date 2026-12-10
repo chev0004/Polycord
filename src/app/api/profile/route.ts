@@ -26,6 +26,7 @@ import {
   discordCardFilePath,
   discordCardFor,
 } from '@/lib/discordCard';
+import { removeDiscordCardFiles } from '@/lib/discordCardStore';
 import { entitlementLimit, hasEntitlement } from '@/lib/entitlements';
 import { isPremiumUser } from '@/lib/entitlements.server';
 
@@ -199,6 +200,7 @@ export const POST = scopedRoute(async (request: Request) => {
 
   if (process.env.AWS_LAMBDA_FUNCTION_NAME)
     after(async () => {
+      await removeDiscordCardFiles(currentUser.accountId);
       const row = await getPublicProfileById(profile.id);
       if (!row) return;
       const card = discordCardFor(row);
@@ -223,6 +225,7 @@ export const DELETE = scopedRoute(async () => {
 
   const deleted = await deleteProfileForUser(currentUser.accountId);
   await deleteVoiceIntroForUser(currentUser.accountId);
+  await removeDiscordCardFiles(currentUser.accountId);
 
   return NextResponse.json({ deleted });
 });
