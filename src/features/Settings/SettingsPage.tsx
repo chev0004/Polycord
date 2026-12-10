@@ -82,12 +82,10 @@ const sections: { id: SectionId; labelKey: string; owner?: boolean }[] = [
 
 const SectionCard = ({
   title,
-  description,
   back,
   children,
 }: {
   title: string;
-  description?: string;
   back?: React.ReactNode;
   children: React.ReactNode;
 }) => (
@@ -97,7 +95,6 @@ const SectionCard = ({
       <h2 className="font-figtree font-semibold text-[19px] text-primary leading-[1.2]">
         {title}
       </h2>
-      {description && <p className="text-[13px] text-subtle">{description}</p>}
     </div>
     <div className="flex flex-col gap-[18px]">{children}</div>
   </section>
@@ -439,10 +436,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 
         <div className="flex min-w-0 flex-col gap-5">
           {activeSection === 'account' && (
-            <SectionCard
-              title={t('accountTitle')}
-              description={t('accountDescription')}
-            >
+            <SectionCard title={t('accountTitle')}>
               <SettingRow
                 label={t('updateDiscordConnectionLabel')}
                 description={t('updateDiscordConnectionDescription')}
@@ -590,14 +584,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           )}
 
           {activeSection === 'supporter' && (
-            <SectionCard
-              title={t('premiumTitle')}
-              description={
-                premium
-                  ? t('premiumTabDescriptionPremium')
-                  : t('premiumTabDescriptionFree')
-              }
-            >
+            <SectionCard title={t('premiumTitle')}>
               {premium ? (
                 <div className="rounded-xl bg-background-darker px-4 py-3.5">
                   <SupporterSources
@@ -675,7 +662,6 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           {activeSection === 'privacy' && blockedOpen && (
             <SectionCard
               title={t('blockedUsersTitle')}
-              description={t('blockedUsersDescription')}
               back={
                 <button
                   type="button"
@@ -692,10 +678,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           )}
 
           {activeSection === 'privacy' && !blockedOpen && (
-            <SectionCard
-              title={t('privacyTitle')}
-              description={t('privacyDescription')}
-            >
+            <SectionCard title={t('privacyTitle')}>
               <div className="flex flex-col gap-2.5">
                 <SettingRow
                   label={t('makeProfilePublicLabel')}
@@ -899,10 +882,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           )}
 
           {activeSection === 'dev' && owner && (
-            <SectionCard
-              title={t('devTitle')}
-              description={t('devDescription')}
-            >
+            <SectionCard title={t('devTitle')}>
               {devReload ? (
                 <output className="flex flex-wrap items-center gap-3 rounded-xl bg-primary-darker px-4 py-3 text-primary-light sm:flex-nowrap">
                   <MdRefresh size={20} aria-hidden className="shrink-0" />

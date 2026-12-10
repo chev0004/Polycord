@@ -379,9 +379,6 @@ export const MobileSettings = ({
             animate={animatePage}
             onBack={closePage}
           >
-            <p className="px-1 text-[13px] text-subtle leading-snug">
-              {t('privacyInstantDescription')}
-            </p>
             <SettingsGroup>
               {toggleRow('isPublic', t('makeProfilePublicLabel'), {
                 info: t('makeProfilePublicDescription'),
@@ -414,9 +411,6 @@ export const MobileSettings = ({
             animate={animatePage}
             onBack={closePage}
           >
-            <p className="px-1 text-[13px] text-subtle leading-snug">
-              {t('blockedUsersDescription')}
-            </p>
             {blockedUsers}
           </SettingsPushPage>
         ) : mobilePage === 'notifications' ? (
@@ -482,9 +476,6 @@ export const MobileSettings = ({
             animate={animatePage}
             onBack={closePage}
           >
-            <p className="px-1 text-[13px] text-subtle leading-snug">
-              {t('devInstantDescription')}
-            </p>
             {devReload ? (
               <output className="flex items-center gap-3 rounded-2xl bg-primary-darker px-4 py-3.5">
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -524,11 +515,11 @@ export const MobileSettings = ({
             animate={animatePage}
             onBack={closePage}
           >
-            <div className="flex flex-col gap-1.5 rounded-3xl bg-background-dark px-5 py-[22px]">
-              <span className="self-start rounded bg-primary-darker px-1.5 py-0.5 font-bold text-[10px] text-primary-light uppercase tracking-[0.04em]">
-                {premium ? t('premiumYourPlan') : t('premiumTag')}
-              </span>
-              {premium ? (
+            {premium ? (
+              <div className="flex flex-col gap-1.5 rounded-3xl bg-background-dark px-5 py-[22px]">
+                <span className="self-start rounded bg-primary-darker px-1.5 py-0.5 font-bold text-[10px] text-primary-light uppercase tracking-[0.04em]">
+                  {t('premiumYourPlan')}
+                </span>
                 <div className="py-1.5">
                   <SupporterSources
                     discord={discordSupporter}
@@ -536,13 +527,8 @@ export const MobileSettings = ({
                     grantedUntil={premiumGrantedUntil}
                   />
                 </div>
-              ) : null}
-              <p className="text-[13px] text-subtle leading-snug">
-                {premium
-                  ? t('premiumTabDescriptionPremium')
-                  : t('premiumTabDescriptionFree')}
-              </p>
-            </div>
+              </div>
+            ) : null}
             <CompareTable />
             {premium ? null : (
               <SupporterOffer inviteUrl={inviteUrl} storeUrl={storeUrl} />
