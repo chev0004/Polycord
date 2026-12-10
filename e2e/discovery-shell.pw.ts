@@ -80,7 +80,7 @@ for (const locale of ['en', 'ja'] as const)
           await page
             .getByRole('button', { name: t.filterPrimaryLanguage, exact: true })
             .click();
-          await expect(page.locator('.PopoverContent')).toBeVisible();
+          await expect(page.getByRole('dialog')).toBeVisible();
         } else {
           await page
             .getByRole('button', { name: new RegExp(`^${t.filterSheetTitle}`) })

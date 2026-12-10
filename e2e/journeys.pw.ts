@@ -157,7 +157,7 @@ test('saved profile search, filters and sorting stay within the saved list', asy
     await expect(page.getByText('Popular tags')).toHaveCount(0);
 
     await page.getByRole('button', { name: 'Native language' }).click();
-    const popover = page.locator('.PopoverContent');
+    const popover = page.getByRole('dialog');
     await popover.getByRole('button', { name: 'Japanese' }).click();
     await popover.getByRole('button', { name: 'Apply' }).click();
     await expect(page.getByText('1 partner', { exact: true })).toBeVisible();
