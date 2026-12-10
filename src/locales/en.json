@@ -1351,7 +1351,7 @@
     "previewAlt": "The Polycord logo peeking over language exchange profile cards"
   },
   "PageTitle": {
-    "discovery": "Polycord | Discovery",
+    "discovery": "Polycord | Find language exchange partners on Discord",
     "profile": "Profile",
     "saved": "Saved",
     "settings": "Settings",
@@ -1364,6 +1364,12 @@
     "guidelines": "Community Guidelines",
     "advertise": "Advertise",
     "notFound": "Page not found"
+  },
+  "PageDescription": {
+    "terms": "What you agree to when you use Polycord.",
+    "privacy": "What data we collect, how we use it, and what you can control.",
+    "guidelines": "Rules for interacting safely with other members.",
+    "advertise": "Polycord is where people find language exchange partners on Discord. Sponsored spots are available on Discovery."
   },
   "DatePicker": {
     "previousMonth": "Previous month",

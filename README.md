@@ -126,11 +126,11 @@ Staging has its own `AUTH_SECRET` and VAPID keys. Set
 the subject is `https://polycord.chev.dev`. Rebuild after changing the public key.
 Staging also has its own `POLYCORD_BOT_KEY`, the secret the testing Discord bot sends
 to `/api/bot/*` endpoints as a `Bearer` token.
-Product analytics is disabled with `POLYCORD_ANALYTICS_DISABLED=true`. `netlify.toml` pins the build runtimes and adds a
-`noindex, nofollow` response header for static files. `next.config.ts` adds the
-same header to server-rendered responses on `polycord.chev.dev`. Leave
-`POLYCORD_PUBLIC_URL` unset on staging so `robots.txt` disallows all crawling and
-the sitemap stays empty.
+Product analytics is disabled with `POLYCORD_ANALYTICS_DISABLED=true`. `netlify.toml` pins the build runtimes.
+`next.config.ts` adds a `noindex, nofollow` response header to server-rendered
+responses on `polycord.chev.dev`. Leave `POLYCORD_PUBLIC_URL` unset on staging so
+`robots.txt` disallows all crawling, static files included, and the sitemap stays
+empty.
 
 `NEXT_PUBLIC_DISCORD_INVITE_URL` is the permanent invite behind the footer Join
 Discord Server button and the ban screen's Open Discord Server button. Support,

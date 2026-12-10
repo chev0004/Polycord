@@ -105,7 +105,7 @@ for (const [headers, expected] of [
   [{ 'accept-language': 'ja', cookie: 'NEXT_LOCALE=en' }, 'en'],
 ]) {
   const redirect = await serve(request('/?q=pending', { headers }));
-  assert.equal(redirect.status, 307);
+  assert.equal(redirect.status, expected === 'en' ? 308 : 307);
   assert.equal(
     redirect.headers.get('location'),
     `https://polycord.test/${expected}?q=pending`,

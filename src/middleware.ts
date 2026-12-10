@@ -11,6 +11,7 @@ import {
 import { BAN_CHECK_PATH, findBan } from './lib/banGate';
 import { isGatedPath } from './lib/gatedPaths';
 import { createLoadTrace, type LoadMeasure } from './lib/loadTrace';
+import { publicPaths } from './lib/publicPaths';
 import { isSameOrigin } from './lib/sameOrigin';
 import { locales } from './utils/locales';
 
@@ -19,6 +20,7 @@ export { locales };
 const handleI18nRouting = createMiddleware({
   locales,
   defaultLocale: 'en',
+  alternateLinks: false,
 });
 
 const protectedRouteSegments = new Set(['onboarding', 'profile', 'settings']);
@@ -135,7 +137,8 @@ async function routeMiddleware(request: NextRequest, measure: LoadMeasure) {
   }
 
   const locale = request.nextUrl.pathname.split('/')[1];
-  if (locale && !locales.includes(locale as (typeof locales)[number])) {
+  const localized = locales.includes(locale as (typeof locales)[number]);
+  if (locale && !localized && !publicPaths.includes(request.nextUrl.pathname)) {
     return NextResponse.rewrite(new URL('/en/missing', request.url), {
       status: 404,
     });
@@ -166,7 +169,13 @@ async function routeMiddleware(request: NextRequest, measure: LoadMeasure) {
     }
   }
 
-  return handleI18nRouting(request);
+  const response = handleI18nRouting(request);
+  const target = response.headers.get('location');
+  if (!localized && target && new URL(target).pathname.split('/')[1] === 'en') {
+    response.headers.set('Cache-Control', 'no-store');
+    return new NextResponse(null, { status: 308, headers: response.headers });
+  }
+  return response;
 }
 
 export default async function middleware(request: NextRequest) {

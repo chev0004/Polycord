@@ -1351,7 +1351,7 @@
     "previewAlt": "言語交換のプロフィールカードの上から顔を出すPolycordのロゴ"
   },
   "PageTitle": {
-    "discovery": "Polycord | パートナー検索",
+    "discovery": "Polycord | Discordの言語交換パートナー検索",
     "profile": "プロフィール",
     "saved": "保存済み",
     "settings": "設定",
@@ -1364,6 +1364,12 @@
     "guidelines": "コミュニティガイドライン",
     "advertise": "広告掲載",
     "notFound": "ページが見つかりません"
+  },
+  "PageDescription": {
+    "terms": "Polycordを利用する際に同意する内容。",
+    "privacy": "収集する情報、その利用方法、設定できる項目。",
+    "guidelines": "安心して交流するためのルール。",
+    "advertise": "PolycordはDiscordで言語交換のパートナーを探せるサービスです。パートナー検索にスポンサー枠を掲載できます。"
   },
   "DatePicker": {
     "previousMonth": "前の月",

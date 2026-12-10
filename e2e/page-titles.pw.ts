@@ -7,8 +7,8 @@ test('pages are titled Polycord | page in both locales', async ({
   context,
 }) => {
   for (const [path, title] of [
-    ['/en', 'Polycord | Discovery'],
-    ['/ja', 'Polycord | パートナー検索'],
+    ['/en', 'Polycord | Find language exchange partners on Discord'],
+    ['/ja', 'Polycord | Discordの言語交換パートナー検索'],
     ['/en/legal/terms', 'Polycord | Terms of Service'],
     ['/ja/legal/privacy', 'Polycord | プライバシーポリシー'],
     ['/ja/legal/guidelines', 'Polycord | コミュニティガイドライン'],

@@ -1,14 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { localeUrls } from '@/lib/localeAlternates';
+import { publicPaths } from '@/lib/publicPaths';
 import { locales } from '@/utils/locales';
-
-const publicPaths = [
-  '',
-  '/legal/terms',
-  '/legal/privacy',
-  '/legal/guidelines',
-  '/advertise',
-];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const publicUrl = process.env.POLYCORD_PUBLIC_URL;

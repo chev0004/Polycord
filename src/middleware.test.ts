@@ -98,6 +98,42 @@ describe('route guards', () => {
   });
 });
 
+describe('unprefixed public paths', () => {
+  const visit = (path: string, language: string) => {
+    const request = requestFor(path);
+    request.headers.set('accept-language', language);
+    return middleware(request);
+  };
+
+  for (const [path, language, status, target] of [
+    ['/', 'en-US', 308, '/en'],
+    ['/legal/terms', 'fr-FR', 308, '/en/legal/terms'],
+    ['/', 'ja-JP', 307, '/ja'],
+    ['/advertise', 'ja-JP', 307, '/ja/advertise'],
+  ] as const) {
+    it(`sends ${language} from ${path} to ${target}`, async () => {
+      const response = await visit(path, language);
+
+      expect(response.status).toBe(status);
+      expect(response.headers.get('location')).toBe(
+        `http://localhost:3000${target}`,
+      );
+    });
+  }
+
+  it('does not advertise unprefixed alternates', async () => {
+    const response = await visit('/en/legal/terms', 'en-US');
+
+    expect(response.headers.get('link')).toBeNull();
+  });
+
+  it('keeps other unprefixed paths missing', async () => {
+    const response = await visit('/settings', 'en-US');
+
+    expect(response.status).toBe(404);
+  });
+});
+
 describe('ban gate', () => {
   beforeEach(() => {
     ban = { date: new Date('2026-10-04T00:00:00Z'), reference: 'PC-TEST-0001' };

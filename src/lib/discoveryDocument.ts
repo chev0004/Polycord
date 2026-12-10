@@ -40,13 +40,11 @@ export const serveDiscoveryDocument = async (
       url.searchParams.has('_rsc')
     )
       return context.next(request);
+    const preferred = preferredLocale(request.headers, cookies);
     return new Response(null, {
-      status: 307,
+      status: preferred === 'en' ? 308 : 307,
       headers: {
-        Location: new URL(
-          `/${preferredLocale(request.headers, cookies)}${url.search}`,
-          url,
-        ).href,
+        Location: new URL(`/${preferred}${url.search}`, url).href,
         'Cache-Control': 'no-store',
       },
     });

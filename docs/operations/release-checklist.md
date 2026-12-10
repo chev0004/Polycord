@@ -17,12 +17,12 @@ Everything that must change between the current staging deployment and a public 
 | --- | --- | --- |
 | `POLYCORD_PUBLIC_URL` | Unset | `https://polycord.net` |
 | `/robots.txt` | `Disallow: /` | Allows public routes, disallows `/api/`, `/banned`, profile routes and signed-in routes including the inbox, links the sitemap |
-| `/sitemap.xml` | Empty | Discovery and legal pages in both locales, with hreflang alternates |
+| `/sitemap.xml` | Empty | Discovery, advertise and policy pages in both locales, with hreflang alternates |
 | `X-Robots-Tag` on pages, from `next.config.ts` | `noindex, nofollow` on every host | Sent on every host except the `POLYCORD_PUBLIC_URL` host |
-| `X-Robots-Tag` on static files, from `netlify.toml` | `noindex, nofollow` | `noindex, nofollow` |
+| `X-Robots-Tag` on static files | None | None |
 
 - [x] Set `POLYCORD_PUBLIC_URL` in the production build environment. `robots.txt` and `sitemap.xml` are generated at build time, so rebuild after changing it. Every production deploy checks it matches the production origin.
-- [x] Scope the page `X-Robots-Tag` header by environment in `next.config.ts`, based on `POLYCORD_PUBLIC_URL`. `netlify.toml` keeps it on static files, which never pass through Next.js.
+- [x] Scope the page `X-Robots-Tag` header by environment in `next.config.ts`, based on `POLYCORD_PUBLIC_URL`. Static files carry none: `robots.txt` already keeps staging's from being crawled, and production needs its favicon and preview images indexable.
 - [x] After the first staging deploy with this change, confirm `X-Robots-Tag` on pages and static files on `polycord.chev.dev`, `polycord-staging.netlify.app` and a deploy permalink. Confirmed on 2026-11-26, along with `noindex` on a production deploy permalink and none on `polycord.net` pages.
 - [x] Confirm `polycord.net` and `www.polycord.net` serve HTTPS and `www` redirects to the apex domain.
 - [x] Verify the domain with the search console of choice after launch. `polycord.net` is a Google Search Console domain property, verified on 2026-11-26 by a DNS TXT record at Porkbun that must stay in place. Its sitemap was read successfully the same day, with 10 pages.
@@ -30,8 +30,8 @@ Everything that must change between the current staging deployment and a public 
 ## Page metadata
 
 - [x] The root description is localized for English and Japanese.
-- [x] Route-specific titles for discovery, legal, saved, settings, profile and onboarding. Pages read `Polycord | <page>` and profiles `Polycord | <name>`. Discovery reads `Polycord | Discovery` in English and `Polycord | パートナー検索` in Japanese.
-- [x] Canonical and hreflang `<link>` tags on public routes. Discovery and the legal pages link their canonical URL and both language versions, matching the sitemap, when `POLYCORD_PUBLIC_URL` is set.
+- [x] Route-specific titles for discovery, legal, saved, settings, profile and onboarding. Pages read `Polycord | <page>` and profiles `Polycord | <name>`. Discovery reads `Polycord | Find language exchange partners on Discord` in English and `Polycord | Discordの言語交換パートナー検索` in Japanese.
+- [x] Canonical and hreflang `<link>` tags on public routes. Discovery, advertise and the policy pages link their canonical URL, both language versions and an `x-default`, matching the sitemap, when `POLYCORD_PUBLIC_URL` is set.
 - [x] Open Graph and social preview images. Every page shares a 1200×630 large image card in its own language (`public/link-preview-en.png`, `public/link-preview-ja.png`) under its own title and description, and the `#c1d5e9` theme colour tints the embed bar. Image URLs point at the production origin when `POLYCORD_PUBLIC_URL` is set.
 - [ ] Public profile metadata and whether profiles are indexable. Owned by PROFILE-011. `robots.txt` disallows `/<locale>/u` until then.
 

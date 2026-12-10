@@ -9,6 +9,7 @@ import {
 import { DeploymentWatcher } from '@/features/Navigation/DeploymentWatcher';
 import { JapaneseFontPreload } from '@/features/Navigation/JapaneseFontPreload';
 import { PageLoadTrace } from '@/features/Navigation/PageLoadTrace';
+import { SiteStructuredData } from '@/features/Navigation/SiteStructuredData';
 import { ProfileSheetLayout } from '@/features/Profile/ProfileSheetLayout';
 import { locales } from '@/utils/locales';
 import { fontVariables } from '../fonts';
@@ -66,6 +67,7 @@ export default async function RootLayout({
 
   setRequestLocale(lang);
   const messages = await getMessages({ locale: lang });
+  const publicUrl = process.env.POLYCORD_PUBLIC_URL;
 
   return (
     <html lang={lang} suppressHydrationWarning>
@@ -79,6 +81,7 @@ export default async function RootLayout({
           <DeploymentWatcher />
           {lang === 'ja' ? <JapaneseFontPreload /> : null}
         </NextIntlClientProvider>
+        {publicUrl ? <SiteStructuredData url={publicUrl} /> : null}
       </body>
     </html>
   );
