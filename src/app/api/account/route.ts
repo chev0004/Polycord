@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { deleteAccountByUserId } from '@/db';
 import { scopedRoute } from '@/db/client';
 import { clearSessionCookie, getCurrentUser } from '@/lib/auth';
+import { removeDiscordCardFiles } from '@/lib/discordCardStore';
 
 export const DELETE = scopedRoute(async (request: Request) => {
   const currentUser = await getCurrentUser();
@@ -31,6 +32,7 @@ export const DELETE = scopedRoute(async (request: Request) => {
   }
 
   const deleted = await deleteAccountByUserId(currentUser.accountId);
+  await removeDiscordCardFiles(currentUser.accountId);
   const response = NextResponse.json({ deleted });
   clearSessionCookie(response);
 
