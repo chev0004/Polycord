@@ -94,7 +94,7 @@ test('navigating into discovery keeps the previous page until it is ready', asyn
     .click();
   await expect(bar).toHaveClass(/opacity-100/);
   await page.waitForTimeout(1000);
-  await expect(page).toHaveURL(/\/en\/legal$/);
+  await expect(page).toHaveURL(/\/en\/legal\/terms$/);
   await expect(page.getByRole('heading', { name: heading })).toBeVisible();
   await expect(page.locator('article')).toHaveCount(1);
   release();
