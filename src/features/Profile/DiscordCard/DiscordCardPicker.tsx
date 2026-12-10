@@ -54,7 +54,7 @@ const LayoutGrid = ({
             }
             aria-pressed={selected}
             onClick={() => onSelect(layout.id)}
-            className="group flex flex-col gap-1.5 text-left focus:outline-none"
+            className="group flex flex-col gap-1.5 text-left"
           >
             <span className={thumbnailClass(selected)}>
               <span
@@ -168,7 +168,7 @@ export const DiscordCardPicker = ({
             premiumLink: (chunks) => (
               <Link
                 href={`/${locale}/settings#supporter`}
-                className="font-semibold text-primary-light focus:outline-none focus-visible:text-primary-lighter"
+                className="font-semibold text-primary-light focus-visible:text-primary-lighter"
               >
                 {chunks}
               </Link>

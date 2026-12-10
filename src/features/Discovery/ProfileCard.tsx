@@ -615,7 +615,7 @@ export const ProfileCard = ({
                   <button
                     type="button"
                     onClick={() => onViewProfile?.(profile.id)}
-                    className="max-w-full truncate text-left transition-colors focus:outline-none focus-visible:bg-clip-text focus-visible:text-transparent group-hover/card:bg-clip-text group-hover/card:text-transparent focus-visible:[background-image:var(--card-banner-fill)] group-hover/card:[background-image:var(--card-banner-fill)]"
+                    className="max-w-full truncate text-left transition-colors focus-visible:bg-clip-text focus-visible:text-transparent group-hover/card:bg-clip-text group-hover/card:text-transparent focus-visible:[background-image:var(--card-banner-fill)] group-hover/card:[background-image:var(--card-banner-fill)]"
                   >
                     {profile.displayName}
                   </button>

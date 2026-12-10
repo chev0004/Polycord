@@ -41,9 +41,9 @@ const formatTime = (value: number) =>
 
 const trackClass = 'relative h-1 grow rounded-full bg-white/25';
 const thumbClass =
-  'block h-3.5 w-3.5 rounded-full bg-white shadow-[0_1px_4px_rgba(0,0,0,0.5)] transition-transform duration-150 focus:outline-none focus-visible:scale-125';
+  'block h-3.5 w-3.5 rounded-full bg-white shadow-[0_1px_4px_rgba(0,0,0,0.5)] transition-transform duration-150 focus-visible:scale-125';
 const iconButtonClass =
-  'flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-white transition-colors hover:bg-background-main focus:outline-none focus-visible:bg-background-main disabled:opacity-60';
+  'flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-white transition-colors hover:bg-background-main focus-visible:bg-background-main disabled:opacity-60';
 
 export const VoiceIntroPlayer = ({
   src,

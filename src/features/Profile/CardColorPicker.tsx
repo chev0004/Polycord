@@ -40,7 +40,7 @@ const TEASE_RING =
   '0 0 0 3px var(--color-background-dark), 0 0 0 5px rgba(255,255,255,0.45)';
 
 const swatchClasses =
-  'flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full transition-[box-shadow,opacity] duration-150 focus:outline-none';
+  'flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full transition-[box-shadow,opacity] duration-150';
 
 const DEFAULT_HSV: Hsv = { h: 236, s: 61, v: 95 };
 
@@ -186,7 +186,7 @@ const ColorBoard = ({ color, hsv, onChange }: ColorBoardProps) => {
       type="button"
       ref={boardRef}
       aria-label={t('colourBoardLabel')}
-      className="relative h-[140px] w-full shrink-0 cursor-crosshair rounded-lg p-0 focus:outline-none"
+      className="relative h-[140px] w-full shrink-0 cursor-crosshair rounded-lg p-0"
       style={{
         background: `linear-gradient(to bottom, transparent, #000), linear-gradient(to right, #fff, hsl(${hsv.h},100%,50%))`,
       }}
@@ -248,7 +248,7 @@ const ColorControls = ({
         max={360}
         value={hsv.h}
         aria-label={t('colourHueLabel')}
-        className="h-2.5 w-full cursor-pointer appearance-none rounded-full border-0 bg-[linear-gradient(to_right,hsl(0,100%,50%),hsl(30,100%,50%),hsl(60,100%,50%),hsl(120,100%,50%),hsl(180,100%,50%),hsl(240,100%,50%),hsl(300,100%,50%),hsl(360,100%,50%))] focus:outline-none [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:cursor-grab [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:shadow-[0_1px_4px_rgba(0,0,0,0.5)] [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:cursor-grab [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow-[0_1px_4px_rgba(0,0,0,0.5)]"
+        className="h-2.5 w-full cursor-pointer appearance-none rounded-full border-0 bg-[linear-gradient(to_right,hsl(0,100%,50%),hsl(30,100%,50%),hsl(60,100%,50%),hsl(120,100%,50%),hsl(180,100%,50%),hsl(240,100%,50%),hsl(300,100%,50%),hsl(360,100%,50%))] [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:cursor-grab [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:shadow-[0_1px_4px_rgba(0,0,0,0.5)] [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:cursor-grab [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow-[0_1px_4px_rgba(0,0,0,0.5)]"
         onChange={(event) => {
           const next = { ...hsv, h: Number(event.target.value) };
           onHsvChange(next);
@@ -276,7 +276,7 @@ const ColorControls = ({
         {eyeDropperSupported ? (
           <button
             type="button"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-background-main text-muted transition-colors hover:bg-background-dark hover:text-foreground focus:outline-none focus-visible:bg-background-dark focus-visible:text-foreground"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-background-main text-muted transition-colors hover:bg-background-dark hover:text-foreground focus-visible:bg-background-dark focus-visible:text-foreground"
             aria-label={t('colourEyedropperLabel')}
             title={t('colourEyedropperLabel')}
             onClick={pickFromScreen}
@@ -335,7 +335,7 @@ export const GradientPickerPopover = ({
           type="button"
           aria-label={t('gradientStartStop')}
           aria-pressed={activeStop === 0}
-          className="-translate-y-1/2 absolute top-1/2 left-2 h-5 w-5 rounded-full border-[2.5px] border-white/80 p-0 shadow-[0_1px_5px_rgba(0,0,0,0.5)] transition-[border-color,box-shadow] focus:outline-none focus-visible:border-white aria-pressed:border-white aria-pressed:shadow-[0_0_0_3px_rgba(255,255,255,0.35),0_1px_5px_rgba(0,0,0,0.5)]"
+          className="-translate-y-1/2 absolute top-1/2 left-2 h-5 w-5 rounded-full border-[2.5px] border-white/80 p-0 shadow-[0_1px_5px_rgba(0,0,0,0.5)] transition-[border-color,box-shadow] focus-visible:border-white aria-pressed:border-white aria-pressed:shadow-[0_0_0_3px_rgba(255,255,255,0.35),0_1px_5px_rgba(0,0,0,0.5)]"
           style={{ background: gradient.from }}
           onClick={() => setActiveStop(0)}
         />
@@ -343,7 +343,7 @@ export const GradientPickerPopover = ({
           type="button"
           aria-label={t('gradientEndStop')}
           aria-pressed={activeStop === 1}
-          className="-translate-y-1/2 absolute top-1/2 right-2 h-5 w-5 rounded-full border-[2.5px] border-white/80 p-0 shadow-[0_1px_5px_rgba(0,0,0,0.5)] transition-[border-color,box-shadow] focus:outline-none focus-visible:border-white aria-pressed:border-white aria-pressed:shadow-[0_0_0_3px_rgba(255,255,255,0.35),0_1px_5px_rgba(0,0,0,0.5)]"
+          className="-translate-y-1/2 absolute top-1/2 right-2 h-5 w-5 rounded-full border-[2.5px] border-white/80 p-0 shadow-[0_1px_5px_rgba(0,0,0,0.5)] transition-[border-color,box-shadow] focus-visible:border-white aria-pressed:border-white aria-pressed:shadow-[0_0_0_3px_rgba(255,255,255,0.35),0_1px_5px_rgba(0,0,0,0.5)]"
           style={{ background: gradient.to }}
           onClick={() => setActiveStop(1)}
         />
@@ -484,7 +484,7 @@ export const AccentPicker = ({
       {value ? (
         <button
           type="button"
-          className="inline-flex items-center gap-1.5 rounded-md px-1 py-0.5 text-[12px] text-subtle transition-colors hover:text-foreground focus:outline-none focus-visible:text-foreground"
+          className="inline-flex items-center gap-1.5 rounded-md px-1 py-0.5 text-[12px] text-subtle transition-colors hover:text-foreground focus-visible:text-foreground"
           onClick={() => onChange(null)}
         >
           <MdRestartAlt size={15} />
@@ -533,7 +533,7 @@ export const CardColorPicker = ({
     premiumLink: (chunks: ReactNode) => (
       <Link
         href={`/${locale}/settings#supporter`}
-        className="font-semibold text-primary-light focus:outline-none focus-visible:text-primary-lighter"
+        className="font-semibold text-primary-light focus-visible:text-primary-lighter"
       >
         {chunks}
       </Link>

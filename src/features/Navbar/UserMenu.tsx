@@ -103,7 +103,7 @@ export const UserMenu: React.FC<UserMenuProps> = ({
     <button
       type="button"
       aria-label={t('accountMenu')}
-      className="rounded-full transition-opacity duration-200 hover:opacity-80 focus:outline-none focus-visible:opacity-80"
+      className="rounded-full transition-opacity duration-200 hover:opacity-80 focus-visible:opacity-80"
     >
       <Avatar avatarUrl={iconUrl} size="sm" />
     </button>

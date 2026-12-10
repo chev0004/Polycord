@@ -24,7 +24,7 @@ export type NumberStepperProps = {
 };
 
 const stepButton =
-  'grid shrink-0 place-items-center text-muted outline-none transition-colors hover:text-foreground focus-visible:text-foreground disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:text-muted';
+  'grid shrink-0 place-items-center text-muted transition-colors hover:text-foreground focus-visible:text-foreground disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:text-muted';
 
 export const NumberStepper = ({
   value,

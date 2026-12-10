@@ -862,7 +862,7 @@ export const WarnMessage = ({
             type="button"
             aria-label={t('warnEdit')}
             onClick={warn.edit}
-            className={`absolute grid place-items-center rounded-lg border border-transparent text-muted transition-colors hover:border-primary-dark hover:bg-primary-darker hover:text-primary-light focus-visible:border-primary-dark focus-visible:bg-primary-darker focus-visible:text-primary-light focus-visible:outline-none ${mobile ? 'top-1 right-1 h-11 w-11' : 'top-1.5 right-1.5 h-8 w-8'}`}
+            className={`absolute grid place-items-center rounded-lg border border-transparent text-muted transition-colors hover:border-primary-dark hover:bg-primary-darker hover:text-primary-light focus-visible:border-primary-dark focus-visible:bg-primary-darker focus-visible:text-primary-light ${mobile ? 'top-1 right-1 h-11 w-11' : 'top-1.5 right-1.5 h-8 w-8'}`}
           >
             <MdEdit size={mobile ? 20 : 18} />
           </button>

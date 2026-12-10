@@ -351,7 +351,13 @@
   animation-name: slideRightAndFade;
 }
 
-*:focus {
+:focus-visible {
+  outline: 2px solid var(--color-muted);
+  outline-offset: 2px;
+}
+
+input:not([type="checkbox"], [type="radio"], [type="range"]):focus-visible,
+textarea:focus-visible {
   outline: none;
 }
 
