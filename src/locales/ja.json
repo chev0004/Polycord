@@ -651,7 +651,7 @@
     "voiceIntroDeleteLabel": "ボイスイントロを削除",
     "voiceIntroMicError": "マイクにアクセスできません。ブラウザのマイクの許可を確認してください。",
     "voiceIntroError": "ボイスイントロを保存できませんでした。もう一度お試しください。",
-    "voiceIntroImmediate": "イントロの保存や削除はすぐに反映されます。プロフィールの変更を破棄しても、イントロは元に戻りません。未保存の録音はページを離れると消えます。",
+    "voiceIntroImmediate": "プロフィールを見られる人は、誰でもイントロを再生できます。イントロの保存や削除はすぐに反映されます。プロフィールの変更を破棄しても、イントロは元に戻りません。未保存の録音はページを離れると消えます。",
     "privacySettings": "プライバシー設定",
     "privacySettingsDescription": "プロフィールを検索結果に載せるか、何を公開するか、誰がDiscordユーザー名をコピーできるかを設定できます。",
     "allowAnonymousCopyingLabel": "ゲストにもユーザー名のコピーを許可",
