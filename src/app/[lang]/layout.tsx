@@ -7,6 +7,7 @@ import {
   setRequestLocale,
 } from 'next-intl/server';
 import { DeploymentWatcher } from '@/features/Navigation/DeploymentWatcher';
+import { JapaneseFontPreload } from '@/features/Navigation/JapaneseFontPreload';
 import { PageLoadTrace } from '@/features/Navigation/PageLoadTrace';
 import { ProfileSheetLayout } from '@/features/Profile/ProfileSheetLayout';
 import { locales } from '@/utils/locales';
@@ -76,6 +77,7 @@ export default async function RootLayout({
           <ProfileSheetLayout>{children}</ProfileSheetLayout>
           <PageLoadTrace />
           <DeploymentWatcher />
+          {lang === 'ja' ? <JapaneseFontPreload /> : null}
         </NextIntlClientProvider>
       </body>
     </html>
