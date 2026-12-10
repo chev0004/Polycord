@@ -76,6 +76,7 @@ const en: Record<LegalDocumentId, LegalDocumentContent> = {
         paragraphs: [
           'Use the report option on a Polycord profile to report a violation. Report suspected child exploitation through the profile’s report option or by reporting the account to Discord.',
           'We may issue warnings, hide profiles, suspend or ban accounts, and refer unlawful activity to Discord or the relevant authorities.',
+          'Where we can, we show warnings in your inbox and tell you about suspensions and bans when you log in.',
         ],
       },
       {
@@ -99,6 +100,11 @@ const en: Record<LegalDocumentId, LegalDocumentContent> = {
         paragraphs: [
           'We do not verify every member. Use your judgement before sharing personal information or meeting another member. The service is provided “as is” without warranties. To the extent permitted by law, the operator is not liable for indirect or incidental damages arising from use of the service.',
         ],
+      },
+      {
+        heading: 'Rights complaints',
+        contact:
+          'If you believe content on Polycord infringes your copyright or other rights, send a support ticket in the <link>Polycord Discord server</link>. Please describe the content, the profile it appears on, and the right you believe it infringes. If your request is unclear, we may not be able to handle it. We may hide or remove the content and tell the member who posted it.',
       },
       {
         heading: 'Contact',
@@ -334,6 +340,7 @@ const ja: Record<LegalDocumentId, LegalDocumentContent> = {
         paragraphs: [
           '違反を見つけた場合は、Polycordのプロフィールにある通報機能から通報してください。児童搾取の疑いがある場合は、プロフィールの通報機能を使うか、そのアカウントをDiscordに通報してください。',
           '運営者は、警告、プロフィールの非表示、アカウントの一時停止やBANを行うことがあります。また、違法な行為についてはDiscordや関係当局に報告することがあります。',
+          '運営者は、可能な範囲で、警告は受信トレイに表示し、一時停止やBANはログイン時にお知らせします。',
         ],
       },
       {
@@ -357,6 +364,11 @@ const ja: Record<LegalDocumentId, LegalDocumentContent> = {
         paragraphs: [
           '運営者は、すべての利用者の本人確認や情報の確認を行っているわけではありません。個人情報を伝える前や、ほかの利用者と会う前には、慎重に判断してください。本サービスは現状有姿で提供され、いかなる保証もありません。法律で認められる範囲において、運営者は、本サービスの利用により生じた間接的または付随的な損害について責任を負いません。',
         ],
+      },
+      {
+        heading: '権利侵害の申し立て',
+        contact:
+          'Polycord上のコンテンツが著作権などの権利を侵害していると思われる場合は、<link>PolycordのDiscordサーバー</link>でサポートチケットを送ってご連絡ください。対象のコンテンツ、掲載されているプロフィール、侵害されていると考える権利を明確にご記載ください。内容が不明確な場合は、対応が困難となります。運営者は、そのコンテンツを非表示または削除し、投稿した利用者に知らせることがあります。',
       },
       {
         heading: 'お問い合わせ',
