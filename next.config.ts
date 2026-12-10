@@ -32,6 +32,16 @@ const nextConfig: NextConfig = {
   },
   experimental: { globalNotFound: true },
   poweredByHeader: false,
+  async redirects() {
+    return [
+      { source: '/legal', destination: '/legal/terms', permanent: true },
+      {
+        source: '/:lang(en|ja)/legal',
+        destination: '/:lang/legal/terms',
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {
