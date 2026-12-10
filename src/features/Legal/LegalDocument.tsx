@@ -1,21 +1,39 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { MdInfoOutline } from 'react-icons/md';
 import type { LegalDocumentContent, LegalDocumentId } from './legalContent';
 
 type LegalDocumentProps = {
   locale: string;
   documentId: LegalDocumentId;
   content: LegalDocumentContent;
-  isFallback: boolean;
+};
+
+const ContactText = ({ text, url }: { text: string; url?: string }) => {
+  const [before, label, after] = text.split(/<\/?link>/);
+
+  return (
+    <>
+      {before}
+      {url ? (
+        <a
+          href={url}
+          className="text-primary underline hover:text-primary-lighter"
+        >
+          {label}
+        </a>
+      ) : (
+        label
+      )}
+      {after}
+    </>
+  );
 };
 
 export const LegalDocument = ({
   locale,
   documentId,
   content,
-  isFallback,
 }: LegalDocumentProps) => {
   const t = useTranslations('Legal');
   const inviteUrl = process.env.NEXT_PUBLIC_DISCORD_INVITE_URL;
@@ -37,13 +55,6 @@ export const LegalDocument = ({
           {t('lastUpdated', { date: formattedDate })}
         </p>
 
-        {isFallback ? (
-          <div className="mt-6 flex items-start gap-2.5 rounded-md border border-primary-dark bg-background-darker px-4 py-3 text-sm text-soft">
-            <MdInfoOutline className="mt-0.5 shrink-0 text-primary" size={18} />
-            <p>{t('fallbackNotice')}</p>
-          </div>
-        ) : null}
-
         <p className="mt-8 text-[15px] text-soft leading-relaxed">
           {content.intro}
         </p>
@@ -64,18 +75,7 @@ export const LegalDocument = ({
               ))}
               {section.contact ? (
                 <p className="mt-3 text-[15px] text-soft leading-relaxed">
-                  {section.contact}{' '}
-                  {inviteUrl ? (
-                    <a
-                      href={inviteUrl}
-                      className="text-primary underline hover:text-primary-lighter"
-                    >
-                      Polycord Discord server
-                    </a>
-                  ) : (
-                    'Polycord Discord server'
-                  )}
-                  .
+                  <ContactText text={section.contact} url={inviteUrl} />
                 </p>
               ) : null}
               {section.list ? (

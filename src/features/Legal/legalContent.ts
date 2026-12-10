@@ -19,9 +19,7 @@ export const LEGAL_DOCUMENT_IDS: LegalDocumentId[] = [
   'guidelines',
 ];
 
-export const LEGAL_CANONICAL_LOCALE = 'en';
-
-const LAST_UPDATED = '2026-12-07';
+const LAST_UPDATED = '2026-12-09';
 
 const en: Record<LegalDocumentId, LegalDocumentContent> = {
   terms: {
@@ -85,7 +83,7 @@ const en: Record<LegalDocumentId, LegalDocumentContent> = {
         paragraphs: [
           'The operator sells Supporter through Discord for US$2.99 per month. You can subscribe through the Polycord Discord server or the Polycord app’s store in Discord. You only need one subscription to use the Supporter features listed in Settings. Discord collects payment on the operator’s behalf under its own terms. We do not collect payments on this website or receive card or bank details.',
           'Supporter applies to the Polycord account linked to the Discord account used to subscribe. Subscriptions renew monthly unless cancelled under Subscriptions in Discord User Settings. Deleting your Polycord account does not cancel your subscription.',
-          'The server subscription requires membership in the Polycord Discord server. Supporter is active while you have the subscription role, including during a free trial. Each paid purchase or renewal grants one calendar month of access from the payment date. If you leave the server or are removed, server-role access ends and any remaining paid access continues until it expires. Check your subscription in Discord and cancel it there if it is still set to renew. A free trial or rejoining the server does not add paid time.',
+          'The server subscription requires membership in the Polycord Discord server. Supporter is active while you have the subscription role. Each paid purchase or renewal grants one calendar month of access from the payment date. If you leave the server or are removed, server-role access ends and any remaining paid access continues until it expires. Check your subscription in Discord and cancel it there if it is still set to renew. Rejoining the server does not add paid time.',
           'The app subscription does not require server membership. If you cancel, access continues until the end of the paid period. If Discord refunds the subscription, access from that subscription ends.',
           'If your subscription does not appear in Settings, contact the moderators. For a server subscription, include the purchase date shown in your Discord billing history. Settings shows when any Supporter access granted at no charge expires.',
         ],
@@ -105,7 +103,7 @@ const en: Record<LegalDocumentId, LegalDocumentContent> = {
       {
         heading: 'Contact',
         contact:
-          'For questions about these terms, contact the moderators in the',
+          'For questions about these terms, contact the moderators in the <link>Polycord Discord server</link>.',
       },
     ],
   },
@@ -206,7 +204,7 @@ const en: Record<LegalDocumentId, LegalDocumentContent> = {
       {
         heading: 'Contact',
         contact:
-          'For questions or requests about your personal data, contact the moderators in the',
+          'For questions or requests about your personal data, contact the moderators in the <link>Polycord Discord server</link>.',
       },
     ],
   },
@@ -273,7 +271,267 @@ const en: Record<LegalDocumentId, LegalDocumentContent> = {
       },
       {
         heading: 'Contact',
-        contact: 'Contact the moderators in the',
+        contact:
+          'Contact the moderators in the <link>Polycord Discord server</link>.',
+      },
+    ],
+  },
+};
+
+const ja: Record<LegalDocumentId, LegalDocumentContent> = {
+  terms: {
+    lastUpdated: LAST_UPDATED,
+    intro:
+      '本利用規約（以下「本規約」といいます。）は、PolycordのウェブサイトおよびDiscordアプリに適用されます。本規約は、利用者とPolycordを運営する個人（以下「運営者」といいます。）との間の契約です。ログインするか、公開プロフィールを閲覧した時点で、本規約に同意したものとみなします。',
+    sections: [
+      {
+        heading: '利用資格',
+        paragraphs: [
+          'Polycordを利用できるのは13歳以上の方です。お住まいの国で、デジタルサービスの利用に本人が同意できる年齢がこれより高く定められている場合は、その年齢以上である必要があります。Discordでログインすることで、この年齢条件を満たしていることを確認したものとみなします。',
+          'お住まいの地域の法律で未成年にあたる場合は、親権者などの法定代理人が本規約を確認し、同意する必要があります。',
+          '団体を代表して利用する場合は、その団体に代わって本規約に同意する権限があることを確認したものとみなします。',
+        ],
+      },
+      {
+        heading: 'アカウントとDiscordログイン',
+        paragraphs: [
+          'PolycordへのログインにはDiscordを使用します。運営者がDiscordのパスワードを受け取ったり、保存したりすることはありません。Discordアカウントの安全管理と、Polycordアカウントで行われた行為については、利用者が責任を負います。',
+          'Polycordアカウントは、設定からいつでも削除できます。削除すると、プロフィールはパートナー検索に表示されなくなり、すべてのログイン状態が解除されます。DiscordアカウントおよびPolycordとの連携は、Polycordアカウントとは別のものです。連携を解除するには、Discordのユーザー設定の「認証済みアプリ」からPolycordを削除してください。',
+        ],
+      },
+      {
+        heading: 'プロフィールと投稿内容',
+        paragraphs: [
+          'プロフィールに記入した内容の権利は、利用者に帰属します。プロフィールを公開した場合、運営者がパートナー検索および公開プロフィールのリンクで表示することを許諾したものとします。',
+          'プロフィールには正確な情報を記入してください。他人の個人情報、違法なコンテンツ、コミュニティガイドラインで禁止されている内容は投稿しないでください。',
+        ],
+      },
+      {
+        heading: '禁止事項',
+        paragraphs: ['利用者は、次の行為をしてはいけません。'],
+        list: [
+          '性的な内容やその他のNSFWコンテンツをプロフィールに掲載する行為',
+          '言語パートナー探し以外の目的でパートナー検索を利用する行為（恋愛や出会いを目的とした利用、宣伝は禁止です）',
+          '性的なコンテンツやサービスを勧誘、宣伝、取引、売買する行為、またはそれらを持ちかける目的でプロフィールを利用する行為',
+          '違法なコンテンツや行為を投稿、リンク、要求する行為',
+          '児童性的虐待コンテンツの共有、要求、宣伝、未成年者へのグルーミングや性的な勧誘、その他の児童に対する搾取や虐待',
+          'ほかの利用者への嫌がらせ、脅迫、暴言',
+          'スパム、詐欺、無関係なサービスの宣伝',
+          '利用者のプロフィールやユーザー名を大量に収集、コピー、転載する行為',
+          'スクリプトやボットを使ってバンプなどの機能を自動実行する行為、または利用回数の制限を回避する行為',
+          'サービスの妨害、過度な負荷をかける行為、リバースエンジニアリングを試みる行為',
+          '他人へのなりすましや、身元を偽る行為',
+        ],
+      },
+      {
+        heading: 'Discordの利用規約とガイドライン',
+        paragraphs: [
+          'Polycordの利用には、Discordのサービス利用規約とコミュニティガイドラインも適用されます。いずれかで禁止されている行為は、本規約の違反となります。',
+        ],
+      },
+      {
+        heading: '通報と違反への対応',
+        paragraphs: [
+          '違反を見つけた場合は、Polycordのプロフィールにある通報機能から通報してください。児童搾取の疑いがある場合は、プロフィールの通報機能を使うか、そのアカウントをDiscordに通報してください。',
+          '運営者は、警告、プロフィールの非表示、アカウントの一時停止やBANを行うことがあります。また、違法な行為についてはDiscordや関係当局に報告することがあります。',
+        ],
+      },
+      {
+        heading: 'サポーターと支払い',
+        paragraphs: [
+          '運営者は、サポーターをDiscordを通じて月額2.99米ドルで販売しています。登録は、PolycordのDiscordサーバー、またはDiscord内のPolycordアプリのストアから行えます。設定に記載されているサポーター特典を利用するのに必要な登録は、どちらか一つです。代金は、Discordが自社の規約に基づき、運営者に代わって受け取ります。このウェブサイトで支払いを受け付けることはなく、運営者がカード情報や銀行口座情報を受け取ることもありません。',
+          'サポーターは、登録に使ったDiscordアカウントと連携しているPolycordアカウントに適用されます。Discordのユーザー設定の「サブスクリプション」で解約しない限り、毎月自動で更新されます。Polycordアカウントを削除しても、サブスクリプションは解約されません。',
+          'サーバーで登録する場合は、PolycordのDiscordサーバーへの参加が必要です。サブスクリプションのロールが付与されている間はサポーター特典を利用できます。有料の購入または更新のたびに、支払日から1か月間の利用期間が付与されます。サーバーから退出した場合や退出させられた場合、ロールによる利用はできなくなりますが、支払い済みの期間が残っていれば、期限まで利用できます。退出する場合は、サブスクリプションが自動更新のままになっていないかDiscordで確認し、有効な場合はDiscordで解約してください。サーバーへの再参加によって、支払い済みの期間が増えることはありません。',
+          'アプリで登録する場合、サーバーへの参加は必要ありません。解約した場合も、支払い済みの期間が終わるまで利用できます。Discordから返金された場合、そのサブスクリプションによる利用は終了します。',
+          'サブスクリプションが設定に反映されない場合は、モデレーターにご連絡ください。サーバーで登録した場合は、Discordの請求履歴に表示されている購入日をお知らせください。無償で付与されたサポーター特典の有効期限は、設定で確認できます。',
+        ],
+      },
+      {
+        heading: 'サービスの変更と提供',
+        paragraphs: [
+          '運営者は、機能を変更、停止、削除することがあります。本規約に重要な変更を行う場合は、このページに表示する日付を更新します。',
+        ],
+      },
+      {
+        heading: '免責事項',
+        paragraphs: [
+          '運営者は、すべての利用者の本人確認や情報の確認を行っているわけではありません。個人情報を伝える前や、ほかの利用者と会う前には、慎重に判断してください。本サービスは現状有姿で提供され、いかなる保証もありません。法律で認められる範囲において、運営者は、本サービスの利用により生じた間接的または付随的な損害について責任を負いません。',
+        ],
+      },
+      {
+        heading: 'お問い合わせ',
+        contact:
+          '本規約に関するご質問は、<link>PolycordのDiscordサーバー</link>でモデレーターにご連絡ください。',
+      },
+    ],
+  },
+  privacy: {
+    lastUpdated: LAST_UPDATED,
+    intro:
+      '本プライバシーポリシーは、PolycordのウェブサイトおよびDiscordアプリに適用されます。本ポリシーにおける「運営者」とは、Polycordを運営する個人をいいます。運営者は、本ポリシーに定める目的に必要な情報に限って収集するよう努めます。',
+    sections: [
+      {
+        heading: '収集する情報',
+        list: [
+          'ログイン時に、DiscordからアカウントID、ユーザー名、表示名、アバターが提供されます。Discordでログインする際、運営者がメールアドレスを要求したり、保存したりすることはありません。',
+          'プロフィールを作成または編集すると、言語、習熟度、国・地域、タイムゾーン、空き時間、自己紹介、タグ、カードのスタイル、ボイスイントロなど、追加した情報を保存します。',
+          'Polycordの利用に伴い、利用イベント、日時、行った操作に関する情報を記録します。詳しくは「利用状況の分析」をご覧ください。',
+          '保存したプロフィール、ブロック、通報、モデレーションの記録、通知、各種設定、技術的なログを保存します。不正利用を防止するため、IPアドレスを記録します。',
+          'ブラウザのプッシュ通知を有効にした場合は、ブラウザの購読先アドレスと配信用の鍵を保存します。',
+          'サポーター特典がある場合は、その終了日と、「サポーターの購入」に記載する記録を保存します。',
+        ],
+      },
+      {
+        heading: '未成年の方について',
+        paragraphs: [
+          'Polycordは、13歳以上で、かつお住まいの地域でより高い最低年齢が定められている場合はその年齢以上の方を対象としています。この年齢に満たない方の個人情報を、そうと知りながら収集することはありません。対象年齢に満たない子どもが個人情報を提供したと思われる場合は、下記の方法でモデレーターにご連絡ください。内容を確認したうえで、必要に応じてアカウントと個人情報を削除します。',
+        ],
+      },
+      {
+        heading: '利用目的',
+        paragraphs: [
+          '収集した情報は、パートナー検索でのプロフィールの表示、プロフィールの保存や空き時間の比較などの機能の提供、不正利用の防止に使用します。利用状況のデータは、プロフィール設定の開始と完了、ほかの利用者のプロフィールの保存、パートナー検索・バンプ・ブーストの利用がどのくらいあるかを把握するために使用します。',
+        ],
+      },
+      {
+        heading: '公開プロフィールと通知',
+        paragraphs: [
+          'プロフィールを公開すると、パートナー検索に表示されるようになり、共有リンクからも閲覧できます。ログインしていない人も閲覧できます。',
+          'ログインしている利用者は、公開プロフィールのDiscordユーザー名を表示、コピーできます。ログインしていない人が表示、コピーできるのは、「ゲストにもユーザー名のコピーを許可」を有効にしている場合だけです。タイムゾーンを表示するかどうかは設定またはプロフィール編集画面で、空き時間を表示するかどうかはプロフィール編集画面で選べます。',
+          'ブロックすると、双方がログインしている間は、お互いのプロフィールが表示されなくなります。公開されているプロフィールは、ログアウトした状態であれば引き続き閲覧できます。',
+          'プロフィールの閲覧、共有、Discordユーザー名のコピーがあった場合、プロフィールの持ち主に通知することがあります。通知の送信時に持ち主がサポーターで、相手がログインしていて匿名での閲覧にしていない場合は、相手の表示名とアバターが持ち主に表示されます。設定の「匿名でプロフィールを閲覧」を有効にすると、これらの通知に名前とアバターは表示されません。ログアウト中の行動は匿名です。',
+        ],
+      },
+      {
+        heading: '利用状況の分析',
+        paragraphs: [
+          'アカウントの作成、プロフィールの編集、パートナー検索の閲覧、ユーザー名のコピーなどの利用状況を記録します。プロフィールを編集するとアカウントIDを、アカウントの作成やログインの際にはサイトの表示言語を記録します。プロフィール設定を完了すると、母語と学習言語の数を記録します。プロフィールを編集すると、学習言語の数を記録します。あるプロフィールのユーザー名がコピーされたことを記録する場合、その記録には持ち主のPolycordアカウントIDが含まれます。分析のためにDiscordのメッセージ内容を収集することはありません。',
+          '設定の「利用状況を共有」をオフにすると、ブラウザやサーバーで記録されるものを含め、アカウントに紐づく分析イベントはそれ以降記録されません。過去に記録されたイベントは削除されません。また、機能、通知、セキュリティ、課金に必要な記録は引き続き保存されます。ログアウト中のイベントは、アカウントの設定とは別に記録されます。',
+          'サポーター特典のない閲覧者には、パートナー検索にスポンサー枠を表示します。画像は運営者が配信し、表示回数とクリック数は、誰が見たか、クリックしたかを特定せずに集計します。スポンサーに提供するのは集計値のみです。ブラウザがスポンサーのサイトに接続するのは、リンクを開いた場合だけです。',
+        ],
+      },
+      {
+        heading: 'PolycordのDiscordアプリ',
+        paragraphs: [
+          'Polycordのコマンドを使うと、Discordからアプリに、アカウント情報、コマンドを使った場所、入力した内容が送信されます。アプリは、Discord IDを使って公開プロフィールを確認し、応答します。Discordから送信されたコマンドのデータは保存しません。',
+          '/profileコマンドは、コマンドを使った場所に、公開プロフィールの内容を載せたカードを投稿します。プロフィールが非公開の場合、カードは投稿されません。',
+        ],
+      },
+      {
+        heading: 'サポーターの購入',
+        paragraphs: [
+          '支払いは、Discordのプライバシーポリシーに基づいてDiscordが処理します。運営者がカード情報や銀行口座情報を受け取ることはありません。',
+          'サーバーで登録した場合は、Discord ID、サポーターのロールの有無、購入または更新ごとのDiscordの購入メッセージIDと支払い済み期間の終了日を記録します。記録に漏れがある購入をモデレーターが追加する場合は、Discordの請求履歴にある日付を使用します。',
+          'アプリで登録した場合は、Discord ID、Discordから提供されるサブスクリプションID、利用の終了日を記録します。返金された場合、そのサブスクリプションの記録は削除されます。',
+          'これらの記録は、ログイン時にサポーター特典を適用できるよう、Polycordアカウントの作成前の分も含め、Discord IDに紐づけて保存します。',
+        ],
+      },
+      {
+        heading: 'Cookieとブラウザの保存領域',
+        paragraphs: [
+          'Cookieは、ログイン状態の維持、Discordログインの保護、表示言語の記憶に使用します。その他の設定は、アカウントに保存されます。入力中で未保存のプロフィール、設定、初回登録の内容と、パートナー検索の表示位置は、タブを閉じるまでブラウザのセッションストレージに保存されます。',
+        ],
+      },
+      {
+        heading: '第三者への提供',
+        paragraphs: [
+          'データは、ホスティングおよびインフラの事業者、ログインのためのDiscord、通知を有効にしている場合はブラウザのプッシュ通知サービスと共有します。法令で求められる場合や、利用者の安全を守るために必要な場合は、情報を開示することがあります。個人データを販売することはありません。',
+        ],
+      },
+      {
+        heading: 'データの保存期間',
+        paragraphs: [
+          'アカウントを削除すると、アカウント、プロフィール、設定、ボイスイントロ、保存したプロフィール、ブロック、本人が関わる通報、受信トレイの通知、ブースト、プッシュ通知の登録情報が削除され、すべてのログイン状態が解除されます。',
+          '分析イベント、モデレーションの対応記録、不正利用防止のログは、アカウントとの紐づけを外して保存します。これらの記録には、イベントの詳細、モデレーションのメモ、IPアドレスが含まれる場合があります。利用回数の制限の記録、ほかの利用者に配信済みの通知にある表示名とアバター、決済事業者の記録、バックアップは削除されません。',
+          'サポーターのロールと購入の記録、アプリのサブスクリプションの記録は、支払い済みの期間が残っている場合に再登録後も適用できるよう、Discord IDに紐づけて保存します。アカウントにモデレーションによる制限がある場合は、制限を適用し続けるため、Discord IDと制限内容を保存します。',
+        ],
+      },
+      {
+        heading: 'データのエクスポートと削除',
+        paragraphs: [
+          '設定から、アカウントの削除と、JSON形式でのデータのダウンロードができます。ダウンロードできるのは、アカウント情報、プロフィール全体、設定、ボイスイントロ、保存したプロフィール、ブロック、送信した通報、受信トレイの状態、ブースト、プッシュ通知の登録情報、サポーターの記録、アカウントの利用履歴です。他人の非公開データと、プッシュ通知の配信に使う認証情報は含まれません。',
+          '個人データの開示、訂正、削除、処理の制限に関するその他のご請求は、下記の方法でモデレーターにご連絡ください。',
+        ],
+      },
+      {
+        heading: 'セキュリティ',
+        paragraphs: [
+          'Polycordは通信にHTTPSを使用しています。認証はDiscordが行うため、運営者がDiscordのパスワードを受け取ることはありません。Discordが発行するアクセストークンは、ログイン時のアカウント情報の取得に使用し、保存しません。',
+        ],
+      },
+      {
+        heading: 'お問い合わせ',
+        contact:
+          '個人データに関するご質問やご請求は、<link>PolycordのDiscordサーバー</link>でモデレーターにご連絡ください。',
+      },
+    ],
+  },
+  guidelines: {
+    lastUpdated: LAST_UPDATED,
+    intro:
+      '本ガイドラインは、Polycordのプロフィールと、ほかのメンバーに対する行動に適用されます。Polycordの利用をきっかけにしたDiscordでのやり取りも対象です。',
+    sections: [
+      {
+        heading: 'ほかのメンバーへの接し方',
+        paragraphs: [
+          '相手の意思や語学レベルを尊重してください。連絡をやめてほしいと言われた場合は、それ以上連絡しないでください。',
+        ],
+      },
+      {
+        heading: 'プロフィールの使い方',
+        paragraphs: [
+          'Polycordは、言語交換の相手を見つけるために利用してください。プロフィールと最初のメッセージは、言語学習に関する内容にしてください。',
+          '恋愛や出会いを目的とした利用、自己宣伝、性的なコンテンツやサービスの勧誘・宣伝・取引・売買に使われているプロフィールは、露骨な内容が含まれていなくても非表示にします。',
+        ],
+      },
+      {
+        heading: 'プライバシーと同意',
+        paragraphs: [
+          '本人の同意なく、他人の個人情報を共有しないでください。ほかのメンバーに連絡先の交換や送金を迫らないでください。公開されても問題のない情報だけを共有しましょう。',
+        ],
+      },
+      {
+        heading: '禁止行為',
+        paragraphs: ['次の行為は禁止です。'],
+        list: [
+          '嫌がらせ、ヘイトスピーチ、脅迫',
+          'プロフィールへの性的な内容やその他のNSFWコンテンツの掲載',
+          '性的なコンテンツやサービスの勧誘、宣伝、取引、売買',
+          '児童性的虐待コンテンツ、グルーミング、未成年者への性的な勧誘、その他の児童への搾取や虐待',
+          '違法なコンテンツの掲載や違法行為',
+          '恋愛や出会いを目的とした利用など、言語学習と関係のない目的でのパートナー検索の利用',
+          'スパム、詐欺、フィッシング、一方的な宣伝',
+          '本人の同意のない個人情報の共有',
+          'なりすまし、故意に誤解を招くプロフィール',
+          '虚偽の通報、悪意のある通報、大量の通報',
+          'スクリプトやボットによるバンプなどの自動実行、利用回数の制限の回避',
+          'メンバーのプロフィールやユーザー名の大量収集',
+          '別のアカウントを使った、制限、一時停止、BANの回避',
+        ],
+      },
+      {
+        heading: 'Discordの利用規約とガイドライン',
+        paragraphs: [
+          'Discordのサービス利用規約やコミュニティガイドラインで禁止されている行為は、Polycordでも禁止です。違反はDiscordに報告することがあります。',
+        ],
+      },
+      {
+        heading: '通報とブロック',
+        paragraphs: [
+          '通報は、プロフィールの通報機能から行ってください。通報したことが相手に伝わることはありません。児童搾取の疑いがある場合は、Polycordでプロフィールを通報するか、そのアカウントをDiscordに通報してください。',
+          'ブロックはすぐに反映され、相手には通知されません。双方がログインしている間は、お互いのプロフィールが表示されなくなり、相手の行動に関する通知も受信トレイに届かなくなります。公開プロフィールは、ログインしていない状態であれば引き続き閲覧できます。',
+        ],
+      },
+      {
+        heading: '違反への対応',
+        paragraphs: [
+          '違反があった場合は、警告、プロフィールの非表示、アカウントの一時停止やBANを行うことがあります。警告は受信トレイに届きます。未成年者への脅威など、安全に関わる重大な問題は、関係当局に報告することがあります。',
+        ],
+      },
+      {
+        heading: 'お問い合わせ',
+        contact:
+          'ご不明な点は、<link>PolycordのDiscordサーバー</link>でモデレーターにご連絡ください。',
       },
     ],
   },
@@ -282,27 +540,7 @@ const en: Record<LegalDocumentId, LegalDocumentContent> = {
 const documentsByLocale: Record<
   string,
   Record<LegalDocumentId, LegalDocumentContent>
-> = {
-  en,
-};
+> = { en, ja };
 
-export type ResolvedLegalDocument = {
-  content: LegalDocumentContent;
-  isFallback: boolean;
-};
-
-export const getLegalDocument = (
-  locale: string,
-  id: LegalDocumentId,
-): ResolvedLegalDocument => {
-  const localized = documentsByLocale[locale]?.[id];
-
-  if (localized) {
-    return { content: localized, isFallback: false };
-  }
-
-  return {
-    content: documentsByLocale[LEGAL_CANONICAL_LOCALE][id],
-    isFallback: locale !== LEGAL_CANONICAL_LOCALE,
-  };
-};
+export const getLegalDocument = (locale: string, id: LegalDocumentId) =>
+  documentsByLocale[locale][id];

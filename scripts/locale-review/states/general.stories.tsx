@@ -11,7 +11,6 @@ import { stubPlayback } from '@/features/Discovery/voicePlaybackStub';
 import { Inbox } from '@/features/Inbox/Inbox';
 import { NotificationEntry } from '@/features/Inbox/NotificationEntry';
 import { WarningNotice } from '@/features/Inbox/WarningNotice';
-import { LegalDocument } from '@/features/Legal/LegalDocument';
 import { LanguageSwitcher } from '@/features/Navbar/LanguageSwitcher';
 import { UserMenu } from '@/features/Navbar/UserMenu';
 import { RouteProgressProvider } from '@/features/Navigation/RouteProgress';
@@ -147,17 +146,6 @@ export const DraftConfirmation: Story = {
     };
   },
   render: () => <DraftConfirmationFixture />,
-};
-
-export const LegalFallback: Story = {
-  render: () => (
-    <LegalDocument
-      locale="ja"
-      documentId="terms"
-      isFallback
-      content={{ lastUpdated: '2026-10-01', intro: '', sections: [] }}
-    />
-  ),
 };
 
 export const LanguageSaveFailed: Story = {
