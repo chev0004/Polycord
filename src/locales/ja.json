@@ -1248,7 +1248,6 @@
     "joinDiscord": "Discordサーバーに参加"
   },
   "Advertise": {
-    "eyebrow": "広告掲載",
     "title": "Discordで語学を学ぶ人たちに届ける",
     "intro": "PolycordはDiscordで言語交換のパートナーを探せるサービスです。パートナー検索のスポンサー枠は{days}日単位で掲載できます。",
     "audienceTitle": "Polycordの利用者",
@@ -1260,7 +1259,6 @@
     "countriesTitle": "国・地域",
     "share": "{share, number}%",
     "audienceNote": "Polycordのプロフィールのみを集計しています。合計は10未満を切り捨て、{min}件未満のグループは除いています。",
-    "audienceEmpty": "プロフィールが十分に集まり次第、利用者の数値を掲載します。",
     "placementsTitle": "掲載枠",
     "cardTitle": "スポンサーカード",
     "cardDescription": "プロフィール一覧に表示される縦長の画像です。プロフィール9件のページごとに1回表示されます。最大{limit}社で共有し、訪問ごとに交代で表示します。",
@@ -1281,9 +1279,10 @@
     "contentRule2": "出会い系、アダルト、ギャンブルは掲載不可",
     "contentRule3": "掲載をお断り、または取り下げる場合があります",
     "reportingTitle": "レポート",
-    "reporting": "掲載期間の表示数とクリック数の合計をお知らせします。広告はPolycordから配信し、トラッキングCookieや外部スクリプトは使いません。誰が見たか、誰がクリックしたかは記録しません。サポーターにはスポンサー枠が表示されません。",
+    "reporting": "掲載期間中の表示回数とクリック数の合計をご報告します。広告はPolycordから配信し、トラッキングCookieや外部スクリプトは使用しません。広告を見た人やクリックした人は特定しません。",
+    "supporterNote": "サポーターにはスポンサー枠が表示されません。",
     "contactTitle": "申し込み",
-    "contact": "お申し込みやお問い合わせは、PolycordのDiscordサーバーで、ご希望の掲載枠と期間をお知らせください。お支払いはDiscordを通さず、直接やり取りします。",
+    "contact": "お申し込みやお問い合わせは、PolycordのDiscordサーバーで、ご希望の掲載枠、期間、リンク先をお知らせください。お支払いはDiscordを通さず、直接やり取りします。",
     "contactButton": "Discordで連絡"
   },
   "Legal": {

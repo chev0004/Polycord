@@ -1248,9 +1248,8 @@
     "joinDiscord": "Join Discord server"
   },
   "Advertise": {
-    "eyebrow": "Advertise",
     "title": "Reach people learning languages on Discord",
-    "intro": "Polycord is where people find language exchange partners on Discord. Sponsored spots on Discovery are booked {days} days at a time.",
+    "intro": "Polycord is where people find language exchange partners on Discord. Sponsored spots on Discovery, the partner search page, are booked {days} days at a time.",
     "audienceTitle": "Who uses Polycord",
     "profilesLabel": "Public profiles",
     "activeLabel": "Bumped in the last 30 days",
@@ -1260,7 +1259,6 @@
     "countriesTitle": "Countries",
     "share": "{share, number}%",
     "audienceNote": "Counted from Polycord profiles only. Totals are rounded down to the nearest 10, and groups under {min} profiles are left out.",
-    "audienceEmpty": "Audience numbers will be posted here once there are enough profiles.",
     "placementsTitle": "Placements",
     "cardTitle": "Sponsored card",
     "cardDescription": "A portrait image in the profile grid, once per page of 9 profiles. Up to {limit} sponsors share it and rotate on each visit.",
@@ -1280,10 +1278,11 @@
     "contentRule1": "Suitable for ages 13 and up.",
     "contentRule2": "No dating, adult content or gambling.",
     "contentRule3": "We reserve the right to refuse or remove any ad.",
-    "reportingTitle": "Reporting",
-    "reporting": "You get the total views and clicks for your booking. Ads are served by Polycord with no tracking cookies or third-party scripts, and views and clicks are counted without recording who saw or clicked. Supporters don't see sponsored spots.",
+    "reportingTitle": "Statistics",
+    "reporting": "You get the total views and clicks for your booking. Ads are served by Polycord with no tracking cookies or third-party scripts, and views and clicks are counted without recording who saw or clicked.",
+    "supporterNote": "Supporters don't see sponsored spots.",
     "contactTitle": "Book a spot",
-    "contact": "To book a spot or ask a question, message us in the Polycord Discord server with the placement and dates you want. Payment is arranged with us directly, not through Discord.",
+    "contact": "To book a spot or ask a question, message us in the Polycord Discord server with the placement, the dates you want and the link for the ad. Payment is arranged with us directly, not through Discord.",
     "contactButton": "Message us on Discord"
   },
   "Legal": {

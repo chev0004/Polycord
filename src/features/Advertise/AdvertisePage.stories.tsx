@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { expect, within } from '@storybook/test';
+import { RouteProgressProvider } from '@/features/Navigation/RouteProgress';
 import { AdvertisePage } from './AdvertisePage';
 import 'src/app/globals.css';
 
@@ -35,7 +36,14 @@ const meta: Meta<typeof AdvertisePage> = {
       ],
     },
   },
-  parameters: { layout: 'fullscreen' },
+  parameters: { layout: 'fullscreen', nextjs: { appDirectory: true } },
+  decorators: [
+    (Story) => (
+      <RouteProgressProvider>
+        <Story />
+      </RouteProgressProvider>
+    ),
+  ],
 };
 
 export default meta;
@@ -72,9 +80,7 @@ export const NotEnoughProfiles: Story = {
   args: { audience: null },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(
-      canvas.getByText(/Audience numbers will be posted here/),
-    ).toBeInTheDocument();
+    await expect(canvas.queryByText('Who uses Polycord')).toBeNull();
     await expect(canvas.queryByText('Public profiles')).toBeNull();
   },
 };
