@@ -282,6 +282,7 @@ export const AdvertisePage = ({
             <Placement tier="card" />
             <Placement tier="banner" />
           </div>
+          <p className="text-sm text-subtle">{t('supporterNote')}</p>
         </Section>
 
         <Section title={t('rulesTitle')}>
