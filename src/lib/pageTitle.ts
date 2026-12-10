@@ -11,9 +11,14 @@ export const pageTitle =
   }): Promise<Metadata> => {
     const { lang } = await params;
     const t = await getTranslations({ locale: lang, namespace: 'PageTitle' });
+    const description = await getTranslations({
+      locale: lang,
+      namespace: 'PageDescription',
+    });
 
     return {
       title: t(key),
+      ...(description.has(key) && { description: description(key) }),
       alternates:
         publicPath === undefined
           ? undefined
