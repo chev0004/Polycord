@@ -105,7 +105,7 @@ const en: Record<LegalDocumentId, LegalDocumentContent> = {
       {
         heading: 'Contact',
         contact:
-          'For questions about these terms, contact the moderators in the',
+          'For questions about these terms, contact the moderators in the <link>Polycord Discord server</link>.',
       },
     ],
   },
@@ -206,7 +206,7 @@ const en: Record<LegalDocumentId, LegalDocumentContent> = {
       {
         heading: 'Contact',
         contact:
-          'For questions or requests about your personal data, contact the moderators in the',
+          'For questions or requests about your personal data, contact the moderators in the <link>Polycord Discord server</link>.',
       },
     ],
   },
@@ -273,7 +273,8 @@ const en: Record<LegalDocumentId, LegalDocumentContent> = {
       },
       {
         heading: 'Contact',
-        contact: 'Contact the moderators in the',
+        contact:
+          'Contact the moderators in the <link>Polycord Discord server</link>.',
       },
     ],
   },

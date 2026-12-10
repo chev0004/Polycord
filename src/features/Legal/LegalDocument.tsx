@@ -11,6 +11,27 @@ type LegalDocumentProps = {
   isFallback: boolean;
 };
 
+const ContactText = ({ text, url }: { text: string; url?: string }) => {
+  const [before, label, after] = text.split(/<\/?link>/);
+
+  return (
+    <>
+      {before}
+      {url ? (
+        <a
+          href={url}
+          className="text-primary underline hover:text-primary-lighter"
+        >
+          {label}
+        </a>
+      ) : (
+        label
+      )}
+      {after}
+    </>
+  );
+};
+
 export const LegalDocument = ({
   locale,
   documentId,
@@ -64,18 +85,7 @@ export const LegalDocument = ({
               ))}
               {section.contact ? (
                 <p className="mt-3 text-[15px] text-soft leading-relaxed">
-                  {section.contact}{' '}
-                  {inviteUrl ? (
-                    <a
-                      href={inviteUrl}
-                      className="text-primary underline hover:text-primary-lighter"
-                    >
-                      Polycord Discord server
-                    </a>
-                  ) : (
-                    'Polycord Discord server'
-                  )}
-                  .
+                  <ContactText text={section.contact} url={inviteUrl} />
                 </p>
               ) : null}
               {section.list ? (
