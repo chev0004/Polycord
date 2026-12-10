@@ -280,6 +280,7 @@ export const DiscoveryPage = ({
   const requestUrlRef = useRef('');
   const [refreshFailed, setRefreshFailed] = useState(feedError);
   const requestRef = useRef<AbortController | null>(null);
+  const leaving = useRef(false);
   const [draft, setDraft] = useState<ProfileDraft>({});
   const [isPromptDismissed, setIsPromptDismissed] = useState(false);
   const [profileItems, setProfileItems] = useState(() =>
@@ -534,6 +535,7 @@ export const DiscoveryPage = ({
               barSettle.current = resolve;
             }),
         );
+      leaving.current = false;
       setIsRefreshing(true);
       setRefreshFailed(false);
       try {
@@ -574,7 +576,8 @@ export const DiscoveryPage = ({
         setPage(data.page);
         setLoadedUrl(requestUrl);
       } catch {
-        if (!controller.signal.aborted) setRefreshFailed(true);
+        if (!controller.signal.aborted && !leaving.current)
+          setRefreshFailed(true);
       } finally {
         if (!controller.signal.aborted) setIsRefreshing(false);
         if (requestRef.current === controller) {
@@ -641,11 +644,16 @@ export const DiscoveryPage = ({
     const restored = (event: PageTransitionEvent) => {
       if (event.persisted) void refresh();
     };
+    const leave = () => {
+      leaving.current = true;
+    };
+    window.addEventListener('beforeunload', leave);
     window.addEventListener('focus', focus);
     window.addEventListener('pageshow', restored);
     window.addEventListener('polycord:profiles-changed', profilesChanged);
     return () => {
       if (!unmounting.current) requestRef.current?.abort();
+      window.removeEventListener('beforeunload', leave);
       window.removeEventListener('focus', focus);
       window.removeEventListener('pageshow', restored);
       window.removeEventListener('polycord:profiles-changed', profilesChanged);
