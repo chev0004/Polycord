@@ -232,56 +232,50 @@ export const AdvertisePage = ({
           </p>
         </div>
 
-        <Section title={t('audienceTitle')}>
-          {audience ? (
-            <>
-              <dl className="grid gap-4 sm:grid-cols-2">
-                {(
-                  [
-                    ['profilesLabel', audience.profiles],
-                    ['activeLabel', audience.active],
-                  ] as const
-                )
-                  .filter(([, count]) => count > 0)
-                  .map(([label, count]) => (
-                    <div
-                      key={label}
-                      className="rounded-panel border border-primary-darker bg-background-darker p-5"
-                    >
-                      <dt className="text-muted text-sm">{t(label)}</dt>
-                      <dd className="mt-1 font-black text-4xl text-foreground tabular-nums">
-                        {t('count', { count })}
-                      </dd>
-                    </div>
-                  ))}
-              </dl>
-              <div className="grid gap-4 md:grid-cols-3">
-                <Groups
-                  title={t('speakTitle')}
-                  groups={audience.speak}
-                  name={language}
-                />
-                <Groups
-                  title={t('learnTitle')}
-                  groups={audience.learn}
-                  name={language}
-                />
-                <Groups
-                  title={t('countriesTitle')}
-                  groups={audience.countries}
-                  name={(code) => countries.get(code) ?? code}
-                />
-              </div>
-              <p className="text-sm text-subtle leading-relaxed">
-                {t('audienceNote', { min: minGroup })}
-              </p>
-            </>
-          ) : (
-            <p className="text-[15px] text-muted leading-relaxed">
-              {t('audienceEmpty')}
+        {audience ? (
+          <Section title={t('audienceTitle')}>
+            <dl className="grid gap-4 sm:grid-cols-2">
+              {(
+                [
+                  ['profilesLabel', audience.profiles],
+                  ['activeLabel', audience.active],
+                ] as const
+              )
+                .filter(([, count]) => count > 0)
+                .map(([label, count]) => (
+                  <div
+                    key={label}
+                    className="rounded-panel border border-primary-darker bg-background-darker p-5"
+                  >
+                    <dt className="text-muted text-sm">{t(label)}</dt>
+                    <dd className="mt-1 font-black text-4xl text-foreground tabular-nums">
+                      {t('count', { count })}
+                    </dd>
+                  </div>
+                ))}
+            </dl>
+            <div className="grid gap-4 md:grid-cols-3">
+              <Groups
+                title={t('speakTitle')}
+                groups={audience.speak}
+                name={language}
+              />
+              <Groups
+                title={t('learnTitle')}
+                groups={audience.learn}
+                name={language}
+              />
+              <Groups
+                title={t('countriesTitle')}
+                groups={audience.countries}
+                name={(code) => countries.get(code) ?? code}
+              />
+            </div>
+            <p className="text-sm text-subtle leading-relaxed">
+              {t('audienceNote', { min: minGroup })}
             </p>
-          )}
-        </Section>
+          </Section>
+        ) : null}
 
         <Section title={t('placementsTitle')}>
           <div className="grid gap-4 md:grid-cols-2">

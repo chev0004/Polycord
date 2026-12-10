@@ -1259,7 +1259,6 @@
     "countriesTitle": "Countries",
     "share": "{share, number}%",
     "audienceNote": "Counted from Polycord profiles only. Totals are rounded down to the nearest 10, and groups under {min} profiles are left out.",
-    "audienceEmpty": "Audience numbers will be posted here once there are enough profiles.",
     "placementsTitle": "Placements",
     "cardTitle": "Sponsored card",
     "cardDescription": "A portrait image in the profile grid, once per page of 9 profiles. Up to {limit} sponsors share it and rotate on each visit.",

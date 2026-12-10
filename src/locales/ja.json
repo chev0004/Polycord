@@ -1259,7 +1259,6 @@
     "countriesTitle": "国・地域",
     "share": "{share, number}%",
     "audienceNote": "Polycordのプロフィールのみを集計しています。合計は10未満を切り捨て、{min}件未満のグループは除いています。",
-    "audienceEmpty": "プロフィールが十分に集まり次第、利用者の数値を掲載します。",
     "placementsTitle": "掲載枠",
     "cardTitle": "スポンサーカード",
     "cardDescription": "プロフィール一覧に表示される縦長の画像です。プロフィール9件のページごとに1回表示されます。最大{limit}社で共有し、訪問ごとに交代で表示します。",
