@@ -17,7 +17,7 @@ Everything that must change between the current staging deployment and a public 
 | --- | --- | --- |
 | `POLYCORD_PUBLIC_URL` | Unset | `https://polycord.net` |
 | `/robots.txt` | `Disallow: /` | Allows public routes, disallows `/api/`, `/banned`, profile routes and signed-in routes including the inbox, links the sitemap |
-| `/sitemap.xml` | Empty | Discovery and legal pages in both locales, with hreflang alternates |
+| `/sitemap.xml` | Empty | Discovery, advertise and policy pages in both locales, with hreflang alternates |
 | `X-Robots-Tag` on pages, from `next.config.ts` | `noindex, nofollow` on every host | Sent on every host except the `POLYCORD_PUBLIC_URL` host |
 | `X-Robots-Tag` on static files | None | None |
 
@@ -31,7 +31,7 @@ Everything that must change between the current staging deployment and a public 
 
 - [x] The root description is localized for English and Japanese.
 - [x] Route-specific titles for discovery, legal, saved, settings, profile and onboarding. Pages read `Polycord | <page>` and profiles `Polycord | <name>`. Discovery reads `Polycord | Discovery` in English and `Polycord | パートナー検索` in Japanese.
-- [x] Canonical and hreflang `<link>` tags on public routes. Discovery and the legal pages link their canonical URL and both language versions, matching the sitemap, when `POLYCORD_PUBLIC_URL` is set.
+- [x] Canonical and hreflang `<link>` tags on public routes. Discovery, advertise and the policy pages link their canonical URL, both language versions and an `x-default`, matching the sitemap, when `POLYCORD_PUBLIC_URL` is set.
 - [x] Open Graph and social preview images. Every page shares a 1200×630 large image card in its own language (`public/link-preview-en.png`, `public/link-preview-ja.png`) under its own title and description, and the `#c1d5e9` theme colour tints the embed bar. Image URLs point at the production origin when `POLYCORD_PUBLIC_URL` is set.
 - [ ] Public profile metadata and whether profiles are indexable. Owned by PROFILE-011. `robots.txt` disallows `/<locale>/u` until then.
 

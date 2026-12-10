@@ -45,6 +45,7 @@ test('public pages link their canonical url and both language versions', () => {
     languages: {
       en: 'https://polycord.example/en/legal/terms',
       ja: 'https://polycord.example/ja/legal/terms',
+      'x-default': 'https://polycord.example/en/legal/terms',
     },
   });
   expect(localeAlternates('en', '')?.canonical).toBe(

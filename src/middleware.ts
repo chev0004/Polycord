@@ -20,6 +20,7 @@ export { locales };
 const handleI18nRouting = createMiddleware({
   locales,
   defaultLocale: 'en',
+  alternateLinks: false,
 });
 
 const protectedRouteSegments = new Set(['onboarding', 'profile', 'settings']);

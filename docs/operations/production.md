@@ -83,7 +83,7 @@ Restore the last healthy deploy first when you need to recover production quickl
 | `X-Robots-Tag` on pages, API routes and generated files | `noindex, nofollow` on every host, from `next.config.ts` | Sent on every host except `polycord.net`, so the `*.netlify.app` address stays out of search |
 | `X-Robots-Tag` on static files (`/_next/static`, `public/`) | None. `robots.txt` keeps them from being crawled | None, so search engines can use the favicon, logo and link preview images |
 | `/robots.txt` | `Disallow: /` | Allows public pages. Disallows `/api/`, `/banned` and the signed-in or profile routes (`admin`, `analytics`, `inbox`, `onboarding`, `profile`, `saved`, `settings`, `u`, `user`) in both locales, and links the sitemap |
-| `/sitemap.xml` | Empty | Discovery and legal pages in English and Japanese on `https://polycord.net`, with hreflang alternates |
+| `/sitemap.xml` | Empty | Discovery, advertise and policy pages in English and Japanese on `https://polycord.net`, with `en`, `ja` and `x-default` alternates |
 
 Netlify also sends `X-Robots-Tag: noindex` on every deploy permalink (`<deploy ID>--<site>.netlify.app`). Public profiles stay disallowed until PROFILE-011 decides the profile indexing policy.
 
