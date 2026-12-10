@@ -1282,7 +1282,7 @@
     "reporting": "掲載期間中の表示回数とクリック数の合計をご報告します。広告はPolycordから配信し、トラッキングCookieや外部スクリプトは使用しません。広告を見た人やクリックした人は特定しません。",
     "supporterNote": "サポーターにはスポンサー枠が表示されません。",
     "contactTitle": "申し込み",
-    "contact": "お申し込みやお問い合わせは、PolycordのDiscordサーバーで、ご希望の掲載枠と期間をお知らせください。お支払いはDiscordを通さず、直接やり取りします。",
+    "contact": "お申し込みやお問い合わせは、PolycordのDiscordサーバーで、ご希望の掲載枠、期間、リンク先をお知らせください。お支払いはDiscordを通さず、直接やり取りします。",
     "contactButton": "Discordで連絡"
   },
   "Legal": {

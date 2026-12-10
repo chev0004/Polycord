@@ -1282,7 +1282,7 @@
     "reporting": "You get the total views and clicks for your booking. Ads are served by Polycord with no tracking cookies or third-party scripts, and views and clicks are counted without recording who saw or clicked.",
     "supporterNote": "Supporters don't see sponsored spots.",
     "contactTitle": "Book a spot",
-    "contact": "To book a spot or ask a question, message us in the Polycord Discord server with the placement and dates you want. Payment is arranged with us directly, not through Discord.",
+    "contact": "To book a spot or ask a question, message us in the Polycord Discord server with the placement, the dates you want and the link for the ad. Payment is arranged with us directly, not through Discord.",
     "contactButton": "Message us on Discord"
   },
   "Legal": {
