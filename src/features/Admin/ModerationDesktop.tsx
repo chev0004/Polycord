@@ -846,6 +846,7 @@ const FilterSelect = ({
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content
+          aria-label={label}
           side="bottom"
           align="start"
           sideOffset={6}
@@ -1262,6 +1263,7 @@ export const ModerationDesktop = ({
             </Popover.Trigger>
             <Popover.Portal>
               <Popover.Content
+                aria-label={t('banReference')}
                 side="bottom"
                 align="end"
                 sideOffset={8}
@@ -1281,6 +1283,7 @@ export const ModerationDesktop = ({
               </Popover.Trigger>
               <Popover.Portal>
                 <Popover.Content
+                  aria-label={t('manageStaff')}
                   side="bottom"
                   align="end"
                   sideOffset={8}
@@ -1301,6 +1304,7 @@ export const ModerationDesktop = ({
               </Popover.Trigger>
               <Popover.Portal>
                 <Popover.Content
+                  aria-label={t('manageIpBlocks')}
                   side="bottom"
                   align="end"
                   sideOffset={8}

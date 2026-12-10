@@ -112,6 +112,7 @@ export const Inbox = ({
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content
+          aria-label={t('notifications')}
           className="PopoverContent InboxPopover flex max-h-[min(var(--radix-popover-content-available-height),calc(100vh-88px))] w-[380px] max-w-[calc(100vw-24px)] flex-col overflow-hidden rounded-menu border border-gray-500/50 bg-background-dark shadow-lg"
           side="bottom"
           align="end"

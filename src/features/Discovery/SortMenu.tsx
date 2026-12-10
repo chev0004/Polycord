@@ -43,6 +43,7 @@ export const SortMenu = ({
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content
+          aria-label={t('sortLabel')}
           className={`${menuContentClass} min-w-[200px]`}
           side="bottom"
           align="end"

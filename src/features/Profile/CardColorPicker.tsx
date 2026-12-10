@@ -321,6 +321,7 @@ export const GradientPickerPopover = ({
 
   return (
     <Popover.Content
+      aria-label={t('customGradientPickerLabel')}
       side="top"
       align="start"
       sideOffset={8}
@@ -460,6 +461,7 @@ export const AccentPicker = ({
         </Popover.Trigger>
         <Popover.Portal>
           <Popover.Content
+            aria-label={t('accentPickerLabel')}
             side="top"
             align="start"
             sideOffset={8}

@@ -253,6 +253,7 @@ export const VoiceIntroPlayer = ({
           </Popover.Trigger>
           <Popover.Portal>
             <Popover.Content
+              aria-label={t('voicePlayerMenu')}
               className={`${menuContentClass} w-[170px]`}
               side="bottom"
               align="end"

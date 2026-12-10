@@ -239,6 +239,7 @@ const DesktopTimeField = ({
       </Popover.Anchor>
       <Popover.Portal>
         <Popover.Content
+          aria-label={label}
           side="bottom"
           align="start"
           sideOffset={6}
