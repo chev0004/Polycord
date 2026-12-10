@@ -151,7 +151,7 @@ const en: Record<LegalDocumentId, LegalDocumentContent> = {
         paragraphs: [
           'We record activity such as sign-ups, edits to your profile, visits to Discovery, and username copies. We record your account ID when you edit your profile and the site language when you sign up or log in. When you finish setting up your profile, we record your primary language and the number of languages you’re learning. When you edit it, we record the number of languages you’re learning. When we record a username copy for a profile owner, that event includes the owner’s Polycord account ID. We do not collect Discord message content for analytics.',
           'Turn off Share usage data in Settings to stop future analytics events linked to your account, including events recorded in the browser or on the server. This does not delete earlier events or prevent records needed for features, notifications, security, or billing. Logged-out events are recorded separately from your account preference.',
-          'Discovery displays sponsored spots to visitors without Supporter. We host the images and counts impressions and clicks in aggregate without identifying who saw or clicked each spot. Sponsors receive aggregate counts. Your browser contacts a sponsor’s site only if you follow its link.',
+          'Discovery displays sponsored spots to visitors without Supporter. We host the images and count impressions and clicks in aggregate without identifying who saw or clicked each spot. Sponsors receive aggregate counts. Your browser contacts a sponsor’s site only if you follow its link.',
         ],
       },
       {
