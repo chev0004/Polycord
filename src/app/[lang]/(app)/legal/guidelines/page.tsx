@@ -10,15 +10,10 @@ async function GuidelinesRoute({
   params: Promise<{ lang: string }>;
 }) {
   const { lang } = await params;
-  const { content, isFallback } = getLegalDocument(lang, 'guidelines');
+  const content = getLegalDocument(lang, 'guidelines');
 
   return (
-    <LegalDocument
-      locale={lang}
-      documentId="guidelines"
-      content={content}
-      isFallback={isFallback}
-    />
+    <LegalDocument locale={lang} documentId="guidelines" content={content} />
   );
 }
 

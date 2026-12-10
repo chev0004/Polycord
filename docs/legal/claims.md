@@ -77,7 +77,7 @@ Every row is owned by Chev, the single maintainer. This is a consistency review,
 
 | Claim | Behavior and evidence | Status |
 | --- | --- | --- |
-| Japanese legal pages: "a translation is on the way" | No translation is planned or scheduled. The pages show the English text. | Reworded: English applies, no delivery promise (`e2e/legal.pw.ts`) |
+| Japanese legal pages carry the same rules as the English | Both languages are in `src/features/Legal/legalContent.ts` with matching sections and list items (`e2e/legal.pw.ts`) | Verified |
 | Profiles with a voice intro "get noticed first" | Discovery sorting ignores voice intros (`src/features/Discovery/discoverySort.ts`) | Reworded: the intro adds a play button to the card |
 | Voice intros help you "stand out in discovery" | Same as above | Reworded |
 | Settings export and deletion descriptions | Already match the export route and deletion behavior | Verified |

@@ -1,14 +1,12 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { MdInfoOutline } from 'react-icons/md';
 import type { LegalDocumentContent, LegalDocumentId } from './legalContent';
 
 type LegalDocumentProps = {
   locale: string;
   documentId: LegalDocumentId;
   content: LegalDocumentContent;
-  isFallback: boolean;
 };
 
 const ContactText = ({ text, url }: { text: string; url?: string }) => {
@@ -36,7 +34,6 @@ export const LegalDocument = ({
   locale,
   documentId,
   content,
-  isFallback,
 }: LegalDocumentProps) => {
   const t = useTranslations('Legal');
   const inviteUrl = process.env.NEXT_PUBLIC_DISCORD_INVITE_URL;
@@ -57,13 +54,6 @@ export const LegalDocument = ({
         <p className="mt-3 text-muted text-sm">
           {t('lastUpdated', { date: formattedDate })}
         </p>
-
-        {isFallback ? (
-          <div className="mt-6 flex items-start gap-2.5 rounded-md border border-primary-dark bg-background-darker px-4 py-3 text-sm text-soft">
-            <MdInfoOutline className="mt-0.5 shrink-0 text-primary" size={18} />
-            <p>{t('fallbackNotice')}</p>
-          </div>
-        ) : null}
 
         <p className="mt-8 text-[15px] text-soft leading-relaxed">
           {content.intro}

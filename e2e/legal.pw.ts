@@ -1,21 +1,24 @@
 import { expect, test } from '@playwright/test';
 
-test('japanese policies use an accurate english fallback', async ({
+test('legal pages are published in english and japanese', async ({
   page,
 }, testInfo) => {
   for (const [route, heading] of [
-    ['terms', 'Your account and Discord login'],
-    ['privacy', 'Data retention'],
-    ['guidelines', 'Reporting and blocking'],
+    ['terms', 'アカウントとDiscordログイン'],
+    ['privacy', 'データの保存期間'],
+    ['guidelines', '通報とブロック'],
   ]) {
     await page.goto(`/ja/legal/${route}`);
-    await expect(
-      page.getByText('この文書は英語版のみです。英語版が正式な内容です。'),
-    ).toBeVisible();
     await expect(page.getByRole('heading', { name: heading })).toBeVisible();
-    await expect(page.getByText('翻訳は準備中です')).toHaveCount(0);
+    await expect(
+      page.getByText(
+        /PolycordのDiscordサーバーでモデレーターにご連絡ください。/,
+      ),
+    ).toBeVisible();
+    await expect(page.getByText(/英語版|<link>|トライアル/)).toHaveCount(0);
     await page.screenshot({
       path: testInfo.outputPath(`ja-${route}.png`),
+      fullPage: true,
       animations: 'disabled',
     });
   }
@@ -37,14 +40,29 @@ test('japanese policies use an accurate english fallback', async ({
   await expect(
     page.getByText(/republish member profiles or usernames in bulk/),
   ).toBeVisible();
-  for (const lang of ['en', 'ja']) {
+  await expect(page.getByText(/free trial/)).toHaveCount(0);
+  for (const [lang, rules] of [
+    [
+      'en',
+      [
+        'False reports, bad-faith reports, or mass reporting',
+        'Using scripts or bots to automate bumps or other features, or bypassing rate limits',
+        'Collecting member profiles or usernames in bulk',
+        'Using another account to bypass a limit, suspension, or ban',
+      ],
+    ],
+    [
+      'ja',
+      [
+        '虚偽の通報、悪意のある通報、大量の通報',
+        'スクリプトやボットによるバンプなどの自動実行、利用回数の制限の回避',
+        'メンバーのプロフィールやユーザー名の大量収集',
+        '別のアカウントを使った、制限、一時停止、BANの回避',
+      ],
+    ],
+  ] as const) {
     await page.goto(`/${lang}/legal/guidelines`);
-    for (const rule of [
-      'False reports, bad-faith reports, or mass reporting',
-      'Using scripts or bots to automate bumps or other features, or bypassing rate limits',
-      'Collecting member profiles or usernames in bulk',
-      'Using another account to bypass a limit, suspension, or ban',
-    ]) {
+    for (const rule of rules) {
       await expect(page.getByText(rule, { exact: true })).toBeVisible();
     }
     await page.screenshot({
@@ -54,7 +72,7 @@ test('japanese policies use an accurate english fallback', async ({
     });
   }
   await page.goto('/en/legal/privacy');
-  await expect(page.getByText(/fallback|only in English/)).toHaveCount(0);
+  await expect(page.getByText(/<link>/)).toHaveCount(0);
   await expect(
     page.getByText(/refer to the individual who operates Polycord/),
   ).toBeVisible();

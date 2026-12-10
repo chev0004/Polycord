@@ -1289,7 +1289,6 @@
   "Legal": {
     "eyebrow": "規約とポリシー",
     "lastUpdated": "最終更新日 {date}",
-    "fallbackNotice": "この文書は英語版のみです。英語版が正式な内容です。",
     "termsTitle": "利用規約",
     "privacyTitle": "プライバシーポリシー",
     "guidelinesTitle": "コミュニティガイドライン"

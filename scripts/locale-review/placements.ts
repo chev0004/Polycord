@@ -1144,7 +1144,6 @@ add('navigation', 'Navigation & shared controls', '/', 'review-general', [
     '?form[data-draft-unavailable]',
     'a[href="/review-draft"]',
   ],
-  ['legal-fallback', 'Untranslated legal page', 'desktop'],
   [
     'language-save-failed',
     'Language save error',
