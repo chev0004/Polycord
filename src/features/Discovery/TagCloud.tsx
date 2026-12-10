@@ -71,7 +71,7 @@ export const TagCloud = ({
       setLayout({
         cut: rows.findIndex((row) => row >= 2),
         rows,
-        closedHeight: tops[1] - tops[0] + chips[0].offsetHeight,
+        closedHeight: tops[1] + tops[0] + chips[0].offsetHeight,
         fullHeight: cloud.scrollHeight,
       });
     };
@@ -133,7 +133,7 @@ export const TagCloud = ({
       </div>
       <div
         ref={cloudRef}
-        className="relative flex flex-wrap content-start gap-2 overflow-hidden transition-[height] duration-[550ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
+        className="-m-1 relative flex flex-wrap content-start gap-2 overflow-hidden p-1 transition-[height] duration-[550ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
         style={
           layout
             ? { height: open ? layout.fullHeight : layout.closedHeight }

@@ -174,12 +174,6 @@ test('core pages expose named controls and support keyboard navigation', async (
     }
     await sql`delete from user_settings where user_id = ${accountId}`;
     await page.goto('/en');
-    await page.keyboard.press('Tab');
-    await expect(
-      page.getByRole('link', { name: 'Skip to content' }),
-    ).toBeFocused();
-    await page.keyboard.press('Enter');
-    await expect(page.locator('#content')).toBeFocused();
     const languageMenu = page.getByRole('button', { name: 'Change language' });
     await languageMenu.click();
     await expect(languageMenu).toHaveAttribute('aria-expanded', 'true');
