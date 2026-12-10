@@ -168,7 +168,13 @@ async function routeMiddleware(request: NextRequest, measure: LoadMeasure) {
     }
   }
 
-  return handleI18nRouting(request);
+  const response = handleI18nRouting(request);
+  const target = response.headers.get('location');
+  if (!localized && target && new URL(target).pathname.split('/')[1] === 'en') {
+    response.headers.set('Cache-Control', 'no-store');
+    return new NextResponse(null, { status: 308, headers: response.headers });
+  }
+  return response;
 }
 
 export default async function middleware(request: NextRequest) {
