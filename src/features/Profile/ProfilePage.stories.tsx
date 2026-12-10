@@ -945,8 +945,8 @@ export const FreeLanguageCap: Story = {
       canvas.getByRole('button', { name: 'Add a language' }),
     ).toBeDisabled();
     await expect(
-      canvas.getByText(/You can add up to 2 languages you’re learning/),
-    ).toBeInTheDocument();
+      canvas.getByText('2 languages').parentElement,
+    ).toHaveTextContent('You can add up to 2 languages you’re learning.');
   },
 };
 

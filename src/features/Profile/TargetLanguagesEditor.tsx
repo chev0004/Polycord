@@ -187,6 +187,11 @@ export const TargetLanguagesEditor = ({
           {t.rich('languageCapUpsell', {
             freeCap: FREE_LANGUAGE_CAP,
             premiumCap: PREMIUM_LANGUAGE_CAP,
+            strong: (chunks) => (
+              <strong className="font-semibold text-foreground">
+                {chunks}
+              </strong>
+            ),
             premiumLink: (chunks) => (
               <Link
                 href={`/${locale}/settings#supporter`}

@@ -342,6 +342,11 @@ export const VoiceIntroEditor = ({
         <p className="text-[13px] text-muted leading-relaxed">
           {t.rich('voiceIntroUpsell', {
             seconds: entitlementLimit('profile.voiceIntroSeconds', true),
+            strong: (chunks) => (
+              <strong className="font-semibold text-foreground">
+                {chunks}
+              </strong>
+            ),
             premiumLink: (chunks) => (
               <Link
                 href={`/${locale}/settings#supporter`}
