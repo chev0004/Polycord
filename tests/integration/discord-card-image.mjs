@@ -14,17 +14,40 @@ mock.module('next/server', () => ({
   ...nextServer,
   after: (task) => afterSave.push(task),
 }));
+const stored = new Map();
+let storageDown = false;
+mock.module('@netlify/blobs', () => ({
+  getStore: () => {
+    if (storageDown) throw new Error('storage down');
+    return {
+      get: async (key) => stored.get(key) ?? null,
+      set: async (key, value) => stored.set(key, value),
+      list: async ({ prefix }) => ({
+        blobs: [...stored.keys()]
+          .filter((key) => key.startsWith(prefix))
+          .map((key) => ({ key })),
+      }),
+      delete: async (key) => stored.delete(key),
+    };
+  },
+}));
 let currentUser = null;
 mock.module('@/lib/auth', () => ({
   getActiveUser: async () => currentUser,
   getCurrentUser: async () => currentUser,
+  clearSessionCookie: () => {},
 }));
 const { db } = await import('../../src/db/client');
 const { profiles, users } = await import('../../src/db/schema');
 const { getProfileByDiscordUserId, getPublicProfileById } = await import(
   '../../src/db'
 );
-const { POST } = await import('../../src/app/api/profile/route');
+const { POST, DELETE: deleteProfile } = await import(
+  '../../src/app/api/profile/route'
+);
+const { DELETE: deleteAccount } = await import(
+  '../../src/app/api/account/route'
+);
 const { GET } = await import(
   '../../src/app/api/discord-card/[id]/[version]/[file]/route'
 );
@@ -113,6 +136,8 @@ const assertAnimation = async (bytes) => {
   assert.ok(delay.every((ms) => ms > 0 && ms % 40 === 0));
   return delay.reduce((sum, ms) => sum + ms, 0);
 };
+const storedFiles = () =>
+  [...stored.keys()].map((key) => key.split('/')[2]).sort();
 const row = async () =>
   getPublicProfileById(
     (await getProfileByDiscordUserId(member.discordUserId)).profile.id,
@@ -190,6 +215,29 @@ try {
   );
   const stamped = Buffer.from(await response.arrayBuffer());
   assert.equal(await assertAnimation(stamped), 5600);
+  assert.deepEqual(storedFiles(), [...BASE_PARTS, CLOCK_FRAME].sort());
+  const partPath = supporterPath.replace(/\d+\.gif$/, BASE_PARTS[0]);
+  const kept = await image(partPath);
+  assert.match(
+    kept.headers.get('server-timing'),
+    /^pc_db;dur=[\d.]+, pc_stored;dur=[\d.]+$/,
+  );
+  assert.deepEqual(
+    Buffer.from(await kept.arrayBuffer()),
+    Buffer.from(
+      await renderDiscordCardPart(discordCardFor(supporter, new Date(0)), 0),
+    ),
+  );
+  process.env.DISCORD_CARD_DRAWING = 'changed';
+  assert.match(
+    (await image(partPath)).headers.get('server-timing'),
+    /pc_prepare/,
+  );
+  assert.deepEqual(storedFiles(), [BASE_PARTS[0]]);
+  storageDown = true;
+  const unstored = await image(supporterPath);
+  assert.deepEqual(Buffer.from(await unstored.arrayBuffer()), stamped);
+  storageDown = false;
   const part = await image(supporterPath.replace(/\d+\.gif$/, 'base-1.bin'));
   assert.equal(part.status, 200);
   assert.equal(part.headers.get('content-type'), 'application/octet-stream');
@@ -254,6 +302,7 @@ try {
 
   const before = discordCardImagePath(ended);
   await new Promise((resolve) => setTimeout(resolve, 10));
+  assert.ok(stored.size);
   assert.equal(
     (
       await save({
@@ -265,6 +314,8 @@ try {
     ).status,
     200,
   );
+  await runAfterSave();
+  assert.equal(stored.size, 0);
   const hidden = await row();
   assert.notEqual(discordCardImagePath(hidden), before);
   assert.equal(discordCardFor(hidden).layout, 'rank');
@@ -283,6 +334,19 @@ try {
       (await image(`/api/discord-card/${id}/${version}/0.gif`)).status,
       404,
     );
+
+  const seed = () =>
+    stored.set(`${member.id}/old/base-0.bin`, new ArrayBuffer(1));
+  seed();
+  assert.equal((await deleteProfile()).status, 200);
+  assert.equal(stored.size, 0);
+  seed();
+  const confirmed = new Request('http://localhost/api/account', {
+    method: 'DELETE',
+    body: JSON.stringify({ confirmation: 'DELETE' }),
+  });
+  assert.equal((await deleteAccount(confirmed)).status, 200);
+  assert.equal(stored.size, 0);
 
   console.log('discord card image passed');
 } finally {
