@@ -421,10 +421,7 @@ export const MobileSettings = ({
             onBack={closePage}
           >
             <SettingsGroup>
-              <SettingsToggleRow
-                label={t('pushNotificationsLabel')}
-                description={t('pushNotificationsDescription')}
-              >
+              <SettingsToggleRow label={t('pushNotificationsLabel')}>
                 <Controller
                   name="pushNotifications"
                   control={control}
@@ -443,11 +440,6 @@ export const MobileSettings = ({
               {toggleRow(
                 'profileInteractionAlert',
                 t('profileInteractionAlertLabel'),
-                {
-                  description: premium
-                    ? t('profileInteractionAlertDescriptionPremium')
-                    : t('profileInteractionAlertDescription'),
-                },
               )}
               {premium
                 ? toggleRow('profileViewAlert', t('profileViewAlertLabel'), {
@@ -497,15 +489,11 @@ export const MobileSettings = ({
             ) : null}
             <SheetLabel>{t('devDiagnosticsTitle')}</SheetLabel>
             <SettingsGroup>
-              {toggleRow('loadTracing', t('loadTracingLabel'), {
-                description: t('loadTracingDescription'),
-              })}
+              {toggleRow('loadTracing', t('loadTracingLabel'))}
             </SettingsGroup>
             <SheetLabel>{t('devRenderingTitle')}</SheetLabel>
             <SettingsGroup>
-              {toggleRow('discoverySkeleton', t('discoverySkeletonLabel'), {
-                description: t('discoverySkeletonDescription'),
-              })}
+              {toggleRow('discoverySkeleton', t('discoverySkeletonLabel'))}
             </SettingsGroup>
           </SettingsPushPage>
         ) : mobilePage === 'supporter' ? (
@@ -560,7 +548,6 @@ export const MobileSettings = ({
               <SheetRow
                 icon={MdSync}
                 label={t('updateDiscordConnectionLabel')}
-                description={t('updateDiscordConnectionDescription')}
                 onClick={onUpdateDiscordConnection}
               />
               <SheetRow

@@ -2,7 +2,7 @@ import { useLocale, useTranslations } from 'next-intl';
 
 export type DiscordSupporter = { endsAt?: string };
 
-export const useSupporterSources = (
+const useSupporterSources = (
   discord?: DiscordSupporter,
   app?: DiscordSupporter,
   grantedUntil?: string,

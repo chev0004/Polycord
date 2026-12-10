@@ -773,10 +773,6 @@ export const SupporterViaDiscordAndGrant: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    expect(canvas.getByText(/Supporter via Discord/)).toBeInTheDocument();
-    expect(
-      canvas.getByText(/Granted Supporter.*Grant ends/),
-    ).toBeInTheDocument();
     await fireEvent.click(canvas.getByRole('button', { name: 'Supporter' }));
     await expect(
       await canvas.findByText('Supporter via Discord server'),
@@ -806,7 +802,6 @@ export const SupporterViaDiscordApp: Story = {
   args: { premium: true, discordApp: {}, storeUrl },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    expect(canvas.getByText(/Supporter via Discord app/)).toBeInTheDocument();
     await fireEvent.click(canvas.getByRole('button', { name: 'Supporter' }));
     await expect(
       await canvas.findByText('Supporter via Discord app'),

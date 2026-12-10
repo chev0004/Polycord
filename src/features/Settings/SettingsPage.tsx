@@ -39,7 +39,6 @@ import {
   type DiscordSupporter,
   SupporterOffer,
   SupporterSources,
-  useSupporterSources,
 } from './supporterSources';
 
 export type { SettingsFormValues };
@@ -151,11 +150,6 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 }) => {
   const t = useTranslations('Settings');
   const currentLocale = useLocale();
-  const supporterSources = useSupporterSources(
-    discordSupporter,
-    discordApp,
-    premiumGrantedUntil,
-  );
   const [activeSection, setActiveSection] = useState<SectionId>('account');
   const [blockedOpen, setBlockedOpen] = useState(false);
   const [exportStatus, setExportStatus] = useState<
@@ -437,10 +431,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
         <div className="flex min-w-0 flex-col gap-5">
           {activeSection === 'account' && (
             <SectionCard title={t('accountTitle')}>
-              <SettingRow
-                label={t('updateDiscordConnectionLabel')}
-                description={t('updateDiscordConnectionDescription')}
-              >
+              <SettingRow label={t('updateDiscordConnectionLabel')}>
                 <Button
                   variant="discord"
                   weight="semibold"
@@ -452,20 +443,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                 </Button>
               </SettingRow>
 
-              <SettingRow
-                label={t('premiumMembershipLabel')}
-                description={
-                  premium
-                    ? supporterSources.map((source) => (
-                        <span key={source.id} className="block">
-                          {[source.title, source.detail]
-                            .filter(Boolean)
-                            .join(' · ')}
-                        </span>
-                      ))
-                    : null
-                }
-              >
+              <SettingRow label={t('premiumMembershipLabel')}>
                 {premium ? null : (
                   <Button
                     variant="outline"
@@ -785,10 +763,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           {activeSection === 'notifications' && (
             <SectionCard title={t('notificationsTitle')}>
               <div className="flex flex-col gap-2.5">
-                <SettingRow
-                  label={t('pushNotificationsLabel')}
-                  description={t('pushNotificationsDescription')}
-                >
+                <SettingRow label={t('pushNotificationsLabel')}>
                   <Controller
                     name="pushNotifications"
                     control={control}
@@ -817,14 +792,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                   </output>
                 ) : null}
 
-                <SettingRow
-                  label={t('profileInteractionAlertLabel')}
-                  description={
-                    premium
-                      ? t('profileInteractionAlertDescriptionPremium')
-                      : t('profileInteractionAlertDescription')
-                  }
-                >
+                <SettingRow label={t('profileInteractionAlertLabel')}>
                   <Controller
                     name="profileInteractionAlert"
                     control={control}
@@ -904,10 +872,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
               ) : null}
 
               <DevGroup>{t('devDiagnosticsTitle')}</DevGroup>
-              <SettingRow
-                label={t('loadTracingLabel')}
-                description={t('loadTracingDescription')}
-              >
+              <SettingRow label={t('loadTracingLabel')}>
                 <Controller
                   name="loadTracing"
                   control={control}
@@ -922,10 +887,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
               </SettingRow>
 
               <DevGroup>{t('devRenderingTitle')}</DevGroup>
-              <SettingRow
-                label={t('discoverySkeletonLabel')}
-                description={t('discoverySkeletonDescription')}
-              >
+              <SettingRow label={t('discoverySkeletonLabel')}>
                 <Controller
                   name="discoverySkeleton"
                   control={control}
