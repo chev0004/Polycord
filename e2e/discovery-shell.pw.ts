@@ -277,6 +277,35 @@ test('query history, refresh and failed-data retry preserve the shell', async ({
   await expect(search).toHaveValue(owners[0].display_name);
 });
 
+test('a request cut off by leaving the page shows no load error', async ({
+  page,
+}) => {
+  await page.goto('/en');
+  const search = page.getByRole('textbox', { name: en.Discovery.searchLabel });
+  const heading = page.getByRole('heading', {
+    name: new RegExp(owners[0].display_name),
+  });
+  await expect(heading).toBeVisible();
+  let release: () => void = () => {};
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route('**/api/discovery?*', async (route) => {
+    await gate;
+    await route.abort();
+  });
+  const requested = page.waitForRequest('**/api/discovery?*');
+  await search.fill(owners[0].display_name);
+  await requested;
+  await page.evaluate(() => window.dispatchEvent(new Event('beforeunload')));
+  release();
+  await expect(page.getByText(/Searching/)).toHaveCount(0);
+  await expect(heading).toBeVisible();
+  await expect(
+    page.getByRole('alert').filter({ hasText: en.Discovery.feedErrorTitle }),
+  ).toHaveCount(0);
+});
+
 test('restoring pending search text restarts the cancelled request', async ({
   page,
 }) => {
