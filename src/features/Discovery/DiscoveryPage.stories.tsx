@@ -957,6 +957,11 @@ export const MobileFilterSearchCover: Story = {
 };
 
 const openFilterPopover = async (canvasElement: HTMLElement, name: string) => {
+  await waitFor(() =>
+    expect(
+      canvasElement.ownerDocument.querySelector('.dropdown-menu-animated'),
+    ).toBeNull(),
+  );
   await userEvent.click(within(canvasElement).getByRole('button', { name }));
   return within(
     await waitFor(() => {
