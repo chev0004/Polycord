@@ -39,7 +39,6 @@ import {
   type DiscordSupporter,
   SupporterOffer,
   SupporterSources,
-  useSupporterSources,
 } from './supporterSources';
 
 export type { SettingsFormValues };
@@ -82,12 +81,10 @@ const sections: { id: SectionId; labelKey: string; owner?: boolean }[] = [
 
 const SectionCard = ({
   title,
-  description,
   back,
   children,
 }: {
   title: string;
-  description?: string;
   back?: React.ReactNode;
   children: React.ReactNode;
 }) => (
@@ -97,7 +94,6 @@ const SectionCard = ({
       <h2 className="font-figtree font-semibold text-[19px] text-primary leading-[1.2]">
         {title}
       </h2>
-      {description && <p className="text-[13px] text-subtle">{description}</p>}
     </div>
     <div className="flex flex-col gap-[18px]">{children}</div>
   </section>
@@ -154,11 +150,6 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 }) => {
   const t = useTranslations('Settings');
   const currentLocale = useLocale();
-  const supporterSources = useSupporterSources(
-    discordSupporter,
-    discordApp,
-    premiumGrantedUntil,
-  );
   const [activeSection, setActiveSection] = useState<SectionId>('account');
   const [blockedOpen, setBlockedOpen] = useState(false);
   const [exportStatus, setExportStatus] = useState<
@@ -439,14 +430,8 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 
         <div className="flex min-w-0 flex-col gap-5">
           {activeSection === 'account' && (
-            <SectionCard
-              title={t('accountTitle')}
-              description={t('accountDescription')}
-            >
-              <SettingRow
-                label={t('updateDiscordConnectionLabel')}
-                description={t('updateDiscordConnectionDescription')}
-              >
+            <SectionCard title={t('accountTitle')}>
+              <SettingRow label={t('updateDiscordConnectionLabel')}>
                 <Button
                   variant="discord"
                   weight="semibold"
@@ -458,20 +443,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                 </Button>
               </SettingRow>
 
-              <SettingRow
-                label={t('premiumMembershipLabel')}
-                description={
-                  premium
-                    ? supporterSources.map((source) => (
-                        <span key={source.id} className="block">
-                          {[source.title, source.detail]
-                            .filter(Boolean)
-                            .join(' · ')}
-                        </span>
-                      ))
-                    : null
-                }
-              >
+              <SettingRow label={t('premiumMembershipLabel')}>
                 {premium ? null : (
                   <Button
                     variant="outline"
@@ -590,14 +562,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           )}
 
           {activeSection === 'supporter' && (
-            <SectionCard
-              title={t('premiumTitle')}
-              description={
-                premium
-                  ? t('premiumTabDescriptionPremium')
-                  : t('premiumTabDescriptionFree')
-              }
-            >
+            <SectionCard title={t('premiumTitle')}>
               {premium ? (
                 <div className="rounded-xl bg-background-darker px-4 py-3.5">
                   <SupporterSources
@@ -675,7 +640,6 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           {activeSection === 'privacy' && blockedOpen && (
             <SectionCard
               title={t('blockedUsersTitle')}
-              description={t('blockedUsersDescription')}
               back={
                 <button
                   type="button"
@@ -692,10 +656,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           )}
 
           {activeSection === 'privacy' && !blockedOpen && (
-            <SectionCard
-              title={t('privacyTitle')}
-              description={t('privacyDescription')}
-            >
+            <SectionCard title={t('privacyTitle')}>
               <div className="flex flex-col gap-2.5">
                 <SettingRow
                   label={t('makeProfilePublicLabel')}
@@ -802,10 +763,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           {activeSection === 'notifications' && (
             <SectionCard title={t('notificationsTitle')}>
               <div className="flex flex-col gap-2.5">
-                <SettingRow
-                  label={t('pushNotificationsLabel')}
-                  description={t('pushNotificationsDescription')}
-                >
+                <SettingRow label={t('pushNotificationsLabel')}>
                   <Controller
                     name="pushNotifications"
                     control={control}
@@ -834,14 +792,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                   </output>
                 ) : null}
 
-                <SettingRow
-                  label={t('profileInteractionAlertLabel')}
-                  description={
-                    premium
-                      ? t('profileInteractionAlertDescriptionPremium')
-                      : t('profileInteractionAlertDescription')
-                  }
-                >
+                <SettingRow label={t('profileInteractionAlertLabel')}>
                   <Controller
                     name="profileInteractionAlert"
                     control={control}
@@ -899,10 +850,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           )}
 
           {activeSection === 'dev' && owner && (
-            <SectionCard
-              title={t('devTitle')}
-              description={t('devDescription')}
-            >
+            <SectionCard title={t('devTitle')}>
               {devReload ? (
                 <output className="flex flex-wrap items-center gap-3 rounded-xl bg-primary-darker px-4 py-3 text-primary-light sm:flex-nowrap">
                   <MdRefresh size={20} aria-hidden className="shrink-0" />
@@ -924,10 +872,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
               ) : null}
 
               <DevGroup>{t('devDiagnosticsTitle')}</DevGroup>
-              <SettingRow
-                label={t('loadTracingLabel')}
-                description={t('loadTracingDescription')}
-              >
+              <SettingRow label={t('loadTracingLabel')}>
                 <Controller
                   name="loadTracing"
                   control={control}
@@ -942,10 +887,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
               </SettingRow>
 
               <DevGroup>{t('devRenderingTitle')}</DevGroup>
-              <SettingRow
-                label={t('discoverySkeletonLabel')}
-                description={t('discoverySkeletonDescription')}
-              >
+              <SettingRow label={t('discoverySkeletonLabel')}>
                 <Controller
                   name="discoverySkeleton"
                   control={control}
