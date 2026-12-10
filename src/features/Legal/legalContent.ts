@@ -21,7 +21,7 @@ export const LEGAL_DOCUMENT_IDS: LegalDocumentId[] = [
 
 export const LEGAL_CANONICAL_LOCALE = 'en';
 
-const LAST_UPDATED = '2026-12-07';
+const LAST_UPDATED = '2026-12-09';
 
 const en: Record<LegalDocumentId, LegalDocumentContent> = {
   terms: {
@@ -85,7 +85,7 @@ const en: Record<LegalDocumentId, LegalDocumentContent> = {
         paragraphs: [
           'The operator sells Supporter through Discord for US$2.99 per month. You can subscribe through the Polycord Discord server or the Polycord app’s store in Discord. You only need one subscription to use the Supporter features listed in Settings. Discord collects payment on the operator’s behalf under its own terms. We do not collect payments on this website or receive card or bank details.',
           'Supporter applies to the Polycord account linked to the Discord account used to subscribe. Subscriptions renew monthly unless cancelled under Subscriptions in Discord User Settings. Deleting your Polycord account does not cancel your subscription.',
-          'The server subscription requires membership in the Polycord Discord server. Supporter is active while you have the subscription role, including during a free trial. Each paid purchase or renewal grants one calendar month of access from the payment date. If you leave the server or are removed, server-role access ends and any remaining paid access continues until it expires. Check your subscription in Discord and cancel it there if it is still set to renew. A free trial or rejoining the server does not add paid time.',
+          'The server subscription requires membership in the Polycord Discord server. Supporter is active while you have the subscription role. Each paid purchase or renewal grants one calendar month of access from the payment date. If you leave the server or are removed, server-role access ends and any remaining paid access continues until it expires. Check your subscription in Discord and cancel it there if it is still set to renew. Rejoining the server does not add paid time.',
           'The app subscription does not require server membership. If you cancel, access continues until the end of the paid period. If Discord refunds the subscription, access from that subscription ends.',
           'If your subscription does not appear in Settings, contact the moderators. For a server subscription, include the purchase date shown in your Discord billing history. Settings shows when any Supporter access granted at no charge expires.',
         ],
