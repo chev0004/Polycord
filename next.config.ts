@@ -1,3 +1,6 @@
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
 
@@ -6,10 +9,26 @@ const publicHost =
   process.env.POLYCORD_PUBLIC_URL &&
   new URL(process.env.POLYCORD_PUBLIC_URL).hostname;
 
+const cardImages = 'src/features/Profile/DiscordCard/image';
+const cardDrawing = createHash('sha256');
+for (const file of [
+  ...readdirSync(cardImages, { recursive: true, encoding: 'utf8' })
+    .filter((name) => name.includes('.'))
+    .sort()
+    .map((name) => join(cardImages, name)),
+  'src/features/Profile/DiscordCard/theme.ts',
+  'src/features/Profile/DiscordCard/types.ts',
+  'src/features/Discovery/cardTheme.ts',
+  'bun.lock',
+]) {
+  cardDrawing.update(readFileSync(file));
+}
+
 const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_BUILD_ID:
       process.env.COMMIT_REF ?? process.env.GITHUB_SHA ?? 'local',
+    DISCORD_CARD_DRAWING: cardDrawing.digest('base64url'),
   },
   experimental: { globalNotFound: true },
   poweredByHeader: false,

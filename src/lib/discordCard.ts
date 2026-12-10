@@ -10,7 +10,7 @@ import {
 } from '@/features/Profile/DiscordCard/data';
 import { ARABIC } from '@/features/Profile/DiscordCard/image/measure';
 
-type PublicProfileRow = NonNullable<
+export type PublicProfileRow = NonNullable<
   Awaited<ReturnType<typeof getPublicProfileById>>
 >;
 

@@ -24,6 +24,11 @@ import {
   discordCardFor,
   discordCardVersion,
 } from '@/lib/discordCard';
+import {
+  discordCardStoreKey,
+  readDiscordCardFile,
+  saveDiscordCardFile,
+} from '@/lib/discordCardStore';
 import { createServerTiming } from '@/lib/loadTrace';
 
 const notFound = () =>
@@ -70,16 +75,31 @@ export const GET = scopedRoute(
       return notFound();
     }
 
+    const read = (name: string) =>
+      readDiscordCardFile(discordCardStoreKey(row, name));
+
     const cached = async (name: string) => {
+      const stored = await read(name);
+      if (stored) return stored;
       const response = await fetch(
         new URL(discordCardFilePath(row, name), request.url),
       );
-      return response.ok ? response : null;
+      return response.ok ? response.arrayBuffer() : null;
+    };
+
+    const drawn = async (draw: () => Promise<Uint8Array>) => {
+      const stored = await measure('stored', () => read(file));
+      if (stored) return Buffer.from(stored);
+      const body = Buffer.from(await draw());
+      await saveDiscordCardFile(discordCardStoreKey(row, file), body);
+      return body;
     };
 
     const part = BASE_PARTS.indexOf(file);
     if (part >= 0) {
-      const frames = await renderDiscordCardPart(card, part, measure);
+      const frames = await drawn(() =>
+        renderDiscordCardPart(card, part, measure),
+      );
       return image('application/octet-stream', frames, {
         'Server-Timing': header(),
       });
@@ -87,24 +107,20 @@ export const GET = scopedRoute(
 
     const animation = async () => {
       const parts = await Promise.all(BASE_PARTS.map(cached));
-      const found = parts.filter((response) => response !== null);
+      const found = parts.filter((frames) => frames !== null);
       if (found.length < parts.length) return null;
-      return joinFrames(
-        await Promise.all(
-          found.map(
-            async (response) => new Uint8Array(await response.arrayBuffer()),
-          ),
-        ),
-      );
+      return joinFrames(found.map((frames) => new Uint8Array(frames)));
     };
 
     if (file === CLOCK_FRAME) {
-      const frame = await renderDiscordCardClock(
-        card,
-        CLOCK_PLACEHOLDER,
-        measure,
-      );
-      const png = await measure('encode', () => encodeClockFrame(frame));
+      const png = await drawn(async () => {
+        const frame = await renderDiscordCardClock(
+          card,
+          CLOCK_PLACEHOLDER,
+          measure,
+        );
+        return measure('encode', () => encodeClockFrame(frame));
+      });
       return image('image/png', png, { 'Server-Timing': header() });
     }
 
@@ -126,9 +142,7 @@ export const GET = scopedRoute(
     if (!reference) return notFound();
 
     const [frame, current] = await Promise.all([
-      measure('decode', async () =>
-        decodeClockFrame(await reference.arrayBuffer()),
-      ),
+      measure('decode', () => decodeClockFrame(reference)),
       renderDiscordCardClock(card, time, measure),
     ]);
     const stamped = await measure('compose', () =>
