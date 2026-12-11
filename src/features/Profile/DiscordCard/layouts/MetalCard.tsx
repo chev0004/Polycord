@@ -65,7 +65,7 @@ export const MetalCard = ({ data, active }: DiscordCardLayoutProps) => {
             <span className="dc-v dc-mc-em">{data.availability.abbr}</span>
           </>
         ) : null}
-        <span className="dc-mc-k" style={{ marginLeft: 14 }}>
+        <span className="dc-mc-k dc-mc-co" style={{ marginLeft: 14 }}>
           {data.country}
         </span>
         {data.time ? <span className="dc-v dc-mc-em">{data.time}</span> : null}
