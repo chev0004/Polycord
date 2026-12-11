@@ -67,18 +67,10 @@ describe('buildDiscordCardData', () => {
     expect(build().availability).toEqual({
       days: 'Weekdays',
       range: '18:00–22:00',
-      rangeShort: '18–22',
       text: 'Weekdays 18:00–22:00',
-      short: 'Weekdays 18–22',
-      abbr: 'Wkdy 18–22',
+      short: 'Weekdays 18:00–22:00',
+      abbr: 'Wkdy 18:00–22:00',
     });
-  });
-
-  it('keeps minutes in the short range', () => {
-    expect(
-      build({ availability: { days: 'any', from: '09:30', to: '17:00' } })
-        .availability?.rangeShort,
-    ).toBe('09:30–17');
   });
 
   it('formats any-time availability', () => {

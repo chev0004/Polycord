@@ -46,7 +46,7 @@ export const discordCardFor = (row: PublicProfileRow, now = new Date()) => {
   };
 };
 
-const DISCORD_CARD_DESIGN = 4;
+const DISCORD_CARD_DESIGN = 5;
 
 export const discordCardVersion = (row: PublicProfileRow) => {
   const updated = Math.max(

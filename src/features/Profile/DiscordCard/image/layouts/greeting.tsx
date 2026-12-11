@@ -135,7 +135,7 @@ export const GreetingImage = ({
               iconSize={22}
             >
               <Strong>{data.availability.days}</Strong>
-              <span>{` ${data.availability.rangeShort}`}</span>
+              <span>{` ${data.availability.range}`}</span>
             </Row>
           ) : null}
           {data.country || data.time ? (
