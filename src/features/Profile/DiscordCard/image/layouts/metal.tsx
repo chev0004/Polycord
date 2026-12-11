@@ -255,12 +255,15 @@ export const MetalImage = ({
           whiteSpace: 'nowrap',
         }}
       >
-        {data.availability ? <Label>{t('available')}</Label> : null}
+        {data.availability ? (
+          <Label style={{ flexShrink: 0 }}>{t('available')}</Label>
+        ) : null}
         {data.availability ? (
           <span
             style={{
               ...MONO,
               ...EMBOSSED,
+              flexShrink: 0,
               fontSize: 18,
               letterSpacing: '0.1em',
             }}
@@ -268,12 +271,22 @@ export const MetalImage = ({
             {data.availability.abbr}
           </span>
         ) : null}
-        <Label style={{ marginLeft: 14 }}>{data.country}</Label>
+        <Label
+          style={{
+            display: 'block',
+            marginLeft: 14,
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+          }}
+        >
+          {data.country}
+        </Label>
         {data.time ? (
           <span
             style={{
               ...MONO,
               ...EMBOSSED,
+              flexShrink: 0,
               fontSize: 18,
               letterSpacing: '0.1em',
             }}

@@ -87,11 +87,6 @@ export const getInitials = (name: string) =>
     .map((part) => part.charAt(0).toUpperCase())
     .join('');
 
-const shortHour = (time: string) => {
-  const [hours, minutes] = time.split(':');
-  return minutes === '00' ? String(Number(hours)) : time;
-};
-
 const buildAvailability = (
   pattern: AvailabilityPattern,
   labels: DiscordCardLabels,
@@ -100,20 +95,16 @@ const buildAvailability = (
   const range = pattern.anyTime
     ? labels.anyTime
     : `${pattern.from}–${pattern.to}`;
-  const rangeShort = pattern.anyTime
-    ? labels.anyTime
-    : `${shortHour(pattern.from)}–${shortHour(pattern.to)}`;
 
   return {
     days,
     range,
-    rangeShort,
     text:
       pattern.anyTime && pattern.days === 'any'
         ? labels.anyTime
         : `${days} ${pattern.anyTime ? `· ${labels.anyTime}` : range}`,
-    short: `${days} ${rangeShort}`,
-    abbr: `${labels.daysShort[pattern.days] ?? labels.daysShort.any} ${rangeShort}`,
+    short: `${days} ${range}`,
+    abbr: `${labels.daysShort[pattern.days] ?? labels.daysShort.any} ${range}`,
   };
 };
 

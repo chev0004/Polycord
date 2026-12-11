@@ -24,7 +24,7 @@ export const GreetingCard = ({ data, active }: DiscordCardLayoutProps) => {
               <Icon icon={MdSchedule} />
               <span>
                 <b>{data.availability.days}</b>{' '}
-                <Dashed text={data.availability.rangeShort} />
+                <Dashed text={data.availability.range} />
               </span>
             </div>
           ) : null}

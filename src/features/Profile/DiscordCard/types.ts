@@ -13,7 +13,6 @@ export type DiscordCardTarget = {
 export type DiscordCardAvailability = {
   days: string;
   range: string;
-  rangeShort: string;
   text: string;
   short: string;
   abbr: string;

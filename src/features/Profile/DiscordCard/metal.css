@@ -201,6 +201,14 @@
   overflow: hidden;
   white-space: nowrap;
 }
+.dc-mc-av > * {
+  flex-shrink: 0;
+}
+.dc-mc-av .dc-mc-co {
+  flex-shrink: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .dc-mc-in .dc-v {
   max-width: 400px;
   overflow: hidden;
