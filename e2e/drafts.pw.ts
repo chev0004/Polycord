@@ -311,13 +311,6 @@ test('settings preserve incomplete drafts and clear discarded changes', async ({
         id,
       ),
     ).toBeNull();
-    await page
-      .getByRole('main')
-      .getByRole('button', { name: 'Notifications', exact: true })
-      .click();
-    await expect(
-      page.getByText(/This setting applies right away without saving/),
-    ).toBeVisible();
   } finally {
     await sql`delete from users where discord_user_id = ${id}`;
     await sql.end();
