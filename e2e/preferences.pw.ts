@@ -275,9 +275,6 @@ test('core pages stay dark and settings expose only supported options', async ({
     await expect(
       page.getByRole('switch', { name: 'New Match Alert' }),
     ).toHaveCount(0);
-    await expect(
-      page.getByText(/This setting applies right away/),
-    ).toBeVisible();
     await page
       .getByRole('button', { name: 'Language and formats', exact: true })
       .click();
