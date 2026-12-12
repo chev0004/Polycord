@@ -29,6 +29,7 @@ import {
 import { removeDiscordCardFiles } from '@/lib/discordCardStore';
 import { entitlementLimit, hasEntitlement } from '@/lib/entitlements';
 import { isPremiumUser } from '@/lib/entitlements.server';
+import { normalizeBio } from '@/lib/profileFields';
 
 const isAllowedCardColor = (id: string, premiumThemes: boolean) =>
   FREE_CARD_COLORS.some((color) => color.id === id) ||
@@ -149,7 +150,7 @@ export const POST = scopedRoute(async (request: Request) => {
   const profile = await upsertProfileForUser(currentUser.accountId, {
     allowAnonymousCopy: values.allowAnonymousCopy,
     availability: values.availability ?? null,
-    bio: values.bio.trim(),
+    bio: normalizeBio(values.bio),
     cardColor,
     customGradientFrom: premiumThemes
       ? (customGradient?.from ?? null)

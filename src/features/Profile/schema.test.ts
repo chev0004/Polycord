@@ -60,6 +60,25 @@ describe('profileSchema', () => {
     );
   });
 
+  it('limits a bio to nine lines after normalising', () => {
+    const lines = (count: number) => Array(count).fill('hello').join('\n');
+    expect(issueMessages({ ...validProfile, bio: lines(250) })).toContain(
+      'bioTooManyLines',
+    );
+    expect(issueMessages({ ...validProfile, bio: lines(10) })).toContain(
+      'bioTooManyLines',
+    );
+    expect(issueMessages({ ...validProfile, bio: lines(9) })).not.toContain(
+      'bioTooManyLines',
+    );
+    expect(
+      issueMessages({
+        ...validProfile,
+        bio: `hello\n${'\n'.repeat(60)}there friend`,
+      }),
+    ).not.toContain('bioTooManyLines');
+  });
+
   it('enforces tag rules', () => {
     expect(issueMessages({ ...validProfile, tags: ['a'] })).toContain(
       'tagTooShort',
