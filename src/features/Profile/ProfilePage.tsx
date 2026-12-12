@@ -441,14 +441,22 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
 
   const initialTimezone = initialValues?.timezone;
   useEffect(() => {
-    if (!initialTimezone)
+    if (!initialTimezone) {
+      register('timezone');
       resetField('timezone', { defaultValue: detectTimezone() });
-  }, [initialTimezone, resetField]);
+    }
+  }, [initialTimezone, register, resetField]);
 
   useEffect(() => {
     if (initialValues && initialValues !== previousInitialValues.current) {
       previousInitialValues.current = initialValues;
-      reset(initialValues, { keepDirtyValues: true });
+      reset(
+        {
+          ...initialValues,
+          timezone: initialValues.timezone || detectTimezone(),
+        },
+        { keepDirtyValues: true },
+      );
     }
   }, [initialValues, reset]);
 

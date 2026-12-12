@@ -832,6 +832,20 @@ export const MobileCountrySearchAcrossLocales: Story = {
   },
 };
 
+export const MobileDetectedTimezone: Story = {
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+  args: { initialValues: { ...sampleProfile, timezone: '' } },
+  beforeEach: detectTokyoTimezone,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    fireEvent.click(await canvas.findByRole('button', { name: /^Country/ }));
+    const sheet = within(await screen.findByRole('dialog'));
+    await expect(
+      await sheet.findByRole('button', { name: /Asia\/Tokyo$/ }),
+    ).toBeVisible();
+  },
+};
+
 export const TimezoneSearch: Story = {
   args: { initialValues: { ...sampleProfile, timezone: '' } },
   beforeEach: detectTokyoTimezone,
