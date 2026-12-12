@@ -1333,14 +1333,10 @@ export const getNativeLanguageName = (code: string): string => {
 export const getLanguageGreeting = (code: string): string =>
   languages.find((l) => l.code === code)?.greeting ?? '';
 
-export const isValidLanguageCode = (code: string): code is LanguageCode => {
-  return (
-    typeof code === 'string' &&
-    code.length === 2 &&
-    /^[a-z]{2}$/.test(code) &&
-    languages.some((lang) => lang.code === code)
-  );
-};
+const languageCodes = new Set(languages.map(({ code }) => code));
+
+export const isValidLanguageCode = (code: string): code is LanguageCode =>
+  languageCodes.has(code);
 
 export enum Proficiency {
   BEGINNER = 'beginner',
