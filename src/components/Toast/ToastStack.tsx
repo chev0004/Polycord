@@ -17,7 +17,7 @@ const ToastItem = React.memo(
   }) => {
     const { open, onOpenChange, timerRef } = useToast({ toast, onDismiss });
 
-    if (!open && !timerRef.current) return null;
+    if (!open && !timerRef.current && !toast.persistent) return null;
 
     return (
       <Toast
@@ -26,6 +26,7 @@ const ToastItem = React.memo(
         title={toast.title}
         description={toast.description}
         duration={toast.duration}
+        persistent={toast.persistent}
         timerRef={timerRef}
         iconUrl={toast.iconUrl}
         action={toast.action}

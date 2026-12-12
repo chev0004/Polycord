@@ -155,7 +155,6 @@ type DiscoveryPageProps = {
 };
 
 const BUMP_TOAST_DURATION = 4000;
-const BUMP_HINT_DURATION = 10000;
 
 type ProfileDraft = {
   primaryLanguage?: string;
@@ -1291,10 +1290,14 @@ export const DiscoveryPage = ({
         title: t('bumpPrivateHintTitle'),
         description: t('bumpPrivateHintDescription'),
         mobileDescription: t('bumpPrivateHintDescription'),
-        duration: BUMP_HINT_DURATION,
+        persistent: true,
         action: {
           label: t('bumpMakePublicAction'),
           onClick: () => router.push(`/${locale}/profile`),
+        },
+        activity: {
+          actionLabel: t('bumpMakePublicAction'),
+          onOpen: () => router.push(`/${locale}/profile`),
         },
       });
       return;
@@ -1304,7 +1307,7 @@ export const DiscoveryPage = ({
       title: t('bumpHintTitle'),
       description: t('bumpHintDescription'),
       mobileDescription: t('bumpHintDescription'),
-      duration: BUMP_HINT_DURATION,
+      persistent: true,
       action: {
         label: t('bumpHintAction'),
         onClick: () => {

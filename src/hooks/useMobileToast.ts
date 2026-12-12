@@ -67,9 +67,10 @@ export const useMobileToast = ({
 
   const resume = useCallback(() => {
     held.current = false;
+    if (toast.persistent) return;
     startedAt.current = Date.now();
     timer.current = window.setTimeout(close, remaining.current);
-  }, [close]);
+  }, [close, toast.persistent]);
 
   const hold = useCallback(() => {
     if (held.current) return;

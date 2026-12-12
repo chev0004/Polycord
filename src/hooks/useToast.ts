@@ -26,6 +26,7 @@ export type ToastData = {
   mobileDescription?: string;
   action?: ToastAction;
   duration?: number;
+  persistent?: boolean;
   iconUrl?: string;
   variant?: 'error' | 'info';
   activity?: ToastActivity;
