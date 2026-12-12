@@ -43,18 +43,15 @@ export const bioField = (messages: {
   tooLong: string;
   tooManyLines: string;
 }) => {
-  const base = messages.required
-    ? z.string().trim().min(1, { message: messages.required })
-    : z.string().trim();
-  return base
+  const base = z.string().overwrite(normalizeBio);
+  return (
+    messages.required ? base.min(1, { message: messages.required }) : base
+  )
     .min(BIO_MIN, { message: messages.tooShort })
     .max(BIO_MAX, { message: messages.tooLong })
-    .refine(
-      (value) => normalizeBio(value).split('\n').length <= BIO_MAX_LINES,
-      {
-        message: messages.tooManyLines,
-      },
-    );
+    .refine((value) => value.split('\n').length <= BIO_MAX_LINES, {
+      message: messages.tooManyLines,
+    });
 };
 
 export const tagItemField = (messages: { tooShort: string; tooLong: string }) =>
