@@ -1,7 +1,7 @@
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { useTranslations } from 'next-intl';
-import React, { useEffect, useId, useMemo, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { MdCheck } from 'react-icons/md';
 import { normalizeSearch } from '@/lib/normalizeSearch';
 
@@ -46,6 +46,7 @@ export const Combobox = React.forwardRef<HTMLInputElement, ComboboxProps>(
   ) => {
     const t = useTranslations('Combobox');
     const listboxId = useId();
+    const anchorRef = useRef<HTMLDivElement>(null);
     const [open, setOpen] = useState(false);
     const [inputValue, setInputValue] = useState('');
     const [searchTerm, setSearchTerm] = useState('');
@@ -108,24 +109,24 @@ export const Combobox = React.forwardRef<HTMLInputElement, ComboboxProps>(
       if (disabled || readOnly) return;
       const newValue = event.target.value;
       setInputValue(newValue);
-      setOpen(!!newValue);
+      setOpen(true);
       if (newValue) {
         setLoading(true);
       } else {
+        setSearchTerm('');
+        setHighlightedIndex(0);
         setLoading(false);
         onValueChange('');
       }
     };
 
-    const handleInputFocus = () => {
+    const openList = () => {
       if (disabled || readOnly) return;
-      if (inputValue) {
-        const selectedIndex = filteredOptions.findIndex(
-          (option) => option.value === value,
-        );
-        setHighlightedIndex(selectedIndex >= 0 ? selectedIndex : 0);
-        setOpen(true);
-      }
+      const selectedIndex = filteredOptions.findIndex(
+        (option) => option.value === value,
+      );
+      setHighlightedIndex(selectedIndex >= 0 ? selectedIndex : 0);
+      setOpen(true);
     };
 
     const handleSelect = (selectedValue: string) => {
@@ -211,6 +212,7 @@ export const Combobox = React.forwardRef<HTMLInputElement, ComboboxProps>(
       <PopoverPrimitive.Root open={open} onOpenChange={setOpen}>
         <PopoverPrimitive.Anchor asChild>
           <div
+            ref={anchorRef}
             className={`flex h-12 w-full items-center justify-between rounded-field border bg-background-darker px-4 text-foreground transition-colors duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
               error
                 ? 'border-red-500'
@@ -244,7 +246,10 @@ export const Combobox = React.forwardRef<HTMLInputElement, ComboboxProps>(
               onChange={handleInputChange}
               onBlur={handleInputBlur}
               onKeyDown={handleKeyDown}
-              onFocus={handleInputFocus}
+              onFocus={openList}
+              onClick={() => {
+                if (!open) openList();
+              }}
               placeholder={placeholder}
               className="w-full bg-transparent text-[15px] text-foreground placeholder-subtle outline-none focus:outline-none disabled:cursor-not-allowed disabled:text-muted"
               autoComplete="off"
@@ -258,6 +263,11 @@ export const Combobox = React.forwardRef<HTMLInputElement, ComboboxProps>(
             align="start"
             onOpenAutoFocus={(e) => e.preventDefault()}
             onCloseAutoFocus={(e) => e.preventDefault()}
+            onInteractOutside={(e) => {
+              if (anchorRef.current?.contains(e.target as Node)) {
+                e.preventDefault();
+              }
+            }}
             role="presentation"
           >
             <div
@@ -266,6 +276,7 @@ export const Combobox = React.forwardRef<HTMLInputElement, ComboboxProps>(
               role="listbox"
               aria-label={ariaLabel ?? placeholder}
               className="max-h-60 overflow-y-auto p-1.5"
+              onMouseDown={(e) => e.preventDefault()}
             >
               {loading ? (
                 <div className="flex h-12 items-center justify-center text-sm text-subtle">

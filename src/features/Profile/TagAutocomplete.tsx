@@ -231,6 +231,7 @@ export const TagAutocomplete = ({
               role="listbox"
               aria-label={t('tagSuggestionsLabel')}
               className="max-h-60 overflow-y-auto"
+              onMouseDown={(event) => event.preventDefault()}
             >
               {options.map((option, index) => (
                 <button
