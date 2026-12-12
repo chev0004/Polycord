@@ -2186,9 +2186,15 @@ const CasePage = ({
               notify(user, action, {
                 days,
                 reports: reportIds.length,
-                resolved: reportIds.length > 0,
+                resolved: action !== 'bump_profile' && reportIds.length > 0,
               });
-              if (isCase && page.view === 'pending') onBack();
+              if (
+                action !== 'bump_profile' &&
+                isCase &&
+                page.view === 'pending'
+              ) {
+                onBack();
+              }
             }}
           />
         </div>
