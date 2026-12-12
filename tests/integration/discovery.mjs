@@ -152,6 +152,19 @@ try {
   assert.equal((await load('level=advanced&level=beginner')).total, 30);
   assert.equal((await load('target=fr')).total, 29);
   assert.equal((await load('level=invalid')).total, 0);
+  await db
+    .update(profiles)
+    .set({ primaryLanguage: 'ceb' })
+    .where(eq(profiles.id, items[0].id));
+  await db.insert(profileTargetLanguages).values({
+    profileId: items[0].id,
+    language: 'yue',
+    proficiencyLevel: 'beginner',
+    position: 1,
+  });
+  for (const query of ['Bisaya', 'ビサヤ語', '粵語', '広東語']) {
+    assert.equal((await load(`q=${encodeURIComponent(query)}`)).total, 1);
+  }
   const searchable = await listPublicProfilesByIds(
     items.map((item) => item.id),
   );

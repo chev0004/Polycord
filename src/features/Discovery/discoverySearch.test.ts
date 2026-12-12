@@ -48,6 +48,27 @@ describe('applyDiscoverySearch', () => {
     ]);
   });
 
+  it('matches alternate, native and translated names for either language', () => {
+    const member = profile({
+      primaryLanguage: 'ceb',
+      targetLanguages: [{ language: 'yue' }],
+    });
+    for (const query of [
+      'Cebuano',
+      'Bisaya',
+      'ビサヤ語',
+      'Cantonese',
+      '粵語',
+      '広東語',
+    ]) {
+      for (const locale of ['en', 'ja']) {
+        expect(applyDiscoverySearch([member, yuki], query, locale)).toEqual([
+          member,
+        ]);
+      }
+    }
+  });
+
   it('matches tags and bio text', () => {
     expect(applyDiscoverySearch([yuki, carlos], 'football', 'en')).toEqual([
       carlos,
