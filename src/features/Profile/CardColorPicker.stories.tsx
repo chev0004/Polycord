@@ -199,8 +199,8 @@ export const SupporterCustomGradient: Story = {
     await expect(custom).toHaveAttribute('aria-pressed', 'false');
 
     const board = body.getByLabelText('Colour saturation and brightness');
-    fireEvent.mouseDown(board, { clientX: 160, clientY: 40 });
-    fireEvent.mouseUp(canvasElement.ownerDocument.defaultView ?? board);
+    fireEvent.pointerDown(board, { clientX: 160, clientY: 40 });
+    fireEvent.pointerUp(canvasElement.ownerDocument.defaultView ?? board);
 
     await waitFor(() => expect(custom).toHaveAttribute('aria-pressed', 'true'));
 
@@ -269,5 +269,44 @@ export const CustomPickerTransition: Story = {
     await expect(getComputedStyle(picker).animationName).toBe(
       picker.dataset.side === 'top' ? 'slideDownAndFade' : 'slideUpAndFade',
     );
+  },
+};
+
+export const ColourBoardFollowsPointerPastEdges: Story = {
+  args: { premium: true, initialValue: 'indigo' },
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    const win = canvasElement.ownerDocument.defaultView as Window;
+    await userEvent.click(
+      within(canvasElement).getByRole('button', {
+        name: 'Choose gradient colours',
+      }),
+    );
+
+    const board = await body.findByLabelText(
+      'Colour saturation and brightness',
+    );
+    const handle = board.firstElementChild as HTMLElement;
+    const hue = body.getByLabelText('Colour hue') as HTMLInputElement;
+    const { left, width, bottom } = board.getBoundingClientRect();
+    const hueBefore = hue.value;
+    const x = (fraction: number) => left + width * fraction;
+
+    fireEvent.pointerDown(board, { clientX: x(0.5), clientY: bottom + 40 });
+    await waitFor(() => expect(handle.style.left).toBe('50%'));
+    await expect(handle.style.top).toBe('100%');
+
+    fireEvent.pointerMove(win, { clientX: x(0.8), clientY: bottom + 40 });
+    await waitFor(() => expect(handle.style.left).toBe('80%'));
+
+    fireEvent.pointerMove(win, { clientX: x(1.5), clientY: bottom + 90 });
+    await waitFor(() => expect(handle.style.left).toBe('100%'));
+    await expect(handle.style.top).toBe('100%');
+
+    fireEvent.pointerMove(win, { clientX: x(0.2), clientY: bottom + 40 });
+    await waitFor(() => expect(handle.style.left).toBe('20%'));
+    await expect(hue.value).toBe(hueBefore);
+
+    fireEvent.pointerUp(win);
   },
 };
