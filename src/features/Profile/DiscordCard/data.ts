@@ -153,7 +153,7 @@ export const buildDiscordCardData = ({
     : undefined,
   country: country
     ? (countryOptions(locale).find((option) => option.value === country)
-        ?.label ?? '')
+        ?.label ?? country)
     : '',
   time: time ?? '',
 });

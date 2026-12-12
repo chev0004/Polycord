@@ -93,6 +93,10 @@ describe('buildDiscordCardData', () => {
     expect(data.time).toBe('');
   });
 
+  it('keeps an unlisted country code visible on saved cards', () => {
+    expect(build({ country: 'AN' }).country).toBe('AN');
+  });
+
   it('localizes the country name', () => {
     expect(build({ locale: 'ja' }).country).toBe('日本');
   });
