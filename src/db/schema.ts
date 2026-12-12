@@ -187,6 +187,9 @@ export const profiles = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
     isPublic: boolean('is_public').default(false).notNull(),
+    requiresProfileSave: boolean('requires_profile_save')
+      .default(false)
+      .notNull(),
     hiddenByModeration: boolean('hidden_by_moderation')
       .default(false)
       .notNull(),
@@ -219,6 +222,7 @@ export const profiles = pgTable(
     country: varchar('country', { length: 2 }),
     timezone: varchar('timezone', { length: 64 }),
     lastBumpedAt: timestamp('last_bumped_at', { withTimezone: true }),
+    lastMemberBumpAt: timestamp('last_member_bump_at', { withTimezone: true }),
     boostedUntil: timestamp('boosted_until', { withTimezone: true }),
     voiceIntroSeconds: integer('voice_intro_seconds'),
     createdAt: timestamp('created_at', { withTimezone: true })

@@ -337,6 +337,13 @@
       "when": 1797099766504,
       "tag": "0047_profile_moderation_actions",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1797102729821,
+      "tag": "0048_profile_visibility_and_cooldown",
+      "breakpoints": true
     }
   ]
 }
