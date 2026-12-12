@@ -113,6 +113,8 @@ export const Combobox = React.forwardRef<HTMLInputElement, ComboboxProps>(
       if (newValue) {
         setLoading(true);
       } else {
+        setSearchTerm('');
+        setHighlightedIndex(0);
         setLoading(false);
         onValueChange('');
       }

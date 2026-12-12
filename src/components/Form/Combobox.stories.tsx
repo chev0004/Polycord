@@ -155,6 +155,17 @@ export const ResultsTransition: Story = {
   },
 };
 
+export const ClearSearch: Story = {
+  play: async ({ canvasElement }) => {
+    const input = within(canvasElement).getByRole('combobox');
+    await userEvent.type(input, 'japan');
+    await screen.findByRole('option', { name: 'Japanese' });
+    await userEvent.clear(input);
+    await userEvent.keyboard('{Enter}');
+    await expect(input).toHaveValue(languages[0].label);
+  },
+};
+
 export const OpensOnFocusAndClick: Story = {
   play: async ({ canvasElement }) => {
     const input = within(canvasElement).getByPlaceholderText(
