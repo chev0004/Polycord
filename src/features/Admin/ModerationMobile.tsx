@@ -1595,13 +1595,15 @@ export const ActionSheets = ({
                   : row('suspend', MdSchedule, t('suspend'), true, () =>
                       open('suspend'),
                     )}
-                {row(
-                  'delete_profile_content',
-                  MdDeleteSweep,
-                  t('deleteContent'),
-                  true,
-                  () => open('delete'),
-                )}
+                {user.profile
+                  ? row(
+                      'delete_profile_content',
+                      MdDeleteSweep,
+                      t('deleteContent'),
+                      true,
+                      () => open('delete'),
+                    )
+                  : null}
                 {store.meRole === 'owner' && canBumpProfile(user)
                   ? row(
                       'bump_profile',

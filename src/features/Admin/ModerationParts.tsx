@@ -1293,14 +1293,16 @@ export const ActionBar = ({
             : cell('suspend', MdSchedule, t('suspend'), 'danger', 'S', () =>
                 open('suspend'),
               )}
-          {cell(
-            'delete_profile_content',
-            MdDeleteSweep,
-            t('deleteContent'),
-            'danger',
-            undefined,
-            () => open('delete'),
-          )}
+          {user.profile
+            ? cell(
+                'delete_profile_content',
+                MdDeleteSweep,
+                t('deleteContent'),
+                'danger',
+                undefined,
+                () => open('delete'),
+              )
+            : null}
           {store.meRole === 'owner' && canBumpProfile(user)
             ? cell(
                 'bump_profile',
