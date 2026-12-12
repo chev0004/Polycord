@@ -45,11 +45,12 @@ export const OnboardingRouteClient = ({
         }
 
         if (voiceClip) await saveVoiceIntroRequest(voiceClip);
-        if (data.isPublic) {
-          try {
-            sessionStorage.setItem(`polycord:bump-hint:${userId}`, '1');
-          } catch {}
-        }
+        try {
+          sessionStorage.setItem(
+            `polycord:bump-hint:${userId}`,
+            data.isPublic ? '1' : 'private',
+          );
+        } catch {}
         discoveryCache.expire();
         router.push(`/${locale}`);
         router.refresh();

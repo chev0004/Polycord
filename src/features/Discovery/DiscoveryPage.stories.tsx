@@ -868,10 +868,13 @@ export const BumpHintAfterOnboarding: Story = {
     ).closest('li') as HTMLElement;
     await expect(hint.querySelector('img')).toBeNull();
     await expect(within(hint).queryByText('?')).not.toBeInTheDocument();
+    await expect(sessionStorage.getItem('polycord:bump-hint:new-member')).toBe(
+      '1',
+    );
+    await userEvent.click(canvas.getByRole('button', { name: 'Bump now' }));
     await expect(
       sessionStorage.getItem('polycord:bump-hint:new-member'),
     ).toBeNull();
-    await userEvent.click(canvas.getByRole('button', { name: 'Bump now' }));
     await expect(await canvas.findByText('Profile bumped')).toBeInTheDocument();
     await waitFor(() =>
       expect(

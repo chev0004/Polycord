@@ -26,6 +26,8 @@ export type ToastData = {
   mobileDescription?: string;
   action?: ToastAction;
   duration?: number;
+  persistent?: boolean;
+  onClose?: () => void;
   iconUrl?: string;
   variant?: 'error' | 'info';
   activity?: ToastActivity;
@@ -58,16 +60,18 @@ export const useToast = ({
   const [open, setOpen] = useState(true);
   const timerRef = useRef<HTMLDivElement | null>(null);
 
+  const { onClose } = toast;
   const handleOpenChange = useCallback(
     (isOpen: boolean) => {
       if (!isOpen) {
+        onClose?.();
         setOpen(false);
         setTimeout(() => {
           onDismiss(toast.id);
         }, ANIMATION_DURATION);
       }
     },
-    [onDismiss, toast.id],
+    [onDismiss, toast.id, onClose],
   );
 
   const handleBarAnimationEnd = useCallback(

@@ -273,7 +273,9 @@ test('dock and filter sheets drive discovery on phones @smoke', async ({
 
     await yourCard.click();
     await cardMenu.getByRole('button', { name: 'Bump', exact: true }).click();
-    await expect(page.getByText('Create a public profile first')).toBeVisible();
+    await expect(
+      page.getByText('Make your profile public first'),
+    ).toBeVisible();
     await sql`insert into profiles (last_bumped_at,user_id,is_public,primary_language,target_language,proficiency_level,bio) values (now() - interval '2 days',${viewer.id},true,'en','ja','beginner','A mobile dock bump fixture.')`;
     await page.reload();
     await yourCard.click();

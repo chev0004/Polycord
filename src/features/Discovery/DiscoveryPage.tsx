@@ -155,7 +155,6 @@ type DiscoveryPageProps = {
 };
 
 const BUMP_TOAST_DURATION = 4000;
-const BUMP_HINT_DURATION = 10000;
 
 type ProfileDraft = {
   primaryLanguage?: string;
@@ -1257,6 +1256,7 @@ export const DiscoveryPage = ({
     avatarUrl: userAvatarUrl,
     addToast,
     request: onBumpProfile,
+    onMakePublic: () => router.push(`/${locale}/profile`),
     onBumped: async (result) => {
       await refreshDiscovery('refresh');
       if (!remote)
@@ -1275,30 +1275,80 @@ export const DiscoveryPage = ({
     },
   });
 
+  const hintShown = useRef(false);
+
   useEffect(() => {
-    if (!currentProfileId) return;
+    if (hintShown.current) return;
     const key = `polycord:bump-hint:${userId}`;
+    const clear = () => {
+      try {
+        sessionStorage.removeItem(key);
+      } catch {}
+    };
+    let hint: string | null;
     try {
-      if (sessionStorage.getItem(key) !== '1') return;
-      sessionStorage.removeItem(key);
+      hint = sessionStorage.getItem(key);
+      if (hint === 'private' && currentProfileId) {
+        hint = '1';
+        sessionStorage.setItem(key, hint);
+      }
     } catch {
       return;
     }
+    if (hint === 'private') {
+      if (needsOnboarding) return;
+      hintShown.current = true;
+      addToast({
+        title: t('bumpPrivateHintTitle'),
+        description: t('bumpPrivateHintDescription'),
+        mobileDescription: t('bumpPrivateHintDescription'),
+        persistent: true,
+        onClose: clear,
+        action: {
+          label: t('bumpMakePublicAction'),
+          onClick: () => router.push(`/${locale}/profile`),
+        },
+        activity: {
+          actionLabel: t('bumpMakePublicAction'),
+          onOpen: () => router.push(`/${locale}/profile`),
+        },
+      });
+      return;
+    }
+    if (hint !== '1' || !currentProfileId) return;
+    if (bumpReadyAt) {
+      clear();
+      return;
+    }
+    hintShown.current = true;
     const id = addToast({
       title: t('bumpHintTitle'),
       description: t('bumpHintDescription'),
       mobileDescription: t('bumpHintDescription'),
-      duration: BUMP_HINT_DURATION,
+      persistent: true,
+      onClose: clear,
       action: {
         label: t('bumpHintAction'),
         onClick: () => {
+          clear();
           dismissToast(id);
           bump();
         },
       },
       activity: { actionLabel: t('bumpHintAction'), onOpen: bump },
     });
-  }, [currentProfileId, userId, addToast, dismissToast, bump, t]);
+  }, [
+    currentProfileId,
+    needsOnboarding,
+    bumpReadyAt,
+    userId,
+    addToast,
+    dismissToast,
+    bump,
+    t,
+    router,
+    locale,
+  ]);
 
   if (!skeleton && showSkeleton)
     return (

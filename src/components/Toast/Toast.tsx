@@ -32,6 +32,7 @@ type ToastProps = {
   description: ReactNode;
   timerRef?: RefObject<HTMLDivElement | null>;
   duration?: number;
+  persistent?: boolean;
   iconUrl?: string;
   action?: ToastAction;
 } & ToastRootProps;
@@ -40,6 +41,7 @@ export const Toast = ({
   title,
   description,
   duration = 5000,
+  persistent,
   timerRef,
   iconUrl,
   action,
@@ -100,11 +102,13 @@ export const Toast = ({
         </button>
       </div>
 
-      <div
-        ref={timerRef}
-        className={`absolute bottom-0 left-0 h-0.5 w-full origin-left animate-shrink bg-foreground ${isHovered ? 'ToastTimer--paused' : 'ToastTimer--running'}`}
-        style={{ '--toast-duration': `${duration}ms` } as CSSProperties}
-      />
+      {persistent ? null : (
+        <div
+          ref={timerRef}
+          className={`absolute bottom-0 left-0 h-0.5 w-full origin-left animate-shrink bg-foreground ${isHovered ? 'ToastTimer--paused' : 'ToastTimer--running'}`}
+          style={{ '--toast-duration': `${duration}ms` } as CSSProperties}
+        />
+      )}
     </li>
   );
 };

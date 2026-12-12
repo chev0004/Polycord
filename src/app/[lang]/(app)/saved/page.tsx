@@ -36,7 +36,9 @@ async function SavedRoute({ params }: { params: Promise<{ lang: string }> }) {
     <SavedRouteClient
       locale={lang}
       profiles={savedProfiles ?? []}
-      currentProfileId={profile?.profile.id}
+      currentProfileId={
+        profile?.profile.isPublic ? profile.profile.id : undefined
+      }
       bumpReadyAt={
         profile?.profile.isPublic
           ? getBumpReadyAt(
