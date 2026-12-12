@@ -538,7 +538,7 @@
     "addTags": "タグを追加",
     "addCountry": "国・地域を設定",
     "addTimezone": "タイムゾーンを追加",
-    "bioCounter": "{count}/{max}",
+    "bioCounter": "{count}/{max}文字 · {lines}/{maxLines}行",
     "back": "戻る",
     "done": "完了",
     "save": "保存",

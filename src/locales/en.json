@@ -538,7 +538,7 @@
     "addTags": "Add tags",
     "addCountry": "Set your country or region",
     "addTimezone": "Add your timezone",
-    "bioCounter": "{count}/{max}",
+    "bioCounter": "{count}/{max} · {lines}/{maxLines} lines",
     "back": "Back",
     "done": "Done",
     "save": "Save",
