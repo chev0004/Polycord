@@ -282,7 +282,11 @@ export const BumpProfile: Story = {
     await userEvent.click(dialog.getByRole('button', { name: 'Bump profile' }));
     await waitFor(() =>
       expect(actionFetch).toHaveBeenCalledWith(
-        expect.objectContaining({ userId: 'ryan', action: 'bump_profile' }),
+        expect.objectContaining({
+          userId: 'ryan',
+          action: 'bump_profile',
+          reportIds: [],
+        }),
       ),
     );
   },

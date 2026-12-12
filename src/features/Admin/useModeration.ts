@@ -36,6 +36,12 @@ export const isSuspended = (user: ModUser) =>
   user.suspendedUntil !== undefined &&
   new Date(user.suspendedUntil).getTime() > Date.now();
 
+export const canBumpProfile = (user: ModUser) =>
+  user.profile?.isPublic &&
+  !user.hidden &&
+  !user.bannedAt &&
+  !isSuspended(user);
+
 export const toModState = (
   user: ModUser,
   pendingReports: number,
@@ -132,7 +138,11 @@ export const useModeration = (initial: ModSnapshot) => {
       const result: ModData & { pendingCases: number } = await send(
         '/api/admin/moderation',
         'POST',
-        { ...request, note: request.note.trim() || undefined },
+        {
+          ...request,
+          reportIds: request.action === 'bump_profile' ? [] : request.reportIds,
+          note: request.note.trim() || undefined,
+        },
       );
       commit(result);
       setPendingCases(result.pendingCases);

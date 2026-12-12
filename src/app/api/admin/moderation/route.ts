@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import {
-  bumpProfileForUser,
+  bumpProfileByStaff,
   countPendingCases,
   createNotification,
   deleteProfileContent,
@@ -99,10 +99,10 @@ export const POST = scopedRoute(async (request: Request) => {
     );
   }
 
-  const reportIds = [
-    ...payload.data.reportIds,
-    ...(reportId ? [reportId] : []),
-  ];
+  const reportIds =
+    action === 'bump_profile'
+      ? []
+      : [...payload.data.reportIds, ...(reportId ? [reportId] : [])];
 
   if (action === 'dismiss' && !reportIds.length) {
     return NextResponse.json({ error: 'No reports' }, { status: 400 });
@@ -139,7 +139,12 @@ export const POST = scopedRoute(async (request: Request) => {
       await setUserBanned(target.user.id, action === 'ban');
       break;
     case 'bump_profile':
-      if (!(await bumpProfileForUser(target.user.id))) {
+      if (
+        target.user.bannedAt ||
+        (target.user.suspendedUntil &&
+          target.user.suspendedUntil > new Date()) ||
+        !(await bumpProfileByStaff(target.user.id))
+      ) {
         return NextResponse.json({ error: 'No profile' }, { status: 404 });
       }
       break;

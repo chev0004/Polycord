@@ -117,6 +117,7 @@ import type {
 } from './types';
 import { ACTIVITY_KINDS, LOG_ACTIONS, REPORT_REASONS } from './types';
 import {
+  canBumpProfile,
   groupReports,
   hasStatusChips,
   isReauthError,
@@ -1600,7 +1601,7 @@ export const ActionSheets = ({
                   true,
                   () => open('delete'),
                 )}
-                {store.meRole === 'owner'
+                {store.meRole === 'owner' && canBumpProfile(user)
                   ? row(
                       'bump_profile',
                       MdTrendingUp,

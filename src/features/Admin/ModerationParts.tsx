@@ -55,6 +55,7 @@ import type {
 } from './types';
 import { PROFILE_FIELDS } from './types';
 import {
+  canBumpProfile,
   isReauthError,
   isSuspended,
   type ModerationStore,
@@ -1300,7 +1301,7 @@ export const ActionBar = ({
             undefined,
             () => open('delete'),
           )}
-          {store.meRole === 'owner'
+          {store.meRole === 'owner' && canBumpProfile(user)
             ? cell(
                 'bump_profile',
                 MdTrendingUp,

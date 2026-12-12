@@ -16,7 +16,9 @@ mock.module('next/headers', () => ({
 const { db } = await import('../../src/db/client');
 const schema = await import('../../src/db/schema');
 const { eq, inArray } = await import('drizzle-orm');
-const { upsertDiscordUser } = await import('../../src/db/profiles');
+const { bumpProfileForUser, upsertDiscordUser } = await import(
+  '../../src/db/profiles'
+);
 const { createReport } = await import('../../src/db/safety');
 const { grantModerator, hasStaffRole } = await import(
   '../../src/db/moderation'
@@ -203,12 +205,22 @@ try {
     404,
   );
   await publish();
+  const pending = await reportAgainst(member);
+  const lastMemberBump = new Date(Date.now() - 60_000);
+  await bumpProfileForUser(member.id, lastMemberBump);
   assert.equal(
-    (await post(moderate, { action: 'bump_profile', userId: member.id }))
-      .status,
+    (
+      await post(moderate, {
+        action: 'bump_profile',
+        userId: member.id,
+        reportIds: [pending],
+      })
+    ).status,
     200,
   );
-  assert.notEqual((await profileOf()).lastBumpedAt, null);
+  assert.ok((await profileOf()).lastBumpedAt > lastMemberBump);
+  assert.deepEqual((await profileOf()).lastMemberBumpAt, lastMemberBump);
+  assert.equal(await statusOf(pending), 'pending');
   assert.equal((await profileOf()).isPublic, true);
   const logged = await db
     .select()
