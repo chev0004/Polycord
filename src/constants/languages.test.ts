@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'bun:test';
+import { searchOptions } from '@/lib/searchOptions';
 import {
   getLanguageGreeting,
   getLanguageName,
@@ -37,6 +38,33 @@ describe('language switching labels', () => {
     expect(isValidLanguageCode('EN')).toBe(false);
     expect(isValidLanguageCode('xx')).toBe(false);
     expect(isValidLanguageCode('eng')).toBe(false);
+  });
+});
+
+describe('language names', () => {
+  it('names languages the way major sites do', () => {
+    expect(getLanguageName('ko', 'ja')).toBe('韓国語');
+    expect(getLanguageName('ka', 'ja')).toBe('ジョージア語');
+    expect(getLanguageName('my', 'ja')).toBe('ミャンマー語');
+    expect(getLanguageName('or', 'en')).toBe('Odia');
+    expect(getLanguageName('ug', 'en')).toBe('Uyghur');
+    expect(getLanguageName('ky', 'en')).toBe('Kyrgyz');
+    expect(getLanguageName('ku', 'en')).toBe('Kurdish (Kurmanji)');
+  });
+
+  it('gives every language a single Japanese name', () => {
+    for (const { name_ja } of languages) {
+      expect(name_ja).not.toContain('/');
+    }
+  });
+
+  it('finds languages by names people still type', () => {
+    const find = (locale: string, query: string) =>
+      searchOptions(languageOptions(locale), query).map(({ value }) => value);
+
+    expect(find('en', 'mandarin')).toContain('zh');
+    expect(find('en', 'bangla')).toContain('bn');
+    expect(find('ja', 'ビルマ語')).toContain('my');
   });
 });
 

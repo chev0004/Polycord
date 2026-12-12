@@ -138,6 +138,7 @@ export const languages: Language[] = [
     code: 'bn',
     name_en: 'Bengali',
     name_ja: 'ベンガル語',
+    name_alt: 'Bangla',
     name_native: 'বাংলা',
     greeting: 'নমস্কার!',
   },
@@ -346,7 +347,7 @@ export const languages: Language[] = [
   },
   {
     code: 'fy',
-    name_en: 'Frisian',
+    name_en: 'Western Frisian',
     name_ja: 'フリジア語',
     name_native: 'Frysk',
     greeting: 'Hoi!',
@@ -360,7 +361,7 @@ export const languages: Language[] = [
   },
   {
     code: 'gd',
-    name_en: 'Gaelic (Scottish)',
+    name_en: 'Scottish Gaelic',
     name_ja: 'スコットランド・ゲール語',
     name_native: 'Gàidhlig',
     greeting: 'Halò!',
@@ -430,8 +431,8 @@ export const languages: Language[] = [
   },
   {
     code: 'ht',
-    name_en: 'Haitian',
-    name_ja: 'ハイチ語',
+    name_en: 'Haitian Creole',
+    name_ja: 'ハイチ・クレオール語',
     name_native: 'Kreyòl ayisyen',
     greeting: 'Bonjou!',
   },
@@ -543,7 +544,7 @@ export const languages: Language[] = [
   {
     code: 'ka',
     name_en: 'Georgian',
-    name_ja: 'グルジア語',
+    name_ja: 'ジョージア語',
     name_native: 'Ქართული',
     greeting: 'გამარჯობა!',
   },
@@ -599,7 +600,7 @@ export const languages: Language[] = [
   {
     code: 'ko',
     name_en: 'Korean',
-    name_ja: '韓国語/朝鮮語',
+    name_ja: '韓国語',
     name_native: '한국어',
     greeting: '안녕하세요!',
   },
@@ -619,8 +620,8 @@ export const languages: Language[] = [
   },
   {
     code: 'ku',
-    name_en: 'Kurdish',
-    name_ja: 'クルド語',
+    name_en: 'Kurdish (Kurmanji)',
+    name_ja: 'クルド語（クルマンジー語）',
     name_native: 'Kurdî',
     greeting: 'Silav!',
   },
@@ -640,7 +641,7 @@ export const languages: Language[] = [
   },
   {
     code: 'ky',
-    name_en: 'Kirghiz',
+    name_en: 'Kyrgyz',
     name_ja: 'キルギス語',
     name_native: 'Кыргызча',
     greeting: 'Салам!',
@@ -724,7 +725,7 @@ export const languages: Language[] = [
   },
   {
     code: 'mi',
-    name_en: 'Maori',
+    name_en: 'Māori',
     name_ja: 'マオリ語',
     name_native: 'Māori',
     greeting: 'Kia ora!',
@@ -774,7 +775,8 @@ export const languages: Language[] = [
   {
     code: 'my',
     name_en: 'Burmese',
-    name_ja: 'ビルマ語',
+    name_ja: 'ミャンマー語',
+    name_alt: 'ビルマ語',
     name_native: 'မြန်မာဘာသာ',
     greeting: 'မင်္ဂလာပါ!',
   },
@@ -794,7 +796,7 @@ export const languages: Language[] = [
   },
   {
     code: 'nd',
-    name_en: 'Ndebele, North',
+    name_en: 'Northern Ndebele',
     name_ja: '北ンデベレ語',
     name_native: 'IsiNdebele',
     greeting: 'Salibonani!',
@@ -836,7 +838,7 @@ export const languages: Language[] = [
   },
   {
     code: 'nr',
-    name_en: 'Ndebele, South',
+    name_en: 'Southern Ndebele',
     name_ja: '南ンデベレ語',
     name_native: 'IsiNdebele seSewula',
     greeting: 'Lotjhani!',
@@ -878,8 +880,8 @@ export const languages: Language[] = [
   },
   {
     code: 'or',
-    name_en: 'Oriya',
-    name_ja: 'オリヤー語',
+    name_en: 'Odia',
+    name_ja: 'オディア語',
     name_native: 'ଓଡ଼ିଆ',
     greeting: 'ନମସ୍କାର!',
   },
@@ -892,7 +894,7 @@ export const languages: Language[] = [
   },
   {
     code: 'pa',
-    name_en: 'Panjabi',
+    name_en: 'Punjabi',
     name_ja: 'パンジャブ語',
     name_native: 'ਪੰਜਾਬੀ',
     greeting: 'ਸਤ ਸ੍ਰੀ ਅਕਾਲ!',
@@ -913,8 +915,8 @@ export const languages: Language[] = [
   },
   {
     code: 'ps',
-    name_en: 'Pushto',
-    name_ja: 'パシュトー語',
+    name_en: 'Pashto',
+    name_ja: 'パシュト語',
     name_native: 'پښتو',
     greeting: 'سلام!',
   },
@@ -990,7 +992,7 @@ export const languages: Language[] = [
   },
   {
     code: 'se',
-    name_en: 'Northern Sami',
+    name_en: 'Northern Sámi',
     name_ja: '北サーミ語',
     name_native: 'Davvisámegiella',
     greeting: 'Bures!',
@@ -1067,7 +1069,7 @@ export const languages: Language[] = [
   },
   {
     code: 'st',
-    name_en: 'Sotho, Southern',
+    name_en: 'Southern Sotho',
     name_ja: '南ソト語',
     name_native: 'Sesotho',
     greeting: 'Lumela!',
@@ -1137,8 +1139,8 @@ export const languages: Language[] = [
   },
   {
     code: 'tl',
-    name_en: 'Tagalog',
-    name_ja: 'タガログ語',
+    name_en: 'Tagalog (Filipino)',
+    name_ja: 'タガログ語（フィリピン語）',
     name_native: 'Tagalog',
     greeting: 'Kamusta!',
   },
@@ -1151,7 +1153,7 @@ export const languages: Language[] = [
   },
   {
     code: 'to',
-    name_en: 'Tonga (Tonga Islands)',
+    name_en: 'Tongan',
     name_ja: 'トンガ語',
     name_native: 'Lea fakatonga',
     greeting: 'Mālō e lelei!',
@@ -1193,7 +1195,7 @@ export const languages: Language[] = [
   },
   {
     code: 'ug',
-    name_en: 'Uighur',
+    name_en: 'Uyghur',
     name_ja: 'ウイグル語',
     name_native: 'ئۇيغۇرچە',
     greeting: 'ياخشىمۇسىز!',
@@ -1286,6 +1288,7 @@ export const languages: Language[] = [
     code: 'zh',
     name_en: 'Chinese',
     name_ja: '中国語',
+    name_alt: 'Mandarin',
     name_native: '中文',
     greeting: '你好！',
   },
