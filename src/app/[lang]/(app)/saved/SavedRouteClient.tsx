@@ -88,6 +88,7 @@ export const SavedRouteClient = ({
     readyAt: bumpReadyAt,
     avatarUrl: userAvatarUrl,
     addToast: actions.addToast,
+    onMakePublic: () => router.push(`/${locale}/profile`),
   });
   const savedProfileIds = useMemo(
     () => initialProfiles.map((profile) => profile.id),

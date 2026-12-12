@@ -19,6 +19,7 @@ type UseProfileBumpOptions = {
   addToast: (toast: Omit<ToastData, 'id'>) => void;
   request?: () => Promise<BumpProfileResponse>;
   onBumped?: (result: BumpProfileResponse) => Promise<void> | void;
+  onMakePublic?: () => void;
 };
 
 export const useProfileBump = ({
@@ -28,6 +29,7 @@ export const useProfileBump = ({
   addToast,
   request = bumpProfileRequest,
   onBumped,
+  onMakePublic,
 }: UseProfileBumpOptions) => {
   const t = useTranslations('Discovery');
   const [isBumping, setIsBumping] = useState(false);
@@ -61,6 +63,9 @@ export const useProfileBump = ({
         title: t('bumpNeedsProfileTitle'),
         variant: 'info',
         description: t('bumpNeedsProfileDescription'),
+        action: onMakePublic
+          ? { label: t('bumpMakePublicAction'), onClick: onMakePublic }
+          : undefined,
         duration: BUMP_TOAST_DURATION,
       });
       return;

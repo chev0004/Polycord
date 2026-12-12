@@ -1257,6 +1257,7 @@ export const DiscoveryPage = ({
     avatarUrl: userAvatarUrl,
     addToast,
     request: onBumpProfile,
+    onMakePublic: () => router.push(`/${locale}/profile`),
     onBumped: async (result) => {
       await refreshDiscovery('refresh');
       if (!remote)
@@ -1276,14 +1277,29 @@ export const DiscoveryPage = ({
   });
 
   useEffect(() => {
-    if (!currentProfileId) return;
     const key = `polycord:bump-hint:${userId}`;
+    let hint: string | null;
     try {
-      if (sessionStorage.getItem(key) !== '1') return;
+      hint = sessionStorage.getItem(key);
+      if (!hint) return;
       sessionStorage.removeItem(key);
     } catch {
       return;
     }
+    if (hint === 'private') {
+      addToast({
+        title: t('bumpPrivateHintTitle'),
+        description: t('bumpPrivateHintDescription'),
+        mobileDescription: t('bumpPrivateHintDescription'),
+        duration: BUMP_HINT_DURATION,
+        action: {
+          label: t('bumpMakePublicAction'),
+          onClick: () => router.push(`/${locale}/profile`),
+        },
+      });
+      return;
+    }
+    if (!currentProfileId) return;
     const id = addToast({
       title: t('bumpHintTitle'),
       description: t('bumpHintDescription'),
@@ -1298,7 +1314,16 @@ export const DiscoveryPage = ({
       },
       activity: { actionLabel: t('bumpHintAction'), onOpen: bump },
     });
-  }, [currentProfileId, userId, addToast, dismissToast, bump, t]);
+  }, [
+    currentProfileId,
+    userId,
+    addToast,
+    dismissToast,
+    bump,
+    t,
+    router,
+    locale,
+  ]);
 
   if (!skeleton && showSkeleton)
     return (
