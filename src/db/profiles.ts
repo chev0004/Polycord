@@ -612,7 +612,7 @@ export const deleteProfileContent = async (
   if (fields.includes('profile')) return deleteProfileForUser(userId);
 
   return db.transaction(async (tx) => {
-    const edited = await tx
+    const [edited] = await tx
       .update(profiles)
       .set({
         isPublic: false,
@@ -621,13 +621,34 @@ export const deleteProfileContent = async (
         ...(fields.includes('bio') && { bio: '' }),
         ...(fields.includes('tags') && { tags: [] }),
         ...(fields.includes('voice') && { voiceIntroSeconds: null }),
+        ...(fields.includes('primaryLanguage') && { primaryLanguage: '' }),
+        ...(fields.includes('targetLanguages') && {
+          targetLanguage: '',
+          proficiencyLevel: 'beginner' as const,
+        }),
+        ...(fields.includes('country') && { country: null }),
+        ...(fields.includes('timezone') && { timezone: null }),
+        ...(fields.includes('availability') && toAvailabilityColumns(null)),
+        ...(fields.includes('banner') && {
+          cardColor: null,
+          customGradientFrom: null,
+          customGradientTo: null,
+        }),
+        ...(fields.includes('accent') && { accentOverride: null }),
+        ...(fields.includes('discordCard') && { discordCard: null }),
       })
       .where(eq(profiles.userId, userId))
       .returning({ id: profiles.id });
+    if (!edited) return false;
+    if (fields.includes('targetLanguages')) {
+      await tx
+        .delete(profileTargetLanguages)
+        .where(eq(profileTargetLanguages.profileId, edited.id));
+    }
     if (fields.includes('voice')) {
       await tx.delete(voiceIntros).where(eq(voiceIntros.userId, userId));
     }
-    return edited.length > 0;
+    return true;
   });
 };
 

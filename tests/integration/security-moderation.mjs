@@ -248,6 +248,75 @@ try {
       .status,
     404,
   );
+  await signIn(moderator);
+  await publish();
+  const extraFields = [
+    'primaryLanguage',
+    'targetLanguages',
+    'country',
+    'timezone',
+    'availability',
+    'banner',
+    'accent',
+    'discordCard',
+  ];
+  const { id: profileId } = await profileOf();
+  await db
+    .update(schema.profiles)
+    .set({
+      country: 'JP',
+      timezone: 'Asia/Tokyo',
+      availabilityDays: 'weekdays',
+      availabilityFrom: '08:00',
+      availabilityTo: '10:00',
+      cardColor: 'custom',
+      customGradientFrom: '#112233',
+      customGradientTo: '#445566',
+      accentOverride: '#334455',
+      discordCard: 'classic',
+      proficiencyLevel: 'advanced',
+    })
+    .where(eq(schema.profiles.id, profileId));
+  await db.insert(schema.profileTargetLanguages).values({
+    profileId,
+    language: 'ja',
+    proficiencyLevel: 'advanced',
+    position: 0,
+  });
+  assert.equal((await strip(member, extraFields)).status, 200);
+  const edited = await profileOf();
+  assert.equal(edited.isPublic, false);
+  assert.equal(edited.requiresProfileSave, true);
+  assert.equal(edited.primaryLanguage, '');
+  assert.equal(edited.targetLanguage, '');
+  assert.equal(edited.proficiencyLevel, 'beginner');
+  assert.deepEqual(
+    await db
+      .select()
+      .from(schema.profileTargetLanguages)
+      .where(eq(schema.profileTargetLanguages.profileId, profileId)),
+    [],
+  );
+  for (const field of [
+    'country',
+    'timezone',
+    'availabilityDays',
+    'availabilityFrom',
+    'availabilityTo',
+    'cardColor',
+    'customGradientFrom',
+    'customGradientTo',
+    'accentOverride',
+    'discordCard',
+  ]) {
+    assert.equal(edited[field], null, field);
+  }
+  assert.equal(edited.bio, 'hello there friend');
+  assert.deepEqual(edited.tags, ['music', 'anime']);
+  assert.equal(edited.voiceIntroSeconds, 5);
+  assert.equal(await voiceRows(), 1);
+
+  await signIn(owner);
   await publish();
   const pending = await reportAgainst(member);
   const lastMemberBump = new Date(Date.now() - 60_000);
@@ -275,7 +344,7 @@ try {
       .filter(({ action }) => action === 'delete_profile_content')
       .map(({ profileFields }) => profileFields)
       .sort(),
-    [['voice', 'bio'], ['profile'], ['tags']].sort(),
+    [['voice', 'bio'], ['profile'], ['tags'], extraFields].sort(),
   );
 
   console.log('moderation privilege boundaries passed');

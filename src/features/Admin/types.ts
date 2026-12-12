@@ -48,7 +48,20 @@ export const OWNER_ACTIONS = ['ban', 'unban', 'bump_profile'] as const;
 
 export const REAUTH_ACTIONS = ['ban', 'unban'] as const;
 
-export const PROFILE_FIELDS = ['bio', 'tags', 'voice', 'profile'] as const;
+export const PROFILE_FIELDS = [
+  'bio',
+  'tags',
+  'voice',
+  'primaryLanguage',
+  'targetLanguages',
+  'country',
+  'timezone',
+  'availability',
+  'banner',
+  'accent',
+  'discordCard',
+  'profile',
+] as const;
 
 export type ProfileField = (typeof PROFILE_FIELDS)[number];
 

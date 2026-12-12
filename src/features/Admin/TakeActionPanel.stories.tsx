@@ -224,6 +224,9 @@ export const DeleteContent: Story = {
     await expect(confirm).toBeDisabled();
     await userEvent.click(dialog.getByRole('checkbox', { name: 'Tags' }));
     await userEvent.click(
+      dialog.getByRole('checkbox', { name: 'Target languages' }),
+    );
+    await userEvent.click(
       dialog.getByRole('checkbox', { name: 'Voice recording' }),
     );
     await userEvent.click(confirm);
@@ -232,7 +235,7 @@ export const DeleteContent: Story = {
         expect.objectContaining({
           userId: 'ryan',
           action: 'delete_profile_content',
-          fields: ['tags', 'voice'],
+          fields: ['tags', 'targetLanguages', 'voice'],
         }),
       ),
     );
