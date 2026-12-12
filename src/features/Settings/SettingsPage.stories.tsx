@@ -60,6 +60,30 @@ export const Default: Story = {
   args: {},
 };
 
+export const ProfileSaveRequired: Story = {
+  args: {
+    requiresProfileSave: true,
+    defaultValues: { ...defaultSettings, isPublic: false },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    fireEvent.click(await canvas.findByRole('button', { name: /^Privacy/ }));
+    await expect(
+      await canvas.findByText(
+        'Save your profile in the editor to make it public again.',
+      ),
+    ).toBeVisible();
+    await expect(
+      canvas.queryByRole('switch', { name: 'Make profile public' }),
+    ).toBeNull();
+  },
+};
+
+export const MobileProfileSaveRequired: Story = {
+  ...ProfileSaveRequired,
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+};
+
 export const FreeBrowsingPrivacy: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);

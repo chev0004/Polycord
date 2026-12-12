@@ -23,6 +23,7 @@ import {
   MdCampaign,
   MdCheck,
   MdContentCopy,
+  MdDeleteSweep,
   MdEdit,
   MdErrorOutline,
   MdGavel,
@@ -31,12 +32,13 @@ import {
   MdOutlineFlag,
   MdSchedule,
   MdSettingsBackupRestore,
+  MdTrendingUp,
   MdVisibility,
   MdVisibilityOff,
   MdWorkspacePremium,
 } from 'react-icons/md';
 import { Avatar } from '@/components/Avatar';
-import { NumberStepper } from '@/components/Form';
+import { Checkbox, CheckGroup, NumberStepper } from '@/components/Form';
 import { getLanguageName, proficiencyOptions } from '@/constants/languages';
 import { signInHref } from '@/features/Navigation/signIn';
 import { withoutGuidelinesTag } from '@/lib/warningPresets';
@@ -48,9 +50,12 @@ import type {
   ModLogEntry,
   ModReport,
   ModUser,
+  ProfileField,
   StaffRole,
 } from './types';
+import { PROFILE_FIELDS } from './types';
 import {
+  canBumpProfile,
   isReauthError,
   isSuspended,
   type ModerationStore,
@@ -115,6 +120,8 @@ export const ACTION_TONE: Record<LogAction, string> = {
   unsuspend: 'bg-primary-dark',
   ban: 'bg-red-400',
   unban: 'bg-primary-dark',
+  bump_profile: 'bg-primary-dark',
+  delete_profile_content: 'bg-red-400',
   grant: 'bg-primary-dark',
   revoke: 'bg-primary-dark',
   premium_grant: 'bg-discord-yellow',
@@ -127,18 +134,25 @@ export const ACTION_TONE: Record<LogAction, string> = {
 export const useLogLabel = () => {
   const t = useTranslations('Admin');
   const { date } = useModFormat();
+  const format = useFormatter();
   return (entry: ModLogEntry) =>
     entry.action === 'suspend' && entry.days
       ? t('suspendedFor', { count: entry.days })
-      : entry.action === 'premium_grant' && entry.grant
-        ? t('premiumGrantedFor', entry.grant)
-        : entry.action === 'premium_grant' && entry.expiresAt
-          ? t('premiumGrantedUntil', { date: date(entry.expiresAt) })
-          : entry.action === 'premium_revoke' && entry.expiresAt
-            ? t('premiumRevokedFrom', { date: date(entry.expiresAt) })
-            : entry.action === 'premium_purchase' && entry.expiresAt
-              ? t('premiumPurchaseUntil', { date: date(entry.expiresAt) })
-              : t(`action_${entry.action}`);
+      : entry.action === 'delete_profile_content' && entry.fields
+        ? t('deletedProfileFields', {
+            fields: format.list(
+              entry.fields.map((field) => t(`field_${field}`)),
+            ),
+          })
+        : entry.action === 'premium_grant' && entry.grant
+          ? t('premiumGrantedFor', entry.grant)
+          : entry.action === 'premium_grant' && entry.expiresAt
+            ? t('premiumGrantedUntil', { date: date(entry.expiresAt) })
+            : entry.action === 'premium_revoke' && entry.expiresAt
+              ? t('premiumRevokedFrom', { date: date(entry.expiresAt) })
+              : entry.action === 'premium_purchase' && entry.expiresAt
+                ? t('premiumPurchaseUntil', { date: date(entry.expiresAt) })
+                : t(`action_${entry.action}`);
 };
 
 const chipBase =
@@ -522,6 +536,7 @@ export type ConfirmAction =
   | 'unhide_profile'
   | 'unsuspend'
   | 'unban'
+  | 'bump_profile'
   | 'dismiss';
 
 export const useActionConfirmation = (
@@ -536,6 +551,7 @@ export const useActionConfirmation = (
     unhide_profile: 'unhide',
     unsuspend: 'unsuspend',
     unban: 'unban',
+    bump_profile: 'bump',
     dismiss: 'dismiss',
   }[action];
   const when = action === 'unban' ? user.bannedAt : user.suspendedUntil;
@@ -556,6 +572,7 @@ export const useActionConfirmation = (
               unhide_profile: 'unhideProfile',
               unsuspend: 'liftSuspension',
               unban: 'unban',
+              bump_profile: 'bumpProfile',
             }[action],
           ),
   };
@@ -603,6 +620,84 @@ const ConfirmActionDialog = ({
           )}
         >
           {confirmation.label}
+        </button>
+      </div>
+    </ModDialog>
+  );
+};
+
+export const DeleteFieldPicker = ({
+  fields,
+  onChange,
+}: {
+  fields: ProfileField[];
+  onChange: (fields: ProfileField[]) => void;
+}) => {
+  const t = useTranslations('Admin');
+  const everything = fields.includes('profile');
+  const toggle = (field: ProfileField) =>
+    onChange(
+      field === 'profile'
+        ? everything
+          ? []
+          : ['profile']
+        : fields.includes(field)
+          ? fields.filter((current) => current !== field)
+          : [...fields, field],
+    );
+  return (
+    <CheckGroup>
+      {PROFILE_FIELDS.map((field) => (
+        <Checkbox
+          key={field}
+          label={t(`field_${field}`)}
+          checked={everything || fields.includes(field)}
+          disabled={everything && field !== 'profile'}
+          onCheckedChange={() => toggle(field)}
+        />
+      ))}
+    </CheckGroup>
+  );
+};
+
+const DeleteContentDialog = ({
+  user,
+  note,
+  onNote,
+  onCancel,
+  onConfirm,
+}: {
+  user: ModUser;
+  note: string;
+  onNote: (note: string) => void;
+  onCancel: () => void;
+  onConfirm: (fields: ProfileField[]) => void;
+}) => {
+  const t = useTranslations('Admin');
+  const [fields, setFields] = useState<ProfileField[]>([]);
+  return (
+    <ModDialog
+      open
+      onClose={onCancel}
+      title={t('deleteContentTitle', { name: user.displayName })}
+      description={t('deleteContentBody', { username: user.username })}
+    >
+      <DeleteFieldPicker fields={fields} onChange={setFields} />
+      <div className="flex flex-col gap-1.5">
+        <span className={fieldLabel}>{t('note')}</span>
+        <NoteField value={note} onChange={onNote} tall />
+      </div>
+      <div className="flex justify-end gap-2">
+        <button type="button" onClick={onCancel} className={modButton()}>
+          {t('cancel')}
+        </button>
+        <button
+          type="button"
+          disabled={!fields.length}
+          onClick={() => onConfirm(fields)}
+          className={modButton('dangerFill')}
+        >
+          {t('deleteContent')}
         </button>
       </div>
     </ModDialog>
@@ -1044,10 +1139,11 @@ export const ActionBar = ({
     days?: number;
     note: string;
     category?: WarningCategory;
+    fields?: ProfileField[];
     reauth: boolean;
   } | null>(null);
   const [dialog, setDialog] = useState<
-    'warn' | 'suspend' | 'ban' | ConfirmAction | null
+    'warn' | 'suspend' | 'ban' | 'delete' | ConfirmAction | null
   >(null);
   const protection = protectionOf(store, user);
   const protectedAccount = protection !== null;
@@ -1064,6 +1160,7 @@ export const ActionBar = ({
     days?: number,
     runNote = '',
     category?: WarningCategory,
+    fields?: ProfileField[],
   ) => {
     if (busy) return;
     setBusy(action);
@@ -1077,6 +1174,7 @@ export const ActionBar = ({
         note: runNote,
         days,
         category,
+        fields,
       });
       setNote('');
       onDone({ action, days });
@@ -1086,6 +1184,7 @@ export const ActionBar = ({
         days,
         note: runNote,
         category,
+        fields,
         reauth: isReauthError(error),
       });
     } finally {
@@ -1194,6 +1293,26 @@ export const ActionBar = ({
             : cell('suspend', MdSchedule, t('suspend'), 'danger', 'S', () =>
                 open('suspend'),
               )}
+          {user.profile
+            ? cell(
+                'delete_profile_content',
+                MdDeleteSweep,
+                t('deleteContent'),
+                'danger',
+                undefined,
+                () => open('delete'),
+              )
+            : null}
+          {store.meRole === 'owner' && canBumpProfile(user)
+            ? cell(
+                'bump_profile',
+                MdTrendingUp,
+                t('bumpProfile'),
+                'restore',
+                undefined,
+                () => open('bump_profile'),
+              )
+            : null}
           {store.meRole !== 'owner'
             ? null
             : user.bannedAt
@@ -1215,7 +1334,13 @@ export const ActionBar = ({
           <ActionError
             reauth={failed.reauth}
             onRetry={() =>
-              run(failed.action, failed.days, failed.note, failed.category)
+              run(
+                failed.action,
+                failed.days,
+                failed.note,
+                failed.category,
+                failed.fields,
+              )
             }
           />
         </div>
@@ -1262,10 +1387,22 @@ export const ActionBar = ({
         onCancel={() => setDialog(null)}
         onConfirm={(category) => run('ban', undefined, note, category)}
       />
+      {dialog === 'delete' ? (
+        <DeleteContentDialog
+          user={user}
+          note={note}
+          onNote={setNote}
+          onCancel={() => setDialog(null)}
+          onConfirm={(fields) =>
+            run('delete_profile_content', undefined, note, undefined, fields)
+          }
+        />
+      ) : null}
       {dialog &&
       dialog !== 'warn' &&
       dialog !== 'suspend' &&
-      dialog !== 'ban' ? (
+      dialog !== 'ban' &&
+      dialog !== 'delete' ? (
         <ConfirmActionDialog
           action={dialog}
           user={user}

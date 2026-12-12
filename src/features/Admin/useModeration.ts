@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { discoveryCache } from '@/features/Discovery/discoveryCache';
 import type { GrantUnit } from '@/lib/premiumGrant';
 import { bindAdminCache, dataCache, staleDayCounts } from './adminCache';
 import type {
@@ -35,6 +36,12 @@ const mergeById = <T extends { id: string }>(current: T[], next: T[]) => [
 export const isSuspended = (user: ModUser) =>
   user.suspendedUntil !== undefined &&
   new Date(user.suspendedUntil).getTime() > Date.now();
+
+export const canBumpProfile = (user: ModUser) =>
+  user.profile?.isPublic &&
+  !user.hidden &&
+  !user.bannedAt &&
+  !isSuspended(user);
 
 export const toModState = (
   user: ModUser,
@@ -132,10 +139,21 @@ export const useModeration = (initial: ModSnapshot) => {
       const result: ModData & { pendingCases: number } = await send(
         '/api/admin/moderation',
         'POST',
-        { ...request, note: request.note.trim() || undefined },
+        {
+          ...request,
+          reportIds: request.action === 'bump_profile' ? [] : request.reportIds,
+          note: request.note.trim() || undefined,
+        },
       );
       commit(result);
       setPendingCases(result.pendingCases);
+      if (
+        request.action === 'delete_profile_content' ||
+        request.action === 'bump_profile'
+      ) {
+        discoveryCache.invalidate();
+        window.dispatchEvent(new Event('polycord:profiles-changed'));
+      }
     },
     [commit],
   );

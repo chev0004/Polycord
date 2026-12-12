@@ -29,3 +29,24 @@ test('other actions keep an optional note', () => {
     false,
   );
 });
+
+test('deleting profile content needs at least one known field', () => {
+  expect(parse({ action: 'delete_profile_content' }).success).toBe(false);
+  expect(parse({ action: 'delete_profile_content', fields: [] }).success).toBe(
+    false,
+  );
+  expect(
+    parse({ action: 'delete_profile_content', fields: ['avatar'] }).success,
+  ).toBe(false);
+  expect(
+    parse({ action: 'delete_profile_content', fields: ['bio', 'tags'] })
+      .success,
+  ).toBe(true);
+});
+
+test('profile deletion is exclusive and selections cannot repeat', () => {
+  const action = 'delete_profile_content';
+  expect(parse({ action, fields: ['profile', 'bio'] }).success).toBe(false);
+  expect(parse({ action, fields: ['tags', 'tags'] }).success).toBe(false);
+  expect(parse({ action, fields: ['profile'] }).success).toBe(true);
+});

@@ -6,6 +6,7 @@ const writes = [];
 const devCookies = [];
 let user;
 mock.module('@/db', () => ({
+  getPrivacySettingsByDiscordUserId: async () => undefined,
   updateProfilePrivacyForUser: async () => true,
   upsertUserSettings: async (_userId, values) => writes.push(values),
 }));

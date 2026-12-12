@@ -54,6 +54,8 @@ export const moderationActionEnum = pgEnum('moderation_action', [
   'unsuspend',
   'ban',
   'unban',
+  'bump_profile',
+  'delete_profile_content',
   'grant',
   'revoke',
   'premium_grant',
@@ -185,6 +187,9 @@ export const profiles = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
     isPublic: boolean('is_public').default(false).notNull(),
+    requiresProfileSave: boolean('requires_profile_save')
+      .default(false)
+      .notNull(),
     hiddenByModeration: boolean('hidden_by_moderation')
       .default(false)
       .notNull(),
@@ -217,6 +222,7 @@ export const profiles = pgTable(
     country: varchar('country', { length: 2 }),
     timezone: varchar('timezone', { length: 64 }),
     lastBumpedAt: timestamp('last_bumped_at', { withTimezone: true }),
+    lastMemberBumpAt: timestamp('last_member_bump_at', { withTimezone: true }),
     boostedUntil: timestamp('boosted_until', { withTimezone: true }),
     voiceIntroSeconds: integer('voice_intro_seconds'),
     createdAt: timestamp('created_at', { withTimezone: true })
@@ -246,7 +252,7 @@ export const profiles = pgTable(
     ),
     check(
       'profiles_bio_length_check',
-      sql`char_length(${table.bio}) between 10 and 500`,
+      sql`char_length(${table.bio}) = 0 or char_length(${table.bio}) between 10 and 500`,
     ),
     check(
       'profiles_availability_check',
@@ -512,6 +518,7 @@ export const moderationActions = pgTable(
     note: text('note'),
     warningCategory: varchar('warning_category', { length: 32 }),
     days: integer('days'),
+    profileFields: text('profile_fields').array(),
     grantAmount: integer('grant_amount'),
     grantUnit: grantUnitEnum('grant_unit'),
     expiresAt: timestamp('expires_at', { withTimezone: true }),

@@ -1,5 +1,9 @@
 import { NextResponse } from 'next/server';
-import { updateProfilePrivacyForUser, upsertUserSettings } from '@/db';
+import {
+  getPrivacySettingsByDiscordUserId,
+  updateProfilePrivacyForUser,
+  upsertUserSettings,
+} from '@/db';
 import { scopedRoute } from '@/db/client';
 import { settingsSchema } from '@/features/Settings/schema';
 import { isOwner } from '@/lib/admin';
@@ -71,11 +75,22 @@ export const POST = scopedRoute(async (request: Request) => {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 
-  await updateProfilePrivacyForUser(currentUser.accountId, {
+  const updated = await updateProfilePrivacyForUser(currentUser.accountId, {
     isPublic: values.isPublic,
     allowAnonymousCopy: values.allowAnonymousCopy,
     displayTimezone: values.displayTimezone,
   });
+  if (
+    !updated &&
+    values.isPublic &&
+    (await getPrivacySettingsByDiscordUserId(currentUser.id))
+      ?.requiresProfileSave
+  ) {
+    return NextResponse.json(
+      { error: 'Profile save required' },
+      { status: 409 },
+    );
+  }
   await upsertUserSettings(currentUser.accountId, {
     applicationLanguage: values.applicationLanguage,
     timeFormat: values.timeFormat,

@@ -42,7 +42,7 @@ async function SavedRoute({ params }: { params: Promise<{ lang: string }> }) {
       bumpReadyAt={
         profile?.profile.isPublic
           ? getBumpReadyAt(
-              profile.profile.lastBumpedAt,
+              profile.profile.lastMemberBumpAt,
               Boolean(mapProfileToDiscoveryProfile(profile).premium),
             )
           : undefined

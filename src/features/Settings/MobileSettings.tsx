@@ -136,6 +136,7 @@ type ToggleField =
   | 'discoverySkeleton';
 
 type MobileSettingsProps = {
+  requiresProfileSave: boolean;
   form: UseFormReturn<SettingsFormValues>;
   onSave: (data: SettingsFormValues) => Promise<boolean>;
   sessionExpired: boolean;
@@ -167,6 +168,7 @@ type MobileSettingsProps = {
 };
 
 export const MobileSettings = ({
+  requiresProfileSave,
   form,
   onSave,
   sessionExpired,
@@ -380,9 +382,15 @@ export const MobileSettings = ({
             onBack={closePage}
           >
             <SettingsGroup>
-              {toggleRow('isPublic', t('makeProfilePublicLabel'), {
-                info: t('makeProfilePublicDescription'),
-              })}
+              {requiresProfileSave ? (
+                <p className="px-4 py-3 text-muted text-sm">
+                  {t('profileSaveRequired')}
+                </p>
+              ) : (
+                toggleRow('isPublic', t('makeProfilePublicLabel'), {
+                  info: t('makeProfilePublicDescription'),
+                })
+              )}
               {toggleRow(
                 'allowAnonymousCopy',
                 t('allowAnonymousCopyingLabel'),

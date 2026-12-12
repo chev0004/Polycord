@@ -10,6 +10,8 @@ export const MODERATION_ACTIONS = [
   'unsuspend',
   'ban',
   'unban',
+  'bump_profile',
+  'delete_profile_content',
 ] as const;
 
 export const LOG_ACTIONS = [
@@ -42,7 +44,26 @@ export const REPORT_REASONS = [
 
 export const REPORT_VIEWS = ['pending', 'resolved'] as const;
 
-export const OWNER_ACTIONS = ['ban', 'unban'] as const;
+export const OWNER_ACTIONS = ['ban', 'unban', 'bump_profile'] as const;
+
+export const REAUTH_ACTIONS = ['ban', 'unban'] as const;
+
+export const PROFILE_FIELDS = [
+  'bio',
+  'tags',
+  'voice',
+  'primaryLanguage',
+  'targetLanguages',
+  'country',
+  'timezone',
+  'availability',
+  'banner',
+  'accent',
+  'discordCard',
+  'profile',
+] as const;
+
+export type ProfileField = (typeof PROFILE_FIELDS)[number];
 
 export type ModAction = (typeof MODERATION_ACTIONS)[number];
 
@@ -102,6 +123,7 @@ export type ModLogEntry = {
   note?: string;
   category?: WarningCategory;
   days?: number;
+  fields?: ProfileField[];
   grant?: { amount: number; unit: GrantUnit };
   expiresAt?: string;
   createdAt: string;
@@ -185,6 +207,7 @@ export type ModRequest = {
   note: string;
   days?: number;
   category?: WarningCategory;
+  fields?: ProfileField[];
 };
 
 export type SeedStatus = {

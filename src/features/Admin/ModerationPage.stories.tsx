@@ -1487,7 +1487,14 @@ export const ActionStrip: Story = {
     );
     await expect(
       strip.getAllByRole('button').map((button) => button.ariaLabel),
-    ).toEqual(['Warn', 'Hide profile', 'Suspend', 'Ban']);
+    ).toEqual([
+      'Warn',
+      'Hide profile',
+      'Suspend',
+      'Delete content',
+      'Bump profile',
+      'Ban',
+    ]);
     await expect(canvas.getByText('2 pending reports')).toBeInTheDocument();
     await expect(
       canvas.getByRole('button', { name: /^Dismiss 2/ }),

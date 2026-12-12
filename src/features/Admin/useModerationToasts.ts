@@ -20,7 +20,7 @@ export const useModerationNotify = (
           }),
       description: failed
         ? ''
-        : resolved && reports
+        : resolved && reports && action !== 'bump_profile'
           ? action === 'dismiss'
             ? t('toastMovedResolved')
             : t('toastReviewed', { count: reports })

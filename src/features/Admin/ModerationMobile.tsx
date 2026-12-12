@@ -20,6 +20,7 @@ import {
   MdClose,
   MdConfirmationNumber,
   MdContentCopy,
+  MdDeleteSweep,
   MdDone,
   MdExpandMore,
   MdFilterAltOff,
@@ -38,6 +39,7 @@ import {
   MdStorage,
   MdSwipeLeft,
   MdTaskAlt,
+  MdTrendingUp,
   MdTune,
   MdVisibility,
   MdVisibilityOff,
@@ -65,6 +67,7 @@ import {
   ACTION_TONE,
   ActionError,
   type ConfirmAction,
+  DeleteFieldPicker,
   DURATION_PRESETS,
   EmptyState,
   HistoryList,
@@ -108,11 +111,13 @@ import type {
   ModReport,
   ModSuspicious,
   ModUser,
+  ProfileField,
   ReportView,
   SeedStatus,
 } from './types';
 import { ACTIVITY_KINDS, LOG_ACTIONS, REPORT_REASONS } from './types';
 import {
+  canBumpProfile,
   groupReports,
   hasStatusChips,
   isReauthError,
@@ -1337,6 +1342,7 @@ const useRun = (
     days?: number;
     note: string;
     category?: WarningCategory;
+    fields?: ProfileField[];
     reauth: boolean;
   } | null>(null);
   const run = async (
@@ -1344,6 +1350,7 @@ const useRun = (
     note: string,
     days?: number,
     category?: WarningCategory,
+    fields?: ProfileField[],
   ) => {
     if (busy) return false;
     setBusy(action);
@@ -1356,6 +1363,7 @@ const useRun = (
         note,
         days,
         category,
+        fields,
       });
       onDone(action, days);
       return true;
@@ -1365,6 +1373,7 @@ const useRun = (
         days,
         note,
         category,
+        fields,
         reauth: isReauthError(error),
       });
       return false;
@@ -1380,6 +1389,7 @@ export type SheetKind =
   | 'warn'
   | 'suspend'
   | 'ban'
+  | 'delete'
   | 'grant'
   | 'purchase'
   | ConfirmAction;
@@ -1469,6 +1479,7 @@ export const ActionSheets = ({
   const t = useTranslations('Admin');
   const { date, time } = useModFormat();
   const [note, setNote] = useState('');
+  const [deleteFields, setDeleteFields] = useState<ProfileField[]>([]);
   const grant = useGrant(store, user, () => setSheet(null));
   const purchase = usePurchase(store, user, () => setSheet(null));
   const actions = useRun(store, user, reportIds, onDone);
@@ -1488,6 +1499,7 @@ export const ActionSheets = ({
     purchase.clearError();
   }, [sheet]);
   const open = (next: SheetKind) => {
+    if (next === 'delete') setDeleteFields([]);
     setNote('');
     setSheet(next);
   };
@@ -1496,8 +1508,9 @@ export const ActionSheets = ({
     days?: number,
     text = '',
     category?: WarningCategory,
+    fields?: ProfileField[],
   ) => {
-    if (await actions.run(action, text, days, category)) {
+    if (await actions.run(action, text, days, category, fields)) {
       setNote('');
       setSheet(null);
     }
@@ -1549,6 +1562,7 @@ export const ActionSheets = ({
                       actions.failed?.days,
                       actions.failed?.note,
                       actions.failed?.category,
+                      actions.failed?.fields,
                     )
                   }
                 />
@@ -1581,6 +1595,24 @@ export const ActionSheets = ({
                   : row('suspend', MdSchedule, t('suspend'), true, () =>
                       open('suspend'),
                     )}
+                {user.profile
+                  ? row(
+                      'delete_profile_content',
+                      MdDeleteSweep,
+                      t('deleteContent'),
+                      true,
+                      () => open('delete'),
+                    )
+                  : null}
+                {store.meRole === 'owner' && canBumpProfile(user)
+                  ? row(
+                      'bump_profile',
+                      MdTrendingUp,
+                      t('bumpProfile'),
+                      false,
+                      () => open('bump_profile'),
+                    )
+                  : null}
                 {store.meRole !== 'owner'
                   ? null
                   : user.bannedAt
@@ -1894,10 +1926,68 @@ export const ActionSheets = ({
           ) : null}
         </div>
       </Sheet>
+      <Sheet
+        open={sheet === 'delete'}
+        onOpenChange={(next) => setSheet(next ? 'delete' : 'act')}
+        title={t('deleteContentTitle', { name: user.displayName })}
+        footer={
+          <>
+            <button
+              type="button"
+              disabled={actions.busy !== null}
+              onClick={() => setSheet('act')}
+              className={mobileButton('outline')}
+            >
+              {t('cancel')}
+            </button>
+            <button
+              type="button"
+              disabled={actions.busy !== null || !deleteFields.length}
+              onClick={() =>
+                run(
+                  'delete_profile_content',
+                  undefined,
+                  note,
+                  undefined,
+                  deleteFields,
+                )
+              }
+              className={mobileButton('danger')}
+            >
+              {actions.busy ? <Spinner className="h-4 w-4" /> : null}
+              {actions.busy ? t('working') : t('deleteContent')}
+            </button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-3.5">
+          <p className="text-[15px] text-muted leading-normal">
+            {t('deleteContentBody', { username: user.username })}
+          </p>
+          <DeleteFieldPicker fields={deleteFields} onChange={setDeleteFields} />
+          <Note value={note} onChange={setNote} />
+          {actions.failed ? (
+            <ActionError
+              mobile
+              reauth={actions.failed.reauth}
+              onRetry={() =>
+                run(
+                  'delete_profile_content',
+                  undefined,
+                  note,
+                  undefined,
+                  deleteFields,
+                )
+              }
+            />
+          ) : null}
+        </div>
+      </Sheet>
       {sheet === 'hide_profile' ||
       sheet === 'unhide_profile' ||
       sheet === 'unsuspend' ||
       sheet === 'unban' ||
+      sheet === 'bump_profile' ||
       sheet === 'dismiss' ? (
         <ConfirmActionSheet
           action={sheet}
@@ -2098,9 +2188,15 @@ const CasePage = ({
               notify(user, action, {
                 days,
                 reports: reportIds.length,
-                resolved: reportIds.length > 0,
+                resolved: action !== 'bump_profile' && reportIds.length > 0,
               });
-              if (isCase && page.view === 'pending') onBack();
+              if (
+                action !== 'bump_profile' &&
+                isCase &&
+                page.view === 'pending'
+              ) {
+                onBack();
+              }
             }}
           />
         </div>

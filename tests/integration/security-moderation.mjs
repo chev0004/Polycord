@@ -8,6 +8,10 @@ process.env.DATABASE_URL = url.href;
 process.env.AUTH_SECRET = 'isolated-security-test';
 process.env.POLYCORD_ANALYTICS_DISABLED = 'true';
 mock.module('server-only', () => ({}));
+const removedCards = [];
+mock.module('@/lib/discordCardStore', () => ({
+  removeDiscordCardFiles: async (id) => removedCards.push(id),
+}));
 let cookie;
 mock.module('next/headers', () => ({
   cookies: async () => ({ get: () => cookie && { value: cookie } }),
@@ -16,12 +20,16 @@ mock.module('next/headers', () => ({
 const { db } = await import('../../src/db/client');
 const schema = await import('../../src/db/schema');
 const { eq, inArray } = await import('drizzle-orm');
-const { upsertDiscordUser } = await import('../../src/db/profiles');
+const { bumpProfileForUser, upsertDiscordUser } = await import(
+  '../../src/db/profiles'
+);
 const { createReport } = await import('../../src/db/safety');
 const { grantModerator, hasStaffRole } = await import(
   '../../src/db/moderation'
 );
 const { createSessionCookieValue } = await import('../../src/lib/auth-session');
+const { POST: saveSettings } = await import('../../src/app/api/settings/route');
+const { POST: saveProfile } = await import('../../src/app/api/profile/route');
 const { POST: moderate } = await import(
   '../../src/app/api/admin/moderation/route'
 );
@@ -123,6 +131,221 @@ try {
   await signIn(owner);
   assert.equal((await dismiss(moderator, reportIds.self)).status, 200);
   assert.equal(await statusOf(reportIds.self), 'dismissed');
+
+  const profileOf = async () =>
+    (
+      await db
+        .select()
+        .from(schema.profiles)
+        .where(eq(schema.profiles.userId, member.id))
+    )[0];
+  const voiceRows = async () =>
+    (
+      await db
+        .select()
+        .from(schema.voiceIntros)
+        .where(eq(schema.voiceIntros.userId, member.id))
+    ).length;
+  const publish = async () => {
+    await db
+      .delete(schema.profiles)
+      .where(eq(schema.profiles.userId, member.id));
+    await db.insert(schema.profiles).values({
+      userId: member.id,
+      isPublic: true,
+      primaryLanguage: 'en',
+      targetLanguage: 'ja',
+      proficiencyLevel: 'beginner',
+      bio: 'hello there friend',
+      tags: ['music', 'anime'],
+      voiceIntroSeconds: 5,
+    });
+    await db
+      .insert(schema.voiceIntros)
+      .values({
+        userId: member.id,
+        mimeType: 'audio/webm',
+        durationSeconds: 5,
+        sizeBytes: 3,
+        data: 'abc',
+      })
+      .onConflictDoNothing();
+  };
+  const strip = (target, fields) =>
+    post(moderate, {
+      action: 'delete_profile_content',
+      userId: target.id,
+      fields,
+    });
+
+  await publish();
+  await signIn(moderator);
+  assert.equal(
+    (await post(moderate, { action: 'bump_profile', userId: member.id }))
+      .status,
+    403,
+  );
+  assert.equal((await profileOf()).lastBumpedAt, null);
+  assert.equal((await strip(peer, ['tags'])).status, 403);
+  assert.equal((await strip(member, [])).status, 400);
+  assert.equal((await strip(member, ['tags'])).status, 200);
+  assert.deepEqual((await profileOf()).tags, []);
+  assert.equal((await profileOf()).isPublic, false);
+  assert.equal((await profileOf()).bio, 'hello there friend');
+  const settings = {
+    isPublic: true,
+    allowAnonymousCopy: true,
+    displayTimezone: true,
+    pushNotifications: false,
+    profileInteractionAlert: false,
+    profileViewAlert: false,
+    productAnalytics: false,
+    applicationLanguage: 'en',
+    timeFormat: '24hr',
+    languageDisplay: 'long',
+  };
+  await signIn(member);
+  assert.equal((await post(saveSettings, settings)).status, 409);
+  assert.equal((await profileOf()).isPublic, false);
+  assert.equal(
+    (await post(saveSettings, { ...settings, isPublic: false })).status,
+    200,
+  );
+  assert.equal(
+    (
+      await post(saveProfile, {
+        ...settings,
+        displayAvailability: true,
+        primaryLanguage: 'en',
+        targetLanguages: [{ language: 'ja', level: 'beginner' }],
+        bio: 'hello there friend',
+      })
+    ).status,
+    200,
+  );
+  assert.equal((await profileOf()).requiresProfileSave, false);
+  assert.equal((await profileOf()).isPublic, true);
+  await signIn(moderator);
+  await publish();
+  assert.equal((await strip(member, ['voice', 'bio'])).status, 200);
+  assert.equal((await profileOf()).voiceIntroSeconds, null);
+  assert.equal((await profileOf()).bio, '');
+  await signIn(member);
+  assert.equal((await post(saveSettings, settings)).status, 409);
+  await signIn(moderator);
+  assert.equal((await profileOf()).isPublic, false);
+  assert.equal(await voiceRows(), 0);
+  await publish();
+  assert.equal((await strip(member, ['profile'])).status, 200);
+  assert.equal(await profileOf(), undefined);
+  assert.equal(await voiceRows(), 0);
+  assert.equal((await strip(member, ['profile'])).status, 404);
+  assert.deepEqual(removedCards, [member.id, member.id, member.id]);
+
+  await signIn(owner);
+  assert.equal(
+    (await post(moderate, { action: 'bump_profile', userId: member.id }))
+      .status,
+    404,
+  );
+  await signIn(moderator);
+  await publish();
+  const extraFields = [
+    'primaryLanguage',
+    'targetLanguages',
+    'country',
+    'timezone',
+    'availability',
+    'banner',
+    'accent',
+    'discordCard',
+  ];
+  const { id: profileId } = await profileOf();
+  await db
+    .update(schema.profiles)
+    .set({
+      country: 'JP',
+      timezone: 'Asia/Tokyo',
+      availabilityDays: 'weekdays',
+      availabilityFrom: '08:00',
+      availabilityTo: '10:00',
+      cardColor: 'custom',
+      customGradientFrom: '#112233',
+      customGradientTo: '#445566',
+      accentOverride: '#334455',
+      discordCard: 'classic',
+      proficiencyLevel: 'advanced',
+    })
+    .where(eq(schema.profiles.id, profileId));
+  await db.insert(schema.profileTargetLanguages).values({
+    profileId,
+    language: 'ja',
+    proficiencyLevel: 'advanced',
+    position: 0,
+  });
+  assert.equal((await strip(member, extraFields)).status, 200);
+  const edited = await profileOf();
+  assert.equal(edited.isPublic, false);
+  assert.equal(edited.requiresProfileSave, true);
+  assert.equal(edited.primaryLanguage, '');
+  assert.equal(edited.targetLanguage, '');
+  assert.equal(edited.proficiencyLevel, 'beginner');
+  assert.deepEqual(
+    await db
+      .select()
+      .from(schema.profileTargetLanguages)
+      .where(eq(schema.profileTargetLanguages.profileId, profileId)),
+    [],
+  );
+  for (const field of [
+    'country',
+    'timezone',
+    'availabilityDays',
+    'availabilityFrom',
+    'availabilityTo',
+    'cardColor',
+    'customGradientFrom',
+    'customGradientTo',
+    'accentOverride',
+    'discordCard',
+  ]) {
+    assert.equal(edited[field], null, field);
+  }
+  assert.equal(edited.bio, 'hello there friend');
+  assert.deepEqual(edited.tags, ['music', 'anime']);
+  assert.equal(edited.voiceIntroSeconds, 5);
+  assert.equal(await voiceRows(), 1);
+
+  await signIn(owner);
+  await publish();
+  const pending = await reportAgainst(member);
+  const lastMemberBump = new Date(Date.now() - 60_000);
+  await bumpProfileForUser(member.id, lastMemberBump);
+  assert.equal(
+    (
+      await post(moderate, {
+        action: 'bump_profile',
+        userId: member.id,
+        reportIds: [pending],
+      })
+    ).status,
+    200,
+  );
+  assert.ok((await profileOf()).lastBumpedAt > lastMemberBump);
+  assert.deepEqual((await profileOf()).lastMemberBumpAt, lastMemberBump);
+  assert.equal(await statusOf(pending), 'pending');
+  assert.equal((await profileOf()).isPublic, true);
+  const logged = await db
+    .select()
+    .from(schema.moderationActions)
+    .where(eq(schema.moderationActions.targetUserId, member.id));
+  assert.deepEqual(
+    logged
+      .filter(({ action }) => action === 'delete_profile_content')
+      .map(({ profileFields }) => profileFields)
+      .sort(),
+    [['voice', 'bio'], ['profile'], ['tags'], extraFields].sort(),
+  );
 
   console.log('moderation privilege boundaries passed');
 } finally {

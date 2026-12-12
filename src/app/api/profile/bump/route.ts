@@ -39,7 +39,7 @@ export const POST = scopedRoute(async (request: Request) => {
 
   const premium = await isPremiumUser(currentUser);
   const { nextBumpAt, remainingMs } = getBumpCooldown(
-    row.profile.lastBumpedAt,
+    row.profile.lastMemberBumpAt,
     premium,
   );
 

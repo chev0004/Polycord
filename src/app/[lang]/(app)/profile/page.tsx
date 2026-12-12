@@ -76,7 +76,7 @@ async function ProfileRoute({ params }: { params: Promise<{ lang: string }> }) {
         boostsRemaining={boostStatus?.remaining}
         bumpReadyAt={
           profile?.profile.isPublic
-            ? getBumpReadyAt(profile.profile.lastBumpedAt, premium)
+            ? getBumpReadyAt(profile.profile.lastMemberBumpAt, premium)
             : undefined
         }
         lastBumpedAt={

@@ -200,6 +200,7 @@ export const logModerationAction = async (values: {
   note?: string | null;
   warningCategory?: string | null;
   days?: number;
+  profileFields?: string[];
   grant?: { amount: number; unit: GrantUnit };
   expiresAt?: Date;
 }) => {
@@ -213,6 +214,7 @@ export const logModerationAction = async (values: {
       note: values.note?.trim() ? values.note.trim() : null,
       warningCategory: values.warningCategory ?? null,
       days: values.days ?? null,
+      profileFields: values.profileFields ?? null,
       grantAmount: values.grant?.amount ?? null,
       grantUnit: values.grant?.unit ?? null,
       expiresAt: values.expiresAt ?? null,

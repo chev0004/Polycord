@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { db } from './client';
 import {
   type NewProfile,
@@ -65,6 +65,7 @@ export const getPrivacySettingsByDiscordUserId = async (
       allowAnonymousCopy: profiles.allowAnonymousCopy,
       displayTimezone: profiles.displayTimezone,
       isPublic: profiles.isPublic,
+      requiresProfileSave: profiles.requiresProfileSave,
     })
     .from(profiles)
     .innerJoin(users, eq(profiles.userId, users.id))
@@ -97,7 +98,12 @@ export const updateProfilePrivacyForUser = async (
   const updated = await db
     .update(profiles)
     .set({ ...privacy, updatedAt: new Date() })
-    .where(eq(profiles.userId, userId))
+    .where(
+      and(
+        eq(profiles.userId, userId),
+        privacy.isPublic ? eq(profiles.requiresProfileSave, false) : undefined,
+      ),
+    )
     .returning({ id: profiles.id });
 
   return updated.length > 0;

@@ -21,6 +21,7 @@ import {
   availabilityPresetToPattern,
 } from '@/constants/availability';
 import { isValidAvailability } from '@/constants/languages';
+import type { ProfileField } from '@/features/Admin/types';
 import {
   type CardTheme,
   CUSTOM_CARD_THEME_ID,
@@ -570,6 +571,7 @@ export const upsertProfileForUser = async (
         target: profiles.userId,
         set: {
           ...writableProfileValues,
+          requiresProfileSave: false,
           updatedAt: new Date(),
         },
       })
@@ -603,17 +605,79 @@ export const deleteProfileForUser = async (userId: string) => {
   });
 };
 
+export const deleteProfileContent = async (
+  userId: string,
+  fields: ProfileField[],
+) => {
+  if (fields.includes('profile')) return deleteProfileForUser(userId);
+
+  return db.transaction(async (tx) => {
+    const [edited] = await tx
+      .update(profiles)
+      .set({
+        isPublic: false,
+        requiresProfileSave: true,
+        updatedAt: new Date(),
+        ...(fields.includes('bio') && { bio: '' }),
+        ...(fields.includes('tags') && { tags: [] }),
+        ...(fields.includes('voice') && { voiceIntroSeconds: null }),
+        ...(fields.includes('primaryLanguage') && { primaryLanguage: '' }),
+        ...(fields.includes('targetLanguages') && {
+          targetLanguage: '',
+          proficiencyLevel: 'beginner' as const,
+        }),
+        ...(fields.includes('country') && { country: null }),
+        ...(fields.includes('timezone') && { timezone: null }),
+        ...(fields.includes('availability') && toAvailabilityColumns(null)),
+        ...(fields.includes('banner') && {
+          cardColor: null,
+          customGradientFrom: null,
+          customGradientTo: null,
+        }),
+        ...(fields.includes('accent') && { accentOverride: null }),
+        ...(fields.includes('discordCard') && { discordCard: null }),
+      })
+      .where(eq(profiles.userId, userId))
+      .returning({ id: profiles.id });
+    if (!edited) return false;
+    if (fields.includes('targetLanguages')) {
+      await tx
+        .delete(profileTargetLanguages)
+        .where(eq(profileTargetLanguages.profileId, edited.id));
+    }
+    if (fields.includes('voice')) {
+      await tx.delete(voiceIntros).where(eq(voiceIntros.userId, userId));
+    }
+    return true;
+  });
+};
+
 export const bumpProfileForUser = async (
   userId: string,
   bumpedAt = new Date(),
 ) => {
   const [profile] = await db
     .update(profiles)
-    .set({ lastBumpedAt: bumpedAt })
+    .set({ lastBumpedAt: bumpedAt, lastMemberBumpAt: bumpedAt })
     .where(eq(profiles.userId, userId))
     .returning();
 
   return profile ?? null;
+};
+
+export const bumpProfileByStaff = async (userId: string) => {
+  const [profile] = await db
+    .update(profiles)
+    .set({ lastBumpedAt: new Date() })
+    .where(
+      and(
+        eq(profiles.userId, userId),
+        eq(profiles.isPublic, true),
+        eq(profiles.hiddenByModeration, false),
+      ),
+    )
+    .returning({ id: profiles.id });
+  return profile;
 };
 
 export const mapProfileToDiscoveryProfile = toDiscoveryProfile;

@@ -16,7 +16,7 @@ type SettingsRouteClientProps = {
   initialPrivacySettings?: Pick<
     SettingsFormValues,
     'allowAnonymousCopy' | 'displayTimezone' | 'isPublic'
-  >;
+  > & { requiresProfileSave?: boolean };
   initialSettings?: Pick<
     SettingsFormValues,
     | 'profileInteractionAlert'
@@ -114,6 +114,7 @@ export const SettingsRouteClient = ({
   return (
     <SettingsPage
       key={userId}
+      requiresProfileSave={initialPrivacySettings?.requiresProfileSave}
       userId={userId}
       owner={owner}
       blockedUsers={<BlockedUsers onChange={() => router.refresh()} />}

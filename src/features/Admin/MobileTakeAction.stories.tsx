@@ -138,6 +138,12 @@ export const Moderator: Story = {
       sheet.queryByRole('button', { name: /^Ban/ }),
     ).not.toBeInTheDocument();
     await expect(
+      sheet.queryByRole('button', { name: /^Bump profile/ }),
+    ).not.toBeInTheDocument();
+    await expect(
+      sheet.getByRole('button', { name: /^Delete content/ }),
+    ).toBeInTheDocument();
+    await expect(
       sheet.queryByRole('button', { name: /Supporter/ }),
     ).not.toBeInTheDocument();
   },
@@ -292,6 +298,69 @@ export const BanNeedsReason: Story = {
           userId: 'ryan',
           action: 'ban',
           category: 'spam',
+        }),
+      ),
+    );
+  },
+};
+
+export const CancelDelete: Story = {
+  play: async () => {
+    const open = async () => {
+      const actions = await openedSheet();
+      await userEvent.click(
+        await actions.findByRole('button', { name: /^Delete content/ }),
+      );
+      return within(
+        await screen.findByRole('dialog', {
+          name: "Delete content from Ryan Mercer's profile?",
+        }),
+      );
+    };
+    const dialog = await open();
+    await userEvent.click(
+      dialog.getByRole('checkbox', { name: 'Entire profile' }),
+    );
+    await userEvent.click(dialog.getByRole('button', { name: 'Cancel' }));
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('dialog', { name: /Delete content from/ }),
+      ).toBeNull(),
+    );
+    const reopened = await open();
+    await expect(
+      reopened.getByRole('checkbox', { name: 'Entire profile' }),
+    ).not.toBeChecked();
+    await expect(
+      reopened.getByRole('button', { name: 'Delete content' }),
+    ).toBeDisabled();
+    await expect(actionFetch).not.toHaveBeenCalled();
+  },
+};
+
+export const DeleteContent: Story = {
+  play: async () => {
+    const sheet = await openedSheet();
+    await userEvent.click(
+      await sheet.findByRole('button', { name: /^Delete content/ }),
+    );
+    const dialog = within(
+      await screen.findByRole('dialog', {
+        name: "Delete content from Ryan Mercer's profile?",
+      }),
+    );
+    const confirm = dialog.getByRole('button', { name: 'Delete content' });
+    await expect(confirm).toBeDisabled();
+    await userEvent.click(
+      dialog.getByRole('checkbox', { name: 'Description' }),
+    );
+    await userEvent.click(confirm);
+    await waitFor(() =>
+      expect(actionFetch).toHaveBeenCalledWith(
+        expect.objectContaining({
+          userId: 'ryan',
+          action: 'delete_profile_content',
+          fields: ['bio'],
         }),
       ),
     );

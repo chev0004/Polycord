@@ -54,7 +54,7 @@ export const POST = scopedRoute(async (request: Request) => {
 
   const premium = await isPremiumDiscordUser(discordUserId);
   const { nextBumpAt, remainingMs } = getBumpCooldown(
-    row.profile.lastBumpedAt,
+    row.profile.lastMemberBumpAt,
     premium,
   );
   if (remainingMs > 0) {
