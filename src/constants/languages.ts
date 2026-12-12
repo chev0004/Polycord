@@ -76,7 +76,7 @@ export const languages: Language[] = [
     name_en: 'Avaric',
     name_ja: 'アヴァル語',
     name_native: 'Магӏарул мацӏ',
-    greeting: 'Ассаламу алайкум!',
+    greeting: 'Ассаламугӏалайкум!',
   },
   {
     code: 'ay',
@@ -1224,7 +1224,7 @@ export const languages: Language[] = [
     name_en: 'Venda',
     name_ja: 'ヴェンダ語',
     name_native: 'Tshivenḓa',
-    greeting: 'Ndaa!',
+    greeting: 'Ndaa! / Aa!',
   },
   {
     code: 'vi',

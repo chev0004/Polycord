@@ -92,6 +92,11 @@ describe('language greetings', () => {
     expect(getLanguageGreeting('hi')).toBe('नमस्ते!');
   });
 
+  it('greets Venda and Avar speakers in the forms they use', () => {
+    expect(getLanguageGreeting('ve')).toBe('Ndaa! / Aa!');
+    expect(getLanguageGreeting('av')).toBe('Ассаламугӏалайкум!');
+  });
+
   it('only uses the English greeting for English', () => {
     for (const { code } of languages) {
       if (code !== 'en') {
