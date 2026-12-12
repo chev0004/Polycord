@@ -60,7 +60,9 @@ export const GET = gatedRoute(async ({ user, measure }, request: Request) => {
           viewerUserId: user.accountId,
           userAvatarUrl: user.avatarUrl,
           needsOnboarding: !profile,
-          currentProfileId: profile?.profile.id,
+          currentProfileId: profile?.profile.isPublic
+            ? profile.profile.id
+            : undefined,
           viewerTimezone: availability.timezone,
           viewerAvailability: availability.availability,
           cardTheme: discoveryProfile?.cardTheme,

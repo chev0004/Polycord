@@ -84,7 +84,9 @@ async function renderDiscovery(
     ]);
     staff = role ? { meId: user.accountId, role } : undefined;
     needsOnboarding = !profile;
-    currentProfileId = profile?.profile.id;
+    currentProfileId = profile?.profile.isPublic
+      ? profile.profile.id
+      : undefined;
 
     if (profile) {
       const viewer = toViewerAvailabilityContext(profile.profile);
