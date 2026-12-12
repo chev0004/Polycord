@@ -145,25 +145,12 @@ type ColorBoardProps = {
 const ColorBoard = ({ color, hsv, onChange }: ColorBoardProps) => {
   const t = useTranslations('Profile');
   const boardRef = useRef<HTMLButtonElement>(null);
-  const dragging = useRef(false);
+  const dragPointer = useRef<number | null>(null);
+  const endDrag = (event: React.PointerEvent) => {
+    if (event.pointerId === dragPointer.current) dragPointer.current = null;
+  };
 
-  useEffect(() => {
-    const move = (event: MouseEvent) => {
-      if (!dragging.current) return;
-      pick(event);
-    };
-    const up = () => {
-      dragging.current = false;
-    };
-    window.addEventListener('mousemove', move);
-    window.addEventListener('mouseup', up);
-    return () => {
-      window.removeEventListener('mousemove', move);
-      window.removeEventListener('mouseup', up);
-    };
-  });
-
-  const pick = (event: Pick<MouseEvent, 'clientX' | 'clientY'>) => {
+  const pick = (event: Pick<PointerEvent, 'clientX' | 'clientY'>) => {
     if (!boardRef.current) return;
     const rect = boardRef.current.getBoundingClientRect();
     const x = Math.max(
@@ -186,14 +173,23 @@ const ColorBoard = ({ color, hsv, onChange }: ColorBoardProps) => {
       type="button"
       ref={boardRef}
       aria-label={t('colourBoardLabel')}
-      className="relative h-[140px] w-full shrink-0 cursor-crosshair rounded-lg p-0"
+      className="relative h-[140px] w-full shrink-0 cursor-crosshair touch-none rounded-lg p-0"
       style={{
         background: `linear-gradient(to bottom, transparent, #000), linear-gradient(to right, #fff, hsl(${hsv.h},100%,50%))`,
       }}
-      onMouseDown={(event) => {
-        dragging.current = true;
+      onPointerDown={(event) => {
+        if (dragPointer.current !== null || event.button !== 0) return;
+        if (event.isTrusted)
+          event.currentTarget.setPointerCapture(event.pointerId);
+        dragPointer.current = event.pointerId;
         pick(event);
       }}
+      onPointerMove={(event) => {
+        if (event.pointerId === dragPointer.current) pick(event);
+      }}
+      onPointerUp={endDrag}
+      onPointerCancel={endDrag}
+      onLostPointerCapture={endDrag}
     >
       <div
         className="pointer-events-none absolute h-[14px] w-[14px] rounded-full border-2 border-white shadow-[0_1px_4px_rgba(0,0,0,0.5)]"
@@ -210,21 +206,32 @@ const ColorBoard = ({ color, hsv, onChange }: ColorBoardProps) => {
 
 type ColorControlsProps = {
   color: string;
-  hsv: Hsv;
   previewLabel: string;
   onHexChange: (next: string) => void;
-  onHsvChange: (next: Hsv) => void;
 };
 
 const ColorControls = ({
   color,
-  hsv,
   previewLabel,
   onHexChange,
-  onHsvChange,
 }: ColorControlsProps) => {
   const t = useTranslations('Profile');
   const eyeDropperSupported = useEyeDropperSupport();
+  const [hsv, setHsv] = useState(() => safeHexToHsv(color));
+
+  const [syncedColor, setSyncedColor] = useState(color);
+
+  if (color !== syncedColor) {
+    setSyncedColor(color);
+    if (isValidHex(color) && hsvToHex(hsv) !== color.toLowerCase()) {
+      setHsv(safeHexToHsv(color));
+    }
+  }
+
+  const onHsvChange = (next: Hsv) => {
+    setHsv(next);
+    onHexChange(hsvToHex(next));
+  };
 
   const pickFromScreen = async () => {
     if (!eyeDropperSupported) return;
@@ -304,7 +311,6 @@ export const GradientPickerPopover = ({
   const [activeStop, setActiveStop] = useState<0 | 1>(0);
   const [draftHex, setDraftHex] = useState(gradient.from);
   const activeHex = activeStop === 0 ? gradient.from : gradient.to;
-  const activeHsv = safeHexToHsv(isValidHex(draftHex) ? draftHex : activeHex);
   const gradientCss = oklchGradient([gradient.from, 0], [gradient.to, 100]);
 
   useEffect(() => {
@@ -354,10 +360,8 @@ export const GradientPickerPopover = ({
       </p>
       <ColorControls
         color={draftHex}
-        hsv={activeHsv}
         previewLabel={t('colourPreviewLabel')}
         onHexChange={updateActiveHex}
-        onHsvChange={(next) => updateActiveHex(hsvToHex(next))}
       />
       {previewOnly ? (
         <p className="text-[11px] text-subtle leading-snug">
@@ -432,7 +436,6 @@ export const AccentPicker = ({
   const ring = previewOnly ? TEASE_RING : SELECTED_RING;
   const display = value && isValidHex(value) ? value : autoColor;
   const [draftHex, setDraftHex] = useState(display);
-  const activeHsv = safeHexToHsv(isValidHex(draftHex) ? draftHex : display);
 
   useEffect(() => {
     setDraftHex(display);
@@ -470,10 +473,8 @@ export const AccentPicker = ({
           >
             <ColorControls
               color={draftHex}
-              hsv={activeHsv}
               previewLabel={t('colourPreviewLabel')}
               onHexChange={updateHex}
-              onHsvChange={(next) => updateHex(hsvToHex(next))}
             />
             {previewOnly ? (
               <p className="text-[11px] text-subtle leading-snug">
