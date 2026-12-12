@@ -7,6 +7,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import { ToastStack } from '@/components/Toast';
@@ -57,7 +58,10 @@ type ProfileGridProps = {
   sponsored?: { index: number; sponsor: DiscoverySponsor }[];
 };
 
-const layOutMasonry = (grid: HTMLDivElement | null) => {
+const layOutMasonry = (
+  grid: HTMLDivElement | null,
+  measure: { current: (() => void) | null },
+) => {
   if (!grid) return;
   const layOut = () => {
     const cards = Array.from(grid.children) as HTMLElement[];
@@ -67,6 +71,7 @@ const layOutMasonry = (grid: HTMLDivElement | null) => {
     });
     grid.style.gridAutoRows = '1px';
   };
+  measure.current = layOut;
   const sizes = new ResizeObserver(() => requestAnimationFrame(layOut));
   const observeCards = () => {
     layOut();
@@ -77,6 +82,7 @@ const layOutMasonry = (grid: HTMLDivElement | null) => {
   observeCards();
   cards.observe(grid, { childList: true });
   return () => {
+    measure.current = null;
     sizes.disconnect();
     cards.disconnect();
     grid.style.gridAutoRows = '';
@@ -114,6 +120,11 @@ export const ProfileGrid = ({
 }: ProfileGridProps) => {
   const t = useTranslations('Discovery');
   const mobile = useIsMobile();
+  const measure = useRef<(() => void) | null>(null);
+  const attachMasonry = useCallback(
+    (grid: HTMLDivElement | null) => layOutMasonry(grid, measure),
+    [],
+  );
   const localStack = useToastStack();
   const addToast = externalAddToast ?? localStack.addToast;
   const ownsToastStack = !externalAddToast;
@@ -207,7 +218,13 @@ export const ProfileGrid = ({
   const hasProfiles = displayedProfiles.length > 0;
 
   useEffect(() => {
-    if (mobile !== null) onReady?.();
+    if (mobile === null || !onReady) return;
+    // Read more buttons can change card heights before the resize observer runs.
+    const frame = requestAnimationFrame(() => {
+      measure.current?.();
+      onReady();
+    });
+    return () => cancelAnimationFrame(frame);
   }, [mobile, onReady]);
 
   const handleCopyUsername = (
@@ -279,7 +296,7 @@ export const ProfileGrid = ({
       <section className="flex flex-col gap-6">
         {hasProfiles ? (
           <div
-            ref={layout === 'packed' ? layOutMasonry : undefined}
+            ref={layout === 'packed' ? attachMasonry : undefined}
             className="mx-auto grid w-full max-w-[1180px] grid-flow-row-dense grid-cols-1 items-start gap-x-6 md:grid-cols-2 lg:grid-cols-3"
           >
             {keyedProfiles.map(({ profile, key }, index) => {
