@@ -178,6 +178,7 @@ export const countries: Country[] = [
   { code: 'KE', name_en: 'Kenya', name_ja: 'ケニア' },
   { code: 'KI', name_en: 'Kiribati', name_ja: 'キリバス' },
   { code: 'KR', name_en: 'South Korea', name_ja: '韓国' },
+  { code: 'XK', name_en: 'Kosovo', name_ja: 'コソボ' },
   { code: 'KW', name_en: 'Kuwait', name_ja: 'クウェート' },
   { code: 'KG', name_en: 'Kyrgyzstan', name_ja: 'キルギス' },
   {
@@ -305,6 +306,7 @@ export const countries: Country[] = [
   { code: 'SB', name_en: 'Solomon Islands', name_ja: 'ソロモン諸島' },
   { code: 'SO', name_en: 'Somalia', name_ja: 'ソマリア' },
   { code: 'ZA', name_en: 'South Africa', name_ja: '南アフリカ' },
+  { code: 'SS', name_en: 'South Sudan', name_ja: '南スーダン' },
   {
     code: 'GS',
     name_en: 'South Georgia and the South Sandwich Islands',
