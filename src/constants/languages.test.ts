@@ -64,6 +64,16 @@ describe('language names', () => {
     const find = (locale: string, query: string) =>
       searchOptions(languageOptions(locale), query).map(({ value }) => value);
 
+    for (const [name, code] of [
+      ['Panjabi', 'pa'],
+      ['Oriya', 'or'],
+      ['Kirghiz', 'ky'],
+      ['Pushto', 'ps'],
+      ['Uighur', 'ug'],
+    ]) {
+      expect(find('en', name)).toContain(code);
+      expect(find('ja', name)).toContain(code);
+    }
     expect(find('en', 'mandarin')).toContain('zh');
     expect(find('en', 'bangla')).toContain('bn');
     expect(find('ja', 'ビルマ語')).toContain('my');

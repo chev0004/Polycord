@@ -37,6 +37,8 @@ describe('country names', () => {
     const find = (query: string) =>
       searchOptions(countryOptions('en'), query).map(({ value }) => value);
 
+    expect(find('Viet Nam')).toContain('VN');
+    expect(find('Russian Federation')).toContain('RU');
     expect(find('turkey')).toContain('TR');
     expect(find('czech republic')).toContain('CZ');
     expect(find('swaziland')).toContain('SZ');

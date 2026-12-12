@@ -378,6 +378,7 @@ export const languages: Language[] = [
   {
     code: 'gd',
     name_en: 'Scottish Gaelic',
+    name_alt: 'Gaelic (Scottish)',
     name_ja: 'スコットランド・ゲール語',
     name_native: 'Gàidhlig',
     greeting: 'Halò!',
@@ -674,6 +675,7 @@ export const languages: Language[] = [
   {
     code: 'ky',
     name_en: 'Kyrgyz',
+    name_alt: 'Kirghiz',
     name_ja: 'キルギス語',
     name_native: 'Кыргызча',
     greeting: 'Салам!',
@@ -836,6 +838,7 @@ export const languages: Language[] = [
   {
     code: 'nd',
     name_en: 'Northern Ndebele',
+    name_alt: 'Ndebele, North',
     name_ja: '北ンデベレ語',
     name_native: 'IsiNdebele',
     greeting: 'Salibonani!',
@@ -878,6 +881,7 @@ export const languages: Language[] = [
   {
     code: 'nr',
     name_en: 'Southern Ndebele',
+    name_alt: 'Ndebele, South',
     name_ja: '南ンデベレ語',
     name_native: 'IsiNdebele seSewula',
     greeting: 'Lotjhani!',
@@ -920,6 +924,7 @@ export const languages: Language[] = [
   {
     code: 'or',
     name_en: 'Odia',
+    name_alt: 'Oriya',
     name_ja: 'オディア語',
     name_native: 'ଓଡ଼ିଆ',
     greeting: 'ନମସ୍କାର!',
@@ -934,6 +939,7 @@ export const languages: Language[] = [
   {
     code: 'pa',
     name_en: 'Punjabi',
+    name_alt: 'Panjabi',
     name_ja: 'パンジャブ語',
     name_native: 'ਪੰਜਾਬੀ',
     greeting: 'ਸਤ ਸ੍ਰੀ ਅਕਾਲ!',
@@ -955,6 +961,7 @@ export const languages: Language[] = [
   {
     code: 'ps',
     name_en: 'Pashto',
+    name_alt: 'Pushto',
     name_ja: 'パシュト語',
     name_native: 'پښتو',
     greeting: 'سلام!',
@@ -1109,6 +1116,7 @@ export const languages: Language[] = [
   {
     code: 'st',
     name_en: 'Southern Sotho',
+    name_alt: 'Sotho, Southern',
     name_ja: '南ソト語',
     name_native: 'Sesotho',
     greeting: 'Lumela!',
@@ -1193,6 +1201,7 @@ export const languages: Language[] = [
   {
     code: 'to',
     name_en: 'Tongan',
+    name_alt: 'Tonga (Tonga Islands)',
     name_ja: 'トンガ語',
     name_native: 'Lea fakatonga',
     greeting: 'Mālō e lelei!',
@@ -1235,6 +1244,7 @@ export const languages: Language[] = [
   {
     code: 'ug',
     name_en: 'Uyghur',
+    name_alt: 'Uighur',
     name_ja: 'ウイグル語',
     name_native: 'ئۇيغۇرچە',
     greeting: 'ياخشىمۇسىز!',
