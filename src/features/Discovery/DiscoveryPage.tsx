@@ -1275,22 +1275,35 @@ export const DiscoveryPage = ({
     },
   });
 
+  const hintShown = useRef(false);
+
   useEffect(() => {
+    if (hintShown.current) return;
     const key = `polycord:bump-hint:${userId}`;
+    const clear = () => {
+      try {
+        sessionStorage.removeItem(key);
+      } catch {}
+    };
     let hint: string | null;
     try {
       hint = sessionStorage.getItem(key);
-      if (!hint) return;
-      sessionStorage.removeItem(key);
+      if (hint === 'private' && currentProfileId) {
+        hint = '1';
+        sessionStorage.setItem(key, hint);
+      }
     } catch {
       return;
     }
     if (hint === 'private') {
+      if (needsOnboarding) return;
+      hintShown.current = true;
       addToast({
         title: t('bumpPrivateHintTitle'),
         description: t('bumpPrivateHintDescription'),
         mobileDescription: t('bumpPrivateHintDescription'),
         persistent: true,
+        onClose: clear,
         action: {
           label: t('bumpMakePublicAction'),
           onClick: () => router.push(`/${locale}/profile`),
@@ -1302,15 +1315,22 @@ export const DiscoveryPage = ({
       });
       return;
     }
-    if (!currentProfileId) return;
+    if (hint !== '1' || !currentProfileId) return;
+    if (bumpReadyAt) {
+      clear();
+      return;
+    }
+    hintShown.current = true;
     const id = addToast({
       title: t('bumpHintTitle'),
       description: t('bumpHintDescription'),
       mobileDescription: t('bumpHintDescription'),
       persistent: true,
+      onClose: clear,
       action: {
         label: t('bumpHintAction'),
         onClick: () => {
+          clear();
           dismissToast(id);
           bump();
         },
@@ -1319,6 +1339,8 @@ export const DiscoveryPage = ({
     });
   }, [
     currentProfileId,
+    needsOnboarding,
+    bumpReadyAt,
     userId,
     addToast,
     dismissToast,

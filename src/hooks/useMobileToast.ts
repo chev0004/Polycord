@@ -59,11 +59,13 @@ export const useMobileToast = ({
   const dragged = useRef(0);
   const moved = useRef(false);
 
+  const { onClose } = toast;
   const close = useCallback(() => {
     window.clearTimeout(timer.current);
+    onClose?.();
     setClosing(true);
     window.setTimeout(() => onDismiss(toast.id), EXIT_DURATION);
-  }, [onDismiss, toast.id]);
+  }, [onDismiss, toast.id, onClose]);
 
   const resume = useCallback(() => {
     held.current = false;
