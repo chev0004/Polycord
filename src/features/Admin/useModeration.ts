@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { discoveryCache } from '@/features/Discovery/discoveryCache';
 import type { GrantUnit } from '@/lib/premiumGrant';
 import { bindAdminCache, dataCache, staleDayCounts } from './adminCache';
 import type {
@@ -146,6 +147,13 @@ export const useModeration = (initial: ModSnapshot) => {
       );
       commit(result);
       setPendingCases(result.pendingCases);
+      if (
+        request.action === 'delete_profile_content' ||
+        request.action === 'bump_profile'
+      ) {
+        discoveryCache.invalidate();
+        window.dispatchEvent(new Event('polycord:profiles-changed'));
+      }
     },
     [commit],
   );

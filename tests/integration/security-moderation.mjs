@@ -8,6 +8,10 @@ process.env.DATABASE_URL = url.href;
 process.env.AUTH_SECRET = 'isolated-security-test';
 process.env.POLYCORD_ANALYTICS_DISABLED = 'true';
 mock.module('server-only', () => ({}));
+const removedCards = [];
+mock.module('@/lib/discordCardStore', () => ({
+  removeDiscordCardFiles: async (id) => removedCards.push(id),
+}));
 let cookie;
 mock.module('next/headers', () => ({
   cookies: async () => ({ get: () => cookie && { value: cookie } }),
@@ -236,6 +240,7 @@ try {
   assert.equal(await profileOf(), undefined);
   assert.equal(await voiceRows(), 0);
   assert.equal((await strip(member, ['profile'])).status, 404);
+  assert.deepEqual(removedCards, [member.id, member.id, member.id]);
 
   await signIn(owner);
   assert.equal(

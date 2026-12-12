@@ -88,6 +88,10 @@ const tagCounts = (where: SQL | undefined, limit?: number, lead?: SQL) =>
       group by tag order by ${lead ?? sql``} count(*) desc, tag ${limit ? sql`limit ${limit}` : sql``}`)
     .then(({ rows }) => rows);
 
+export const invalidateDiscoveryTags = () => {
+  tagCache = undefined;
+};
+
 const loadTopTags = () => {
   if (!tagCache || tagCache.expires < Date.now()) {
     const tags = tagCounts(discoverable(), TAG_CACHE_SIZE);

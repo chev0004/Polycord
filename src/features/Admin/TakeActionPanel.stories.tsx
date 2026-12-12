@@ -8,6 +8,7 @@ import {
   waitFor,
   within,
 } from '@storybook/test';
+import { discoveryCache } from '@/features/Discovery/discoveryCache';
 import { clearCases } from './caseCache';
 import { moderationSnapshot } from './moderationFixtures';
 import { TakeActionPanel } from './TakeActionPanel';
@@ -205,6 +206,11 @@ export const BanNeedsReason: Story = {
 export const DeleteContent: Story = {
   beforeEach: mockPanelApi('ryan'),
   play: async () => {
+    discoveryCache.clear();
+    const refreshed = fn();
+    window.addEventListener('polycord:profiles-changed', refreshed, {
+      once: true,
+    });
     const panel = within(await screen.findByRole('dialog'));
     await userEvent.click(
       await panel.findByRole('button', { name: 'Delete content' }),
@@ -230,6 +236,8 @@ export const DeleteContent: Story = {
         }),
       ),
     );
+    await waitFor(() => expect(refreshed).toHaveBeenCalledTimes(1));
+    await expect(discoveryCache.changed()).toBe(true);
   },
 };
 

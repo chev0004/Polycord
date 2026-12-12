@@ -13,10 +13,12 @@ import {
   setUserSuspendedUntil,
 } from '@/db';
 import { scopedRoute } from '@/db/client';
+import { invalidateDiscoveryTags } from '@/db/discovery';
 import { canDismissReports, protectionOf } from '@/features/Admin/permissions';
 import { OWNER_ACTIONS, REAUTH_ACTIONS } from '@/features/Admin/types';
 import { getStaffRole, isSameOrigin, needsReauth } from '@/lib/admin';
 import { getCurrentUser } from '@/lib/auth';
+import { removeDiscordCardFiles } from '@/lib/discordCardStore';
 import {
   staffRoleOf,
   toModLogEntry,
@@ -152,6 +154,8 @@ export const POST = scopedRoute(async (request: Request) => {
       if (!(await deleteProfileContent(target.user.id, fields ?? []))) {
         return NextResponse.json({ error: 'No profile' }, { status: 404 });
       }
+      invalidateDiscoveryTags();
+      await removeDiscordCardFiles(target.user.id);
       break;
   }
 
