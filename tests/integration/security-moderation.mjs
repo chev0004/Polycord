@@ -24,6 +24,8 @@ const { grantModerator, hasStaffRole } = await import(
   '../../src/db/moderation'
 );
 const { createSessionCookieValue } = await import('../../src/lib/auth-session');
+const { POST: saveSettings } = await import('../../src/app/api/settings/route');
+const { POST: saveProfile } = await import('../../src/app/api/profile/route');
 const { POST: moderate } = await import(
   '../../src/app/api/admin/moderation/route'
 );
@@ -186,10 +188,47 @@ try {
   assert.deepEqual((await profileOf()).tags, []);
   assert.equal((await profileOf()).isPublic, false);
   assert.equal((await profileOf()).bio, 'hello there friend');
+  const settings = {
+    isPublic: true,
+    allowAnonymousCopy: true,
+    displayTimezone: true,
+    pushNotifications: false,
+    profileInteractionAlert: false,
+    profileViewAlert: false,
+    productAnalytics: false,
+    applicationLanguage: 'en',
+    timeFormat: '24hr',
+    languageDisplay: 'long',
+  };
+  await signIn(member);
+  assert.equal((await post(saveSettings, settings)).status, 409);
+  assert.equal((await profileOf()).isPublic, false);
+  assert.equal(
+    (await post(saveSettings, { ...settings, isPublic: false })).status,
+    200,
+  );
+  assert.equal(
+    (
+      await post(saveProfile, {
+        ...settings,
+        displayAvailability: true,
+        primaryLanguage: 'en',
+        targetLanguages: [{ language: 'ja', level: 'beginner' }],
+        bio: 'hello there friend',
+      })
+    ).status,
+    200,
+  );
+  assert.equal((await profileOf()).requiresProfileSave, false);
+  assert.equal((await profileOf()).isPublic, true);
+  await signIn(moderator);
   await publish();
   assert.equal((await strip(member, ['voice', 'bio'])).status, 200);
   assert.equal((await profileOf()).voiceIntroSeconds, null);
   assert.equal((await profileOf()).bio, '');
+  await signIn(member);
+  assert.equal((await post(saveSettings, settings)).status, 409);
+  await signIn(moderator);
   assert.equal((await profileOf()).isPublic, false);
   assert.equal(await voiceRows(), 0);
   await publish();

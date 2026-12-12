@@ -571,6 +571,7 @@ export const upsertProfileForUser = async (
         target: profiles.userId,
         set: {
           ...writableProfileValues,
+          requiresProfileSave: false,
           updatedAt: new Date(),
         },
       })
@@ -615,6 +616,8 @@ export const deleteProfileContent = async (
       .update(profiles)
       .set({
         isPublic: false,
+        requiresProfileSave: true,
+        updatedAt: new Date(),
         ...(fields.includes('bio') && { bio: '' }),
         ...(fields.includes('tags') && { tags: [] }),
         ...(fields.includes('voice') && { voiceIntroSeconds: null }),
