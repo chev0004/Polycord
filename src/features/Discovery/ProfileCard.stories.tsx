@@ -530,7 +530,7 @@ export const CountryName: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await userEvent.click(canvas.getByRole('button', { name: 'Korea' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'South Korea' }));
 
     await expect(canvas.queryByText('KR')).not.toBeInTheDocument();
     await expect(args.onCountryClick).toHaveBeenCalledWith('KR', '1');
