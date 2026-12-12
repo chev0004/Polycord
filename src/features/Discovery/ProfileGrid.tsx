@@ -207,7 +207,10 @@ export const ProfileGrid = ({
   const hasProfiles = displayedProfiles.length > 0;
 
   useEffect(() => {
-    if (mobile !== null) onReady?.();
+    if (mobile === null || !onReady) return;
+    // Clamped descriptions can add a button in a layout effect before paint.
+    const frame = requestAnimationFrame(() => onReady());
+    return () => cancelAnimationFrame(frame);
   }, [mobile, onReady]);
 
   const handleCopyUsername = (
