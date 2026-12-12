@@ -202,6 +202,92 @@ export const BanNeedsReason: Story = {
   },
 };
 
+export const DeleteContent: Story = {
+  beforeEach: mockPanelApi('ryan'),
+  play: async () => {
+    const panel = within(await screen.findByRole('dialog'));
+    await userEvent.click(
+      await panel.findByRole('button', { name: 'Delete content' }),
+    );
+    const dialog = within(
+      await screen.findByRole('dialog', {
+        name: "Delete content from Ryan Mercer's profile?",
+      }),
+    );
+    const confirm = dialog.getByRole('button', { name: 'Delete content' });
+    await expect(confirm).toBeDisabled();
+    await userEvent.click(dialog.getByRole('checkbox', { name: 'Tags' }));
+    await userEvent.click(
+      dialog.getByRole('checkbox', { name: 'Voice recording' }),
+    );
+    await userEvent.click(confirm);
+    await waitFor(() =>
+      expect(actionFetch).toHaveBeenCalledWith(
+        expect.objectContaining({
+          userId: 'ryan',
+          action: 'delete_profile_content',
+          fields: ['tags', 'voice'],
+        }),
+      ),
+    );
+  },
+};
+
+export const DeleteEntireProfile: Story = {
+  beforeEach: mockPanelApi('ryan'),
+  play: async () => {
+    const panel = within(await screen.findByRole('dialog'));
+    await userEvent.click(
+      await panel.findByRole('button', { name: 'Delete content' }),
+    );
+    const dialog = within(
+      await screen.findByRole('dialog', {
+        name: "Delete content from Ryan Mercer's profile?",
+      }),
+    );
+    await userEvent.click(dialog.getByRole('checkbox', { name: 'Tags' }));
+    await userEvent.click(
+      dialog.getByRole('checkbox', { name: 'Entire profile' }),
+    );
+    await expect(
+      dialog.getByRole('checkbox', { name: 'Description' }),
+    ).toBeDisabled();
+    await userEvent.click(
+      dialog.getByRole('button', { name: 'Delete content' }),
+    );
+    await waitFor(() =>
+      expect(actionFetch).toHaveBeenCalledWith(
+        expect.objectContaining({
+          userId: 'ryan',
+          action: 'delete_profile_content',
+          fields: ['profile'],
+        }),
+      ),
+    );
+  },
+};
+
+export const BumpProfile: Story = {
+  beforeEach: mockPanelApi('ryan'),
+  play: async () => {
+    const panel = within(await screen.findByRole('dialog'));
+    await userEvent.click(
+      await panel.findByRole('button', { name: 'Bump profile' }),
+    );
+    const dialog = within(
+      await screen.findByRole('dialog', {
+        name: "Bump Ryan Mercer's profile?",
+      }),
+    );
+    await userEvent.click(dialog.getByRole('button', { name: 'Bump profile' }));
+    await waitFor(() =>
+      expect(actionFetch).toHaveBeenCalledWith(
+        expect.objectContaining({ userId: 'ryan', action: 'bump_profile' }),
+      ),
+    );
+  },
+};
+
 export const WarnOfftopic: Story = {
   beforeEach: mockPanelApi('ryan'),
   play: async () => {
@@ -304,6 +390,12 @@ export const Moderator: Story = {
     await expect(
       panel.queryByRole('button', { name: 'Ban' }),
     ).not.toBeInTheDocument();
+    await expect(
+      panel.queryByRole('button', { name: 'Bump profile' }),
+    ).not.toBeInTheDocument();
+    await expect(
+      panel.getByRole('button', { name: 'Delete content' }),
+    ).toBeInTheDocument();
     await expect(panel.queryByText('Supporter')).not.toBeInTheDocument();
   },
 };
