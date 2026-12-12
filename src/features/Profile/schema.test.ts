@@ -27,6 +27,16 @@ describe('profileSchema', () => {
     expect(profileSchema.safeParse(validProfile).success).toBe(true);
   });
 
+  it('accepts three-letter language codes', () => {
+    expect(
+      profileSchema.safeParse({
+        ...validProfile,
+        primaryLanguage: 'ceb',
+        targetLanguages: [{ language: 'yue', level: 'beginner' }],
+      }).success,
+    ).toBe(true);
+  });
+
   it('requires a known primary language', () => {
     expect(issueMessages({ ...validProfile, primaryLanguage: '' })).toContain(
       'primaryLanguageRequired',
