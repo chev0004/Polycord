@@ -114,10 +114,10 @@ export const languages: Language[] = [
     greeting: 'Здравей!',
   },
   {
-    code: 'bh',
-    name_en: 'Bihari',
-    name_ja: 'ビハール語',
-    name_native: 'बिहारी',
+    code: 'bho',
+    name_en: 'Bhojpuri',
+    name_ja: 'ボージュプリー語',
+    name_native: 'भोजपुरी',
     greeting: 'प्रणाम!',
   },
   {
@@ -178,11 +178,27 @@ export const languages: Language[] = [
     greeting: 'Маршалла!',
   },
   {
+    code: 'ceb',
+    name_en: 'Cebuano',
+    name_ja: 'セブアノ語',
+    name_alt: 'Bisaya',
+    name_alt_ja: 'ビサヤ語',
+    name_native: 'Cebuano',
+    greeting: 'Kumusta!',
+  },
+  {
     code: 'ch',
     name_en: 'Chamorro',
     name_ja: 'チャモロ語',
     name_native: 'Chamoru',
     greeting: 'Håfa adai!',
+  },
+  {
+    code: 'ckb',
+    name_en: 'Kurdish (Sorani)',
+    name_ja: 'クルド語（ソラニ語）',
+    name_native: 'کوردی',
+    greeting: 'سڵاو!',
   },
   {
     code: 'co',
@@ -416,6 +432,14 @@ export const languages: Language[] = [
     greeting: 'नमस्ते!',
   },
   {
+    code: 'hil',
+    name_en: 'Hiligaynon',
+    name_ja: 'ヒリガイノン語',
+    name_alt: 'Ilonggo',
+    name_native: 'Hiligaynon',
+    greeting: 'Kamusta!',
+  },
+  {
     code: 'ho',
     name_en: 'Hiri Motu',
     name_ja: 'ヒリモトゥ語',
@@ -498,6 +522,14 @@ export const languages: Language[] = [
     name_ja: 'イヌピアック語',
     name_native: 'Iñupiaq',
     greeting: 'Haluu!',
+  },
+  {
+    code: 'ilo',
+    name_en: 'Ilocano',
+    name_ja: 'イロカノ語',
+    name_alt: 'Iloko',
+    name_native: 'Ilokano',
+    greeting: 'Kablaaw!',
   },
   {
     code: 'io',
@@ -708,6 +740,13 @@ export const languages: Language[] = [
     name_ja: 'ラトビア語',
     name_native: 'Latviešu',
     greeting: 'Sveiki!',
+  },
+  {
+    code: 'mai',
+    name_en: 'Maithili',
+    name_ja: 'マイティリー語',
+    name_native: 'मैथिली',
+    greeting: 'प्रणाम!',
   },
   {
     code: 'mg',
@@ -1250,6 +1289,13 @@ export const languages: Language[] = [
     greeting: 'Bondjou!',
   },
   {
+    code: 'war',
+    name_en: 'Waray',
+    name_ja: 'ワライ語',
+    name_native: 'Winaray',
+    greeting: 'Kumusta!',
+  },
+  {
     code: 'wo',
     name_en: 'Wolof',
     name_ja: 'ウォロフ語',
@@ -1276,6 +1322,13 @@ export const languages: Language[] = [
     name_ja: 'ヨルバ語',
     name_native: 'Yorùbá',
     greeting: 'Báwo!',
+  },
+  {
+    code: 'yue',
+    name_en: 'Cantonese',
+    name_ja: '広東語',
+    name_native: '粵語',
+    greeting: '你好！',
   },
   {
     code: 'za',
