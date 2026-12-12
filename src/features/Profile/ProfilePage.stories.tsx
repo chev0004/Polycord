@@ -654,15 +654,24 @@ export const EmptyPreview: Story = {
   },
 };
 
+const detectTokyoTimezone = () => {
+  const { resolvedOptions } = Intl.DateTimeFormat.prototype;
+  Intl.DateTimeFormat.prototype.resolvedOptions = function () {
+    return { ...resolvedOptions.call(this), timeZone: 'Asia/Tokyo' };
+  };
+  return () => {
+    Intl.DateTimeFormat.prototype.resolvedOptions = resolvedOptions;
+  };
+};
+
 export const TimezoneRequiredForFreeTime: Story = {
   args: { initialValues: { ...sampleProfile, timezone: '' } },
+  beforeEach: detectTokyoTimezone,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const timezone = canvas.getByLabelText('Timezone') as HTMLInputElement;
     const toggle = canvas.getByRole('switch', { name: 'Free time' });
-    await expect(timezone).toHaveValue('');
-    await expect(toggle).toBeDisabled();
-    await selectTimezone(timezone, 'Tokyo', /Asia\/Tokyo$/);
+    await waitFor(() => expect(timezone.value).toMatch(/Asia\/Tokyo$/));
     await waitFor(() => expect(toggle).toBeEnabled());
     await expect(
       canvas.getByRole('textbox', { name: 'From hour' }),
@@ -825,26 +834,29 @@ export const MobileCountrySearchAcrossLocales: Story = {
 
 export const TimezoneSearch: Story = {
   args: { initialValues: { ...sampleProfile, timezone: '' } },
+  beforeEach: detectTokyoTimezone,
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const timezone = canvas.getByLabelText('Timezone') as HTMLInputElement;
 
+    await waitFor(() => expect(timezone.value).toMatch(/Asia\/Tokyo$/));
+    const detected = timezone.value;
     setFieldValue(timezone, 'Not a timezone');
     await expect(
       await screen.findByText(/^No results found/),
     ).toBeInTheDocument();
     fireEvent.focusOut(timezone);
-    await waitFor(() => expect(timezone).toHaveValue(''));
+    await waitFor(() => expect(timezone).toHaveValue(detected));
 
     await selectTimezone(timezone, 'new york', /America\/New_York$/);
     await waitFor(() => expect(timezone.value).toMatch(/America\/New_York$/));
-    await selectTimezone(timezone, 'Asia/Tokyo', /Asia\/Tokyo$/);
-    await waitFor(() => expect(timezone.value).toMatch(/Asia\/Tokyo$/));
+    await selectTimezone(timezone, 'Europe/Paris', /Europe\/Paris$/);
+    await waitFor(() => expect(timezone.value).toMatch(/Europe\/Paris$/));
 
     fireEvent.click(canvas.getByRole('button', { name: 'Save' }));
     await waitFor(() =>
       expect(args.onSubmit).toHaveBeenCalledWith(
-        expect.objectContaining({ timezone: 'Asia/Tokyo' }),
+        expect.objectContaining({ timezone: 'Europe/Paris' }),
         null,
       ),
     );
@@ -853,15 +865,7 @@ export const TimezoneSearch: Story = {
 
 export const CreateModeDetectedTimezone: Story = {
   args: { mode: 'create', userId: 'create-mode-timezone-story' },
-  beforeEach: () => {
-    const { resolvedOptions } = Intl.DateTimeFormat.prototype;
-    Intl.DateTimeFormat.prototype.resolvedOptions = function () {
-      return { ...resolvedOptions.call(this), timeZone: 'Asia/Tokyo' };
-    };
-    return () => {
-      Intl.DateTimeFormat.prototype.resolvedOptions = resolvedOptions;
-    };
-  },
+  beforeEach: detectTokyoTimezone,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const timezone = canvas.getByLabelText('Timezone') as HTMLInputElement;

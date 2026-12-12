@@ -154,3 +154,23 @@ export const ResultsTransition: Story = {
     await expect(list.isConnected).toBe(true);
   },
 };
+
+export const OpensOnFocusAndClick: Story = {
+  play: async ({ canvasElement }) => {
+    const input = within(canvasElement).getByPlaceholderText(
+      'Search for a language',
+    );
+
+    await userEvent.click(input);
+    const listbox = await screen.findByRole('listbox');
+    await expect(within(listbox).getAllByRole('option').length).toBeGreaterThan(
+      1,
+    );
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull());
+
+    await userEvent.click(input);
+    await expect(await screen.findByRole('listbox')).toBeInTheDocument();
+  },
+};
