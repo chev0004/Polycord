@@ -54,6 +54,8 @@ export const moderationActionEnum = pgEnum('moderation_action', [
   'unsuspend',
   'ban',
   'unban',
+  'bump_profile',
+  'delete_profile_content',
   'grant',
   'revoke',
   'premium_grant',
@@ -246,7 +248,7 @@ export const profiles = pgTable(
     ),
     check(
       'profiles_bio_length_check',
-      sql`char_length(${table.bio}) between 10 and 500`,
+      sql`char_length(${table.bio}) = 0 or char_length(${table.bio}) between 10 and 500`,
     ),
     check(
       'profiles_availability_check',
@@ -512,6 +514,7 @@ export const moderationActions = pgTable(
     note: text('note'),
     warningCategory: varchar('warning_category', { length: 32 }),
     days: integer('days'),
+    profileFields: text('profile_fields').array(),
     grantAmount: integer('grant_amount'),
     grantUnit: grantUnitEnum('grant_unit'),
     expiresAt: timestamp('expires_at', { withTimezone: true }),

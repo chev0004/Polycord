@@ -21,6 +21,7 @@ import {
   availabilityPresetToPattern,
 } from '@/constants/availability';
 import { isValidAvailability } from '@/constants/languages';
+import type { ProfileField } from '@/features/Admin/types';
 import {
   type CardTheme,
   CUSTOM_CARD_THEME_ID,
@@ -600,6 +601,30 @@ export const deleteProfileForUser = async (userId: string) => {
       .returning({ id: profiles.id });
     await tx.delete(voiceIntros).where(eq(voiceIntros.userId, userId));
     return deletedProfiles.length > 0;
+  });
+};
+
+export const deleteProfileContent = async (
+  userId: string,
+  fields: ProfileField[],
+) => {
+  if (fields.includes('profile')) return deleteProfileForUser(userId);
+
+  return db.transaction(async (tx) => {
+    const edited = await tx
+      .update(profiles)
+      .set({
+        isPublic: false,
+        ...(fields.includes('bio') && { bio: '' }),
+        ...(fields.includes('tags') && { tags: [] }),
+        ...(fields.includes('voice') && { voiceIntroSeconds: null }),
+      })
+      .where(eq(profiles.userId, userId))
+      .returning({ id: profiles.id });
+    if (fields.includes('voice')) {
+      await tx.delete(voiceIntros).where(eq(voiceIntros.userId, userId));
+    }
+    return edited.length > 0;
   });
 };
 

@@ -35,6 +35,7 @@ import type {
   ModSuspicious,
   ModSuspiciousEvent,
   ModUser,
+  ProfileField,
   StaffRole,
 } from '@/features/Admin/types';
 import type { WarningCategory } from '@/types';
@@ -116,6 +117,7 @@ export const toModLogEntry = (entry: ModerationAction): ModLogEntry => ({
   note: entry.note ?? undefined,
   category: (entry.warningCategory as WarningCategory | null) ?? undefined,
   days: entry.days ?? undefined,
+  fields: (entry.profileFields as ProfileField[] | null) ?? undefined,
   grant:
     entry.grantAmount && entry.grantUnit
       ? { amount: entry.grantAmount, unit: entry.grantUnit }

@@ -330,6 +330,13 @@
       "when": 1796617421679,
       "tag": "0046_profile_visit_privacy",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1797099766504,
+      "tag": "0047_profile_moderation_actions",
+      "breakpoints": true
     }
   ]
 }

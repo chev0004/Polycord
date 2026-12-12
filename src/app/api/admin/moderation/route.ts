@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server';
 import {
+  bumpProfileForUser,
   countPendingCases,
   createNotification,
+  deleteProfileContent,
   getReportById,
   listModerationUsers,
   logModerationAction,
@@ -12,7 +14,7 @@ import {
 } from '@/db';
 import { scopedRoute } from '@/db/client';
 import { canDismissReports, protectionOf } from '@/features/Admin/permissions';
-import { OWNER_ACTIONS } from '@/features/Admin/types';
+import { OWNER_ACTIONS, REAUTH_ACTIONS } from '@/features/Admin/types';
 import { getStaffRole, isSameOrigin, needsReauth } from '@/lib/admin';
 import { getCurrentUser } from '@/lib/auth';
 import {
@@ -56,7 +58,7 @@ export const POST = scopedRoute(async (request: Request) => {
     );
   }
 
-  const { userId, reportId, action, days } = payload.data;
+  const { userId, reportId, action, days, fields } = payload.data;
   const category =
     action === 'warn' || action === 'ban' ? payload.data.category : undefined;
   const note = action === 'warn' && category ? undefined : payload.data.note;
@@ -66,7 +68,10 @@ export const POST = scopedRoute(async (request: Request) => {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 
-  if (ownerOnly && needsReauth(currentUser)) {
+  if (
+    (REAUTH_ACTIONS as readonly string[]).includes(action) &&
+    needsReauth(currentUser)
+  ) {
     return NextResponse.json({ error: 'Reauthenticate' }, { status: 401 });
   }
 
@@ -133,6 +138,16 @@ export const POST = scopedRoute(async (request: Request) => {
     case 'unban':
       await setUserBanned(target.user.id, action === 'ban');
       break;
+    case 'bump_profile':
+      if (!(await bumpProfileForUser(target.user.id))) {
+        return NextResponse.json({ error: 'No profile' }, { status: 404 });
+      }
+      break;
+    case 'delete_profile_content':
+      if (!(await deleteProfileContent(target.user.id, fields ?? []))) {
+        return NextResponse.json({ error: 'No profile' }, { status: 404 });
+      }
+      break;
   }
 
   const resolved = await resolveReports(
@@ -148,6 +163,7 @@ export const POST = scopedRoute(async (request: Request) => {
     note,
     warningCategory: category,
     days: action === 'suspend' ? days : undefined,
+    profileFields: action === 'delete_profile_content' ? fields : undefined,
   });
   const [updated] = await listModerationUsers([target.user.id]);
 
