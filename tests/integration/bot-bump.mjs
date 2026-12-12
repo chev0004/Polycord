@@ -9,14 +9,17 @@ const profiles = new Map([
   [
     '111',
     {
-      profile: { id: 'profile-1', lastBumpedAt: null },
+      profile: { id: 'profile-1', lastMemberBumpAt: null },
       user: { id: 'user-1' },
     },
   ],
   [
     '222',
     {
-      profile: { id: 'profile-2', lastBumpedAt: new Date(Date.now() - hour) },
+      profile: {
+        id: 'profile-2',
+        lastMemberBumpAt: new Date(Date.now() - hour),
+      },
       user: { id: 'user-2' },
     },
   ],
@@ -25,7 +28,7 @@ const profiles = new Map([
     {
       profile: {
         id: 'profile-3',
-        lastBumpedAt: new Date(Date.now() - 2 * hour),
+        lastMemberBumpAt: new Date(Date.now() - 2 * hour),
       },
       user: { id: 'user-3' },
     },
@@ -33,7 +36,7 @@ const profiles = new Map([
   [
     '444',
     {
-      profile: { id: 'profile-4', lastBumpedAt: null },
+      profile: { id: 'profile-4', lastMemberBumpAt: null },
       user: { id: 'user-4' },
     },
   ],
@@ -117,7 +120,7 @@ assert.ok(
 );
 assert.equal(
   new Date(cooldownBody.nextBumpAt).getTime(),
-  profiles.get('222').profile.lastBumpedAt.getTime() + 3 * hour,
+  profiles.get('222').profile.lastMemberBumpAt.getTime() + 3 * hour,
 );
 
 rateLimited = true;

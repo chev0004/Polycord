@@ -634,11 +634,26 @@ export const bumpProfileForUser = async (
 ) => {
   const [profile] = await db
     .update(profiles)
-    .set({ lastBumpedAt: bumpedAt })
+    .set({ lastBumpedAt: bumpedAt, lastMemberBumpAt: bumpedAt })
     .where(eq(profiles.userId, userId))
     .returning();
 
   return profile ?? null;
+};
+
+export const bumpProfileByStaff = async (userId: string) => {
+  const [profile] = await db
+    .update(profiles)
+    .set({ lastBumpedAt: new Date() })
+    .where(
+      and(
+        eq(profiles.userId, userId),
+        eq(profiles.isPublic, true),
+        eq(profiles.hiddenByModeration, false),
+      ),
+    )
+    .returning({ id: profiles.id });
+  return profile;
 };
 
 export const mapProfileToDiscoveryProfile = toDiscoveryProfile;

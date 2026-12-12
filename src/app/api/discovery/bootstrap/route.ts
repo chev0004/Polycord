@@ -73,7 +73,7 @@ export const GET = gatedRoute(async ({ user, measure }, request: Request) => {
           pendingCases,
           bumpReadyAt: profile?.profile.isPublic
             ? getBumpReadyAt(
-                profile.profile.lastBumpedAt,
+                profile.profile.lastMemberBumpAt,
                 Boolean(discoveryProfile?.premium),
               )
             : undefined,

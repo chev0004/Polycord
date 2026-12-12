@@ -95,7 +95,7 @@ async function renderDiscovery(
 
       if (profile.profile.isPublic) {
         bumpReadyAt = getBumpReadyAt(
-          profile.profile.lastBumpedAt,
+          profile.profile.lastMemberBumpAt,
           Boolean(mapProfileToDiscoveryProfile(profile).premium),
         );
       }
