@@ -43,3 +43,10 @@ test('deleting profile content needs at least one known field', () => {
       .success,
   ).toBe(true);
 });
+
+test('profile deletion is exclusive and selections cannot repeat', () => {
+  const action = 'delete_profile_content';
+  expect(parse({ action, fields: ['profile', 'bio'] }).success).toBe(false);
+  expect(parse({ action, fields: ['tags', 'tags'] }).success).toBe(false);
+  expect(parse({ action, fields: ['profile'] }).success).toBe(true);
+});

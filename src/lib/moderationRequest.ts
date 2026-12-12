@@ -15,6 +15,11 @@ export const moderationSchema = z
     fields: z
       .array(z.enum(PROFILE_FIELDS))
       .max(PROFILE_FIELDS.length)
+      .refine(
+        (fields) =>
+          new Set(fields).size === fields.length &&
+          (!fields.includes('profile') || fields.length === 1),
+      )
       .optional(),
     note: z
       .string()
