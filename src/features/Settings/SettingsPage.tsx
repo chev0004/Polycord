@@ -44,6 +44,7 @@ import {
 export type { SettingsFormValues };
 
 export type SettingsPageProps = {
+  requiresProfileSave?: boolean;
   userId?: string;
   blockedUsers?: React.ReactNode;
   defaultValues: SettingsFormValues;
@@ -131,6 +132,7 @@ const SettingRow = ({
 );
 
 export const SettingsPage: React.FC<SettingsPageProps> = ({
+  requiresProfileSave = false,
   blockedUsers,
   defaultValues,
   onDeleteAccount,
@@ -254,13 +256,14 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
     setSaveStatus('idle');
 
     try {
-      await onSubmitProp?.(data);
+      const values = requiresProfileSave ? { ...data, isPublic: false } : data;
+      await onSubmitProp?.(values);
 
       setDevSaved({
         loadTracing: data.loadTracing,
         discoverySkeleton: data.discoverySkeleton,
       });
-      reset(data);
+      reset(values);
       draft.clear();
       return true;
     } catch (error) {
@@ -332,6 +335,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   if (mobile) {
     return (
       <MobileSettings
+        requiresProfileSave={requiresProfileSave}
         form={form}
         onSave={onSubmit}
         sessionExpired={sessionExpired}
@@ -658,22 +662,28 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           {activeSection === 'privacy' && !blockedOpen && (
             <SectionCard title={t('privacyTitle')}>
               <div className="flex flex-col gap-2.5">
-                <SettingRow
-                  label={t('makeProfilePublicLabel')}
-                  info={t('makeProfilePublicDescription')}
-                >
-                  <Controller
-                    name="isPublic"
-                    control={control}
-                    render={({ field }) => (
-                      <Toggle
-                        checked={field.value}
-                        onCheckedChange={field.onChange}
-                        aria-label={t('makeProfilePublicLabel')}
-                      />
-                    )}
-                  />
-                </SettingRow>
+                {requiresProfileSave ? (
+                  <p className="text-muted text-sm">
+                    {t('profileSaveRequired')}
+                  </p>
+                ) : (
+                  <SettingRow
+                    label={t('makeProfilePublicLabel')}
+                    info={t('makeProfilePublicDescription')}
+                  >
+                    <Controller
+                      name="isPublic"
+                      control={control}
+                      render={({ field }) => (
+                        <Toggle
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                          aria-label={t('makeProfilePublicLabel')}
+                        />
+                      )}
+                    />
+                  </SettingRow>
+                )}
 
                 <SettingRow
                   label={t('allowAnonymousCopyingLabel')}

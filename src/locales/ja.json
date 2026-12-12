@@ -936,6 +936,7 @@
     "saving": "保存中...",
     "unsavedChanges": "保存されていない変更があります",
     "saveError": "設定を保存できませんでした。もう一度お試しください。",
+    "profileSaveRequired": "再公開するにはプロフィールを編集して保存してください。",
     "discard": "破棄",
     "makeProfilePublicLabel": "プロフィールを公開",
     "makeProfilePublicDescription": "プロフィールがパートナー検索に表示されます。共有リンクからも閲覧できます。",

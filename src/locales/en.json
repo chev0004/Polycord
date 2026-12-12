@@ -936,6 +936,7 @@
     "saving": "Saving...",
     "unsavedChanges": "You have unsaved changes",
     "saveError": "Could not save your settings. Please try again.",
+    "profileSaveRequired": "Save your profile in the editor to make it public again.",
     "discard": "Discard",
     "makeProfilePublicLabel": "Make profile public",
     "makeProfilePublicDescription": "Your profile appears in Discovery. People can also view it using the share link.",
