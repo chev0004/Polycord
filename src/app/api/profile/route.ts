@@ -149,7 +149,7 @@ export const POST = scopedRoute(async (request: Request) => {
   const profile = await upsertProfileForUser(currentUser.accountId, {
     allowAnonymousCopy: values.allowAnonymousCopy,
     availability: values.availability ?? null,
-    bio: values.bio.trim(),
+    bio: values.bio,
     cardColor,
     customGradientFrom: premiumThemes
       ? (customGradient?.from ?? null)

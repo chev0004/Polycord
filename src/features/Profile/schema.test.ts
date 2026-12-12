@@ -60,6 +60,37 @@ describe('profileSchema', () => {
     );
   });
 
+  it('validates and returns the normalized bio', () => {
+    expect(issueMessages({ ...validProfile, bio: '12345\n\n\n67' })).toContain(
+      'bioTooShort',
+    );
+    expect(
+      issueMessages({ ...validProfile, bio: '\u200b'.repeat(10) }),
+    ).toContain('bioRequired');
+    expect(
+      profileSchema.parse({ ...validProfile, bio: 'hello\r\n\n\nworld' }).bio,
+    ).toBe('hello\n\nworld');
+  });
+
+  it('limits a bio to nine lines after normalising', () => {
+    const lines = (count: number) => Array(count).fill('hello').join('\n');
+    expect(issueMessages({ ...validProfile, bio: lines(250) })).toContain(
+      'bioTooManyLines',
+    );
+    expect(issueMessages({ ...validProfile, bio: lines(10) })).toContain(
+      'bioTooManyLines',
+    );
+    expect(issueMessages({ ...validProfile, bio: lines(9) })).not.toContain(
+      'bioTooManyLines',
+    );
+    expect(
+      issueMessages({
+        ...validProfile,
+        bio: `hello\n${'\n'.repeat(60)}there friend`,
+      }),
+    ).not.toContain('bioTooManyLines');
+  });
+
   it('enforces tag rules', () => {
     expect(issueMessages({ ...validProfile, tags: ['a'] })).toContain(
       'tagTooShort',

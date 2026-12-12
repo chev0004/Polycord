@@ -25,6 +25,7 @@ import {
 } from 'react-icons/md';
 import { Avatar } from '@/components/Avatar';
 import { Chip } from '@/components/Chip';
+import { ClampedText } from '@/components/ClampedText';
 import {
   menuContentClass,
   menuDividerClass,
@@ -588,12 +589,14 @@ export const ProfileDetail = ({
           <p className="mb-2.5 font-semibold text-[13px] text-[var(--ct-chip-dot,var(--color-primary))]">
             {tDiscovery('descriptionLabel')}
           </p>
-          <p
+          <ClampedText
+            moreLabel={tDiscovery('descriptionMore')}
+            lessLabel={tDiscovery('descriptionLess')}
             lang={chineseLang(profile.about ?? '')}
             className="whitespace-pre-wrap break-words text-[17px] text-soft leading-[1.65]"
           >
             {profile.about}
-          </p>
+          </ClampedText>
         </section>
         <dl className="flex min-w-0 flex-col [&>div:first-child]:border-t-0 [&>div:first-child]:pt-1 [&>div]:grid [&>div]:grid-cols-[96px_minmax(0,1fr)] [&>div]:gap-4 [&>div]:border-line [&>div]:border-t [&>div]:py-4 [&_dt]:pt-0.5 [&_dt]:text-[13px] [&_dt]:text-subtle">
           <div>

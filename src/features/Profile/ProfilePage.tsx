@@ -77,6 +77,7 @@ import { entitlementLimit } from '@/lib/entitlements';
 import { FieldValidationError, SessionExpiredError } from '@/lib/formErrors';
 import { searchOptions } from '@/lib/searchOptions';
 import { AvailabilityEditor } from './AvailabilityEditor';
+import { BioCounter } from './BioCounter';
 import { BoostDialog, type BoostDialogError } from './BoostDialog';
 import { BoostProfileError, type BoostResult } from './boostProfileRequest';
 import { CardColorPicker } from './CardColorPicker';
@@ -1175,7 +1176,10 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
             {availabilityEditor}
 
             <FormGroup>
-              <Label htmlFor={bioId}>{t('bioLabel')}</Label>
+              <div className="flex items-center justify-between gap-2">
+                <Label htmlFor={bioId}>{t('bioLabel')}</Label>
+                <BioCounter bio={bio} />
+              </div>
               <TextArea
                 id={bioId}
                 rows={4}

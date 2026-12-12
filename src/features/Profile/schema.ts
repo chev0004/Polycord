@@ -61,6 +61,7 @@ export const profileSchema = z.object({
     required: 'bioRequired',
     tooShort: 'bioTooShort',
     tooLong: 'bioTooLong',
+    tooManyLines: 'bioTooManyLines',
   }),
 
   availability: z

@@ -72,8 +72,8 @@ import { MobileProfileSheet } from '@/features/Discovery/MobileProfileSheet';
 import { SettingsToggleRow } from '@/features/Settings/MobileSettings';
 import { useTimeFormat } from '@/features/Settings/TimeFormat';
 import { entitlementLimit } from '@/lib/entitlements';
-import { BIO_MAX } from '@/lib/profileFields';
 import { searchOptions } from '@/lib/searchOptions';
+import { BioCounter } from './BioCounter';
 import { COLOR_LABEL_KEYS } from './CardColorPicker';
 import { MobileDiscordCardPicker } from './DiscordCard/MobileDiscordCardPicker';
 import { DISCORD_CARD_LAYOUTS } from './DiscordCard/registry';
@@ -678,14 +678,7 @@ export const MobileCardEditor = ({
                   >
                     {t('bioLabel')}
                   </span>
-                  <span
-                    className={`text-xs ${errors.bio ? 'text-danger' : 'text-subtle'}`}
-                  >
-                    {t('bioCounter', {
-                      count: values.bio.length,
-                      max: BIO_MAX,
-                    })}
-                  </span>
+                  <BioCounter bio={values.bio} />
                 </span>
                 <textarea
                   {...bioField}

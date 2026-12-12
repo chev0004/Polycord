@@ -117,6 +117,24 @@ export const Default: Story = {
   },
 };
 
+export const BioLineLimit: Story = {
+  args: { initialValues: sampleProfile },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    setFieldValue(
+      canvas.getByLabelText('Bio') as HTMLTextAreaElement,
+      'a\n'.repeat(250),
+    );
+    await expect(
+      await canvas.findByText('499/500 · 250/9 lines'),
+    ).toBeVisible();
+    fireEvent.click(canvas.getByRole('button', { name: 'Save' }));
+    await expect(
+      await canvas.findByText('Please keep your bio to 9 lines or fewer.'),
+    ).toBeVisible();
+  },
+};
+
 export const WithProfile: Story = {
   args: {
     initialValues: sampleProfile,

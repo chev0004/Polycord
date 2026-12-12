@@ -19,6 +19,7 @@ import {
 } from 'react-icons/md';
 import { Avatar } from '@/components/Avatar';
 import { Chip } from '@/components/Chip';
+import { ClampedText } from '@/components/ClampedText';
 import { InkCentered } from '@/components/InkCentered';
 import {
   menuContentClass,
@@ -782,12 +783,14 @@ export const ProfileCard = ({
               <span className="font-semibold text-[11px] text-subtle uppercase tracking-wide">
                 {t('descriptionLabel')}
               </span>
-              <p
+              <ClampedText
+                moreLabel={t('descriptionMore')}
+                lessLabel={t('descriptionLess')}
                 lang={chineseLang(profile.about ?? '')}
                 className="whitespace-pre-wrap break-words font-light text-sm text-soft leading-normal"
               >
                 {profile.about || bioFallback}
-              </p>
+              </ClampedText>
             </section>
           )}
 
