@@ -145,25 +145,10 @@ type ColorBoardProps = {
 const ColorBoard = ({ color, hsv, onChange }: ColorBoardProps) => {
   const t = useTranslations('Profile');
   const boardRef = useRef<HTMLButtonElement>(null);
-  const dragging = useRef(false);
-
-  useEffect(() => {
-    const move = (event: PointerEvent) => {
-      if (!dragging.current) return;
-      pick(event);
-    };
-    const up = () => {
-      dragging.current = false;
-    };
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', up);
-    window.addEventListener('pointercancel', up);
-    return () => {
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', up);
-      window.removeEventListener('pointercancel', up);
-    };
-  });
+  const dragPointer = useRef<number | null>(null);
+  const endDrag = (event: React.PointerEvent) => {
+    if (event.pointerId === dragPointer.current) dragPointer.current = null;
+  };
 
   const pick = (event: Pick<PointerEvent, 'clientX' | 'clientY'>) => {
     if (!boardRef.current) return;
@@ -193,9 +178,18 @@ const ColorBoard = ({ color, hsv, onChange }: ColorBoardProps) => {
         background: `linear-gradient(to bottom, transparent, #000), linear-gradient(to right, #fff, hsl(${hsv.h},100%,50%))`,
       }}
       onPointerDown={(event) => {
-        dragging.current = true;
+        if (dragPointer.current !== null || event.button !== 0) return;
+        if (event.isTrusted)
+          event.currentTarget.setPointerCapture(event.pointerId);
+        dragPointer.current = event.pointerId;
         pick(event);
       }}
+      onPointerMove={(event) => {
+        if (event.pointerId === dragPointer.current) pick(event);
+      }}
+      onPointerUp={endDrag}
+      onPointerCancel={endDrag}
+      onLostPointerCapture={endDrag}
     >
       <div
         className="pointer-events-none absolute h-[14px] w-[14px] rounded-full border-2 border-white shadow-[0_1px_4px_rgba(0,0,0,0.5)]"

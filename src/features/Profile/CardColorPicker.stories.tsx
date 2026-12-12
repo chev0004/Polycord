@@ -200,7 +200,7 @@ export const SupporterCustomGradient: Story = {
 
     const board = body.getByLabelText('Colour saturation and brightness');
     fireEvent.pointerDown(board, { clientX: 160, clientY: 40 });
-    fireEvent.pointerUp(canvasElement.ownerDocument.defaultView ?? board);
+    fireEvent.pointerUp(board);
 
     await waitFor(() => expect(custom).toHaveAttribute('aria-pressed', 'true'));
 
@@ -276,7 +276,6 @@ export const ColourBoardFollowsPointerPastEdges: Story = {
   args: { premium: true, initialValue: 'indigo' },
   play: async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
-    const win = canvasElement.ownerDocument.defaultView as Window;
     await userEvent.click(
       within(canvasElement).getByRole('button', {
         name: 'Choose gradient colours',
@@ -296,17 +295,32 @@ export const ColourBoardFollowsPointerPastEdges: Story = {
     await waitFor(() => expect(handle.style.left).toBe('50%'));
     await expect(handle.style.top).toBe('100%');
 
-    fireEvent.pointerMove(win, { clientX: x(0.8), clientY: bottom + 40 });
+    fireEvent.pointerDown(board, {
+      pointerId: 2,
+      clientX: x(0.1),
+      clientY: bottom,
+    });
+    fireEvent.pointerMove(board, {
+      pointerId: 2,
+      clientX: x(0.9),
+      clientY: bottom,
+    });
+    fireEvent.pointerUp(board, { pointerId: 2 });
+    await expect(handle.style.left).toBe('50%');
+
+    fireEvent.pointerMove(board, { clientX: x(0.8), clientY: bottom + 40 });
     await waitFor(() => expect(handle.style.left).toBe('80%'));
 
-    fireEvent.pointerMove(win, { clientX: x(1.5), clientY: bottom + 90 });
+    fireEvent.pointerMove(board, { clientX: x(1.5), clientY: bottom + 90 });
     await waitFor(() => expect(handle.style.left).toBe('100%'));
     await expect(handle.style.top).toBe('100%');
 
-    fireEvent.pointerMove(win, { clientX: x(0.2), clientY: bottom + 40 });
+    fireEvent.pointerMove(board, { clientX: x(0.2), clientY: bottom + 40 });
     await waitFor(() => expect(handle.style.left).toBe('20%'));
     await expect(hue.value).toBe(hueBefore);
 
-    fireEvent.pointerUp(win);
+    fireEvent.pointerCancel(board);
+    fireEvent.pointerMove(board, { clientX: x(0.7), clientY: bottom });
+    await expect(handle.style.left).toBe('20%');
   },
 };
