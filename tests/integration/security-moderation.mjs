@@ -124,6 +124,104 @@ try {
   assert.equal((await dismiss(moderator, reportIds.self)).status, 200);
   assert.equal(await statusOf(reportIds.self), 'dismissed');
 
+  const profileOf = async () =>
+    (
+      await db
+        .select()
+        .from(schema.profiles)
+        .where(eq(schema.profiles.userId, member.id))
+    )[0];
+  const voiceRows = async () =>
+    (
+      await db
+        .select()
+        .from(schema.voiceIntros)
+        .where(eq(schema.voiceIntros.userId, member.id))
+    ).length;
+  const publish = async () => {
+    await db
+      .delete(schema.profiles)
+      .where(eq(schema.profiles.userId, member.id));
+    await db.insert(schema.profiles).values({
+      userId: member.id,
+      isPublic: true,
+      primaryLanguage: 'en',
+      targetLanguage: 'ja',
+      proficiencyLevel: 'beginner',
+      bio: 'hello there friend',
+      tags: ['music', 'anime'],
+      voiceIntroSeconds: 5,
+    });
+    await db
+      .insert(schema.voiceIntros)
+      .values({
+        userId: member.id,
+        mimeType: 'audio/webm',
+        durationSeconds: 5,
+        sizeBytes: 3,
+        data: 'abc',
+      })
+      .onConflictDoNothing();
+  };
+  const strip = (target, fields) =>
+    post(moderate, {
+      action: 'delete_profile_content',
+      userId: target.id,
+      fields,
+    });
+
+  await publish();
+  await signIn(moderator);
+  assert.equal(
+    (await post(moderate, { action: 'bump_profile', userId: member.id }))
+      .status,
+    403,
+  );
+  assert.equal((await profileOf()).lastBumpedAt, null);
+  assert.equal((await strip(peer, ['tags'])).status, 403);
+  assert.equal((await strip(member, [])).status, 400);
+  assert.equal((await strip(member, ['tags'])).status, 200);
+  assert.deepEqual((await profileOf()).tags, []);
+  assert.equal((await profileOf()).isPublic, false);
+  assert.equal((await profileOf()).bio, 'hello there friend');
+  await publish();
+  assert.equal((await strip(member, ['voice', 'bio'])).status, 200);
+  assert.equal((await profileOf()).voiceIntroSeconds, null);
+  assert.equal((await profileOf()).bio, '');
+  assert.equal((await profileOf()).isPublic, false);
+  assert.equal(await voiceRows(), 0);
+  await publish();
+  assert.equal((await strip(member, ['profile'])).status, 200);
+  assert.equal(await profileOf(), undefined);
+  assert.equal(await voiceRows(), 0);
+  assert.equal((await strip(member, ['profile'])).status, 404);
+
+  await signIn(owner);
+  assert.equal(
+    (await post(moderate, { action: 'bump_profile', userId: member.id }))
+      .status,
+    404,
+  );
+  await publish();
+  assert.equal(
+    (await post(moderate, { action: 'bump_profile', userId: member.id }))
+      .status,
+    200,
+  );
+  assert.notEqual((await profileOf()).lastBumpedAt, null);
+  assert.equal((await profileOf()).isPublic, true);
+  const logged = await db
+    .select()
+    .from(schema.moderationActions)
+    .where(eq(schema.moderationActions.targetUserId, member.id));
+  assert.deepEqual(
+    logged
+      .filter(({ action }) => action === 'delete_profile_content')
+      .map(({ profileFields }) => profileFields)
+      .sort(),
+    [['voice', 'bio'], ['profile'], ['tags']].sort(),
+  );
+
   console.log('moderation privilege boundaries passed');
 } finally {
   await db
