@@ -304,6 +304,40 @@ export const BanNeedsReason: Story = {
   },
 };
 
+export const CancelDelete: Story = {
+  play: async () => {
+    const open = async () => {
+      const actions = await openedSheet();
+      await userEvent.click(
+        await actions.findByRole('button', { name: /^Delete content/ }),
+      );
+      return within(
+        await screen.findByRole('dialog', {
+          name: "Delete content from Ryan Mercer's profile?",
+        }),
+      );
+    };
+    const dialog = await open();
+    await userEvent.click(
+      dialog.getByRole('checkbox', { name: 'Entire profile' }),
+    );
+    await userEvent.click(dialog.getByRole('button', { name: 'Cancel' }));
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('dialog', { name: /Delete content from/ }),
+      ).toBeNull(),
+    );
+    const reopened = await open();
+    await expect(
+      reopened.getByRole('checkbox', { name: 'Entire profile' }),
+    ).not.toBeChecked();
+    await expect(
+      reopened.getByRole('button', { name: 'Delete content' }),
+    ).toBeDisabled();
+    await expect(actionFetch).not.toHaveBeenCalled();
+  },
+};
+
 export const DeleteContent: Story = {
   play: async () => {
     const sheet = await openedSheet();

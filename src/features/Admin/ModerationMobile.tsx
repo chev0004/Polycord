@@ -1499,6 +1499,7 @@ export const ActionSheets = ({
     purchase.clearError();
   }, [sheet]);
   const open = (next: SheetKind) => {
+    if (next === 'delete') setDeleteFields([]);
     setNote('');
     setSheet(next);
   };
