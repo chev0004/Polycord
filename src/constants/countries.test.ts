@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import { searchOptions } from '@/lib/searchOptions';
-import { countries, countryOptions } from './countries';
+import { countries, countryOptions, isValidCountryCode } from './countries';
 
 const labelOf = (code: string, locale: string) =>
   countryOptions(locale).find(({ value }) => value === code)?.label;
@@ -24,10 +24,21 @@ describe('country names', () => {
     }
   });
 
+  it('lists South Sudan and Kosovo but not the Netherlands Antilles', () => {
+    const codes = countries.map(({ code }) => code);
+
+    expect(codes).toContain('SS');
+    expect(codes).toContain('XK');
+    expect(codes).not.toContain('AN');
+    expect(isValidCountryCode('XK')).toBe(true);
+  });
+
   it('finds countries by the names people still type', () => {
     const find = (query: string) =>
       searchOptions(countryOptions('en'), query).map(({ value }) => value);
 
+    expect(find('Viet Nam')).toContain('VN');
+    expect(find('Russian Federation')).toContain('RU');
     expect(find('turkey')).toContain('TR');
     expect(find('czech republic')).toContain('CZ');
     expect(find('swaziland')).toContain('SZ');

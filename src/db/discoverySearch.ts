@@ -1,10 +1,11 @@
-import { and, sql } from 'drizzle-orm';
+import { and, or, sql } from 'drizzle-orm';
 import {
   formatTimezone,
   getLanguageName,
   languages,
   proficiencyOptions,
 } from '@/constants/languages';
+import { matchingLanguageCodes } from '@/features/Discovery/languageSearch';
 import { activeTagsSql, activeTargetSql } from './profiles';
 import { profiles, users } from './schema';
 
@@ -113,23 +114,34 @@ const exactMatch = (query: string, locale: string, isLoggedIn: boolean) => {
     ${profiles.bio}, array_to_string(${activeTagsSql()}, ' '), ${targets})), ${query}) > 0`;
 };
 
+const languageMatch = (query: string) => {
+  const codes = matchingLanguageCodes(query);
+  if (!codes.size) return undefined;
+  const list = valueList([...codes]);
+  return sql`(${profiles.primaryLanguage} in (${list})
+    or exists (select 1 from profile_target_languages
+      where profile_id = ${profiles.id} and language in (${list}) and ${activeTargetSql(sql`position`)})
+    or (${profiles.targetLanguage} in (${list}) and not exists (
+      select 1 from profile_target_languages where profile_id = ${profiles.id})))`;
+};
+
 export const discoverySearch = (
   query: string,
   locale: string,
   isLoggedIn: boolean,
 ) => {
   const tokens = [...new Set(query.split(' ').filter(Boolean))];
-  if (tokens.length === 1)
-    return and(
-      tokenMatches(tokens[0], locale, isLoggedIn),
+  return or(
+    languageMatch(query),
+    and(
+      ...tokens
+        .filter(
+          (token) => tokens.length === 1 || token.length >= MIN_INDEXED_TOKEN,
+        )
+        .sort((a, b) => b.length - a.length)
+        .slice(0, MAX_INDEXED_TOKENS)
+        .map((token) => tokenMatches(token, locale, isLoggedIn)),
       exactMatch(query, locale, isLoggedIn),
-    );
-  return and(
-    ...tokens
-      .filter((token) => token.length >= MIN_INDEXED_TOKEN)
-      .sort((a, b) => b.length - a.length)
-      .slice(0, MAX_INDEXED_TOKENS)
-      .map((token) => tokenMatches(token, locale, isLoggedIn)),
-    exactMatch(query, locale, isLoggedIn),
+    ),
   );
 };

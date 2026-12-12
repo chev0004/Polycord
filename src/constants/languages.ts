@@ -114,10 +114,10 @@ export const languages: Language[] = [
     greeting: 'Здравей!',
   },
   {
-    code: 'bh',
-    name_en: 'Bihari',
-    name_ja: 'ビハール語',
-    name_native: 'बिहारी',
+    code: 'bho',
+    name_en: 'Bhojpuri',
+    name_ja: 'ボージュプリー語',
+    name_native: 'भोजपुरी',
     greeting: 'प्रणाम!',
   },
   {
@@ -178,11 +178,27 @@ export const languages: Language[] = [
     greeting: 'Маршалла!',
   },
   {
+    code: 'ceb',
+    name_en: 'Cebuano',
+    name_ja: 'セブアノ語',
+    name_alt: 'Bisaya',
+    name_alt_ja: 'ビサヤ語',
+    name_native: 'Cebuano',
+    greeting: 'Kumusta!',
+  },
+  {
     code: 'ch',
     name_en: 'Chamorro',
     name_ja: 'チャモロ語',
     name_native: 'Chamoru',
     greeting: 'Håfa adai!',
+  },
+  {
+    code: 'ckb',
+    name_en: 'Kurdish (Sorani)',
+    name_ja: 'クルド語（ソラニ語）',
+    name_native: 'کوردی',
+    greeting: 'سڵاو!',
   },
   {
     code: 'co',
@@ -362,6 +378,7 @@ export const languages: Language[] = [
   {
     code: 'gd',
     name_en: 'Scottish Gaelic',
+    name_alt: 'Gaelic (Scottish)',
     name_ja: 'スコットランド・ゲール語',
     name_native: 'Gàidhlig',
     greeting: 'Halò!',
@@ -414,6 +431,14 @@ export const languages: Language[] = [
     name_ja: 'ヒンディー語',
     name_native: 'हिन्दी',
     greeting: 'नमस्ते!',
+  },
+  {
+    code: 'hil',
+    name_en: 'Hiligaynon',
+    name_ja: 'ヒリガイノン語',
+    name_alt: 'Ilonggo',
+    name_native: 'Hiligaynon',
+    greeting: 'Kamusta!',
   },
   {
     code: 'ho',
@@ -498,6 +523,14 @@ export const languages: Language[] = [
     name_ja: 'イヌピアック語',
     name_native: 'Iñupiaq',
     greeting: 'Haluu!',
+  },
+  {
+    code: 'ilo',
+    name_en: 'Ilocano',
+    name_ja: 'イロカノ語',
+    name_alt: 'Iloko',
+    name_native: 'Ilokano',
+    greeting: 'Kablaaw!',
   },
   {
     code: 'io',
@@ -642,6 +675,7 @@ export const languages: Language[] = [
   {
     code: 'ky',
     name_en: 'Kyrgyz',
+    name_alt: 'Kirghiz',
     name_ja: 'キルギス語',
     name_native: 'Кыргызча',
     greeting: 'Салам!',
@@ -708,6 +742,13 @@ export const languages: Language[] = [
     name_ja: 'ラトビア語',
     name_native: 'Latviešu',
     greeting: 'Sveiki!',
+  },
+  {
+    code: 'mai',
+    name_en: 'Maithili',
+    name_ja: 'マイティリー語',
+    name_native: 'मैथिली',
+    greeting: 'प्रणाम!',
   },
   {
     code: 'mg',
@@ -797,6 +838,7 @@ export const languages: Language[] = [
   {
     code: 'nd',
     name_en: 'Northern Ndebele',
+    name_alt: 'Ndebele, North',
     name_ja: '北ンデベレ語',
     name_native: 'IsiNdebele',
     greeting: 'Salibonani!',
@@ -839,6 +881,7 @@ export const languages: Language[] = [
   {
     code: 'nr',
     name_en: 'Southern Ndebele',
+    name_alt: 'Ndebele, South',
     name_ja: '南ンデベレ語',
     name_native: 'IsiNdebele seSewula',
     greeting: 'Lotjhani!',
@@ -881,6 +924,7 @@ export const languages: Language[] = [
   {
     code: 'or',
     name_en: 'Odia',
+    name_alt: 'Oriya',
     name_ja: 'オディア語',
     name_native: 'ଓଡ଼ିଆ',
     greeting: 'ନମସ୍କାର!',
@@ -895,6 +939,7 @@ export const languages: Language[] = [
   {
     code: 'pa',
     name_en: 'Punjabi',
+    name_alt: 'Panjabi',
     name_ja: 'パンジャブ語',
     name_native: 'ਪੰਜਾਬੀ',
     greeting: 'ਸਤ ਸ੍ਰੀ ਅਕਾਲ!',
@@ -916,6 +961,7 @@ export const languages: Language[] = [
   {
     code: 'ps',
     name_en: 'Pashto',
+    name_alt: 'Pushto',
     name_ja: 'パシュト語',
     name_native: 'پښتو',
     greeting: 'سلام!',
@@ -1070,6 +1116,7 @@ export const languages: Language[] = [
   {
     code: 'st',
     name_en: 'Southern Sotho',
+    name_alt: 'Sotho, Southern',
     name_ja: '南ソト語',
     name_native: 'Sesotho',
     greeting: 'Lumela!',
@@ -1154,6 +1201,7 @@ export const languages: Language[] = [
   {
     code: 'to',
     name_en: 'Tongan',
+    name_alt: 'Tonga (Tonga Islands)',
     name_ja: 'トンガ語',
     name_native: 'Lea fakatonga',
     greeting: 'Mālō e lelei!',
@@ -1196,6 +1244,7 @@ export const languages: Language[] = [
   {
     code: 'ug',
     name_en: 'Uyghur',
+    name_alt: 'Uighur',
     name_ja: 'ウイグル語',
     name_native: 'ئۇيغۇرچە',
     greeting: 'ياخشىمۇسىز!',
@@ -1250,6 +1299,13 @@ export const languages: Language[] = [
     greeting: 'Bondjou!',
   },
   {
+    code: 'war',
+    name_en: 'Waray',
+    name_ja: 'ワライ語',
+    name_native: 'Winaray',
+    greeting: 'Kumusta!',
+  },
+  {
     code: 'wo',
     name_en: 'Wolof',
     name_ja: 'ウォロフ語',
@@ -1276,6 +1332,13 @@ export const languages: Language[] = [
     name_ja: 'ヨルバ語',
     name_native: 'Yorùbá',
     greeting: 'Báwo!',
+  },
+  {
+    code: 'yue',
+    name_en: 'Cantonese',
+    name_ja: '広東語',
+    name_native: '粵語',
+    greeting: '你好！',
   },
   {
     code: 'za',
@@ -1333,14 +1396,10 @@ export const getNativeLanguageName = (code: string): string => {
 export const getLanguageGreeting = (code: string): string =>
   languages.find((l) => l.code === code)?.greeting ?? '';
 
-export const isValidLanguageCode = (code: string): code is LanguageCode => {
-  return (
-    typeof code === 'string' &&
-    code.length === 2 &&
-    /^[a-z]{2}$/.test(code) &&
-    languages.some((lang) => lang.code === code)
-  );
-};
+const languageCodes = new Set(languages.map(({ code }) => code));
+
+export const isValidLanguageCode = (code: string): code is LanguageCode =>
+  languageCodes.has(code);
 
 export enum Proficiency {
   BEGINNER = 'beginner',

@@ -3,6 +3,7 @@ import {
   getLanguageName,
   proficiencyOptions,
 } from '@/constants/languages';
+import { matchingLanguageCodes } from './languageSearch';
 import type { DiscoveryProfile } from './ProfileCard';
 
 export const buildProfileSearchText = (
@@ -48,7 +49,11 @@ export const applyDiscoverySearch = (
     return profiles;
   }
 
-  return profiles.filter((profile) =>
-    buildProfileSearchText(profile, locale).includes(normalized),
+  const codes = matchingLanguageCodes(normalized);
+  return profiles.filter(
+    (profile) =>
+      codes.has(profile.primaryLanguage) ||
+      profile.targetLanguages.some(({ language }) => codes.has(language)) ||
+      buildProfileSearchText(profile, locale).includes(normalized),
   );
 };

@@ -51,6 +51,7 @@ export const countries: Country[] = [
   {
     code: 'BN',
     name_en: 'Brunei',
+    name_alt: 'Brunei Darussalam',
     name_ja: 'ブルネイ',
   },
   { code: 'BG', name_en: 'Bulgaria', name_ja: 'ブルガリア' },
@@ -86,6 +87,7 @@ export const countries: Country[] = [
   {
     code: 'CD',
     name_en: 'Congo (DRC)',
+    name_alt: 'Congo, Democratic Republic',
     name_ja: 'コンゴ民主共和国',
   },
   { code: 'CK', name_en: 'Cook Islands', name_ja: 'クック諸島' },
@@ -152,6 +154,7 @@ export const countries: Country[] = [
   {
     code: 'VA',
     name_en: 'Vatican City',
+    name_alt: 'Holy See (Vatican City State)',
     name_ja: 'バチカン市国',
   },
   { code: 'HN', name_en: 'Honduras', name_ja: 'ホンジュラス' },
@@ -163,6 +166,7 @@ export const countries: Country[] = [
   {
     code: 'IR',
     name_en: 'Iran',
+    name_alt: 'Iran, Islamic Republic Of',
     name_ja: 'イラン',
   },
   { code: 'IQ', name_en: 'Iraq', name_ja: 'イラク' },
@@ -178,11 +182,13 @@ export const countries: Country[] = [
   { code: 'KE', name_en: 'Kenya', name_ja: 'ケニア' },
   { code: 'KI', name_en: 'Kiribati', name_ja: 'キリバス' },
   { code: 'KR', name_en: 'South Korea', name_ja: '韓国' },
+  { code: 'XK', name_en: 'Kosovo', name_ja: 'コソボ' },
   { code: 'KW', name_en: 'Kuwait', name_ja: 'クウェート' },
   { code: 'KG', name_en: 'Kyrgyzstan', name_ja: 'キルギス' },
   {
     code: 'LA',
     name_en: 'Laos',
+    name_alt: "Lao People's Democratic Republic",
     name_ja: 'ラオス',
   },
   { code: 'LV', name_en: 'Latvia', name_ja: 'ラトビア' },
@@ -192,6 +198,7 @@ export const countries: Country[] = [
   {
     code: 'LY',
     name_en: 'Libya',
+    name_alt: 'Libyan Arab Jamahiriya',
     name_ja: 'リビア',
   },
   { code: 'LI', name_en: 'Liechtenstein', name_ja: 'リヒテンシュタイン' },
@@ -214,6 +221,7 @@ export const countries: Country[] = [
   {
     code: 'FM',
     name_en: 'Micronesia',
+    name_alt: 'Micronesia, Federated States Of',
     name_ja: 'ミクロネシア連邦',
   },
   { code: 'MD', name_en: 'Moldova', name_ja: 'モルドバ' },
@@ -228,11 +236,6 @@ export const countries: Country[] = [
   { code: 'NR', name_en: 'Nauru', name_ja: 'ナウル' },
   { code: 'NP', name_en: 'Nepal', name_ja: 'ネパール' },
   { code: 'NL', name_en: 'Netherlands', name_ja: 'オランダ' },
-  {
-    code: 'AN',
-    name_en: 'Netherlands Antilles',
-    name_ja: 'オランダ領アンティル',
-  },
   { code: 'NC', name_en: 'New Caledonia', name_ja: 'ニューカレドニア' },
   { code: 'NZ', name_en: 'New Zealand', name_ja: 'ニュージーランド' },
   { code: 'NI', name_en: 'Nicaragua', name_ja: 'ニカラグア' },
@@ -252,6 +255,7 @@ export const countries: Country[] = [
   {
     code: 'PS',
     name_en: 'Palestine',
+    name_alt: 'Palestinian Territory, Occupied',
     name_ja: 'パレスチナ',
   },
   { code: 'PA', name_en: 'Panama', name_ja: 'パナマ' },
@@ -266,7 +270,12 @@ export const countries: Country[] = [
   { code: 'QA', name_en: 'Qatar', name_ja: 'カタール' },
   { code: 'RE', name_en: 'Réunion', name_ja: 'レユニオン' },
   { code: 'RO', name_en: 'Romania', name_ja: 'ルーマニア' },
-  { code: 'RU', name_en: 'Russia', name_ja: 'ロシア' },
+  {
+    code: 'RU',
+    name_en: 'Russia',
+    name_alt: 'Russian Federation',
+    name_ja: 'ロシア',
+  },
   { code: 'RW', name_en: 'Rwanda', name_ja: 'ルワンダ' },
   { code: 'BL', name_en: 'Saint Barthelemy', name_ja: 'サン・バルテルミー' },
   { code: 'SH', name_en: 'Saint Helena', name_ja: 'セントヘレナ' },
@@ -285,6 +294,7 @@ export const countries: Country[] = [
   {
     code: 'VC',
     name_en: 'Saint Vincent and the Grenadines',
+    name_alt: 'Saint Vincent And Grenadines',
     name_ja: 'セントビンセントおよびグレナディーン諸島',
   },
   { code: 'WS', name_en: 'Samoa', name_ja: 'サモア' },
@@ -308,8 +318,10 @@ export const countries: Country[] = [
   {
     code: 'GS',
     name_en: 'South Georgia and the South Sandwich Islands',
+    name_alt: 'South Georgia And Sandwich Isl.',
     name_ja: 'サウスジョージア・サウスサンドウィッチ諸島',
   },
+  { code: 'SS', name_en: 'South Sudan', name_ja: '南スーダン' },
   { code: 'ES', name_en: 'Spain', name_ja: 'スペイン' },
   { code: 'LK', name_en: 'Sri Lanka', name_ja: 'スリランカ' },
   { code: 'SD', name_en: 'Sudan', name_ja: 'スーダン' },
@@ -330,6 +342,7 @@ export const countries: Country[] = [
   {
     code: 'SY',
     name_en: 'Syria',
+    name_alt: 'Syrian Arab Republic',
     name_ja: 'シリア',
   },
   { code: 'TW', name_en: 'Taiwan', name_ja: '台湾' },
@@ -368,15 +381,17 @@ export const countries: Country[] = [
   { code: 'UZ', name_en: 'Uzbekistan', name_ja: 'ウズベキスタン' },
   { code: 'VU', name_en: 'Vanuatu', name_ja: 'バヌアツ' },
   { code: 'VE', name_en: 'Venezuela', name_ja: 'ベネズエラ' },
-  { code: 'VN', name_en: 'Vietnam', name_ja: 'ベトナム' },
+  { code: 'VN', name_en: 'Vietnam', name_alt: 'Viet Nam', name_ja: 'ベトナム' },
   {
     code: 'VG',
     name_en: 'British Virgin Islands',
+    name_alt: 'Virgin Islands, British',
     name_ja: 'イギリス領ヴァージン諸島',
   },
   {
     code: 'VI',
     name_en: 'U.S. Virgin Islands',
+    name_alt: 'Virgin Islands, U.S.',
     name_ja: 'アメリカ領ヴァージン諸島',
   },
   { code: 'WF', name_en: 'Wallis and Futuna', name_ja: 'ウォリス・フツナ' },

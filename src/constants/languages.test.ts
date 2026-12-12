@@ -38,6 +38,8 @@ describe('language switching labels', () => {
     expect(isValidLanguageCode('EN')).toBe(false);
     expect(isValidLanguageCode('xx')).toBe(false);
     expect(isValidLanguageCode('eng')).toBe(false);
+    expect(isValidLanguageCode('yue')).toBe(true);
+    expect(isValidLanguageCode('bh')).toBe(false);
   });
 });
 
@@ -62,9 +64,40 @@ describe('language names', () => {
     const find = (locale: string, query: string) =>
       searchOptions(languageOptions(locale), query).map(({ value }) => value);
 
+    for (const [name, code] of [
+      ['Panjabi', 'pa'],
+      ['Oriya', 'or'],
+      ['Kirghiz', 'ky'],
+      ['Pushto', 'ps'],
+      ['Uighur', 'ug'],
+    ]) {
+      expect(find('en', name)).toContain(code);
+      expect(find('ja', name)).toContain(code);
+    }
     expect(find('en', 'mandarin')).toContain('zh');
     expect(find('en', 'bangla')).toContain('bn');
     expect(find('ja', 'ビルマ語')).toContain('my');
+  });
+});
+
+describe('added languages', () => {
+  const find = (locale: string, query: string) =>
+    searchOptions(languageOptions(locale), query).map(({ value }) => value);
+
+  it('names Cantonese and the main Philippine languages', () => {
+    expect(getLanguageName('yue', 'ja')).toBe('広東語');
+    expect(getLanguageName('ceb', 'ja')).toBe('セブアノ語');
+    expect(getLanguageName('ilo', 'en')).toBe('Ilocano');
+    expect(getLanguageName('hil', 'ja')).toBe('ヒリガイノン語');
+    expect(getLanguageName('ckb', 'en')).toBe('Kurdish (Sorani)');
+  });
+
+  it('finds them by the names speakers use', () => {
+    expect(find('en', 'bisaya')).toContain('ceb');
+    expect(find('ja', 'ビサヤ語')).toContain('ceb');
+    expect(find('en', 'ilonggo')).toContain('hil');
+    expect(find('en', 'iloko')).toContain('ilo');
+    expect(find('en', '粵語')).toContain('yue');
   });
 });
 
@@ -86,7 +119,7 @@ describe('native language names', () => {
   });
 
   it('does not use the English name of another language', () => {
-    expect(getNativeLanguageName('bh')).not.toBe('Bhojpuri');
+    expect(getNativeLanguageName('bho')).not.toBe('Bhojpuri');
     expect(getNativeLanguageName('ht')).not.toBe('Haitian Creole');
   });
 
