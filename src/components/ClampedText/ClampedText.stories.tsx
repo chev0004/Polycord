@@ -53,3 +53,21 @@ export const ManyLines: Story = {
     );
   },
 };
+
+export const JapaneseBio: Story = {
+  args: {
+    moreLabel: 'もっと見る',
+    lessLabel: '閉じる',
+    lang: 'ja',
+    children:
+      '我的 中文 真的 真的 不好；- ;\nはじめまして、Ronです。中国語を勉強中で、日本語と英語なら話せます。原神とVALORANTが好きで、毎晩ゆるく通話しています。イラストも描くので、猫の絵を描いている人と話したいです。\n気軽に声をかけてください。\n週末は長めに通話できます。\nよろしくお願いします。\nお互いの言語を教え合いましょう。\n間違いを直してもらえると嬉しいです。\n',
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() =>
+      expect(canvas.getByRole('button', { name: 'もっと見る' })).toBeVisible(),
+    );
+    await userEvent.click(canvas.getByRole('button', { name: 'もっと見る' }));
+    await expect(canvas.getByRole('button', { name: '閉じる' })).toBeVisible();
+  },
+};
