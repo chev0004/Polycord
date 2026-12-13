@@ -215,7 +215,6 @@
     "chipProfileHidden": "プロフィール非表示",
     "chipStaff": "スタッフ",
     "chipOwner": "オーナー",
-    "chipWarned": "警告 {count}回",
     "chipPendingReports": "未対応の通報{count}件",
     "actionsLabel": "モデレーション操作",
     "pendingReports": "未対応の通報が{count}件あります",

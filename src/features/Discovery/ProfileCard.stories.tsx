@@ -1045,7 +1045,6 @@ const allFlags = {
   hidden: true,
   suspended: true,
   banned: true,
-  warnings: 2,
   pendingReports: 3,
 };
 
@@ -1075,7 +1074,6 @@ export const ModerationChipsForStaff: Story = {
     await expect(chips.getByText('Suspended')).toBeInTheDocument();
     await expect(chips.getByText('Hidden')).toBeInTheDocument();
     await expect(chips.getByText('3 pending reports')).toBeInTheDocument();
-    await expect(chips.getByText('Warned 2×')).toBeInTheDocument();
     await expect(flagged.getBoundingClientRect().height).toBeGreaterThan(
       plain.getBoundingClientRect().height,
     );

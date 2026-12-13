@@ -50,7 +50,6 @@ export const toModState = (
   hidden: user.hidden,
   suspended: isSuspended(user),
   banned: user.bannedAt !== undefined,
-  warnings: user.warnings,
   pendingReports,
 });
 

@@ -227,7 +227,7 @@ const mockModerationApi = () => {
       recorded.unshift(entry);
       return new Response(
         JSON.stringify({
-          users: [{ ...ryan, warnings: ryan.warnings + 1 }],
+          users: [ryan],
           reports: [],
           log: [entry],
           pendingCases:
