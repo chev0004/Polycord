@@ -253,9 +253,9 @@ test('dock and filter sheets drive discovery on phones @smoke', async ({
     await yourCard.click();
     await expect(cardMenu).toBeVisible();
     await expect(page).toHaveURL('/en/settings');
-    await expect(cardMenu.getByRole('button', { name: /bump/i })).toHaveCount(
-      0,
-    );
+    await expect(
+      cardMenu.getByRole('button', { name: 'Bump', exact: true }),
+    ).toBeEnabled();
     await cardMenu.getByRole('button', { name: 'Close' }).click();
     await expect(cardMenu).toHaveCount(0);
     await expect(page).toHaveURL('/en/settings');
