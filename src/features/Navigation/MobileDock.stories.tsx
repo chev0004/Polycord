@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Decorator, Meta, StoryObj } from '@storybook/react';
 import { expect, fn, screen, userEvent, waitFor } from '@storybook/test';
 import { MOCK_USER_AVATAR_URL } from '@/constants/mock-data';
 import { MobileDock } from './MobileDock';
@@ -77,6 +77,34 @@ export const BumpReady: Story = {
       await screen.findByRole('button', { name: 'Bump profile' }),
     );
     await expect(args.onBump).toHaveBeenCalledOnce();
+  },
+};
+
+const tall: Decorator = (Story) => (
+  <div style={{ height: 2400 }}>
+    <Story />
+  </div>
+);
+
+const scrollTo = (top: number) => {
+  window.scrollTo(0, top);
+  window.dispatchEvent(new Event('scroll'));
+};
+
+export const BumpScroll: Story = {
+  decorators: [tall],
+  play: async () => {
+    const bump = await screen.findByRole('button', { name: 'Bump profile' });
+    await expect(bump.getBoundingClientRect().width).toBeGreaterThan(200);
+    scrollTo(600);
+    await waitFor(() =>
+      expect(bump.getBoundingClientRect().width).toBeLessThanOrEqual(50),
+    );
+    scrollTo(400);
+    await waitFor(() =>
+      expect(bump.getBoundingClientRect().width).toBeGreaterThan(200),
+    );
+    scrollTo(0);
   },
 };
 
