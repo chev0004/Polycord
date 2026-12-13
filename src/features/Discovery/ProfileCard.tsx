@@ -2,7 +2,7 @@
 
 import * as Popover from '@radix-ui/react-popover';
 import { useLocale, useTranslations } from 'next-intl';
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   MdAdd,
   MdBlock,
@@ -126,6 +126,10 @@ type ProfileCardProps = {
 const baseLanguagePillClasses =
   'rounded-md px-2.5 py-[5px] text-xs font-medium whitespace-nowrap flex-shrink-0';
 const languagePillClasses = `${baseLanguagePillClasses} bg-background-darker text-soft`;
+const morePillClasses =
+  'inline-flex items-center gap-0.5 rounded-md bg-background-darker px-[9px] py-[5px] font-medium text-[11px] text-soft transition-colors hover:bg-background-main hover:text-foreground focus-visible:text-foreground';
+const languagePillData = (isPrimary: boolean) =>
+  isPrimary ? { 'data-language-primary': '' } : { 'data-language-target': '' };
 const primaryLanguagePillClasses = `${baseLanguagePillClasses} bg-[var(--ct-chip-bg,var(--color-primary-darker))] text-[var(--ct-chip-text,var(--color-foreground))]`;
 
 export const getBumpAge = (value?: string) => {
@@ -254,7 +258,15 @@ export const ProfileCard = ({
     return () => clearInterval(interval);
   }, [profile.timezone, timeFormat, locale]);
 
-  const visibleTargetLanguageCount = isPreview ? 2 : 1;
+  const languageRow = useRef<HTMLDivElement>(null);
+  const languageKey = `${locale}|${languageDisplay}|${profile.primaryLanguage}|${profile.primaryLanguageLevel}|${profile.targetLanguages
+    .map((lang) => `${lang.language}:${lang.level}`)
+    .join(',')}`;
+  const [fit, setFit] = useState<{ key: string; count: number } | null>(null);
+  const measuringLanguages = fit?.key !== languageKey;
+  const visibleTargetLanguageCount = measuringLanguages
+    ? profile.targetLanguages.length
+    : fit.count;
   const displayedTargetLanguages = profile.targetLanguages.slice(
     0,
     visibleTargetLanguageCount,
@@ -263,6 +275,47 @@ export const ProfileCard = ({
     visibleTargetLanguageCount,
   );
   const remainingLanguagesCount = remainingTargetLanguages.length;
+
+  useLayoutEffect(() => {
+    const row = languageRow.current;
+    if (!row || !measuringLanguages) return;
+    const rect = (element: Element) => element.getBoundingClientRect();
+    const primary = row.querySelector('[data-language-primary]');
+    const probe = row.querySelector('[data-language-probe]');
+    const targets = [...row.querySelectorAll('[data-language-target]')];
+    if (!primary || !probe) {
+      setFit({ key: languageKey, count: targets.length });
+      return;
+    }
+    const firstLine = rect(primary).top;
+    const wrapped = targets.findIndex(
+      (target) => rect(target).top > firstLine + 1,
+    );
+    let count = wrapped === -1 ? targets.length : wrapped;
+    if (count < targets.length) {
+      const rowRect = rect(row);
+      const gap = Number.parseFloat(getComputedStyle(row).columnGap) || 0;
+      const room = (index: number) =>
+        rect(index < 0 ? primary : targets[index]).right +
+        gap +
+        rect(probe).width;
+      while (count > 0 && room(count - 1) > rowRect.right) count--;
+    }
+    setFit({ key: languageKey, count });
+  }, [measuringLanguages, languageKey]);
+
+  useEffect(() => {
+    const row = languageRow.current;
+    if (!row) return;
+    let width = row.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (row.clientWidth === width) return;
+      width = row.clientWidth;
+      setFit(null);
+    });
+    observer.observe(row);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (!isPopoverOpen) return;
@@ -376,7 +429,7 @@ export const ProfileCard = ({
 
     if (isPreview) {
       return (
-        <span key={key} className={classes}>
+        <span key={key} className={classes} {...languagePillData(isPrimary)}>
           {label}
         </span>
       );
@@ -388,6 +441,7 @@ export const ProfileCard = ({
         type="button"
         onClick={() => handleLanguageClick(language, level, isPrimary)}
         className={`${classes} cursor-pointer transition-opacity hover:opacity-80 active:opacity-60`}
+        {...languagePillData(isPrimary)}
       >
         {label}
       </button>
@@ -678,7 +732,7 @@ export const ProfileCard = ({
             {t('copyFailed', { username: profile.discordUsername })}
           </p>
         ) : null}
-        <div className="flex flex-wrap items-center gap-2">
+        <div ref={languageRow} className="flex flex-wrap items-center gap-2">
           {profile.synthetic ? <DummyChip /> : null}
           {renderLanguagePill(
             profile.primaryLanguage,
@@ -694,13 +748,19 @@ export const ProfileCard = ({
               `${profile.id}-${lang.language}-target`,
             ),
           )}
+          {measuringLanguages && profile.targetLanguages.length > 0 ? (
+            <span aria-hidden data-language-probe className={morePillClasses}>
+              <MdAdd size={14} />
+              {profile.targetLanguages.length}
+            </span>
+          ) : null}
           {remainingLanguagesCount > 0 && (
             <Popover.Root open={isPopoverOpen} onOpenChange={setIsPopoverOpen}>
               <Popover.Trigger asChild>
                 <button
                   type="button"
                   suppressHydrationWarning
-                  className="inline-flex items-center gap-0.5 rounded-md bg-background-darker px-[9px] py-[5px] font-medium text-[11px] text-soft transition-colors hover:bg-background-main hover:text-foreground focus-visible:text-foreground"
+                  className={morePillClasses}
                   ref={languageTrigger}
                   aria-label={t('showMoreLanguages', {
                     count: remainingLanguagesCount,
