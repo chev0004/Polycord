@@ -1,8 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
-import { useNavbarBump } from '@/features/Navigation/AppShell';
+import { useSyncExternalStore } from 'react';
 import type { ToastData } from '@/hooks/useToast';
 import {
   BumpProfileError,
@@ -11,6 +10,20 @@ import {
 } from './bumpProfileRequest';
 
 const BUMP_TOAST_DURATION = 4000;
+type BumpState = {
+  isBumping: boolean;
+  readyAt?: string;
+  serverReadyAt?: string;
+  lastBump?: BumpProfileResponse;
+};
+
+const sessionBumps = new Map<string, BumpState>();
+const bumpListeners = new Set<() => void>();
+
+const subscribeToBumps = (listener: () => void) => {
+  bumpListeners.add(listener);
+  return () => bumpListeners.delete(listener);
+};
 
 type UseProfileBumpOptions = {
   profileId?: string;
@@ -18,7 +31,6 @@ type UseProfileBumpOptions = {
   avatarUrl?: string;
   addToast: (toast: Omit<ToastData, 'id'>) => void;
   request?: () => Promise<BumpProfileResponse>;
-  onBumped?: (result: BumpProfileResponse) => Promise<void> | void;
   onMakePublic?: () => void;
 };
 
@@ -28,16 +40,22 @@ export const useProfileBump = ({
   avatarUrl,
   addToast,
   request = bumpProfileRequest,
-  onBumped,
   onMakePublic,
 }: UseProfileBumpOptions) => {
   const t = useTranslations('Discovery');
-  const [isBumping, setIsBumping] = useState(false);
-  const [readyAt, setReadyAt] = useState(initialReadyAt);
-
-  useEffect(() => {
-    setReadyAt(initialReadyAt);
-  }, [initialReadyAt]);
+  const getBumpState = () =>
+    profileId ? sessionBumps.get(profileId) : undefined;
+  const sessionBump = useSyncExternalStore(
+    subscribeToBumps,
+    getBumpState,
+    () => undefined,
+  );
+  const resolveDeadline = (state?: BumpState) =>
+    state?.readyAt &&
+    (!initialReadyAt || state.serverReadyAt === initialReadyAt)
+      ? state.readyAt
+      : initialReadyAt;
+  const readyAt = resolveDeadline(sessionBump);
 
   const formatRemaining = (ms: number) => {
     const minutes = Math.max(1, Math.ceil(ms / 60000));
@@ -53,30 +71,49 @@ export const useProfileBump = ({
       : t('bumpCooldownMinutes', { count: minutes });
   };
 
+  const showPublicProfileGuidance = () => {
+    addToast({
+      title: t('bumpNeedsProfileTitle'),
+      variant: 'info',
+      description: t('bumpNeedsProfileDescription'),
+      action: onMakePublic
+        ? { label: t('bumpMakePublicAction'), onClick: onMakePublic }
+        : undefined,
+      mobileDescription: t('bumpNeedsProfileDescription'),
+      activity: onMakePublic
+        ? { actionLabel: t('bumpMakePublicAction'), onOpen: onMakePublic }
+        : undefined,
+      duration: BUMP_TOAST_DURATION,
+    });
+  };
+
   const bump = async () => {
-    if (isBumping) {
+    const currentBump = getBumpState();
+    const latestReadyAt = resolveDeadline(currentBump);
+    if (
+      currentBump?.isBumping ||
+      (latestReadyAt && Date.parse(latestReadyAt) > Date.now())
+    ) {
       return;
     }
 
     if (!profileId) {
-      addToast({
-        title: t('bumpNeedsProfileTitle'),
-        variant: 'info',
-        description: t('bumpNeedsProfileDescription'),
-        action: onMakePublic
-          ? { label: t('bumpMakePublicAction'), onClick: onMakePublic }
-          : undefined,
-        duration: BUMP_TOAST_DURATION,
-      });
+      showPublicProfileGuidance();
       return;
     }
 
-    setIsBumping(true);
+    const updateBump = (state: BumpState) => {
+      sessionBumps.set(profileId, state);
+      for (const notify of bumpListeners) notify();
+    };
+    let deadline = latestReadyAt;
+    let lastBump = currentBump?.lastBump;
+    updateBump({ ...currentBump, isBumping: true });
 
     try {
       const result = await request();
-      await onBumped?.(result);
-      setReadyAt(result.nextBumpAt);
+      deadline = result.nextBumpAt;
+      lastBump = result;
       addToast({
         title: t('bumpSuccessTitle'),
         description: t('bumpSuccessDescription'),
@@ -84,13 +121,17 @@ export const useProfileBump = ({
         duration: BUMP_TOAST_DURATION,
       });
     } catch (error) {
+      if (error instanceof BumpProfileError && error.status === 404) {
+        showPublicProfileGuidance();
+        return;
+      }
       const cooldown =
         error instanceof BumpProfileError && error.status === 429
           ? error.remainingMs
           : undefined;
 
       if (cooldown) {
-        setReadyAt(new Date(Date.now() + cooldown).toISOString());
+        deadline = new Date(Date.now() + cooldown).toISOString();
       }
 
       addToast({
@@ -105,9 +146,19 @@ export const useProfileBump = ({
         duration: BUMP_TOAST_DURATION,
       });
     } finally {
-      setIsBumping(false);
+      updateBump({
+        isBumping: false,
+        readyAt: deadline,
+        serverReadyAt: initialReadyAt,
+        lastBump,
+      });
     }
   };
 
-  return useNavbarBump(bump, readyAt);
+  return {
+    bump,
+    readyAt,
+    lastBump: sessionBump?.lastBump,
+    isBumping: sessionBump?.isBumping ?? false,
+  };
 };

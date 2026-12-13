@@ -2,10 +2,8 @@ import { redirect } from 'next/navigation';
 import {
   getProfileByUserId,
   listSavedProfiles,
-  mapProfileToDiscoveryProfile,
   toViewerAvailabilityContext,
 } from '@/db';
-import { getBumpReadyAt } from '@/features/Profile/bumpProfile';
 import { getCurrentUser } from '@/lib/auth';
 import { tracePage } from '@/lib/pageLoadTrace';
 import { pageTitle } from '@/lib/pageTitle';
@@ -39,15 +37,6 @@ async function SavedRoute({ params }: { params: Promise<{ lang: string }> }) {
       currentProfileId={
         profile?.profile.isPublic ? profile.profile.id : undefined
       }
-      bumpReadyAt={
-        profile?.profile.isPublic
-          ? getBumpReadyAt(
-              profile.profile.lastMemberBumpAt,
-              Boolean(mapProfileToDiscoveryProfile(profile).premium),
-            )
-          : undefined
-      }
-      userAvatarUrl={user.avatarUrl}
       loadError={savedProfiles === null}
       viewerTimezone={viewer?.timezone}
       viewerAvailability={viewer?.availability}

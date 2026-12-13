@@ -16,6 +16,8 @@ type MobileNavigationProps = {
   onNavigate: (href: string) => void;
   onBump?: () => void;
   bumpReadyAt?: string;
+  bumpPending?: boolean;
+  onLogout: () => void;
 };
 
 export const MobileNavigation = ({

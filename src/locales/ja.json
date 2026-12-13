@@ -1314,11 +1314,7 @@
     "dockInbox": "受信トレイ",
     "dockInboxUnread": "受信トレイ、未読{count}件",
     "dockSettings": "設定",
-    "dockYourCard": "マイカード",
-    "dockMyProfile": "マイプロフィール",
-    "dockSavedProfiles": "保存したプロフィール",
-    "dockBump": "バンプ",
-    "dockBumpCooldown": "次のバンプまで{time}"
+    "dockYourCard": "マイカード"
   },
   "WarningPresets": {
     "spam": "通報を受けて確認したところ、スパムまたは一方的な宣伝の投稿がありました。これらの行為は、ほかのメンバーが言語パートナーを探す妨げになるため<guidelines>コミュニティガイドライン</guidelines>で禁止されています。\n\nプロフィールとメッセージは言語パートナー探しに関する内容にとどめ、宣伝の投稿はお控えください。",

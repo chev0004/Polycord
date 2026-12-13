@@ -40,6 +40,8 @@ export const DiscoveryShell = ({ locale }: { locale: string }) => {
               viewerUserId={viewer?.viewerUserId}
               userAvatarUrl={viewer?.userAvatarUrl}
               pendingCases={viewer?.pendingCases}
+              currentProfileId={viewer?.currentProfileId}
+              bumpReadyAt={viewer?.bumpReadyAt}
             >
               <DiscoveryPage
                 {...viewer}

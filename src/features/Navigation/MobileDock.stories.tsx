@@ -15,6 +15,7 @@ const meta: Meta<typeof MobileDock> = {
     userAvatarUrl: MOCK_USER_AVATAR_URL,
     onNavigate: fn(),
     onBump: fn(),
+    onLogout: fn(),
   },
 };
 
@@ -31,24 +32,32 @@ const openMenu = async () => {
 
 export const ProfileMenu: Story = {
   play: async ({ args }) => {
-    await openMenu();
+    const menu = await openMenu();
+    const actions = screen
+      .getAllByRole('button')
+      .filter((button) => menu.contains(button) && button.textContent?.trim());
+    await expect(actions.map((button) => button.textContent?.trim())).toEqual([
+      'Profile',
+      'Saved',
+      'Bump',
+      'Settings',
+      'Log out',
+    ]);
     await expect(args.onNavigate).not.toHaveBeenCalled();
     await expect(
-      screen.getByRole('button', { name: 'My profile' }),
+      screen.getByRole('button', { name: 'Profile' }),
     ).toBeInTheDocument();
     await expect(
-      screen.getByRole('button', { name: 'Saved profiles' }),
+      screen.getByRole('button', { name: 'Saved' }),
     ).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: 'My profile' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Profile' }));
     await waitFor(() =>
       expect(args.onNavigate).toHaveBeenCalledWith('/en/profile'),
     );
 
     await openMenu();
-    await userEvent.click(
-      screen.getByRole('button', { name: 'Saved profiles' }),
-    );
+    await userEvent.click(screen.getByRole('button', { name: 'Saved' }));
     await waitFor(() =>
       expect(args.onNavigate).toHaveBeenCalledWith('/en/saved'),
     );
@@ -80,18 +89,9 @@ export const BumpCoolingDown: Story = {
   },
 };
 
-export const WithoutBump: Story = {
-  args: { onBump: undefined },
+export const InboxProfileMenu: Story = {
+  ...ProfileMenu,
   parameters: {
     nextjs: { appDirectory: true, navigation: { pathname: '/en/inbox' } },
-  },
-  play: async () => {
-    await openMenu();
-    await expect(
-      screen.getByRole('button', { name: 'Saved profiles' }),
-    ).toBeInTheDocument();
-    await expect(
-      screen.queryByRole('button', { name: /Bump/ }),
-    ).not.toBeInTheDocument();
   },
 };

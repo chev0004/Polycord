@@ -374,11 +374,6 @@ export const getProfileByDiscordUserId = async (discordUserId: string) => {
   return row ? attachTargetLanguages(row) : null;
 };
 
-export const getCardThemeByDiscordUserId = async (discordUserId: string) => {
-  const row = await getProfileByDiscordUserId(discordUserId);
-  return row ? toCardTheme(row.profile, isPremiumAccount(row.user)) : undefined;
-};
-
 export const publiclyVisible = () =>
   and(
     eq(profiles.isPublic, true),

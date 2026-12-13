@@ -25,6 +25,7 @@ type NavbarProps = {
   onProfileClick: () => void;
   onBumpProfileClick?: () => void;
   bumpReadyAt?: string;
+  bumpPending?: boolean;
   onSavedClick?: () => void;
   onSettingsClick: () => void;
   onLogoutClick: () => void;
@@ -45,6 +46,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onProfileClick,
   onBumpProfileClick,
   bumpReadyAt,
+  bumpPending,
   onSavedClick,
   onSettingsClick,
   onLogoutClick,
@@ -104,6 +106,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onProfileClick={onProfileClick}
                 onBumpProfileClick={onBumpProfileClick}
                 bumpReadyAt={bumpReadyAt}
+                bumpPending={bumpPending}
                 onSavedClick={onSavedClick}
                 onSettingsClick={onSettingsClick}
                 onLogoutClick={onLogoutClick}

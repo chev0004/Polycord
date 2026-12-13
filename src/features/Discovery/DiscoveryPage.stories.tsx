@@ -3,7 +3,6 @@ import type { Meta, StoryObj } from '@storybook/react';
 import {
   expect,
   fireEvent,
-  fn,
   screen,
   userEvent,
   waitFor,
@@ -36,6 +35,9 @@ const meta: Meta<typeof DiscoveryPage> = {
             locale="en"
             isLoggedIn={args.isLoggedIn}
             userAvatarUrl={MOCK_USER_AVATAR_URL}
+            currentProfileId={args.currentProfileId}
+            bumpReadyAt={args.bumpReadyAt}
+            bumpRequest={parameters.bumpRequest}
           >
             <Story />
           </AppShell>
@@ -439,7 +441,7 @@ export const MobileYourCard: Story = {
       await canvas.findByRole('button', { name: 'Your card' }),
     );
     await userEvent.click(
-      await screen.findByRole('button', { name: 'My profile' }),
+      await screen.findByRole('button', { name: 'Profile' }),
     );
     await waitFor(() =>
       expect(getRouter().push).toHaveBeenCalledWith('/en/profile'),
@@ -820,23 +822,19 @@ export const FeedError: Story = {
   },
 };
 
+const bumpRequest = () =>
+  Promise.resolve({
+    lastBumpedAt: new Date().toISOString(),
+    nextBumpAt: new Date(Date.now() + 3 * 60 * 60 * 1000).toISOString(),
+    premium: false,
+  });
+
 export const BumpProfile: Story = {
+  args: { currentProfileId: 'profile-1' },
+  parameters: { bumpRequest },
   render: (args) => {
     const t = useTranslations('DiscoveryStories');
-
-    return (
-      <DiscoveryPage
-        {...args}
-        currentProfileId="profile-1"
-        profiles={createSampleProfiles(t)}
-        userAvatarUrl={MOCK_USER_AVATAR_URL}
-        onBumpProfile={fn(async () => ({
-          lastBumpedAt: new Date().toISOString(),
-          nextBumpAt: new Date(Date.now() + 3 * 60 * 60 * 1000).toISOString(),
-          premium: false,
-        }))}
-      />
-    );
+    return <DiscoveryPage {...args} profiles={createSampleProfiles(t)} />;
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -853,13 +851,42 @@ export const BumpProfile: Story = {
   },
 };
 
+export const BumpFromPublicProfile: Story = {
+  ...BumpProfile,
+  parameters: {
+    ...BumpProfile.parameters,
+    nextjs: {
+      appDirectory: true,
+      navigation: { pathname: '/en/u/other-profile' },
+    },
+  },
+};
+
+export const BumpWithoutPublicProfile: Story = {
+  parameters: {
+    nextjs: { appDirectory: true, navigation: { pathname: '/en/settings' } },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Account menu' }),
+    );
+    await userEvent.click(
+      await screen.findByRole('button', { name: /^Bump$/ }),
+    );
+    await expect(
+      await canvas.findByText('Create a public profile first'),
+    ).toBeInTheDocument();
+  },
+};
+
 export const BumpHintAfterOnboarding: Story = {
   beforeEach: () => {
     sessionStorage.setItem('polycord:bump-hint:new-member', '1');
     return () => sessionStorage.removeItem('polycord:bump-hint:new-member');
   },
-  render: BumpProfile.render,
-  args: { userId: 'new-member' },
+  ...BumpProfile,
+  args: { ...BumpProfile.args, userId: 'new-member' },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -886,7 +913,10 @@ export const BumpHintAfterOnboarding: Story = {
 
 export const BumpHintAfterOnboardingMobile: Story = {
   ...BumpHintAfterOnboarding,
-  parameters: { viewport: { defaultViewport: 'mobile1' } },
+  parameters: {
+    ...BumpProfile.parameters,
+    viewport: { defaultViewport: 'mobile1' },
+  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -905,18 +935,10 @@ export const BumpHintAfterOnboardingMobile: Story = {
 };
 
 export const BumpProfileCooldown: Story = {
-  render: (args) => {
-    const t = useTranslations('DiscoveryStories');
-
-    return (
-      <DiscoveryPage
-        {...args}
-        currentProfileId="profile-1"
-        profiles={createSampleProfiles(t)}
-        userAvatarUrl={MOCK_USER_AVATAR_URL}
-        bumpReadyAt={new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString()}
-      />
-    );
+  render: BumpProfile.render,
+  args: {
+    currentProfileId: 'profile-1',
+    bumpReadyAt: new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString(),
   },
   play: async ({ canvasElement }) => {
     const imageButtons = Array.from(

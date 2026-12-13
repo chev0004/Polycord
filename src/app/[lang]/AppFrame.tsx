@@ -1,10 +1,13 @@
 import {
-  getCardThemeByDiscordUserId,
+  getProfileByDiscordUserId,
   getUserSettingsByDiscordUserId,
+  isPremiumAccount,
+  toCardTheme,
 } from '@/db';
 import { withRenderPool } from '@/db/client';
 import { AppShell } from '@/features/Navigation/AppShell';
 import { RouteProgressProvider } from '@/features/Navigation/RouteProgress';
+import { getBumpReadyAt } from '@/features/Profile/bumpProfile';
 import { LanguageDisplayProvider } from '@/features/Settings/LanguageDisplay';
 import { TimeFormatProvider } from '@/features/Settings/TimeFormat';
 import { loadStaffNav } from '@/lib/admin';
@@ -25,15 +28,19 @@ async function renderFrame({ children, params }: AppFrameProps) {
   const trace = await createPageLoadTrace();
   const measure = trace?.measure ?? measureLoad;
   const user = await measure('layout-account', getCurrentUser);
-  const [settings, cardTheme, staffNav] = user
+  const [settings, profile, staffNav] = user
     ? await Promise.all([
         measure('layout-settings', () =>
           getUserSettingsByDiscordUserId(user.id),
         ),
-        measure('layout-theme', () => getCardThemeByDiscordUserId(user.id)),
+        measure('layout-theme', () => getProfileByDiscordUserId(user.id)),
         measure('layout-staff', () => loadStaffNav(user)),
       ])
     : [null, undefined, null];
+
+  const premium = profile ? isPremiumAccount(profile.user) : false;
+  const cardTheme = profile ? toCardTheme(profile.profile, premium) : undefined;
+  const publicProfile = profile?.profile.isPublic ? profile.profile : undefined;
 
   return (
     <LanguageDisplayProvider value={settings?.languageDisplay ?? 'long'}>
@@ -56,6 +63,11 @@ async function renderFrame({ children, params }: AppFrameProps) {
             viewerUserId={user?.accountId}
             userAvatarUrl={user?.avatarUrl}
             pendingCases={staffNav?.pendingCases}
+            currentProfileId={publicProfile?.id}
+            bumpReadyAt={getBumpReadyAt(
+              publicProfile?.lastMemberBumpAt,
+              premium,
+            )}
           >
             {children}
           </AppShell>

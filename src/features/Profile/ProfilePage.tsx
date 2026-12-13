@@ -68,8 +68,7 @@ import {
   getCustomCardTheme,
   getFreeCardTheme,
 } from '@/features/Discovery/cardTheme';
-import { useBumpCountdown } from '@/features/Navbar/UserMenu';
-import { useNavbarBump } from '@/features/Navigation/AppShell';
+import { useBumpCountdown } from '@/features/Navbar/useBumpCountdown';
 import { ReturnLink } from '@/features/Navigation/ReturnLink';
 import { useFormDraft } from '@/hooks/useFormDraft';
 import { useIsMobile } from '@/hooks/useMediaQuery';
@@ -312,8 +311,6 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
       );
     }
   };
-
-  useNavbarBump(onBumpProfile && handleBumpProfile, bumpReadyAt);
 
   const boost = useBoostState(boostedUntil, boostsRemaining);
 
