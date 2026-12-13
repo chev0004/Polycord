@@ -817,6 +817,7 @@ export const DiscoveryPage = ({
             []
           ).includes(target.profile.id),
           viewerTimezone,
+          viewerAvailability: viewerAvailability ?? undefined,
           staff,
           waitForDiscovery: false,
         });
@@ -829,6 +830,7 @@ export const DiscoveryPage = ({
     requestUrl,
     remoteData,
     savedProfileIds,
+    viewerAvailability,
     viewerTimezone,
     staff,
   ]);
