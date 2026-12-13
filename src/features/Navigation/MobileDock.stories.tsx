@@ -130,8 +130,11 @@ export const BumpCoolingDown: Story = {
     const bump = await screen.findByRole('button', {
       name: /^Next bump in 01:/,
     });
-    await expect(bump).toBeDisabled();
+    await expect(bump.nextElementSibling).toHaveClass('opacity-0');
     await userEvent.click(bump);
+    await waitFor(() =>
+      expect(bump.nextElementSibling).toHaveClass('opacity-100'),
+    );
     await expect(args.onBump).not.toHaveBeenCalled();
   },
 };

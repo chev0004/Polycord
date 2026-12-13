@@ -1,18 +1,10 @@
 import * as Popover from '@radix-ui/react-popover';
 import { useTranslations } from 'next-intl';
-import { type KeyboardEvent, useId, useRef } from 'react';
+import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { MdArrowUpward, MdOutlineSchedule } from 'react-icons/md';
 import { Button } from '@/components/Button';
 import { useBumpCountdown } from './useBumpCountdown';
-
-const shortCountdown = (countdown: string) => {
-  const [hours, minutes, seconds] = countdown.split(':').map(Number);
-  if (hours > 0) return `${minutes + seconds > 0 ? hours + 1 : hours}h`;
-  return minutes > 0
-    ? `${seconds > 0 ? minutes + 1 : minutes}m`
-    : `${seconds}s`;
-};
 
 type BumpButtonProps = {
   onBump: () => void;
@@ -36,11 +28,19 @@ export const BumpButton = ({
   const t = useTranslations();
   const countdown = useBumpCountdown(readyAt);
   const cooling = countdown !== null;
-  const disabled = pending || cooling;
-  const Icon = cooling ? MdOutlineSchedule : MdArrowUpward;
+  const tapForTime = cooling && compact;
+  const disabled = pending || (cooling && !compact);
+  const Icon = cooling && !compact ? MdOutlineSchedule : MdArrowUpward;
+  const [tip, setTip] = useState(false);
   const hintId = useId();
   const bumpRef = useRef<HTMLButtonElement>(null);
   const laterRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!tip) return;
+    const timer = setTimeout(() => setTip(false), 3000);
+    return () => clearTimeout(timer);
+  }, [tip]);
 
   const cycleHintFocus = (event: KeyboardEvent<HTMLButtonElement>) => {
     if (event.key !== 'Tab' || !hintOpen || disabled) return;
@@ -71,16 +71,21 @@ export const BumpButton = ({
               ref={bumpRef}
               type="button"
               onClick={() => {
+                if (tapForTime) {
+                  setTip(true);
+                  return;
+                }
                 if (hintOpen) onHintClose?.();
                 onBump();
               }}
               onKeyDown={cycleHintFocus}
               disabled={disabled}
+              aria-disabled={tapForTime || undefined}
               className={`flex select-none items-center justify-center overflow-hidden rounded-full font-bold font-figtree transition-[background-color,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.98] disabled:cursor-not-allowed ${
                 wide ? 'h-full w-full text-base' : 'h-9 px-3.5 text-sm'
               } ${
                 cooling
-                  ? 'bg-white/10 text-soft'
+                  ? `bg-white/10 ${compact ? 'text-muted' : 'text-soft'}`
                   : 'bg-primary text-on-primary enabled:hover:bg-primary-light disabled:opacity-50'
               } ${hintOpen ? 'shadow-[0_0_0_4px_rgba(193,213,233,0.45)]' : ''}`}
             >
@@ -97,14 +102,18 @@ export const BumpButton = ({
                   : t(wide ? 'Navigation.dockBump' : 'UserMenu.bumpProfile')}
               </span>
             </button>
-            {compact && cooling ? (
-              <span
-                aria-hidden
-                className="-top-1 -right-1 pointer-events-none absolute flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-background-main px-[5px] font-bold text-[10px] text-soft ring-2 ring-background-darker"
-              >
-                {shortCountdown(countdown)}
-              </span>
-            ) : null}
+            <span
+              aria-hidden
+              className={`-translate-x-1/2 pointer-events-none absolute bottom-[calc(100%+12px)] left-1/2 whitespace-nowrap rounded-full bg-primary px-2.5 py-[5px] font-bold text-on-primary text-xs transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                tip && tapForTime
+                  ? 'translate-y-0 opacity-100'
+                  : 'translate-y-1.5 opacity-0'
+              }`}
+            >
+              {cooling
+                ? t('UserMenu.bumpProfileCooldown', { time: countdown })
+                : null}
+            </span>
           </div>
         </Popover.Anchor>
         <Popover.Portal>
