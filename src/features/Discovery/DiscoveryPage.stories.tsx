@@ -875,7 +875,7 @@ export const BumpWithoutPublicProfile: Story = {
       await screen.findByRole('button', { name: /^Bump$/ }),
     );
     await expect(
-      await canvas.findByText('Create a public profile first'),
+      await canvas.findByText('Make your profile public first'),
     ).toBeInTheDocument();
   },
 };
