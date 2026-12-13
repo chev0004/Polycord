@@ -202,25 +202,16 @@ test('owners grant and revoke complimentary Supporter for real and dummy account
     });
     expect(await premiumCard(memberContext, `${prefix} Dummy`)).toBeFalsy();
 
-    const today = new Date().toISOString().slice(0, 10);
-    const addPurchase = (context: BrowserContext, purchasedOn: string) =>
-      grant(context, { userId: member.id, purchasedOn });
-    expect((await addPurchase(modContext, today)).status()).toBe(403);
-    for (const invalid of ['2020-01-01', '2999-01-01', 'yesterday'])
-      expect((await addPurchase(ownerContext, invalid)).status()).toBe(400);
-    const added = await addPurchase(ownerContext, today);
-    expect(added.status()).toBe(200);
-    const addedBody = await added.json();
-    expect(addedBody.users[0].premium).toMatchObject({ discord: true });
-    expect(addedBody.log[0]).toMatchObject({
-      action: 'premium_purchase',
+    const purchase = {
       userId: member.id,
-      staffId: owner.id,
-      expiresAt: addedBody.users[0].premium.discordPaidUntil,
-    });
-    expect(await premiumCard(memberContext, `${prefix} Member`)).toBe(true);
-    await sql`delete from discord_purchases where discord_user_id = ${member.discordUserId}`;
-    await sql`update users set discord_paid_until = null where id = ${member.id}`;
+      purchasedOn: new Date().toISOString().slice(0, 10),
+    };
+    expect((await grant(modContext, purchase)).status()).toBe(403);
+    expect((await grant(ownerContext, purchase)).status()).toBe(400);
+    expect(
+      await sql`select 1 from discord_purchases where discord_user_id = ${member.discordUserId}`,
+    ).toHaveLength(0);
+    await sql`insert into moderation_actions (admin_user_id, target_user_id, action, expires_at) values (${owner.id}, ${member.id}, 'premium_purchase', now() + interval '1 month')`;
 
     const ownerPage = await ownerContext.newPage();
     await ownerPage.setViewportSize({ width: 1280, height: 900 });
@@ -247,15 +238,12 @@ test('owners grant and revoke complimentary Supporter for real and dummy account
     await expect(ownerPage.getByText(/^Granted until/)).toBeVisible();
     await ownerPage.getByRole('button', { name: 'Revoke' }).click();
     await expect(ownerPage.getByText('No active grant.')).toBeVisible();
-    await ownerPage
-      .getByRole('button', { name: 'Add Discord purchase' })
-      .click();
     await expect(
-      ownerPage.getByText(/^Supporter via Discord server, paid until/),
-    ).toBeVisible();
+      ownerPage.getByRole('button', { name: 'Add Discord purchase' }),
+    ).toHaveCount(0);
     await expect(
       ownerPage.getByText(/^Added Discord purchase, Supporter until/),
-    ).toHaveCount(2);
+    ).toHaveCount(1);
 
     const modPage = await modContext.newPage();
     await modPage.goto('/en/admin');
@@ -271,7 +259,6 @@ test('owners grant and revoke complimentary Supporter for real and dummy account
     ).toHaveCount(0);
   } finally {
     for (const context of contexts) await context.close();
-    await sql`delete from discord_purchases where discord_user_id = ${`${prefix}-member`}`;
     await sql`delete from users where id in ${sql(accounts.map((account) => account.id))}`;
     await sql.end();
   }
