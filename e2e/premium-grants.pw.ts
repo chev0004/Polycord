@@ -209,6 +209,11 @@ test('owners grant and revoke complimentary Supporter for real and dummy account
     expect((await grant(modContext, purchase)).status()).toBe(403);
     expect((await grant(ownerContext, purchase)).status()).toBe(400);
     expect(
+      (
+        await grant(ownerContext, { ...purchase, amount: 1, unit: 'months' })
+      ).status(),
+    ).toBe(400);
+    expect(
       await sql`select 1 from discord_purchases where discord_user_id = ${member.discordUserId}`,
     ).toHaveLength(0);
     await sql`insert into moderation_actions (admin_user_id, target_user_id, action, expires_at) values (${owner.id}, ${member.id}, 'premium_purchase', now() + interval '1 month')`;

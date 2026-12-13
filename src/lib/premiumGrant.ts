@@ -31,5 +31,6 @@ export const premiumGrantSchema = z
     userId: z.uuid(),
     amount: z.number(),
     unit: z.enum(GRANT_UNITS),
+    purchasedOn: z.never().optional(),
   })
   .refine(({ amount, unit }) => isValidGrant(amount, unit));
