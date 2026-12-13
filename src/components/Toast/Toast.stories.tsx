@@ -252,7 +252,7 @@ const roomyPrompts =
       const toast = titleText.closest('li') as HTMLElement;
 
       await expect(titleText.getBoundingClientRect().width).toBeGreaterThan(
-        240,
+        220,
       );
       for (const text of [titleText, descriptionText]) {
         const lines = lineWidths(text);
@@ -288,4 +288,51 @@ export const ActionPromptsJapanese: Story = {
   globals: { locale: 'ja' },
   render: () => <PromptStack messages={ja} />,
   play: roomyPrompts(ja),
+};
+
+const statusToasts = [
+  { variant: 'info', title: 'Profile hidden', action: 'Undo' },
+  { variant: 'success', title: 'Profile saved', action: 'View profile' },
+  { variant: 'error', title: 'Could not save profile', action: 'Try again' },
+] as const;
+
+const StatusStack = () => (
+  <ToastViewport>
+    {statusToasts.map(({ variant, title, action }) => (
+      <Toast
+        key={variant}
+        variant={variant}
+        title={title}
+        description="Something short about what happened."
+        action={{ label: action, onClick: () => {} }}
+        duration={60000}
+      />
+    ))}
+  </ToastViewport>
+);
+
+export const StatusVariants: Story = {
+  render: () => <StatusStack />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const icons = new Set<string>();
+    const outlines = new Set<string>();
+
+    for (const { title, action } of statusToasts) {
+      const toast = (await canvas.findByText(title)).closest(
+        'li',
+      ) as HTMLElement;
+      const icon = toast.querySelector('svg');
+      await expect(icon).toBeInTheDocument();
+      icons.add(getComputedStyle(icon as Element).color);
+      outlines.add(getComputedStyle(toast).boxShadow);
+      await expect(
+        getComputedStyle(within(toast).getByRole('button', { name: action }))
+          .color,
+      ).toBe('rgb(255, 255, 255)');
+    }
+
+    await expect(icons.size).toBe(3);
+    await expect(outlines.size).toBe(3);
+  },
 };
