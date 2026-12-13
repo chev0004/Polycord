@@ -342,8 +342,6 @@ export const useModeration = (initial: ModSnapshot) => {
     grantPremium: (userId: string, amount: number, unit: GrantUnit) =>
       changePremium('POST', { userId, amount, unit }),
     revokePremium: (userId: string) => changePremium('DELETE', { userId }),
-    addPurchase: (userId: string, purchasedOn: string) =>
-      changePremium('POST', { userId, purchasedOn }),
     loadIpBlocks,
     lookupBanReference,
     loadActivityLog,
