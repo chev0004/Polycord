@@ -79,6 +79,7 @@ export const MobileDock = ({
   const [tip, setTip] = useState<DockTab | null>(null);
   const rowRef = useRef<HTMLDivElement>(null);
   const slotRef = useRef<HTMLSpanElement>(null);
+  const indicatorRef = useRef<HTMLSpanElement>(null);
   const items = useRef<Partial<Record<DockTab, HTMLElement | null>>>({});
   const previous = useRef<{ left: number; width: number } | null>(null);
 
@@ -97,6 +98,7 @@ export const MobileDock = ({
       left: element.offsetLeft,
       width: element.offsetWidth,
     });
+    if (indicatorRef.current) indicatorRef.current.style.transition = '';
     const to = measure();
     const from = previous.current;
     previous.current = to;
@@ -126,6 +128,12 @@ export const MobileDock = ({
         return;
       clearTimeout(settle);
       previous.current = next;
+      const bar = indicatorRef.current;
+      if (bar) {
+        bar.style.transition = 'none';
+        bar.style.left = `${next.left}px`;
+        bar.style.width = `${next.width}px`;
+      }
       setIndicator({ ...next, stretch: false });
     });
     observer.observe(row);
@@ -216,6 +224,7 @@ export const MobileDock = ({
         <div ref={rowRef} className="relative flex items-center">
           {indicator ? (
             <span
+              ref={indicatorRef}
               aria-hidden
               className={`pointer-events-none absolute top-0 z-[1] h-12 rounded-full bg-primary ease-[cubic-bezier(0.16,1,0.3,1)] ${
                 indicator.stretch
