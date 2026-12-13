@@ -72,6 +72,7 @@ export const MobileDock = ({
     stretch: boolean;
   } | null>(null);
   const [tip, setTip] = useState<DockTab | null>(null);
+  const rowRef = useRef<HTMLDivElement>(null);
   const items = useRef<Partial<Record<DockTab, HTMLElement | null>>>({});
   const previous = useRef<{ left: number; width: number } | null>(null);
 
@@ -79,35 +80,52 @@ export const MobileDock = ({
 
   useLayoutEffect(() => {
     const element = tab ? items.current[tab] : null;
-    if (!element) {
+    const row = rowRef.current;
+    if (!element || !row) {
       previous.current = null;
       setIndicator(null);
       return;
     }
 
-    const to = { left: element.offsetLeft, width: element.offsetWidth };
+    const measure = () => ({
+      left: element.offsetLeft,
+      width: element.offsetWidth,
+    });
+    const to = measure();
     const from = previous.current;
     previous.current = to;
 
-    if (!from || from.left === to.left) {
+    let settle: ReturnType<typeof setTimeout> | undefined;
+    let hide: ReturnType<typeof setTimeout> | undefined;
+    if (from && from.left !== to.left) {
+      const left = Math.min(from.left, to.left);
+      const right = Math.max(from.left + from.width, to.left + to.width);
+      setIndicator({ left, width: right - left, stretch: true });
+      setTip(tab);
+      settle = setTimeout(() => setIndicator({ ...to, stretch: false }), 170);
+      hide = setTimeout(
+        () => setTip((current) => (current === tab ? null : current)),
+        1300,
+      );
+    } else {
       setIndicator({ ...to, stretch: false });
-      return;
     }
 
-    const left = Math.min(from.left, to.left);
-    const right = Math.max(from.left + from.width, to.left + to.width);
-    setIndicator({ left, width: right - left, stretch: true });
-    setTip(tab);
-    const settle = setTimeout(
-      () => setIndicator({ ...to, stretch: false }),
-      170,
-    );
-    const hide = setTimeout(
-      () => setTip((current) => (current === tab ? null : current)),
-      1300,
-    );
+    const observer = new ResizeObserver(() => {
+      const next = measure();
+      if (
+        previous.current?.left === next.left &&
+        previous.current.width === next.width
+      )
+        return;
+      clearTimeout(settle);
+      previous.current = next;
+      setIndicator({ ...next, stretch: false });
+    });
+    observer.observe(row);
 
     return () => {
+      observer.disconnect();
       clearTimeout(settle);
       clearTimeout(hide);
     };
@@ -170,7 +188,7 @@ export const MobileDock = ({
           onHintClose={onBumpHintClose}
         />
       ) : null}
-      <div className="relative flex items-center justify-around">
+      <div ref={rowRef} className="relative flex items-center justify-around">
         {indicator ? (
           <span
             aria-hidden

@@ -324,7 +324,10 @@ for (const layout of ['desktop', 'mobile'] as const) {
         await push('/en/profile');
         await expect(page).toHaveURL(/\/en\/profile$/);
         await page.getByRole('button', { name: 'Profile options' }).click();
-        await page.getByRole('button', { name: 'Bump', exact: true }).click();
+        await page
+          .getByRole('dialog', { name: 'Profile options' })
+          .getByRole('button', { name: 'Bump', exact: true })
+          .click();
         await expect(
           page.getByText('Your profile moved up in Discovery.'),
         ).toBeVisible();

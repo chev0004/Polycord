@@ -151,12 +151,18 @@ test('every product route shares navigation and returns to discovery @smoke', as
         }
         await expect(page.locator('.skeleton-shimmer')).toHaveCount(0);
         await expectShell(page);
+        await expect(
+          page.getByRole('navigation').getByRole('button', {
+            name: width < 768 ? 'Bump profile' : 'Bump',
+            exact: true,
+          }),
+        ).toBeEnabled();
         const menuName = width < 768 ? 'Your card' : 'Account menu';
         await page.getByRole('button', { name: menuName, exact: true }).click();
         const menu = page.getByRole('dialog', { name: menuName, exact: true });
-        await expect(
-          menu.getByRole('button', { name: 'Bump', exact: true }),
-        ).toBeEnabled();
+        await expect(menu.getByRole('button', { name: /^Bump/ })).toHaveCount(
+          0,
+        );
         await expect(
           menu.getByRole('button', { name: 'Settings', exact: true }),
         ).toBeVisible();
@@ -176,19 +182,16 @@ test('every product route shares navigation and returns to discovery @smoke', as
 
     await page.setViewportSize({ width: 1280, height: 900 });
     const search = `/en?q=${encodeURIComponent(name)}`;
+    const navigation = page.getByRole('navigation');
+    const bump = navigation.getByRole('button', { name: 'Bump', exact: true });
+    const cooldown = navigation.getByRole('button', { name: /^Next bump in / });
     await page.goto(search);
     await expect(page.getByText('1 partner', { exact: true })).toBeVisible();
+    await expect(bump).toBeVisible();
     await openAccountMenu(page);
-    await expect(
-      page.getByRole('button', { name: 'Bump', exact: true }),
-    ).toBeVisible();
     await page.getByRole('button', { name: 'Settings', exact: true }).click();
     await expect(page).toHaveURL('/en/settings');
-    await openAccountMenu(page);
-    await expect(
-      page.getByRole('button', { name: 'Bump', exact: true }),
-    ).toBeEnabled();
-    await page.keyboard.press('Escape');
+    await expect(bump).toBeEnabled();
     await page
       .getByRole('button', { name: 'Back to Discovery', exact: true })
       .click();
@@ -196,25 +199,19 @@ test('every product route shares navigation and returns to discovery @smoke', as
     await expect(page.getByText('1 partner', { exact: true })).toBeVisible();
 
     await page.goto(`/en/u/${profileId}`);
-    await openAccountMenu(page);
     const bumpResponse = page.waitForResponse(
       (response) => new URL(response.url()).pathname === '/api/profile/bump',
     );
-    await page.getByRole('button', { name: 'Bump', exact: true }).click();
+    await bump.click();
     expect((await bumpResponse).ok()).toBe(true);
     await expect(
       page.getByText('Profile bumped', { exact: true }),
     ).toBeVisible();
+    await expect(cooldown).toBeDisabled();
     await openAccountMenu(page);
-    await expect(
-      page.getByRole('button', { name: /^Next bump in / }),
-    ).toBeDisabled();
     await page.getByRole('button', { name: 'Saved', exact: true }).click();
     await expect(page).toHaveURL('/en/saved');
-    await openAccountMenu(page);
-    await expect(
-      page.getByRole('button', { name: /^Next bump in / }),
-    ).toBeDisabled();
+    await expect(cooldown).toBeDisabled();
 
     const fresh = await context.newPage();
     await fresh.goto('/en/profile');
