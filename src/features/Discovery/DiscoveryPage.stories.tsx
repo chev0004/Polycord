@@ -1148,7 +1148,7 @@ const mockStaffApi = () => {
       if (url !== '/api/admin/moderation') return original(...args);
       return new Response(
         JSON.stringify({
-          users: [{ ...ryan, warnings: 1 }],
+          users: [ryan],
           reports: [{ ...pendingReport, status: 'reviewed' }],
           log: [
             {
@@ -1186,7 +1186,6 @@ export const StaffChipsFollowActions: Story = {
               hidden: false,
               suspended: false,
               banned: false,
-              warnings: 0,
               pendingReports: 1,
             },
           },
@@ -1221,8 +1220,7 @@ export const StaffChipsFollowActions: Story = {
     await userEvent.click(
       composer.getByRole('button', { name: 'Send warning' }),
     );
-    await waitFor(() => expect(chipText()).toContain('Warned 1×'));
-    await expect(chipText()).not.toContain('1 pending report');
+    await waitFor(() => expect(chipText()).not.toContain('1 pending report'));
   },
 };
 

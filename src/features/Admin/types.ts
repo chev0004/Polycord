@@ -88,7 +88,6 @@ export type ModUser = {
   bannedAt?: string;
   suspendedUntil?: string;
   hidden: boolean;
-  warnings: number;
   premium: {
     grantedUntil?: string;
     configured: boolean;
@@ -196,7 +195,6 @@ export type ModState = {
   hidden: boolean;
   suspended: boolean;
   banned: boolean;
-  warnings: number;
   pendingReports: number;
 };
 
