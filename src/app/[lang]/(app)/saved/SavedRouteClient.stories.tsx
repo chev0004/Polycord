@@ -220,22 +220,12 @@ export const MobileDockBump: Story = {
   },
   render: () => <DockExample />,
   play: async () => {
-    const openMenu = async () => {
-      await userEvent.click(
-        await screen.findByRole('button', { name: 'Your card' }),
-      );
-      return within(await screen.findByRole('dialog', { name: 'Your card' }));
-    };
-
     await userEvent.click(
-      (await openMenu()).getByRole('button', { name: 'Bump' }),
+      await screen.findByRole('button', { name: 'Bump profile' }),
     );
     await expect(await screen.findByText('Profile bumped')).toBeInTheDocument();
-    await waitFor(() =>
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
-    );
     await expect(
-      (await openMenu()).getByRole('button', { name: /^Next bump in/ }),
+      await screen.findByRole('button', { name: /^Next bump in/ }),
     ).toBeDisabled();
   },
 };

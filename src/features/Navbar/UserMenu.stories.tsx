@@ -9,7 +9,6 @@ const meta: Meta<typeof UserMenu> = {
   args: {
     iconUrl: MOCK_USER_AVATAR_URL,
     onProfileClick: fn(),
-    onBumpProfileClick: fn(),
     onSettingsClick: fn(),
     onLogoutClick: fn(),
   },
@@ -26,7 +25,7 @@ export default meta;
 type Story = StoryObj<typeof UserMenu>;
 
 export const Default: Story = {
-  play: async ({ args, canvasElement }) => {
+  play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const trigger = await canvas.findByRole('button', { name: 'Account menu' });
 
@@ -35,9 +34,6 @@ export const Default: Story = {
     await expect(await screen.findByText('Profile')).toBeInTheDocument();
     await expect(await screen.findByText('Settings')).toBeInTheDocument();
     await expect(await screen.findByText('Log out')).toBeInTheDocument();
-
-    const bump = await screen.findByText('Bump');
-    await userEvent.click(bump);
-    await expect(args.onBumpProfileClick).toHaveBeenCalled();
+    await expect(screen.queryByText('Bump')).not.toBeInTheDocument();
   },
 };

@@ -39,7 +39,6 @@ export const ProfileMenu: Story = {
     await expect(actions.map((button) => button.textContent?.trim())).toEqual([
       'Profile',
       'Saved',
-      'Bump',
       'Settings',
       'Log out',
     ]);
@@ -63,16 +62,35 @@ export const ProfileMenu: Story = {
     );
 
     await openMenu();
-    await userEvent.click(screen.getByRole('button', { name: 'Bump' }));
-    await waitFor(() => expect(args.onBump).toHaveBeenCalledOnce());
-
-    await openMenu();
     await userEvent.click(screen.getByRole('button', { name: 'Close' }));
     await waitFor(() =>
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
     );
     await expect(args.onNavigate).toHaveBeenCalledTimes(2);
+    await expect(args.onBump).not.toHaveBeenCalled();
+  },
+};
+
+export const BumpReady: Story = {
+  play: async ({ args }) => {
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Bump profile' }),
+    );
     await expect(args.onBump).toHaveBeenCalledOnce();
+  },
+};
+
+export const BumpHint: Story = {
+  args: { bumpHintOpen: true, onBumpHintClose: fn() },
+  play: async ({ args }) => {
+    await expect(
+      await screen.findByText('Press Bump to get seen'),
+    ).toBeInTheDocument();
+    await expect(screen.getAllByRole('button', { name: /bump/i })).toHaveLength(
+      1,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Later' }));
+    await expect(args.onBumpHintClose).toHaveBeenCalled();
   },
 };
 
@@ -81,8 +99,9 @@ export const BumpCoolingDown: Story = {
     bumpReadyAt: new Date(Date.now() + 90 * 60000).toISOString(),
   },
   play: async ({ args }) => {
-    await openMenu();
-    const bump = screen.getByRole('button', { name: /^Next bump in 01:/ });
+    const bump = await screen.findByRole('button', {
+      name: /^Next bump in 01:/,
+    });
     await expect(bump).toBeDisabled();
     await userEvent.click(bump);
     await expect(args.onBump).not.toHaveBeenCalled();

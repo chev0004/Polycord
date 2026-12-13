@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { expect, fn, within } from '@storybook/test';
+import { expect, fn, screen, userEvent, within } from '@storybook/test';
 import { useTranslations } from 'next-intl';
 import { MOCK_USER_AVATAR_URL } from '@/constants/mock-data';
 import { RouteProgressProvider } from '@/features/Navigation/RouteProgress';
@@ -190,5 +190,60 @@ export const LoggedOut: Story = {
     await expect(
       canvas.getByRole('button', { name: /discord/i }),
     ).toBeInTheDocument();
+  },
+};
+
+const bumpArgs = {
+  isLoggedIn: true,
+  iconUrl: MOCK_USER_AVATAR_URL,
+  notifications: [],
+  persistNotifications: false,
+};
+
+export const BumpReady: Story = {
+  args: bumpArgs,
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const bump = await canvas.findByRole('button', { name: 'Bump' });
+    const language = canvas.getByRole('button', { name: 'Change language' });
+    await expect(
+      bump.compareDocumentPosition(language) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    await userEvent.click(bump);
+    await expect(args.onBumpProfileClick).toHaveBeenCalledOnce();
+    await userEvent.click(canvas.getByRole('button', { name: 'Account menu' }));
+    const menu = (await screen.findByText('Log out')).closest(
+      '[role="dialog"]',
+    ) as HTMLElement;
+    await expect(within(menu).queryByText('Bump')).not.toBeInTheDocument();
+  },
+};
+
+export const BumpCoolingDown: Story = {
+  args: {
+    ...bumpArgs,
+    bumpReadyAt: new Date(Date.now() + 3 * 60 * 60 * 1000).toISOString(),
+  },
+  play: async ({ args, canvasElement }) => {
+    const bump = await within(canvasElement).findByRole('button', {
+      name: /^Next bump in /,
+    });
+    await expect(bump).toBeDisabled();
+    await userEvent.click(bump);
+    await expect(args.onBumpProfileClick).not.toHaveBeenCalled();
+  },
+};
+
+export const BumpHint: Story = {
+  args: { ...bumpArgs, bumpHintOpen: true, onBumpHintClose: fn() },
+  play: async ({ args }) => {
+    await expect(
+      await screen.findByText('Press Bump to get seen'),
+    ).toBeInTheDocument();
+    await expect(screen.getAllByRole('button', { name: 'Bump' })).toHaveLength(
+      1,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Later' }));
+    await expect(args.onBumpHintClose).toHaveBeenCalled();
   },
 };

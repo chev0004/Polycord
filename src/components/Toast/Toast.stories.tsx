@@ -203,12 +203,6 @@ export const ActionWrappedWithAvatar: Story = {
 const promptsFor = (messages: typeof en) =>
   [
     {
-      title: messages.Discovery.bumpHintTitle,
-      description: messages.Discovery.bumpHintDescription,
-      action: messages.Discovery.bumpHintAction,
-      variant: 'info',
-    },
-    {
       title: messages.Deployment.title,
       description: messages.Deployment.description,
       action: messages.Deployment.reload,

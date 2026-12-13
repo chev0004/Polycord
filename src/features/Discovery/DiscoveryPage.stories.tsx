@@ -838,15 +838,7 @@ export const BumpProfile: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const imageButtons = Array.from(
-      canvasElement.querySelectorAll<HTMLButtonElement>('nav button'),
-    ).filter((button) => button.querySelector('img'));
-    const avatarButton = imageButtons.at(-1);
-
-    if (!avatarButton) throw new Error('User menu trigger not found');
-
-    await userEvent.click(avatarButton);
-    await userEvent.click(await screen.findByText('Bump'));
+    await userEvent.click(await canvas.findByRole('button', { name: 'Bump' }));
     await expect(await canvas.findByText('Profile bumped')).toBeInTheDocument();
   },
 };
@@ -868,12 +860,7 @@ export const BumpWithoutPublicProfile: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(
-      await canvas.findByRole('button', { name: 'Account menu' }),
-    );
-    await userEvent.click(
-      await screen.findByRole('button', { name: /^Bump$/ }),
-    );
+    await userEvent.click(await canvas.findByRole('button', { name: 'Bump' }));
     await expect(
       await canvas.findByText('Make your profile public first'),
     ).toBeInTheDocument();
@@ -890,22 +877,35 @@ export const BumpHintAfterOnboarding: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    const hint = (
-      await canvas.findByText('Bump your profile to show it in Discovery')
-    ).closest('li') as HTMLElement;
-    await expect(hint.querySelector('img')).toBeNull();
-    await expect(within(hint).queryByText('?')).not.toBeInTheDocument();
+    await expect(
+      await screen.findByText('Press Bump to get seen'),
+    ).toBeInTheDocument();
     await expect(sessionStorage.getItem('polycord:bump-hint:new-member')).toBe(
       '1',
     );
-    await userEvent.click(canvas.getByRole('button', { name: 'Bump now' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Bump' }));
     await expect(
       sessionStorage.getItem('polycord:bump-hint:new-member'),
     ).toBeNull();
     await expect(await canvas.findByText('Profile bumped')).toBeInTheDocument();
     await waitFor(() =>
       expect(
-        canvas.queryByText('Bump your profile to show it in Discovery'),
+        screen.queryByText('Press Bump to get seen'),
+      ).not.toBeInTheDocument(),
+    );
+  },
+};
+
+export const BumpHintLater: Story = {
+  ...BumpHintAfterOnboarding,
+  play: async () => {
+    await userEvent.click(await screen.findByRole('button', { name: 'Later' }));
+    await expect(
+      sessionStorage.getItem('polycord:bump-hint:new-member'),
+    ).toBeNull();
+    await waitFor(() =>
+      expect(
+        screen.queryByText('Press Bump to get seen'),
       ).not.toBeInTheDocument(),
     );
   },
@@ -920,16 +920,10 @@ export const BumpHintAfterOnboardingMobile: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    const hint = await canvas.findByText(
-      'Bump your profile to show it in Discovery',
-    );
-    const banner = hint.closest('[role="alert"]') as HTMLElement;
-    await expect(banner).toHaveTextContent(
-      'New profiles appear after their first bump.',
-    );
-    await expect(banner.querySelector('img')).toBeNull();
-    await expect(within(banner).queryByText('?')).not.toBeInTheDocument();
-    await userEvent.click(hint);
+    await expect(
+      await screen.findByText('Press Bump to get seen'),
+    ).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Bump profile' }));
     await expect(await canvas.findByText('Profile bumped')).toBeInTheDocument();
   },
 };
@@ -940,17 +934,11 @@ export const BumpProfileCooldown: Story = {
     currentProfileId: 'profile-1',
     bumpReadyAt: new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString(),
   },
-  play: async ({ canvasElement }) => {
-    const imageButtons = Array.from(
-      canvasElement.querySelectorAll<HTMLButtonElement>('nav button'),
-    ).filter((button) => button.querySelector('img'));
-    const avatarButton = imageButtons.at(-1);
-
-    if (!avatarButton) throw new Error('User menu trigger not found');
-
-    await userEvent.click(avatarButton);
-    const cooldownItem = await screen.findByText(/Next bump in/);
-    await expect(cooldownItem.closest('button')).toBeDisabled();
+  play: async () => {
+    const cooldown = await screen.findByRole('button', {
+      name: /^Next bump in/,
+    });
+    await expect(cooldown).toBeDisabled();
   },
 };
 
