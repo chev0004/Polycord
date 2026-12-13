@@ -1508,6 +1508,7 @@ export const DiscoveryPage = ({
                 savedProfileIds={remoteData?.savedProfileIds ?? savedProfileIds}
                 currentProfileId={currentProfileId}
                 viewerTimezone={viewerTimezone}
+                viewerAvailability={viewerAvailability ?? undefined}
                 onSaveProfile={saveProfileRequest}
                 onCopyUsername={(_username, profileId) => {
                   notifyUsernameCopied(profileId).catch(() => {});

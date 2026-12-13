@@ -102,6 +102,7 @@ type ProfileCardProps = {
   isLoggedIn?: boolean;
   isSaved?: boolean;
   viewerTimezone?: string;
+  viewerAvailability?: AvailabilityPattern;
   bioFallback?: string;
   className?: string;
   emptyTagsLabel?: string;
@@ -157,6 +158,7 @@ export const ProfileCard = ({
   isLoggedIn = false,
   isSaved = false,
   viewerTimezone,
+  viewerAvailability,
   bioFallback,
   className,
   emptyTagsLabel,
@@ -551,6 +553,7 @@ export const ProfileCard = ({
                     onOpenChange={setDetailOpen}
                     isLoggedIn={isLoggedIn}
                     viewerTimezone={viewerTimezone}
+                    viewerAvailability={viewerAvailability}
                     onCopyUsername={onCopyUsername}
                     menuItems={menuItems.filter(
                       ({ key }) => key !== 'view' && key !== 'moderate',
