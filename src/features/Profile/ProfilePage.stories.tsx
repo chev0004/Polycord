@@ -1394,11 +1394,10 @@ export const MobileDockBump: Story = {
     </AppShell>
   ),
   play: async ({ args }) => {
-    fireEvent.click(await screen.findByRole('button', { name: 'Your card' }));
-    const menu = within(
-      await screen.findByRole('dialog', { name: 'Your card' }),
+    const dock = within(
+      await screen.findByRole('navigation', { name: 'Main' }),
     );
-    fireEvent.click(menu.getByRole('button', { name: 'Bump' }));
+    await userEvent.click(dock.getByRole('button', { name: 'Bump profile' }));
     await waitFor(() => expect(args.onBumpProfile).toHaveBeenCalledOnce());
   },
 };
@@ -1436,19 +1435,14 @@ export const SharedBumpPending: Story = {
     await userEvent.click(
       await canvas.findByRole('button', { name: 'Profile options' }),
     );
-    await userEvent.click(
-      await screen.findByRole('button', { name: /^Bump$/ }),
+    const options = within(
+      await screen.findByRole('dialog', { name: 'Profile options' }),
     );
-    await userEvent.click(
-      await canvas.findByRole('button', { name: 'Account menu' }),
-    );
-    const menu = within(
-      await screen.findByRole('dialog', { name: 'Account menu' }),
-    );
-    await expect(menu.getByRole('button', { name: /^Bump$/ })).toBeDisabled();
+    await userEvent.click(options.getByRole('button', { name: /^Bump$/ }));
+    await expect(canvas.getByRole('button', { name: /^Bump$/ })).toBeDisabled();
     finishEditorBump();
     await expect(
-      await menu.findByRole('button', { name: /^Next bump in / }),
+      await canvas.findByRole('button', { name: /^Next bump in / }),
     ).toBeDisabled();
     await expect(requestEditorBump).toHaveBeenCalledOnce();
   },

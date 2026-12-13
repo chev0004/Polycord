@@ -7,6 +7,7 @@ import { useIsMobile } from '@/hooks/useMediaQuery';
 import type { Notifications } from '@/types';
 import { Inbox } from '../Inbox';
 import { AdminButton } from './AdminButton';
+import { BumpButton } from './BumpButton';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { UserMenu } from './UserMenu';
 
@@ -26,6 +27,8 @@ type NavbarProps = {
   onBumpProfileClick?: () => void;
   bumpReadyAt?: string;
   bumpPending?: boolean;
+  bumpHintOpen?: boolean;
+  onBumpHintClose?: () => void;
   onSavedClick?: () => void;
   onSettingsClick: () => void;
   onLogoutClick: () => void;
@@ -47,6 +50,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   onBumpProfileClick,
   bumpReadyAt,
   bumpPending,
+  bumpHintOpen,
+  onBumpHintClose,
   onSavedClick,
   onSettingsClick,
   onLogoutClick,
@@ -84,6 +89,18 @@ export const Navbar: React.FC<NavbarProps> = ({
             <AdminButton pendingCases={pendingCases} />
           )}
 
+          {isLoggedIn && !viewerLoading && !docked && onBumpProfileClick ? (
+            <div className={dockable ? 'max-md:hidden' : undefined}>
+              <BumpButton
+                onBump={onBumpProfileClick}
+                readyAt={bumpReadyAt}
+                pending={bumpPending}
+                hintOpen={bumpHintOpen}
+                onHintClose={onBumpHintClose}
+              />
+            </div>
+          ) : null}
+
           <LanguageSwitcher />
 
           {viewerLoading ? (
@@ -104,9 +121,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               <UserMenu
                 iconUrl={iconUrl}
                 onProfileClick={onProfileClick}
-                onBumpProfileClick={onBumpProfileClick}
-                bumpReadyAt={bumpReadyAt}
-                bumpPending={bumpPending}
                 onSavedClick={onSavedClick}
                 onSettingsClick={onSettingsClick}
                 onLogoutClick={onLogoutClick}

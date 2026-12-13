@@ -11,8 +11,8 @@ import { stubPlayback } from '@/features/Discovery/voicePlaybackStub';
 import { Inbox } from '@/features/Inbox/Inbox';
 import { NotificationEntry } from '@/features/Inbox/NotificationEntry';
 import { WarningNotice } from '@/features/Inbox/WarningNotice';
+import { BumpButton } from '@/features/Navbar/BumpButton';
 import { LanguageSwitcher } from '@/features/Navbar/LanguageSwitcher';
-import { UserMenu } from '@/features/Navbar/UserMenu';
 import { RouteProgressProvider } from '@/features/Navigation/RouteProgress';
 import { VoiceIntroPlayer } from '@/features/Profile/VoiceIntroPlayer';
 import { useFormDraft } from '@/hooks/useFormDraft';
@@ -157,15 +157,12 @@ export const LanguageSaveFailed: Story = {
   ),
 };
 
-export const MenuCooldown: Story = {
+export const BumpCooldown: Story = {
   render: () => (
     <div className="flex justify-end p-10">
-      <UserMenu
-        bumpReadyAt={new Date(Date.now() + 3600000).toISOString()}
-        onProfileClick={noop}
-        onBumpProfileClick={noop}
-        onSettingsClick={noop}
-        onLogoutClick={noop}
+      <BumpButton
+        onBump={noop}
+        readyAt={new Date(Date.now() + 3600000).toISOString()}
       />
     </div>
   ),

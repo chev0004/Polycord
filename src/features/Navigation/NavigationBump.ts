@@ -7,6 +7,7 @@ export const NavigationBumpContext = createContext<{
   isBumping: boolean;
   readyAt?: string;
   lastBump?: BumpProfileResponse;
+  showHint?: (onClose: () => void) => void;
 } | null>(null);
 
 export const useNavigationBump = () => useContext(NavigationBumpContext);

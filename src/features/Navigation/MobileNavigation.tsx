@@ -17,6 +17,8 @@ type MobileNavigationProps = {
   onBump?: () => void;
   bumpReadyAt?: string;
   bumpPending?: boolean;
+  bumpHintOpen?: boolean;
+  onBumpHintClose?: () => void;
   onLogout: () => void;
 };
 

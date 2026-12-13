@@ -243,8 +243,33 @@ test('dock and filter sheets drive discovery on phones @smoke', async ({
     await page.getByRole('button', { name: 'Name (Z-A)', exact: true }).click();
     await expect(page).toHaveURL(/sort=name-desc/);
 
-    await dock.getByRole('button', { name: 'Settings', exact: true }).click();
+    const settings = dock.getByRole('button', {
+      name: 'Settings',
+      exact: true,
+    });
+    await settings.click();
     await expect(page).toHaveURL('/en/settings');
+    const indicator = dock.locator('span[aria-hidden][style*="left:"]');
+    const expectIndicatorAligned = async () => {
+      await expect
+        .poll(async () => {
+          const [tab, highlight] = await Promise.all([
+            settings.boundingBox(),
+            indicator.boundingBox(),
+          ]);
+          return tab && highlight ? Math.abs(tab.x - highlight.x) : Infinity;
+        })
+        .toBeLessThan(1);
+    };
+    await expectIndicatorAligned();
+    await page.setViewportSize({ width: 320, height: 812 });
+    await expectIndicatorAligned();
+    await page.setViewportSize({ width: 375, height: 812 });
+    const bump = dock.getByRole('button', {
+      name: 'Bump profile',
+      exact: true,
+    });
+    await expect(bump).toBeEnabled();
     const yourCard = dock.getByRole('button', {
       name: 'Your card',
       exact: true,
@@ -253,9 +278,9 @@ test('dock and filter sheets drive discovery on phones @smoke', async ({
     await yourCard.click();
     await expect(cardMenu).toBeVisible();
     await expect(page).toHaveURL('/en/settings');
-    await expect(
-      cardMenu.getByRole('button', { name: 'Bump', exact: true }),
-    ).toBeEnabled();
+    await expect(cardMenu.getByRole('button', { name: /^Bump/ })).toHaveCount(
+      0,
+    );
     await cardMenu.getByRole('button', { name: 'Close' }).click();
     await expect(cardMenu).toHaveCount(0);
     await expect(page).toHaveURL('/en/settings');
@@ -271,24 +296,22 @@ test('dock and filter sheets drive discovery on phones @smoke', async ({
       dock.getByRole('button', { name: 'Discovery' }),
     ).toHaveAttribute('aria-current', 'page');
 
-    await yourCard.click();
-    await cardMenu.getByRole('button', { name: 'Bump', exact: true }).click();
+    await bump.click();
     await expect(
       page.getByText('Make your profile public first'),
     ).toBeVisible();
     await sql`insert into profiles (last_bumped_at,user_id,is_public,primary_language,target_language,proficiency_level,bio) values (now() - interval '2 days',${viewer.id},true,'en','ja','beginner','A mobile dock bump fixture.')`;
     await page.reload();
-    await yourCard.click();
     const bumped = page.waitForResponse(
       (r) => r.url().endsWith('/api/profile/bump') && r.ok(),
     );
-    await cardMenu.getByRole('button', { name: 'Bump', exact: true }).click();
+    await bump.click();
     await bumped;
     await expect(page.getByText('Profile bumped')).toBeVisible();
-    await yourCard.click();
     await expect(
-      cardMenu.getByRole('button', { name: /^Next bump in / }),
+      dock.getByRole('button', { name: /^Next bump in / }),
     ).toBeDisabled();
+    await yourCard.click();
     await page.screenshot({
       path: testInfo.outputPath('dock-card-menu.png'),
       animations: 'disabled',

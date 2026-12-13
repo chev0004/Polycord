@@ -13,6 +13,7 @@ import {
 } from 'react-icons/md';
 import { Avatar } from '@/components/Avatar';
 import { ActionSheet } from '@/components/Sheet';
+import { BumpButton } from '@/features/Navbar/BumpButton';
 import { useAccountMenuItems } from '@/features/Navbar/useAccountMenuItems';
 
 type DockTab = 'discover' | 'inbox' | 'settings' | 'profile';
@@ -25,6 +26,8 @@ type MobileDockProps = {
   onBump?: () => void;
   bumpReadyAt?: string;
   bumpPending?: boolean;
+  bumpHintOpen?: boolean;
+  onBumpHintClose?: () => void;
   onLogout: () => void;
 };
 
@@ -42,9 +45,6 @@ const dockButtonClassName = (on: boolean) =>
     on ? 'text-on-primary' : 'text-muted focus-visible:text-foreground'
   }`;
 
-const surfaceClassName =
-  'flex items-center gap-1 rounded-full bg-background-darker p-[5px] shadow-[0_0_0_1px_var(--color-line-strong),0_14px_30px_-6px_rgba(0,0,0,0.7)]';
-
 export const MobileDock = ({
   locale,
   unreadCount = 0,
@@ -53,6 +53,8 @@ export const MobileDock = ({
   onBump,
   bumpReadyAt,
   bumpPending,
+  bumpHintOpen,
+  onBumpHintClose,
   onLogout,
 }: MobileDockProps) => {
   const t = useTranslations('Navigation');
@@ -60,9 +62,6 @@ export const MobileDock = ({
   const menuItems = useAccountMenuItems({
     onProfileClick: () => onNavigate(`/${locale}/profile`),
     onSavedClick: () => onNavigate(`/${locale}/saved`),
-    onBumpProfileClick: onBump,
-    bumpReadyAt,
-    bumpPending,
     onSettingsClick: () => onNavigate(`/${locale}/settings`),
     onLogoutClick: onLogout,
   });
@@ -73,6 +72,7 @@ export const MobileDock = ({
     stretch: boolean;
   } | null>(null);
   const [tip, setTip] = useState<DockTab | null>(null);
+  const rowRef = useRef<HTMLDivElement>(null);
   const items = useRef<Partial<Record<DockTab, HTMLElement | null>>>({});
   const previous = useRef<{ left: number; width: number } | null>(null);
 
@@ -80,35 +80,52 @@ export const MobileDock = ({
 
   useLayoutEffect(() => {
     const element = tab ? items.current[tab] : null;
-    if (!element) {
+    const row = rowRef.current;
+    if (!element || !row) {
       previous.current = null;
       setIndicator(null);
       return;
     }
 
-    const to = { left: element.offsetLeft, width: element.offsetWidth };
+    const measure = () => ({
+      left: element.offsetLeft,
+      width: element.offsetWidth,
+    });
+    const to = measure();
     const from = previous.current;
     previous.current = to;
 
-    if (!from || from.left === to.left) {
+    let settle: ReturnType<typeof setTimeout> | undefined;
+    let hide: ReturnType<typeof setTimeout> | undefined;
+    if (from && from.left !== to.left) {
+      const left = Math.min(from.left, to.left);
+      const right = Math.max(from.left + from.width, to.left + to.width);
+      setIndicator({ left, width: right - left, stretch: true });
+      setTip(tab);
+      settle = setTimeout(() => setIndicator({ ...to, stretch: false }), 170);
+      hide = setTimeout(
+        () => setTip((current) => (current === tab ? null : current)),
+        1300,
+      );
+    } else {
       setIndicator({ ...to, stretch: false });
-      return;
     }
 
-    const left = Math.min(from.left, to.left);
-    const right = Math.max(from.left + from.width, to.left + to.width);
-    setIndicator({ left, width: right - left, stretch: true });
-    setTip(tab);
-    const settle = setTimeout(
-      () => setIndicator({ ...to, stretch: false }),
-      170,
-    );
-    const hide = setTimeout(
-      () => setTip((current) => (current === tab ? null : current)),
-      1300,
-    );
+    const observer = new ResizeObserver(() => {
+      const next = measure();
+      if (
+        previous.current?.left === next.left &&
+        previous.current.width === next.width
+      )
+        return;
+      clearTimeout(settle);
+      previous.current = next;
+      setIndicator({ ...next, stretch: false });
+    });
+    observer.observe(row);
 
     return () => {
+      observer.disconnect();
       clearTimeout(settle);
       clearTimeout(hide);
     };
@@ -159,20 +176,30 @@ export const MobileDock = ({
   return (
     <nav
       aria-label={t('dockLabel')}
-      className="-translate-x-1/2 fixed bottom-[calc(env(safe-area-inset-bottom)+14px)] left-1/2 z-40 flex items-center gap-3 font-figtree"
+      className={`-translate-x-1/2 fixed bottom-[calc(env(safe-area-inset-bottom)+14px)] left-1/2 flex w-[min(320px,calc(100vw-32px))] flex-col gap-1.5 rounded-[32px] bg-background-darker p-2 font-figtree shadow-[0_0_0_1px_var(--color-line-strong),0_14px_30px_-6px_rgba(0,0,0,0.7)] ${bumpHintOpen ? 'z-[70]' : 'z-40'}`}
     >
-      {indicator ? (
-        <span
-          aria-hidden
-          className={`pointer-events-none absolute top-[5px] z-[1] h-12 rounded-full bg-primary ease-[cubic-bezier(0.16,1,0.3,1)] ${
-            indicator.stretch
-              ? 'scale-y-[0.82] transition-[left,width,transform] duration-[170ms]'
-              : 'transition-[left,width,transform] duration-[340ms]'
-          }`}
-          style={{ left: indicator.left, width: indicator.width }}
+      {onBump ? (
+        <BumpButton
+          wide
+          onBump={onBump}
+          readyAt={bumpReadyAt}
+          pending={bumpPending}
+          hintOpen={bumpHintOpen}
+          onHintClose={onBumpHintClose}
         />
       ) : null}
-      <div className={surfaceClassName}>
+      <div ref={rowRef} className="relative flex items-center justify-around">
+        {indicator ? (
+          <span
+            aria-hidden
+            className={`pointer-events-none absolute top-0 z-[1] h-12 rounded-full bg-primary ease-[cubic-bezier(0.16,1,0.3,1)] ${
+              indicator.stretch
+                ? 'scale-y-[0.82] transition-[left,width,transform] duration-[170ms]'
+                : 'transition-[left,width,transform] duration-[340ms]'
+            }`}
+            style={{ left: indicator.left, width: indicator.width }}
+          />
+        ) : null}
         {dockButton(
           'discover',
           () => onNavigate(`/${locale}`),
@@ -182,8 +209,6 @@ export const MobileDock = ({
             <MdOutlineExplore size={24} />
           ),
         )}
-      </div>
-      <div className={surfaceClassName}>
         {dockButton(
           'inbox',
           () => onNavigate(`/${locale}/inbox`),
