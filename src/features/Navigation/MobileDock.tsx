@@ -15,6 +15,8 @@ import { Avatar } from '@/components/Avatar';
 import { ActionSheet } from '@/components/Sheet';
 import { BumpButton } from '@/features/Navbar/BumpButton';
 import { useAccountMenuItems } from '@/features/Navbar/useAccountMenuItems';
+import { useBumpCountdown } from '@/features/Navbar/useBumpCountdown';
+import { useScrollCollapsed } from './useScrollCollapsed';
 
 type DockTab = 'discover' | 'inbox' | 'settings' | 'profile';
 
@@ -65,6 +67,9 @@ export const MobileDock = ({
     onSettingsClick: () => onNavigate(`/${locale}/settings`),
     onLogoutClick: onLogout,
   });
+  const scrolled = useScrollCollapsed();
+  const cooling = useBumpCountdown(bumpReadyAt) !== null;
+  const compact = Boolean(onBump) && (cooling || (scrolled && !bumpHintOpen));
   const [menuOpen, setMenuOpen] = useState(false);
   const [indicator, setIndicator] = useState<{
     left: number;
@@ -73,6 +78,7 @@ export const MobileDock = ({
   } | null>(null);
   const [tip, setTip] = useState<DockTab | null>(null);
   const rowRef = useRef<HTMLDivElement>(null);
+  const slotRef = useRef<HTMLSpanElement>(null);
   const items = useRef<Partial<Record<DockTab, HTMLElement | null>>>({});
   const previous = useRef<{ left: number; width: number } | null>(null);
 
@@ -123,6 +129,7 @@ export const MobileDock = ({
       setIndicator({ ...next, stretch: false });
     });
     observer.observe(row);
+    if (slotRef.current) observer.observe(slotRef.current);
 
     return () => {
       observer.disconnect();
@@ -156,104 +163,128 @@ export const MobileDock = ({
     label = labels[id],
     menu = false,
   ) => (
-    <button
-      ref={(element) => {
-        items.current[id] = element;
-      }}
-      type="button"
-      onClick={onClick}
-      aria-label={label}
-      aria-current={tab === id ? 'page' : undefined}
-      aria-haspopup={menu ? 'dialog' : undefined}
-      aria-expanded={menu ? menuOpen : undefined}
-      className={`z-[2] ${dockButtonClassName(tab === id)}`}
-    >
-      {icon}
-      {tipBubble(id)}
-    </button>
+    <div className="flex flex-1 basis-0 justify-center">
+      <button
+        ref={(element) => {
+          items.current[id] = element;
+        }}
+        type="button"
+        onClick={onClick}
+        aria-label={label}
+        aria-current={tab === id ? 'page' : undefined}
+        aria-haspopup={menu ? 'dialog' : undefined}
+        aria-expanded={menu ? menuOpen : undefined}
+        className={`z-[2] ${dockButtonClassName(tab === id)}`}
+      >
+        {icon}
+        {tipBubble(id)}
+      </button>
+    </div>
   );
 
   return (
     <nav
       aria-label={t('dockLabel')}
-      className={`-translate-x-1/2 fixed bottom-[calc(env(safe-area-inset-bottom)+14px)] left-1/2 flex w-[min(320px,calc(100vw-32px))] flex-col gap-1.5 rounded-[32px] bg-background-darker p-2 font-figtree shadow-[0_0_0_1px_var(--color-line-strong),0_14px_30px_-6px_rgba(0,0,0,0.7)] ${bumpHintOpen ? 'z-[70]' : 'z-40'}`}
+      className={`-translate-x-1/2 fixed bottom-[calc(env(safe-area-inset-bottom)+14px)] left-1/2 flex w-[min(320px,calc(100vw-32px))] flex-col rounded-[32px] bg-background-darker p-2 font-figtree shadow-[0_0_0_1px_var(--color-line-strong),0_14px_30px_-6px_rgba(0,0,0,0.7)] ${bumpHintOpen ? 'z-[70]' : 'z-40'}`}
     >
-      {onBump ? (
-        <BumpButton
-          wide
-          onBump={onBump}
-          readyAt={bumpReadyAt}
-          pending={bumpPending}
-          hintOpen={bumpHintOpen}
-          onHintClose={onBumpHintClose}
-        />
-      ) : null}
-      <div ref={rowRef} className="relative flex items-center justify-around">
-        {indicator ? (
-          <span
-            aria-hidden
-            className={`pointer-events-none absolute top-0 z-[1] h-12 rounded-full bg-primary ease-[cubic-bezier(0.16,1,0.3,1)] ${
-              indicator.stretch
-                ? 'scale-y-[0.82] transition-[left,width,transform] duration-[170ms]'
-                : 'transition-[left,width,transform] duration-[340ms]'
-            }`}
-            style={{ left: indicator.left, width: indicator.width }}
-          />
-        ) : null}
-        {dockButton(
-          'discover',
-          () => onNavigate(`/${locale}`),
-          tab === 'discover' ? (
-            <MdExplore size={24} />
-          ) : (
-            <MdOutlineExplore size={24} />
-          ),
-        )}
-        {dockButton(
-          'inbox',
-          () => onNavigate(`/${locale}/inbox`),
+      <div className="relative">
+        {onBump ? (
           <>
-            {tab === 'inbox' ? (
-              <MdInbox size={24} />
+            <div
+              aria-hidden
+              className={`transition-[height] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${compact ? 'h-0' : 'h-[58px]'}`}
+            />
+            <div
+              className={`absolute top-0 z-[2] transition-[width,height,left] duration-[600ms] ease-[cubic-bezier(0.34,1.25,0.64,1)] ${
+                compact
+                  ? 'left-[calc(50%-24px)] h-12 w-12'
+                  : 'left-0 h-[52px] w-full'
+              }`}
+            >
+              <BumpButton
+                wide
+                compact={compact}
+                onBump={onBump}
+                readyAt={bumpReadyAt}
+                pending={bumpPending}
+                hintOpen={bumpHintOpen}
+                onHintClose={onBumpHintClose}
+              />
+            </div>
+          </>
+        ) : null}
+        <div ref={rowRef} className="relative flex items-center">
+          {indicator ? (
+            <span
+              aria-hidden
+              className={`pointer-events-none absolute top-0 z-[1] h-12 rounded-full bg-primary ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                indicator.stretch
+                  ? 'scale-y-[0.82] transition-[left,width,transform] duration-[170ms]'
+                  : 'transition-[left,width,transform] duration-[340ms]'
+              }`}
+              style={{ left: indicator.left, width: indicator.width }}
+            />
+          ) : null}
+          {dockButton(
+            'discover',
+            () => onNavigate(`/${locale}`),
+            tab === 'discover' ? (
+              <MdExplore size={24} />
             ) : (
-              <MdOutlineInbox size={24} />
-            )}
-            {unreadCount > 0 ? (
-              <span
-                className={`absolute top-1.5 right-1.5 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-discord-blue px-[5px] font-bold text-[10px] text-white ring-2 ${
-                  tab === 'inbox' ? 'ring-primary' : 'ring-background-darker'
-                }`}
-              >
-                {unreadCount}
-              </span>
-            ) : null}
-          </>,
-          unreadCount > 0
-            ? t('dockInboxUnread', { count: unreadCount })
-            : labels.inbox,
-        )}
-        {dockButton(
-          'settings',
-          () => onNavigate(`/${locale}/settings`),
-          tab === 'settings' ? (
-            <MdSettings size={24} />
-          ) : (
-            <MdOutlineSettings size={24} />
-          ),
-        )}
-        {dockButton(
-          'profile',
-          () => setMenuOpen(true),
+              <MdOutlineExplore size={24} />
+            ),
+          )}
+          {dockButton(
+            'inbox',
+            () => onNavigate(`/${locale}/inbox`),
+            <>
+              {tab === 'inbox' ? (
+                <MdInbox size={24} />
+              ) : (
+                <MdOutlineInbox size={24} />
+              )}
+              {unreadCount > 0 ? (
+                <span
+                  className={`absolute top-1.5 right-1.5 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-discord-blue px-[5px] font-bold text-[10px] text-white ring-2 ${
+                    tab === 'inbox' ? 'ring-primary' : 'ring-background-darker'
+                  }`}
+                >
+                  {unreadCount}
+                </span>
+              ) : null}
+            </>,
+            unreadCount > 0
+              ? t('dockInboxUnread', { count: unreadCount })
+              : labels.inbox,
+          )}
           <span
-            className={`rounded-full transition-shadow duration-300 ${
-              tab === 'profile' ? 'ring-2 ring-primary' : ''
-            }`}
-          >
-            <Avatar avatarUrl={userAvatarUrl} size="sm" />
-          </span>,
-          labels.profile,
-          true,
-        )}
+            ref={slotRef}
+            aria-hidden
+            className={`basis-0 transition-[flex-grow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${compact ? 'grow' : 'grow-0'}`}
+          />
+          {dockButton(
+            'settings',
+            () => onNavigate(`/${locale}/settings`),
+            tab === 'settings' ? (
+              <MdSettings size={24} />
+            ) : (
+              <MdOutlineSettings size={24} />
+            ),
+          )}
+          {dockButton(
+            'profile',
+            () => setMenuOpen(true),
+            <span
+              className={`rounded-full transition-shadow duration-300 ${
+                tab === 'profile' ? 'ring-2 ring-primary' : ''
+              }`}
+            >
+              <Avatar avatarUrl={userAvatarUrl} size="sm" />
+            </span>,
+            labels.profile,
+            true,
+          )}
+        </div>
       </div>
       <ActionSheet
         open={menuOpen}
