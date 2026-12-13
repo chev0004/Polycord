@@ -131,6 +131,7 @@ const morePillClasses =
 const languagePillData = (isPrimary: boolean) =>
   isPrimary ? { 'data-language-primary': '' } : { 'data-language-target': '' };
 const primaryLanguagePillClasses = `${baseLanguagePillClasses} bg-[var(--ct-chip-bg,var(--color-primary-darker))] text-[var(--ct-chip-text,var(--color-foreground))]`;
+const measuredLabelClass = 'after:content-[attr(data-language-label)]';
 
 export const getBumpAge = (value?: string) => {
   if (!value) return null;
@@ -260,6 +261,7 @@ export const ProfileCard = ({
 
   const languageRow = useRef<HTMLDivElement>(null);
   const languageMeasurements = useRef<HTMLDivElement>(null);
+  const dummyLanguageChip = useRef<HTMLSpanElement>(null);
   const languageCount = profile.targetLanguages.length;
   const languageKey = `${locale}|${languageDisplay}|${profile.synthetic}|${profile.primaryLanguage}|${profile.primaryLanguageLevel}|${profile.targetLanguages
     .map((lang) => `${lang.language}:${lang.level}`)
@@ -279,7 +281,10 @@ export const ProfileCard = ({
     const row = languageRow.current;
     const measurements = languageMeasurements.current;
     if (!row || !measurements) return;
-    const pills = [...measurements.children];
+    const dummy = dummyLanguageChip.current;
+    const pills = dummy
+      ? [dummy, ...measurements.children]
+      : [...measurements.children];
     const measure = () => {
       const availableWidth = row.getBoundingClientRect().width;
       if (!availableWidth) return;
@@ -747,31 +752,35 @@ export const ProfileCard = ({
                 data-language-measurements
                 className="flex w-max items-center gap-2"
               >
-                {profile.synthetic ? <DummyChip /> : null}
-                <span className={primaryLanguagePillClasses}>
-                  {languagePillLabel(
+                <span
+                  className={`${primaryLanguagePillClasses} ${measuredLabelClass}`}
+                  data-language-label={languagePillLabel(
                     profile.primaryLanguage,
                     profile.primaryLanguageLevel,
                   )}
-                </span>
+                />
                 {profile.targetLanguages.map(({ language, level }) => (
-                  <span key={language} className={languagePillClasses}>
-                    {languagePillLabel(language, level)}
-                  </span>
+                  <span
+                    key={language}
+                    className={`${languagePillClasses} ${measuredLabelClass}`}
+                    data-language-label={languagePillLabel(language, level)}
+                  />
                 ))}
                 {profile.targetLanguages.map(({ language }, index) => (
                   <span
                     key={`overflow-${language}`}
-                    className={morePillClasses}
+                    className={`${morePillClasses} ${measuredLabelClass}`}
+                    data-language-label={index + 1}
                   >
                     <MdAdd size={14} />
-                    {index + 1}
                   </span>
                 ))}
               </div>
             </div>
           )}
-          {profile.synthetic ? <DummyChip /> : null}
+          {profile.synthetic ? (
+            <DummyChip className="shrink-0" ref={dummyLanguageChip} />
+          ) : null}
           {renderLanguagePill(
             profile.primaryLanguage,
             profile.primaryLanguageLevel,
