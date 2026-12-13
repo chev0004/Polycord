@@ -12,7 +12,6 @@ import {
 } from 'react-icons/md';
 import { Avatar } from '@/components/Avatar';
 import { Chip } from '@/components/Chip';
-import { ClampedText } from '@/components/ClampedText';
 import {
   ActionSheet,
   type ActionSheetItem,
@@ -20,6 +19,7 @@ import {
   SheetGroup,
   SheetLabel,
 } from '@/components/Sheet';
+import type { AvailabilityPattern } from '@/constants/availability';
 import { countryOptions } from '@/constants/countries';
 import {
   capitalizeLanguageCode,
@@ -32,6 +32,7 @@ import { useLanguageDisplay } from '@/features/Settings/LanguageDisplay';
 import { useTimeFormat } from '@/features/Settings/TimeFormat';
 import { chineseLang } from '@/utils/chineseLang';
 import { AvailabilityRow } from './AvailabilityRow';
+import { AvailabilityTimeline } from './AvailabilityTimeline';
 import {
   deriveCardAccent,
   FREE_ACCENT,
@@ -102,6 +103,7 @@ type MobileProfileSheetProps = {
   onOpenChange: (open: boolean) => void;
   isLoggedIn?: boolean;
   viewerTimezone?: string;
+  viewerAvailability?: AvailabilityPattern;
   onCopyUsername?: CopyUsernameHandler;
   menuItems?: ActionSheetItem[];
   pointerReturnFocus?: boolean;
@@ -116,6 +118,7 @@ export const MobileProfileSheet = ({
   onOpenChange,
   isLoggedIn = false,
   viewerTimezone,
+  viewerAvailability,
   onCopyUsername,
   menuItems = [],
   pointerReturnFocus,
@@ -288,17 +291,6 @@ export const MobileProfileSheet = ({
               ))}
             </SheetGroup>
           </div>
-          {profile.availability ? (
-            <div>
-              <SheetLabel>{tProfile('freeTimeLabel')}</SheetLabel>
-              <AvailabilityRow
-                availability={profile.availability}
-                ownerTimezone={profile.timezone}
-                viewerTimezone={viewerTimezone}
-                expanded
-              />
-            </div>
-          ) : null}
           {profile.tags.length ? (
             <div>
               <SheetLabel>{t('tagsLabel')}</SheetLabel>
@@ -312,14 +304,34 @@ export const MobileProfileSheet = ({
           {profile.about ? (
             <div>
               <SheetLabel>{t('descriptionLabel')}</SheetLabel>
-              <ClampedText
-                moreLabel={t('descriptionMore')}
-                lessLabel={t('descriptionLess')}
+              <p
                 lang={chineseLang(profile.about)}
                 className="whitespace-pre-wrap break-words font-light text-[15px] text-soft leading-normal"
               >
                 {profile.about}
-              </ClampedText>
+              </p>
+            </div>
+          ) : null}
+          {profile.availability ? (
+            <div>
+              <SheetLabel>{tProfile('freeTimeLabel')}</SheetLabel>
+              {profile.timezone && viewerTimezone && viewerAvailability ? (
+                <AvailabilityTimeline
+                  name={profile.displayName}
+                  banner={theme.banner}
+                  theirAvailability={profile.availability}
+                  theirTimezone={profile.timezone}
+                  viewerAvailability={viewerAvailability}
+                  viewerTimezone={viewerTimezone}
+                />
+              ) : (
+                <AvailabilityRow
+                  availability={profile.availability}
+                  ownerTimezone={profile.timezone}
+                  viewerTimezone={viewerTimezone}
+                  expanded
+                />
+              )}
             </div>
           ) : null}
         </div>

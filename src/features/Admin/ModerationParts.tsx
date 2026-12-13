@@ -189,18 +189,6 @@ export const StaffChip = ({
   );
 };
 
-export const WarnChip = ({ count }: { count: number }) => {
-  const t = useTranslations('Admin');
-  return (
-    <span
-      className={`${chipBase} h-[22px] bg-[rgba(240,177,51,0.12)] px-2 text-[11px] text-discord-yellow-light`}
-    >
-      <MdCampaign size={14} />
-      {t('chipWarned', { count })}
-    </span>
-  );
-};
-
 export const hasGrant = (user: ModUser) =>
   user.premium.grantedUntil !== undefined &&
   new Date(user.premium.grantedUntil).getTime() > Date.now();
@@ -273,7 +261,6 @@ export const UserChips = ({
   <>
     {user.role ? <StaffChip role={user.role} /> : null}
     <RestrictionChips user={user} />
-    {user.warnings > 0 ? <WarnChip count={user.warnings} /> : null}
     {showSupporter && hasSupporterSource(user) ? <SupporterChip /> : null}
   </>
 );

@@ -105,10 +105,19 @@ export const PublicProfileClient = ({
       isSaved,
       isOwn: isOwnProfile,
       viewerTimezone,
+      viewerAvailability,
       staff,
       waitForDiscovery: true,
     }),
-    [profile, isLoggedIn, isSaved, isOwnProfile, viewerTimezone, staff],
+    [
+      profile,
+      isLoggedIn,
+      isSaved,
+      isOwnProfile,
+      viewerTimezone,
+      viewerAvailability,
+      staff,
+    ],
   );
 
   useEffect(() => setIsSaved(initialSaved), [initialSaved]);
@@ -138,6 +147,7 @@ export const PublicProfileClient = ({
         ...target,
         isSaved: resolved.isSaved,
         viewerTimezone: resolved.viewerTimezone,
+        viewerAvailability: resolved.viewerAvailability,
         staff: resolved.staff,
       });
   }, [resolved, profile.id]);

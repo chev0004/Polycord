@@ -327,8 +327,6 @@ export const listActionedPage = async (window: ActivityWindow) => {
     .limit(ACTIVITY_PAGE_SIZE + 1);
 };
 
-const warningCount = sql<number>`(select count(*)::int from ${moderationActions} where ${moderationActions.targetUserId} = ${users.id} and ${moderationActions.action} = 'warn')`;
-
 const findModerationUsers = async (userIds: string[] | SQLWrapper) => {
   const [rows, targetLanguages] = await Promise.all([
     db
@@ -336,7 +334,6 @@ const findModerationUsers = async (userIds: string[] | SQLWrapper) => {
         user: users,
         profile: profiles,
         staffRole: staffRoles.role,
-        warnings: warningCount,
       })
       .from(users)
       .leftJoin(profiles, eq(profiles.userId, users.id))
@@ -350,7 +347,7 @@ const findModerationUsers = async (userIds: string[] | SQLWrapper) => {
     ),
   ]);
 
-  return rows.map(({ user, profile, staffRole, warnings }) => ({
+  return rows.map(({ user, profile, staffRole }) => ({
     user,
     staffRole,
     profile: profile && {
@@ -360,7 +357,6 @@ const findModerationUsers = async (userIds: string[] | SQLWrapper) => {
         targetLanguages.get(profile.id),
       ),
     },
-    warnings,
   }));
 };
 
@@ -403,28 +399,16 @@ export const listModerationStatesByProfileId = async (profileIds: string[]) => {
     .innerJoin(users, eq(profiles.userId, users.id))
     .where(inArray(profiles.id, profileIds));
   const userIds = rows.map(({ userId }) => userId);
-  const [warned, pending] = await Promise.all([
-    db
-      .select({ userId: moderationActions.targetUserId, count: count() })
-      .from(moderationActions)
-      .where(
-        and(
-          inArray(moderationActions.targetUserId, userIds),
-          eq(moderationActions.action, 'warn'),
-        ),
-      )
-      .groupBy(moderationActions.targetUserId),
-    db
-      .select({ userId: reports.reportedUserId, count: count() })
-      .from(reports)
-      .where(
-        and(
-          inArray(reports.reportedUserId, userIds),
-          eq(reports.status, 'pending'),
-        ),
-      )
-      .groupBy(reports.reportedUserId),
-  ]);
+  const pending = await db
+    .select({ userId: reports.reportedUserId, count: count() })
+    .from(reports)
+    .where(
+      and(
+        inArray(reports.reportedUserId, userIds),
+        eq(reports.status, 'pending'),
+      ),
+    )
+    .groupBy(reports.reportedUserId);
   const now = Date.now();
 
   return new Map<string, ModState>(
@@ -434,8 +418,6 @@ export const listModerationStatesByProfileId = async (profileIds: string[]) => {
         hidden: row.hidden,
         suspended: (row.suspendedUntil?.getTime() ?? 0) > now,
         banned: row.bannedAt !== null,
-        warnings:
-          warned.find(({ userId }) => userId === row.userId)?.count ?? 0,
         pendingReports:
           pending.find(({ userId }) => userId === row.userId)?.count ?? 0,
       },

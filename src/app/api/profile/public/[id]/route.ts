@@ -33,15 +33,18 @@ export const GET = gatedRoute(
         ])
       : [null, [], null];
 
+    const viewerContext = viewerProfile
+      ? toViewerAvailabilityContext(viewerProfile.profile)
+      : undefined;
+
     return NextResponse.json(
       {
         profile: mapProfileToDiscoveryProfile(row, Boolean(user)),
         isLoggedIn: Boolean(user),
         isSaved: savedIds.includes(row.profile.id),
         isOwn: viewerProfile?.profile.id === row.profile.id,
-        viewerTimezone: viewerProfile
-          ? toViewerAvailabilityContext(viewerProfile.profile).timezone
-          : undefined,
+        viewerTimezone: viewerContext?.timezone,
+        viewerAvailability: viewerContext?.availability,
         staff: user && role ? { meId: user.accountId, role } : undefined,
       },
       { headers: { 'Cache-Control': 'private, no-store' } },

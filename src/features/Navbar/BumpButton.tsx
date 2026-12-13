@@ -32,6 +32,9 @@ export const BumpButton = ({
   const disabled = pending || (cooling && !compact);
   const Icon = cooling && !compact ? MdOutlineSchedule : MdArrowUpward;
   const [tip, setTip] = useState(false);
+  const cooldownLabel = cooling
+    ? t('UserMenu.bumpProfileCooldown', { time: countdown })
+    : undefined;
   const hintId = useId();
   const bumpRef = useRef<HTMLButtonElement>(null);
   const laterRef = useRef<HTMLButtonElement>(null);
@@ -81,15 +84,24 @@ export const BumpButton = ({
               onKeyDown={cycleHintFocus}
               disabled={disabled}
               aria-disabled={tapForTime || undefined}
+              aria-label={wide ? undefined : cooldownLabel}
               className={`flex select-none items-center justify-center overflow-hidden rounded-full font-bold font-figtree transition-[background-color,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.98] disabled:cursor-not-allowed ${
-                wide ? 'h-full w-full text-base' : 'h-9 px-3.5 text-sm'
+                wide ? 'h-full w-full text-base' : 'h-9 pr-3.5 pl-1 text-sm'
               } ${
                 cooling
                   ? `bg-white/10 ${compact ? 'text-muted' : 'text-soft'}`
                   : 'bg-primary text-on-primary enabled:hover:bg-primary-light disabled:opacity-50'
               } ${hintOpen ? 'shadow-[0_0_0_4px_rgba(193,213,233,0.45)]' : ''}`}
             >
-              <Icon size={wide && compact ? 24 : wide ? 20 : 18} />
+              {wide ? (
+                <Icon size={compact ? 24 : 20} />
+              ) : (
+                <span
+                  className={`flex h-7 w-7 items-center justify-center rounded-full bg-background-main ${cooling ? 'text-soft' : 'text-primary'}`}
+                >
+                  <Icon size={16} />
+                </span>
+              )}
               <span
                 className={`overflow-hidden whitespace-nowrap transition-[max-width,margin,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                   compact
@@ -98,7 +110,9 @@ export const BumpButton = ({
                 }`}
               >
                 {cooling
-                  ? t('UserMenu.bumpProfileCooldown', { time: countdown })
+                  ? wide
+                    ? cooldownLabel
+                    : countdown
                   : t(wide ? 'Navigation.dockBump' : 'UserMenu.bumpProfile')}
               </span>
             </button>
@@ -110,9 +124,7 @@ export const BumpButton = ({
                   : 'translate-y-1.5 opacity-0'
               }`}
             >
-              {cooling
-                ? t('UserMenu.bumpProfileCooldown', { time: countdown })
-                : null}
+              {cooldownLabel}
             </span>
           </div>
         </Popover.Anchor>

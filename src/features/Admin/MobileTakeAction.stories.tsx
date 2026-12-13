@@ -18,7 +18,7 @@ const actionFetch = fn();
 const ryan = moderationSnapshot.users.find(
   (user) => user.id === 'ryan',
 ) as ModUser;
-const flagged = { ...ryan, hidden: true, warnings: 2 };
+const flagged = { ...ryan, hidden: true };
 const tomas = moderationSnapshot.users.find(
   (user) => user.id === 'tomas',
 ) as ModUser;
@@ -67,7 +67,7 @@ const mockCaseApi = () => {
       actionFetch(body);
       return new Response(
         JSON.stringify({
-          users: [{ ...flagged, warnings: flagged.warnings + 1 }],
+          users: [flagged],
           reports: [],
           log: [
             {
@@ -123,7 +123,6 @@ export const Owner: Story = {
       sheet.getByRole('button', { name: /Discord ID/ }),
     ).toHaveTextContent('10000000000000ryan');
     await expect(sheet.getByText(/Profile hidden|Hidden/)).toBeInTheDocument();
-    await expect(sheet.getByText('Warned 2×')).toBeInTheDocument();
     await expect(
       sheet.getByRole('button', { name: /^Ban/ }),
     ).toBeInTheDocument();

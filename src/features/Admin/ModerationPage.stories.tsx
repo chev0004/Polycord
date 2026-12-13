@@ -161,18 +161,13 @@ const mockSupporterApi = () => {
       const request = JSON.parse(String(args[1]?.body));
       premiumFetch(method, request);
       const expiresAt = '2027-03-28T10:15:00.000Z';
-      const purchase = Boolean(request.purchasedOn);
       const entry: ModLogEntry = {
         id: `premium-${premiumFetch.mock.calls.length}`,
-        action: purchase
-          ? 'premium_purchase'
-          : method === 'POST'
-            ? 'premium_grant'
-            : 'premium_revoke',
+        action: method === 'POST' ? 'premium_grant' : 'premium_revoke',
         userId: 'ryan',
         staffId: 'kenji',
         grant:
-          method === 'POST' && !purchase
+          method === 'POST'
             ? { amount: request.amount, unit: request.unit }
             : undefined,
         expiresAt,
@@ -186,11 +181,9 @@ const mockSupporterApi = () => {
               ...ryan,
               premium: {
                 configured: false,
-                discord: purchase,
+                discord: false,
                 discordApp: false,
-                discordPaidUntil: purchase ? expiresAt : undefined,
-                grantedUntil:
-                  method === 'POST' && !purchase ? expiresAt : undefined,
+                grantedUntil: method === 'POST' ? expiresAt : undefined,
               },
             },
           ],
@@ -234,7 +227,7 @@ const mockModerationApi = () => {
       recorded.unshift(entry);
       return new Response(
         JSON.stringify({
-          users: [{ ...ryan, warnings: ryan.warnings + 1 }],
+          users: [ryan],
           reports: [],
           log: [entry],
           pendingCases:
@@ -943,52 +936,6 @@ export const SupporterViaDiscordAppMobile: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     fireEvent.click(await canvas.findByRole('button', { name: /Ryan Mercer/ }));
-    await expect(await canvas.findByText('Via Discord')).toBeInTheDocument();
-  },
-};
-
-export const MissedPurchase: Story = {
-  beforeEach: mockSupporterApi,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const add = await canvas.findByRole('button', {
-      name: 'Add Discord purchase',
-    });
-    await expect(canvas.getByText(/^Supporter until/)).toBeInTheDocument();
-    fireEvent.click(add);
-    await expect(
-      await canvas.findByText(/^Supporter via Discord server, paid until/),
-    ).toBeInTheDocument();
-    await expect(premiumFetch).toHaveBeenCalledWith('POST', {
-      userId: 'ryan',
-      purchasedOn: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
-    });
-  },
-};
-
-export const MissedPurchaseMobile: Story = {
-  parameters: { viewport: { defaultViewport: 'mobile1' } },
-  beforeEach: mockSupporterApi,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    fireEvent.click(await canvas.findByRole('button', { name: /Ryan Mercer/ }));
-    fireEvent.click(await canvas.findByRole('button', { name: /Take action/ }));
-    fireEvent.click(
-      await screen.findByRole('button', { name: /^Add Discord purchase/ }),
-    );
-    const sheet = within(
-      await screen.findByRole('dialog', { name: 'Add Discord purchase' }),
-    );
-    await expect(sheet.getByText(/^Supporter until/)).toBeInTheDocument();
-    fireEvent.click(
-      sheet.getByRole('button', { name: 'Add Discord purchase' }),
-    );
-    await waitFor(() =>
-      expect(premiumFetch).toHaveBeenCalledWith('POST', {
-        userId: 'ryan',
-        purchasedOn: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
-      }),
-    );
     await expect(await canvas.findByText('Via Discord')).toBeInTheDocument();
   },
 };

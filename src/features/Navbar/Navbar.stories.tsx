@@ -236,6 +236,7 @@ export const BumpCoolingDown: Story = {
       name: /^Next bump in /,
     });
     await expect(bump).toBeDisabled();
+    await expect(bump).toHaveTextContent(/^\d{2}:\d{2}:\d{2}$/);
     await userEvent.click(bump);
     await expect(args.onBumpProfileClick).not.toHaveBeenCalled();
   },

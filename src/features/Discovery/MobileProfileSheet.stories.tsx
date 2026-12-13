@@ -88,6 +88,25 @@ export const SupporterCustomGradient = themedStory(
   true,
 );
 
+export const LongBio: Story = {
+  args: {
+    profile: {
+      ...profile('1', 'Aiko', getFreeCardTheme(0), false),
+      about:
+        'I live in Osaka and work as a designer.\nI want to practice speaking English.\nI am happy to help with Japanese.\nI love drawing and cooking.\nI usually study in the evenings.\nWeekends work for longer calls.\nTell me about your favorite recipe.',
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const dialog = await sheetMatchesCard(canvasElement, 'Aiko');
+    const sheet = within(dialog);
+    const bio = sheet.getByText(/Tell me about your favorite recipe/);
+    await expect(bio.clientHeight).toBe(bio.scrollHeight);
+    await expect(
+      sheet.queryByRole('button', { name: 'Read more' }),
+    ).not.toBeInTheDocument();
+  },
+};
+
 export const SwitchProfiles: Story = {
   render: () => (
     <>
@@ -108,5 +127,23 @@ export const SwitchProfiles: Story = {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     const dialog = await sheetMatchesCard(canvasElement, 'Ben');
     await expect(getComputedStyle(dialog).backgroundImage).toBe('none');
+  },
+};
+
+export const FreeTimeOverlap: Story = {
+  args: {
+    profile: {
+      ...profile('1', 'Aiko', getFreeCardTheme(0), false),
+      availability: { days: 'any', from: '19:00', to: '00:00' },
+    },
+    viewerTimezone: 'Asia/Kolkata',
+    viewerAvailability: { days: 'any', from: '17:30', to: '23:30' },
+  },
+  play: async ({ canvasElement }) => {
+    const dialog = await sheetMatchesCard(canvasElement, 'Aiko');
+    const sheet = within(dialog);
+    await expect(await sheet.findByText('3h overlap')).toBeInTheDocument();
+    await expect(sheet.getByText('You')).toBeInTheDocument();
+    await expect(sheet.getByText('12:30', { exact: true })).toBeInTheDocument();
   },
 };
