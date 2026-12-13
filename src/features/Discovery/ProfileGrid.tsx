@@ -11,6 +11,7 @@ import {
   useState,
 } from 'react';
 import { ToastStack } from '@/components/Toast';
+import type { AvailabilityPattern } from '@/constants/availability';
 import type { DiscoverySponsor } from '@/constants/sponsors';
 import { useIsMobile } from '@/hooks/useMediaQuery';
 import {
@@ -35,6 +36,7 @@ type ProfileGridProps = {
   savedProfileIds?: string[];
   currentProfileId?: string;
   viewerTimezone?: string;
+  viewerAvailability?: AvailabilityPattern;
   matchCriteria?: MatchCriteria | null;
   sortByMatchScore?: boolean;
   onCopyUsername?: (username: string, profileId: string) => void;
@@ -101,6 +103,7 @@ export const ProfileGrid = ({
   savedProfileIds,
   currentProfileId,
   viewerTimezone,
+  viewerAvailability,
   matchCriteria = null,
   sortByMatchScore = false,
   onCopyUsername,
@@ -276,6 +279,7 @@ export const ProfileGrid = ({
         isLoggedIn={isLoggedIn}
         isSaved={savedIds.has(profile.id)}
         viewerTimezone={viewerTimezone}
+        viewerAvailability={viewerAvailability}
         onCopyUsername={handleCopyUsername}
         onToggleSave={canSaveProfile ? handleToggleSave : undefined}
         onTagClick={onTagClick}

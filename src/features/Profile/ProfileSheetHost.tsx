@@ -39,7 +39,14 @@ export const ProfileSheet = ({
   data: ProfileSheetData;
   portal?: boolean;
 }) => {
-  const { profile, isLoggedIn, isOwn, viewerTimezone, staff } = data;
+  const {
+    profile,
+    isLoggedIn,
+    isOwn,
+    viewerTimezone,
+    viewerAvailability,
+    staff,
+  } = data;
   const t = useTranslations('Discovery');
   const locale = useLocale();
   const [open, setOpen] = useState(true);
@@ -161,6 +168,7 @@ export const ProfileSheet = ({
         onOpenChange={handleOpenChange}
         isLoggedIn={isLoggedIn}
         viewerTimezone={viewerTimezone}
+        viewerAvailability={viewerAvailability}
         onCopyUsername={(_username, _id, _avatarUrl, copiedToClipboard) => {
           if (copiedToClipboard && !isOwn)
             notifyUsernameCopied(profile.id).catch(() => {});

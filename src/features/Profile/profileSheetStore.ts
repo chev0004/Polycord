@@ -1,3 +1,4 @@
+import type { AvailabilityPattern } from '@/constants/availability';
 import type { TimeFormat } from '@/constants/languages';
 import type { StaffRole } from '@/features/Admin/types';
 import type { DiscoveryProfile } from '@/features/Discovery/ProfileCard';
@@ -8,6 +9,7 @@ export type ProfileSheetData = {
   isSaved: boolean;
   isOwn: boolean;
   viewerTimezone?: string;
+  viewerAvailability?: AvailabilityPattern;
   staff?: { meId: string; role: StaffRole };
   waitForDiscovery?: boolean;
 };

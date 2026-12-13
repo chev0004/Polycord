@@ -201,6 +201,7 @@ export const SavedRouteClient = ({
               onSaveProfile={saveProfileRequest}
               onProfileUnsaved={handleProfileUnsaved}
               viewerTimezone={viewerTimezone}
+              viewerAvailability={viewerAvailability}
               onCopyUsername={(_username, id) => {
                 void notifyUsernameCopied(id).catch(() => {});
               }}
