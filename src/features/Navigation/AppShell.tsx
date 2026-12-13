@@ -2,7 +2,6 @@
 
 import { usePathname } from 'next/navigation';
 import {
-  type CSSProperties,
   createContext,
   useCallback,
   useContext,
@@ -123,13 +122,7 @@ export const AppShell = ({
       <PendingCasesContext.Provider value={setLiveCases}>
         <div
           className={`flex min-h-screen flex-col bg-background-main pb-[var(--dock-space,0px)] text-foreground ${onPublicProfileRoute ? 'max-md:[&:not(:has(main))]:invisible' : ''}`}
-          style={
-            docked
-              ? ({
-                  '--dock-space': 'calc(env(safe-area-inset-bottom) + 150px)',
-                } as CSSProperties)
-              : undefined
-          }
+          data-mobile-dock={docked || undefined}
         >
           <Navbar
             iconUrl={userAvatarUrl}

@@ -58,6 +58,20 @@
   --font-DM: "DM Sans", sans-serif;
 }
 
+html:has([data-mobile-dock]) {
+  --dock-space: calc(env(safe-area-inset-bottom) + 150px);
+  scroll-padding-bottom: var(--dock-space);
+}
+
+@media (max-width: 767px) and (max-height: 575px) {
+  .DiscoveryOnboardingPrompt {
+    position: relative;
+    inset: auto;
+    margin-inline: auto;
+    z-index: auto;
+  }
+}
+
 @keyframes slideDown {
   from {
     transform: translateY(-10px);
