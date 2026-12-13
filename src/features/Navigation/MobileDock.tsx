@@ -195,7 +195,7 @@ export const MobileDock = ({
               className={`transition-[height] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${compact ? 'h-0' : 'h-[58px]'}`}
             />
             <div
-              className={`absolute top-0 z-[2] transition-[width,height,left] duration-[600ms] ease-[cubic-bezier(0.34,1.25,0.64,1)] ${
+              className={`absolute top-0 z-[2] transition-[width,height,left] duration-[600ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
                 compact
                   ? 'left-[calc(50%-24px)] h-12 w-12'
                   : 'left-0 h-[52px] w-full'
