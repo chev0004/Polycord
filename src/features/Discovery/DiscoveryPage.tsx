@@ -1300,6 +1300,7 @@ export const DiscoveryPage = ({
       hintShown.current = true;
       addToast({
         title: t('bumpPrivateHintTitle'),
+        variant: 'info',
         description: t('bumpPrivateHintDescription'),
         mobileDescription: t('bumpPrivateHintDescription'),
         persistent: true,
@@ -1323,6 +1324,7 @@ export const DiscoveryPage = ({
     hintShown.current = true;
     const id = addToast({
       title: t('bumpHintTitle'),
+      variant: 'info',
       description: t('bumpHintDescription'),
       mobileDescription: t('bumpHintDescription'),
       persistent: true,

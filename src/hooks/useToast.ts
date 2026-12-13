@@ -29,7 +29,7 @@ export type ToastData = {
   persistent?: boolean;
   onClose?: () => void;
   iconUrl?: string;
-  variant?: 'error' | 'info';
+  variant?: 'error' | 'info' | 'success';
   activity?: ToastActivity;
 };
 
