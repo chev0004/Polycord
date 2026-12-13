@@ -265,6 +265,55 @@ export const LanguageOverflow: Story = {
   },
 };
 
+const languageRowStory = (
+  primaryLanguage: string,
+  targetLanguages: DiscoveryProfile['targetLanguages'],
+  expectedHidden: number,
+): Story => ({
+  render: (args) => (
+    <div className="w-[378px]">
+      <CardStory
+        {...args}
+        modify={(p) => ({ ...p, primaryLanguage, targetLanguages })}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const row = canvasElement.querySelector<HTMLElement>(
+      '[data-language-primary]',
+    )?.parentElement as HTMLElement;
+    await waitFor(() => {
+      const pills = [...row.querySelectorAll<HTMLElement>('button')];
+      const tops = new Set(pills.map((pill) => pill.offsetTop));
+      expect(tops.size).toBe(1);
+      expect(row.querySelectorAll('[data-language-target]')).toHaveLength(
+        targetLanguages.length - expectedHidden,
+      );
+    });
+    const more = within(row).queryByRole('button', { name: /^Show \d+ more/ });
+    if (expectedHidden === 0) await expect(more).toBeNull();
+    else await expect(more).toHaveTextContent(String(expectedHidden));
+  },
+});
+
+export const LanguagesFitOnRow = languageRowStory(
+  'ja',
+  [
+    { language: 'en', level: Proficiency.BEGINNER },
+    { language: 'fr', level: Proficiency.BEGINNER },
+  ],
+  0,
+);
+
+export const LanguagesWrapIntoMenu = languageRowStory(
+  'tl',
+  [
+    { language: 'ja', level: Proficiency.ADVANCED },
+    { language: 'en', level: Proficiency.NATIVE_LEVEL },
+  ],
+  1,
+);
+
 const overflowStory = (
   cardTheme: CardTheme | undefined,
   premium: boolean,
