@@ -33,6 +33,18 @@ describe('buildDualDay', () => {
     expect(day.now).toBeCloseTo((19 / 24) * 100);
   });
 
+  it('preserves fractional offsets across midnight in the viewer labels', () => {
+    const day = buildDualDay({ offset: 0.75, theirHour: 0 });
+
+    expect(day.ticks.map(({ bottom }) => bottom)).toEqual([
+      '23:15',
+      '05:15',
+      '11:15',
+      '17:15',
+      '23:15',
+    ]);
+  });
+
   it('finds partial overlap across midnight', () => {
     const day = buildDualDay({
       theirs: { days: 'any', from: '22:00', to: '02:00' },

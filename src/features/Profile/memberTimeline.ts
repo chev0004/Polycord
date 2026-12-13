@@ -40,8 +40,14 @@ const toRuns = (slots: boolean[]) => {
   return runs;
 };
 
-const hourLabel = (hour: number) =>
-  String(Math.floor(((hour % 24) + 24) % 24)).padStart(2, '0');
+const hourLabel = (hour: number) => {
+  const minutesPerDay = 24 * 60;
+  const totalMinutes =
+    ((Math.round(hour * 60) % minutesPerDay) + minutesPerDay) % minutesPerDay;
+  const hours = String(Math.floor(totalMinutes / 60)).padStart(2, '0');
+  const minutes = totalMinutes % 60;
+  return minutes === 0 ? hours : `${hours}:${String(minutes).padStart(2, '0')}`;
+};
 
 const sharesDays = (a: AvailabilityPattern, b: AvailabilityPattern) =>
   a.days === 'any' || b.days === 'any' || a.days === b.days;
