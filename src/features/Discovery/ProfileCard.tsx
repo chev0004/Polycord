@@ -267,14 +267,13 @@ export const ProfileCard = ({
   const languageKey = `${locale}|${languageDisplay}|${profile.synthetic}|${profile.primaryLanguage}|${profile.primaryLanguageLevel}|${profile.targetLanguages
     .map((lang) => `${lang.language}:${lang.level}`)
     .join(',')}`;
-  const [fit, setFit] = useState<{ key: string; count: number } | null>(null);
-  const visibleTargetLanguageCount = fit?.key === languageKey ? fit.count : 0;
-  const displayedTargetLanguages = profile.targetLanguages.slice(
-    0,
-    visibleTargetLanguageCount,
+  const [fit, setFit] = useState<{ key: string; shown: number[] } | null>(null);
+  const shownTargets = fit?.key === languageKey ? fit.shown : [];
+  const displayedTargetLanguages = profile.targetLanguages.filter((_, index) =>
+    shownTargets.includes(index),
   );
-  const remainingTargetLanguages = profile.targetLanguages.slice(
-    visibleTargetLanguageCount,
+  const remainingTargetLanguages = profile.targetLanguages.filter(
+    (_, index) => !shownTargets.includes(index),
   );
   const remainingLanguagesCount = remainingTargetLanguages.length;
 
@@ -307,23 +306,34 @@ export const ProfileCard = ({
           return line;
         });
       };
-      let count = languageCount;
-      while (count > guaranteed) {
-        const hidden = languageCount - count;
+      const base = widths.slice(0, firstTarget + guaranteed);
+      const limit = Math.max(1, lineOf(base).at(-1) ?? 0);
+      const extras = Array.from(
+        { length: languageCount - guaranteed },
+        (_, offset) => guaranteed + offset,
+      );
+      const bySize = [...extras].sort(
+        (x, y) => widths[firstTarget + x] - widths[firstTarget + y] || x - y,
+      );
+      let chosen: number[] = [];
+      for (let take = extras.length; take >= 0; take--) {
+        chosen = bySize.slice(0, take).sort((x, y) => x - y);
+        const hidden = extras.length - take;
         const lines = lineOf([
-          ...widths.slice(0, firstTarget + count),
+          ...base,
+          ...chosen.map((index) => widths[firstTarget + index]),
           ...(hidden ? [overflowWidths[hidden - 1]] : []),
         ]);
-        const anchor = lines[firstTarget + guaranteed - 1];
-        if (lines.slice(firstTarget + guaranteed).every((l) => l === anchor)) {
-          break;
-        }
-        count--;
+        if (lines.every((line) => line <= limit)) break;
       }
+      const shown = [
+        ...Array.from({ length: guaranteed }, (_, index) => index),
+        ...chosen,
+      ];
       setFit((previous) =>
-        previous?.key === languageKey && previous.count === count
+        previous?.key === languageKey && previous.shown.join() === shown.join()
           ? previous
-          : { key: languageKey, count },
+          : { key: languageKey, shown },
       );
     };
 
