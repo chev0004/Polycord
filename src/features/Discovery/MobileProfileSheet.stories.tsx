@@ -136,13 +136,14 @@ export const FreeTimeOverlap: Story = {
       ...profile('1', 'Aiko', getFreeCardTheme(0), false),
       availability: { days: 'any', from: '19:00', to: '00:00' },
     },
-    viewerTimezone: 'America/Chicago',
-    viewerAvailability: { days: 'any', from: '06:00', to: '12:00' },
+    viewerTimezone: 'Asia/Kolkata',
+    viewerAvailability: { days: 'any', from: '17:30', to: '23:30' },
   },
   play: async ({ canvasElement }) => {
     const dialog = await sheetMatchesCard(canvasElement, 'Aiko');
     const sheet = within(dialog);
     await expect(await sheet.findByText('3h overlap')).toBeInTheDocument();
     await expect(sheet.getByText('You')).toBeInTheDocument();
+    await expect(sheet.getByText('12:30', { exact: true })).toBeInTheDocument();
   },
 };
