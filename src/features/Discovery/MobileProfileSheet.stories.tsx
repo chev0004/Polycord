@@ -129,3 +129,20 @@ export const SwitchProfiles: Story = {
     await expect(getComputedStyle(dialog).backgroundImage).toBe('none');
   },
 };
+
+export const FreeTimeOverlap: Story = {
+  args: {
+    profile: {
+      ...profile('1', 'Aiko', getFreeCardTheme(0), false),
+      availability: { days: 'any', from: '19:00', to: '00:00' },
+    },
+    viewerTimezone: 'America/Chicago',
+    viewerAvailability: { days: 'any', from: '06:00', to: '12:00' },
+  },
+  play: async ({ canvasElement }) => {
+    const dialog = await sheetMatchesCard(canvasElement, 'Aiko');
+    const sheet = within(dialog);
+    await expect(await sheet.findByText('3h overlap')).toBeInTheDocument();
+    await expect(sheet.getByText('You')).toBeInTheDocument();
+  },
+};
