@@ -57,7 +57,6 @@ test('the navbar logo opens Discovery with the profile bumped after onboarding',
       .getByRole('button', { name: 'Publish profile', exact: true })
       .click();
     await expect(page).toHaveURL('/en');
-    await page.getByRole('button', { name: 'Account menu' }).click();
     await page.getByRole('button', { name: 'Bump', exact: true }).click();
     await expect(ownCard).toBeVisible();
 

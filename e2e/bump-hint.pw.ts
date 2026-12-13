@@ -60,7 +60,7 @@ test('a new public profile is offered a bump once after onboarding', async ({
   context,
 }) => {
   const sql = postgres(process.env.TEST_DATABASE_URL as string);
-  const hint = page.getByText('Bump your profile to show it in Discovery');
+  const hint = page.getByText('Press Bump to get seen');
   let ownerId: string | undefined;
   try {
     const started = await startOnboarding(context, page, sql, true);
@@ -72,7 +72,7 @@ test('a new public profile is offered a bump once after onboarding', async ({
       0,
     );
 
-    await page.getByRole('button', { name: 'Bump now', exact: true }).click();
+    await page.getByRole('button', { name: 'Bump', exact: true }).click();
     await expect(page.getByText('Profile bumped')).toBeVisible();
     await expect(hint).toHaveCount(0);
     await expect(

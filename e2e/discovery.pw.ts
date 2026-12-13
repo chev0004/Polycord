@@ -53,7 +53,6 @@ test('a first bump publishes the card at the front in one update @smoke', async 
     await expect(page.getByRole('heading', { name, exact: true })).toHaveCount(
       0,
     );
-    await page.getByRole('button', { name: 'Account menu' }).click();
     await page.getByRole('button', { name: 'Bump', exact: true }).click();
     const first = page.locator('article').first();
     await expect(
@@ -111,7 +110,6 @@ test('a never bumped profile can bump at once on a device clock behind the serve
     await page.clock.install({ time: Date.now() - 60000 });
     for (const path of ['/en', '/en/profile', '/en/saved']) {
       await page.goto(path);
-      await page.getByRole('button', { name: 'Account menu' }).click();
       await expect(
         page.getByRole('button', { name: 'Bump', exact: true }),
       ).toBeEnabled();
