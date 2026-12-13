@@ -200,31 +200,36 @@ export const ActionWrappedWithAvatar: Story = {
   },
 };
 
-const promptsFor = (messages: typeof en) => [
-  {
-    title: messages.Discovery.bumpHintTitle,
-    description: messages.Discovery.bumpHintDescription,
-    action: messages.Discovery.bumpHintAction,
-  },
-  {
-    title: messages.Deployment.title,
-    description: messages.Deployment.description,
-    action: messages.Deployment.reload,
-  },
-  {
-    title: messages.Discovery.blockSuccessTitle,
-    description: messages.Discovery.blockSuccessDescription,
-    action: messages.Discovery.blockUndo,
-  },
-];
+const promptsFor = (messages: typeof en) =>
+  [
+    {
+      title: messages.Discovery.bumpHintTitle,
+      description: messages.Discovery.bumpHintDescription,
+      action: messages.Discovery.bumpHintAction,
+      variant: 'info',
+    },
+    {
+      title: messages.Deployment.title,
+      description: messages.Deployment.description,
+      action: messages.Deployment.reload,
+      variant: 'info',
+    },
+    {
+      title: messages.Discovery.blockSuccessTitle,
+      description: messages.Discovery.blockSuccessDescription,
+      action: messages.Discovery.blockUndo,
+      variant: 'success',
+    },
+  ] as const;
 
 const PromptStack = ({ messages }: { messages: typeof en }) => (
   <ToastViewport>
-    {promptsFor(messages).map(({ title, description, action }) => (
+    {promptsFor(messages).map(({ title, description, action, variant }) => (
       <Toast
         key={title}
         title={title}
         description={description}
+        variant={variant}
         action={{ label: action, onClick: () => {} }}
         duration={60000}
       />
@@ -246,10 +251,15 @@ const roomyPrompts =
     const canvas = within(canvasElement);
     const boxes = [];
 
-    for (const { title, description, action } of promptsFor(messages)) {
+    for (const { title, description, action, variant } of promptsFor(
+      messages,
+    )) {
       const titleText = await canvas.findByText(title);
       const descriptionText = canvas.getByText(description);
       const toast = titleText.closest('li') as HTMLElement;
+      await expect(toast.querySelector('svg')).toHaveClass(
+        variant === 'info' ? 'text-primary' : 'text-success',
+      );
 
       await expect(titleText.getBoundingClientRect().width).toBeGreaterThan(
         220,
@@ -296,7 +306,7 @@ const statusToasts = [
   { variant: 'error', title: 'Could not save profile', action: 'Try again' },
 ] as const;
 
-const StatusStack = () => (
+const StatusStack = ({ withActions }: { withActions: boolean }) => (
   <ToastViewport>
     {statusToasts.map(({ variant, title, action }) => (
       <Toast
@@ -304,15 +314,15 @@ const StatusStack = () => (
         variant={variant}
         title={title}
         description="Something short about what happened."
-        action={{ label: action, onClick: () => {} }}
+        action={withActions ? { label: action, onClick: () => {} } : undefined}
         duration={60000}
       />
     ))}
   </ToastViewport>
 );
 
-export const StatusVariants: Story = {
-  render: () => <StatusStack />,
+const statusStory = (withActions: boolean): Story => ({
+  render: () => <StatusStack withActions={withActions} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const icons = new Set<string>();
@@ -326,13 +336,23 @@ export const StatusVariants: Story = {
       await expect(icon).toBeInTheDocument();
       icons.add(getComputedStyle(icon as Element).color);
       outlines.add(getComputedStyle(toast).boxShadow);
-      await expect(
-        getComputedStyle(within(toast).getByRole('button', { name: action }))
-          .color,
-      ).toBe('rgb(255, 255, 255)');
+      const actionButton = within(toast).queryByRole('button', {
+        name: action,
+      });
+      if (withActions) {
+        await expect(actionButton).toBeInTheDocument();
+        await expect(getComputedStyle(actionButton as Element).color).toBe(
+          'rgb(255, 255, 255)',
+        );
+      } else {
+        await expect(actionButton).toBeNull();
+      }
     }
 
     await expect(icons.size).toBe(3);
     await expect(outlines.size).toBe(3);
   },
-};
+});
+
+export const StatusVariants = statusStory(true);
+export const StatusVariantsWithoutActions = statusStory(false);

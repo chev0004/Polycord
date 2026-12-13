@@ -45,6 +45,7 @@ export const DeploymentWatcher = ({
       waiting.current = run;
       addToast({
         title: t('title'),
+        variant: 'info',
         description: t('description'),
         mobileDescription: t('description'),
         action: { label: t('reload'), onClick: run },
