@@ -1,5 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { expect, fn, screen, userEvent, within } from '@storybook/test';
+import {
+  expect,
+  fn,
+  screen,
+  userEvent,
+  waitFor,
+  within,
+} from '@storybook/test';
 import { useTranslations } from 'next-intl';
 import { MOCK_USER_AVATAR_URL } from '@/constants/mock-data';
 import { RouteProgressProvider } from '@/features/Navigation/RouteProgress';
@@ -237,13 +244,18 @@ export const BumpCoolingDown: Story = {
 export const BumpHint: Story = {
   args: { ...bumpArgs, bumpHintOpen: true, onBumpHintClose: fn() },
   play: async ({ args }) => {
-    await expect(
-      await screen.findByText('Press Bump to get seen'),
-    ).toBeInTheDocument();
-    await expect(screen.getAllByRole('button', { name: 'Bump' })).toHaveLength(
-      1,
-    );
-    await userEvent.click(screen.getByRole('button', { name: 'Later' }));
+    const hint = await screen.findByRole('dialog', {
+      name: 'Press Bump to get seen',
+    });
+    const bump = screen.getByRole('button', { name: /^Bump$/ });
+    const later = within(hint).getByRole('button', { name: 'Later' });
+    await waitFor(() => expect(later).toHaveFocus());
+    await userEvent.tab();
+    await expect(bump).toHaveFocus();
+    await userEvent.tab({ shift: true });
+    await expect(later).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
     await expect(args.onBumpHintClose).toHaveBeenCalled();
+    await expect(args.onBumpProfileClick).not.toHaveBeenCalled();
   },
 };

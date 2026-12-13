@@ -55,7 +55,7 @@ const startOnboarding = async (
   return { name, ownerId: owner.id as string };
 };
 
-test('a new public profile is offered a bump once after onboarding', async ({
+test('a new public profile is offered a bump once after onboarding @smoke', async ({
   page,
   context,
 }) => {
@@ -72,7 +72,13 @@ test('a new public profile is offered a bump once after onboarding', async ({
       0,
     );
 
-    await page.getByRole('button', { name: 'Bump', exact: true }).click();
+    const later = page.getByRole('button', { name: 'Later', exact: true });
+    const bump = page.getByRole('button', { name: 'Bump', exact: true });
+    await expect(later).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(bump).toBeFocused();
+    await expect(hint).toBeVisible();
+    await page.keyboard.press('Enter');
     await expect(page.getByText('Profile bumped')).toBeVisible();
     await expect(hint).toHaveCount(0);
     await expect(
