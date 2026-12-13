@@ -108,11 +108,12 @@ type ProfilePageProps = {
   boostedUntil?: string;
   boostsRemaining?: number;
   bumpReadyAt?: string;
+  bumpPending?: boolean;
   initialValues?: ProfileFormValues;
   mode?: 'create' | 'edit';
   lastBumpedAt?: string;
   onBoostProfile?: () => Promise<BoostResult | undefined> | undefined;
-  onBumpProfile?: () => Promise<void> | void;
+  onBumpProfile?: () => Promise<boolean> | Promise<void> | void;
   onDeleteProfile?: () => Promise<void> | void;
   onSubmit?: (
     data: ProfileFormValues,
@@ -237,6 +238,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
   boostedUntil,
   boostsRemaining,
   bumpReadyAt,
+  bumpPending,
   initialValues,
   mode = 'edit',
   lastBumpedAt,
@@ -294,15 +296,16 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
   const bumpLabel = bumpCountdown
     ? t('bumpProfileCooldown', { time: bumpCountdown })
     : t('bumpProfile');
-  const bumpDisabled = bumpStatus === 'bumping' || bumpCountdown !== null;
+  const bumpDisabled =
+    bumpPending || bumpStatus === 'bumping' || bumpCountdown !== null;
 
   const handleBumpProfile = async () => {
-    if (!onBumpProfile || bumpStatus === 'bumping') return;
+    if (!onBumpProfile || bumpDisabled) return;
 
     setBumpStatus('bumping');
     try {
-      await onBumpProfile();
-      setBumpStatus('success');
+      const bumped = await onBumpProfile();
+      setBumpStatus(bumped === false ? 'idle' : 'success');
     } catch (error) {
       setBumpStatus(
         error instanceof BumpProfileError && error.status === 429

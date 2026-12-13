@@ -8,6 +8,7 @@ import {
   waitFor,
   within,
 } from '@storybook/test';
+import { ProfileRouteClient } from '@/app/[lang]/(app)/profile/ProfileRouteClient';
 import { DEFAULT_DISCORD_CARD } from '@/constants/discordCards';
 import { MOCK_USER_AVATAR_URL } from '@/constants/mock-data';
 import { DEFAULT_CARD_COLOR } from '@/features/Discovery/cardTheme';
@@ -1366,6 +1367,12 @@ export const Mobile: Story = {
   },
 };
 
+const mockBumpResponse = () => ({
+  lastBumpedAt: new Date().toISOString(),
+  nextBumpAt: new Date(Date.now() + 3 * 60 * 60 * 1000).toISOString(),
+  premium: false,
+});
+
 export const MobileDockBump: Story = {
   parameters: {
     viewport: { defaultViewport: 'mobile1' },
@@ -1373,7 +1380,16 @@ export const MobileDockBump: Story = {
   },
   args: { initialValues: sampleProfile, onBumpProfile: fn() },
   render: (args) => (
-    <AppShell locale="en" isLoggedIn userAvatarUrl={MOCK_USER_AVATAR_URL}>
+    <AppShell
+      locale="en"
+      isLoggedIn
+      userAvatarUrl={MOCK_USER_AVATAR_URL}
+      currentProfileId="mobile-dock-bump"
+      bumpRequest={async () => {
+        await args.onBumpProfile?.();
+        return mockBumpResponse();
+      }}
+    >
       <ProfilePage {...args} />
     </AppShell>
   ),
@@ -1384,6 +1400,57 @@ export const MobileDockBump: Story = {
     );
     fireEvent.click(menu.getByRole('button', { name: 'Bump' }));
     await waitFor(() => expect(args.onBumpProfile).toHaveBeenCalledOnce());
+  },
+};
+
+let finishEditorBump = () => {};
+const requestEditorBump = fn(
+  () =>
+    new Promise<ReturnType<typeof mockBumpResponse>>((resolve) => {
+      finishEditorBump = () => resolve(mockBumpResponse());
+    }),
+);
+
+export const SharedBumpPending: Story = {
+  parameters: {
+    nextjs: { appDirectory: true, navigation: { pathname: '/en/profile' } },
+  },
+  render: () => (
+    <AppShell
+      locale="en"
+      isLoggedIn
+      currentProfileId="shared-editor-bump"
+      bumpRequest={requestEditorBump}
+    >
+      <ProfileRouteClient
+        locale="en"
+        userId="shared-editor-bump"
+        userDisplayName="Kenji Ito"
+        profileId="shared-editor-bump"
+        initialValues={sampleProfile}
+      />
+    </AppShell>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Profile options' }),
+    );
+    await userEvent.click(
+      await screen.findByRole('button', { name: /^Bump$/ }),
+    );
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Account menu' }),
+    );
+    const menu = within(
+      await screen.findByRole('dialog', { name: 'Account menu' }),
+    );
+    await expect(menu.getByRole('button', { name: /^Bump$/ })).toBeDisabled();
+    finishEditorBump();
+    await expect(
+      await menu.findByRole('button', { name: /^Next bump in / }),
+    ).toBeDisabled();
+    await expect(requestEditorBump).toHaveBeenCalledOnce();
   },
 };
 

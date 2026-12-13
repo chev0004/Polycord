@@ -10,6 +10,11 @@ import {
 } from './bumpProfileRequest';
 
 const BUMP_TOAST_DURATION = 4000;
+const bumpCooldown = (error: unknown) =>
+  error instanceof BumpProfileError && error.status === 429
+    ? error.remainingMs
+    : undefined;
+
 type BumpState = {
   isBumping: boolean;
   readyAt?: string;
@@ -87,18 +92,14 @@ export const useProfileBump = ({
     });
   };
 
-  const bump = async () => {
+  const requestBump = async () => {
     const currentBump = getBumpState();
     const latestReadyAt = resolveDeadline(currentBump);
     if (
+      !profileId ||
       currentBump?.isBumping ||
       (latestReadyAt && Date.parse(latestReadyAt) > Date.now())
     ) {
-      return;
-    }
-
-    if (!profileId) {
-      showPublicProfileGuidance();
       return;
     }
 
@@ -114,6 +115,31 @@ export const useProfileBump = ({
       const result = await request();
       deadline = result.nextBumpAt;
       lastBump = result;
+      return result;
+    } catch (error) {
+      const cooldown = bumpCooldown(error);
+      if (cooldown) {
+        deadline = new Date(Date.now() + cooldown).toISOString();
+      }
+      throw error;
+    } finally {
+      updateBump({
+        isBumping: false,
+        readyAt: deadline,
+        serverReadyAt: initialReadyAt,
+        lastBump,
+      });
+    }
+  };
+
+  const bump = async () => {
+    if (!profileId) {
+      showPublicProfileGuidance();
+      return;
+    }
+
+    try {
+      if (!(await requestBump())) return;
       addToast({
         title: t('bumpSuccessTitle'),
         description: t('bumpSuccessDescription'),
@@ -125,15 +151,7 @@ export const useProfileBump = ({
         showPublicProfileGuidance();
         return;
       }
-      const cooldown =
-        error instanceof BumpProfileError && error.status === 429
-          ? error.remainingMs
-          : undefined;
-
-      if (cooldown) {
-        deadline = new Date(Date.now() + cooldown).toISOString();
-      }
-
+      const cooldown = bumpCooldown(error);
       addToast({
         title: cooldown ? t('bumpCooldownTitle') : t('bumpErrorTitle'),
         variant: 'error',
@@ -145,18 +163,12 @@ export const useProfileBump = ({
           : undefined,
         duration: BUMP_TOAST_DURATION,
       });
-    } finally {
-      updateBump({
-        isBumping: false,
-        readyAt: deadline,
-        serverReadyAt: initialReadyAt,
-        lastBump,
-      });
     }
   };
 
   return {
     bump,
+    requestBump,
     readyAt,
     lastBump: sessionBump?.lastBump,
     isBumping: sessionBump?.isBumping ?? false,
