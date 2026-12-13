@@ -33,7 +33,6 @@ import {
   MdPersonRemove,
   MdPersonSearch,
   MdPolicy,
-  MdReceiptLong,
   MdSchedule,
   MdSettingsBackupRestore,
   MdStorage,
@@ -92,12 +91,7 @@ import {
   WarnMessage,
   WarnPresets,
 } from './ModerationParts';
-import {
-  GrantFields,
-  PurchaseFields,
-  useGrant,
-  usePurchase,
-} from './ModerationPremium';
+import { GrantFields, useGrant } from './ModerationPremium';
 import { StaffPanel } from './ModerationStaff';
 import { canDismissReports, protectionOf } from './permissions';
 import { SeedPanel } from './SeedPanel';
@@ -1391,7 +1385,6 @@ export type SheetKind =
   | 'ban'
   | 'delete'
   | 'grant'
-  | 'purchase'
   | ConfirmAction;
 
 const ConfirmActionSheet = ({
@@ -1481,7 +1474,6 @@ export const ActionSheets = ({
   const [note, setNote] = useState('');
   const [deleteFields, setDeleteFields] = useState<ProfileField[]>([]);
   const grant = useGrant(store, user, () => setSheet(null));
-  const purchase = usePurchase(store, user, () => setSheet(null));
   const actions = useRun(store, user, reportIds, onDone);
   const suspend = useSuspendDays(sheet === 'suspend');
   const warn = useWarnMessage(sheet === 'warn');
@@ -1496,7 +1488,6 @@ export const ActionSheets = ({
     if (sheet !== 'act' && sheet !== 'dismiss') return;
     actions.reset();
     grant.clearError();
-    purchase.clearError();
   }, [sheet]);
   const open = (next: SheetKind) => {
     if (next === 'delete') setDeleteFields([]);
@@ -1635,12 +1626,6 @@ export const ActionSheets = ({
                 chevron
                 onClick={() => open('grant')}
               />
-              <SheetRow
-                icon={MdReceiptLong}
-                label={t('addPurchase')}
-                chevron
-                onClick={() => open('purchase')}
-              />
               {grant.granted ? (
                 <SheetRow
                   icon={MdPersonRemove}
@@ -1717,33 +1702,6 @@ export const ActionSheets = ({
           </p>
           <GrantFields grant={grant} mobile />
         </div>
-      </Sheet>
-      <Sheet
-        open={sheet === 'purchase'}
-        onOpenChange={(next) => setSheet(next ? 'purchase' : 'act')}
-        title={t('addPurchase')}
-        footer={
-          <>
-            <button
-              type="button"
-              onClick={() => setSheet('act')}
-              className={mobileButton('outline')}
-            >
-              {t('cancel')}
-            </button>
-            <button
-              type="button"
-              disabled={!purchase.until || purchase.busy !== null}
-              onClick={purchase.add}
-              className={mobileButton('primary')}
-            >
-              {purchase.busy ? <Spinner className="h-4 w-4" /> : null}
-              {purchase.busy ? t('working') : t('addPurchase')}
-            </button>
-          </>
-        }
-      >
-        <PurchaseFields purchase={purchase} mobile />
       </Sheet>
       <Sheet
         open={sheet === 'warn'}

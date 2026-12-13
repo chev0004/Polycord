@@ -19,7 +19,7 @@ export const LEGAL_DOCUMENT_IDS: LegalDocumentId[] = [
   'guidelines',
 ];
 
-const LAST_UPDATED = '2026-12-09';
+const LAST_UPDATED = '2026-12-12';
 
 const en: Record<LegalDocumentId, LegalDocumentContent> = {
   terms: {
@@ -175,7 +175,7 @@ const en: Record<LegalDocumentId, LegalDocumentContent> = {
         heading: 'Supporter purchases',
         paragraphs: [
           'Discord processes payments under its own privacy policy. We do not receive card or bank details.',
-          'For server subscriptions, we record your Discord ID, whether you have the Supporter role, and the Discord purchase message ID and paid-through date for each purchase or renewal. If moderators add a missing purchase, they use the date in your Discord billing history.',
+          'For server subscriptions, we record your Discord ID, whether you have the Supporter role, and the Discord purchase message ID and paid-through date for each purchase or renewal.',
           'For app subscriptions, we record your Discord ID, the subscription ID supplied by Discord, and when access ends. A refund removes that subscription record.',
           'We store these records under your Discord ID, including before you create a Polycord account, to apply Supporter access when you log in.',
         ],
@@ -466,7 +466,7 @@ const ja: Record<LegalDocumentId, LegalDocumentContent> = {
         heading: 'サポーターの購入',
         paragraphs: [
           '支払いは、Discordのプライバシーポリシーに基づいてDiscordが処理します。運営者がカード情報や銀行口座情報を受け取ることはありません。',
-          'サーバーで登録した場合は、Discord ID、サポーターのロールの有無、購入または更新ごとのDiscordの購入メッセージIDと支払い済み期間の終了日を記録します。記録に漏れがある購入をモデレーターが追加する場合は、Discordの請求履歴にある日付を使用します。',
+          'サーバーで登録した場合は、Discord ID、サポーターのロールの有無、購入または更新ごとのDiscordの購入メッセージIDと支払い済み期間の終了日を記録します。',
           'アプリで登録した場合は、Discord ID、Discordから提供されるサブスクリプションID、利用の終了日を記録します。返金された場合、そのサブスクリプションの記録は削除されます。',
           'これらの記録は、ログイン時にサポーター特典を適用できるよう、Polycordアカウントの作成前の分も含め、Discord IDに紐づけて保存します。',
         ],
