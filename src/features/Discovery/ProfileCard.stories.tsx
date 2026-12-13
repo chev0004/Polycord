@@ -274,6 +274,7 @@ const languageRowStory = (
   width: number,
   expectedLines: number,
   refit = false,
+  hiddenLabel?: RegExp,
 ): Story => ({
   render: (args) => (
     <div style={{ width }}>
@@ -310,9 +311,12 @@ const languageRowStory = (
     } else {
       await expect(more).toHaveTextContent(String(expectedHidden));
     }
+    if (hiddenLabel) {
+      await expect(within(row).queryByText(hiddenLabel)).toBeNull();
+    }
     if (refit) {
       const rowWidth = row.getBoundingClientRect().width;
-      row.style.letterSpacing = '0.35em';
+      row.style.letterSpacing = '1em';
       await within(row).findByRole('button', {
         name: /^Show \d+ more languages?$/,
       });
@@ -371,9 +375,11 @@ export const LanguagesWrapIntoMenu = languageRowStory(
     { language: 'id', level: Proficiency.INTERMEDIATE },
     { language: 'ko', level: Proficiency.BEGINNER },
   ],
-  2,
+  1,
   378,
   2,
+  false,
+  /Indonesian/,
 );
 
 const overflowStory = (
