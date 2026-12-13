@@ -4,7 +4,6 @@ import { useTranslations } from 'next-intl';
 import type { IconType } from 'react-icons';
 import {
   MdBlock,
-  MdCampaign,
   MdOutlineFlag,
   MdSchedule,
   MdVisibilityOff,
@@ -42,22 +41,10 @@ export const ModerationChips = ({ state }: { state: ModState }) => {
             t('chipPendingReports', { count: state.pendingReports }),
           )
         : null}
-      {state.warnings > 0
-        ? chip(
-            'warned',
-            yellow,
-            MdCampaign,
-            t('chipWarned', { count: state.warnings }),
-          )
-        : null}
     </>
   );
 };
 
 export const hasModeration = (state?: ModState): state is ModState =>
   state !== undefined &&
-  (state.hidden ||
-    state.suspended ||
-    state.banned ||
-    state.warnings > 0 ||
-    state.pendingReports > 0);
+  (state.hidden || state.suspended || state.banned || state.pendingReports > 0);
