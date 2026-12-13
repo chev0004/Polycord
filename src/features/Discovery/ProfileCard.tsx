@@ -127,7 +127,7 @@ const baseLanguagePillClasses =
   'rounded-md px-2.5 py-[5px] text-xs font-medium whitespace-nowrap flex-shrink-0';
 const languagePillClasses = `${baseLanguagePillClasses} bg-background-darker text-soft`;
 const morePillClasses =
-  'inline-flex items-center gap-0.5 rounded-md bg-background-darker px-[9px] py-[5px] font-medium text-[11px] text-soft transition-colors hover:bg-background-main hover:text-foreground focus-visible:text-foreground';
+  'inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-md bg-background-darker px-[9px] py-[5px] font-medium text-[11px] text-soft transition-colors hover:bg-background-main hover:text-foreground focus-visible:text-foreground';
 const languagePillData = (isPrimary: boolean) =>
   isPrimary ? { 'data-language-primary': '' } : { 'data-language-target': '' };
 const primaryLanguagePillClasses = `${baseLanguagePillClasses} bg-[var(--ct-chip-bg,var(--color-primary-darker))] text-[var(--ct-chip-text,var(--color-foreground))]`;
@@ -259,14 +259,13 @@ export const ProfileCard = ({
   }, [profile.timezone, timeFormat, locale]);
 
   const languageRow = useRef<HTMLDivElement>(null);
-  const languageKey = `${locale}|${languageDisplay}|${profile.primaryLanguage}|${profile.primaryLanguageLevel}|${profile.targetLanguages
+  const languageMeasurements = useRef<HTMLDivElement>(null);
+  const languageCount = profile.targetLanguages.length;
+  const languageKey = `${locale}|${languageDisplay}|${profile.synthetic}|${profile.primaryLanguage}|${profile.primaryLanguageLevel}|${profile.targetLanguages
     .map((lang) => `${lang.language}:${lang.level}`)
     .join(',')}`;
   const [fit, setFit] = useState<{ key: string; count: number } | null>(null);
-  const measuringLanguages = fit?.key !== languageKey;
-  const visibleTargetLanguageCount = measuringLanguages
-    ? profile.targetLanguages.length
-    : fit.count;
+  const visibleTargetLanguageCount = fit?.key === languageKey ? fit.count : 0;
   const displayedTargetLanguages = profile.targetLanguages.slice(
     0,
     visibleTargetLanguageCount,
@@ -278,44 +277,42 @@ export const ProfileCard = ({
 
   useLayoutEffect(() => {
     const row = languageRow.current;
-    if (!row || !measuringLanguages) return;
-    const rect = (element: Element) => element.getBoundingClientRect();
-    const primary = row.querySelector('[data-language-primary]');
-    const probe = row.querySelector('[data-language-probe]');
-    const targets = [...row.querySelectorAll('[data-language-target]')];
-    if (!primary || !probe) {
-      setFit({ key: languageKey, count: targets.length });
-      return;
-    }
-    const firstLine = rect(primary).top;
-    const wrapped = targets.findIndex(
-      (target) => rect(target).top > firstLine + 1,
-    );
-    let count = wrapped === -1 ? targets.length : wrapped;
-    if (count < targets.length) {
-      const rowRect = rect(row);
-      const gap = Number.parseFloat(getComputedStyle(row).columnGap) || 0;
-      const room = (index: number) =>
-        rect(index < 0 ? primary : targets[index]).right +
-        gap +
-        rect(probe).width;
-      while (count > 0 && room(count - 1) > rowRect.right) count--;
-    }
-    setFit({ key: languageKey, count });
-  }, [measuringLanguages, languageKey]);
+    const measurements = languageMeasurements.current;
+    if (!row || !measurements) return;
+    const pills = [...measurements.children];
+    const measure = () => {
+      const availableWidth = row.getBoundingClientRect().width;
+      if (!availableWidth) return;
+      const gap =
+        Number.parseFloat(getComputedStyle(measurements).columnGap) || 0;
+      const widths = pills.map((pill) => pill.getBoundingClientRect().width);
+      const overflowWidths = widths.splice(-languageCount);
+      const firstTarget = widths.length - languageCount;
+      let usedWidth =
+        widths.reduce((total, width) => total + width, 0) +
+        gap * (widths.length - 1);
+      let count = languageCount;
+      while (count > 0) {
+        const hidden = languageCount - count;
+        const overflowWidth = hidden ? gap + overflowWidths[hidden - 1] : 0;
+        if (usedWidth + overflowWidth <= availableWidth) break;
+        usedWidth -= widths[firstTarget + count - 1] + gap;
+        count--;
+      }
+      setFit((previous) =>
+        previous?.key === languageKey && previous.count === count
+          ? previous
+          : { key: languageKey, count },
+      );
+    };
 
-  useEffect(() => {
-    const row = languageRow.current;
-    if (!row) return;
-    let width = row.clientWidth;
-    const observer = new ResizeObserver(() => {
-      if (row.clientWidth === width) return;
-      width = row.clientWidth;
-      setFit(null);
-    });
+    measure();
+    const observer = new ResizeObserver(measure);
     observer.observe(row);
+    observer.observe(measurements);
+    for (const pill of pills) observer.observe(pill);
     return () => observer.disconnect();
-  }, []);
+  }, [languageCount, languageKey]);
 
   useEffect(() => {
     if (!isPopoverOpen) return;
@@ -410,19 +407,26 @@ export const ProfileCard = ({
     <Chip key={key} label={value} onClick={() => handleTagClick(value)} />
   );
 
+  const languagePillLabel = (
+    language: LanguageCode | string,
+    level: Proficiency | string | undefined,
+  ) => {
+    const languageLabel =
+      languageDisplay === 'short' && isValidLanguageCode(language)
+        ? capitalizeLanguageCode(language)
+        : getLanguageName(language, locale);
+    return `${languageLabel}${
+      level ? ` / ${tProfile(getProficiencyTranslationKey(level))}` : ''
+    }`;
+  };
+
   const renderLanguagePill = (
     language: LanguageCode | string,
     level: Proficiency | string | undefined,
     isPrimary: boolean,
     key?: string,
   ) => {
-    const languageLabel =
-      languageDisplay === 'short' && isValidLanguageCode(language)
-        ? capitalizeLanguageCode(language)
-        : getLanguageName(language, locale);
-    const label = `${languageLabel}${
-      level ? ` / ${tProfile(getProficiencyTranslationKey(level))}` : ''
-    }`;
+    const label = languagePillLabel(language, level);
     const classes = isPrimary
       ? primaryLanguagePillClasses
       : languagePillClasses;
@@ -732,7 +736,41 @@ export const ProfileCard = ({
             {t('copyFailed', { username: profile.discordUsername })}
           </p>
         ) : null}
-        <div ref={languageRow} className="flex flex-wrap items-center gap-2">
+        <div ref={languageRow} className="relative flex items-center gap-2">
+          {languageCount > 0 && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none invisible absolute size-0 overflow-hidden"
+            >
+              <div
+                ref={languageMeasurements}
+                data-language-measurements
+                className="flex w-max items-center gap-2"
+              >
+                {profile.synthetic ? <DummyChip /> : null}
+                <span className={primaryLanguagePillClasses}>
+                  {languagePillLabel(
+                    profile.primaryLanguage,
+                    profile.primaryLanguageLevel,
+                  )}
+                </span>
+                {profile.targetLanguages.map(({ language, level }) => (
+                  <span key={language} className={languagePillClasses}>
+                    {languagePillLabel(language, level)}
+                  </span>
+                ))}
+                {profile.targetLanguages.map(({ language }, index) => (
+                  <span
+                    key={`overflow-${language}`}
+                    className={morePillClasses}
+                  >
+                    <MdAdd size={14} />
+                    {index + 1}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
           {profile.synthetic ? <DummyChip /> : null}
           {renderLanguagePill(
             profile.primaryLanguage,
@@ -748,12 +786,6 @@ export const ProfileCard = ({
               `${profile.id}-${lang.language}-target`,
             ),
           )}
-          {measuringLanguages && profile.targetLanguages.length > 0 ? (
-            <span aria-hidden data-language-probe className={morePillClasses}>
-              <MdAdd size={14} />
-              {profile.targetLanguages.length}
-            </span>
-          ) : null}
           {remainingLanguagesCount > 0 && (
             <Popover.Root open={isPopoverOpen} onOpenChange={setIsPopoverOpen}>
               <Popover.Trigger asChild>
