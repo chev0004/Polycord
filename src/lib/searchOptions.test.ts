@@ -35,6 +35,19 @@ describe('searchOptions for languages', () => {
     expect(labels('en', 'Русскии')).not.toContain('Russian');
   });
 
+  it('finds names containing a lone parenthesis in either width', () => {
+    for (const query of ['(', '（', '）']) {
+      expect(labels('ja', query)).toContain('クルド語（ソラニ語）');
+    }
+    expect(labels('en', '(')).toContain('Kurdish (Kurmanji)');
+    expect(labels('ja', '（フ')).not.toContain('タガログ語');
+  });
+
+  it('finds Tagalog by its Filipino name', () => {
+    expect(labels('en', 'Filipino')).toEqual(['Tagalog']);
+    expect(labels('ja', 'フィリピン語')).toEqual(['タガログ語']);
+  });
+
   it('returns every option for an empty query', () => {
     expect(labels('en', ' ')).toHaveLength(languageOptions('en').length);
   });

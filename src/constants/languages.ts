@@ -1186,8 +1186,10 @@ export const languages: Language[] = [
   },
   {
     code: 'tl',
-    name_en: 'Tagalog (Filipino)',
-    name_ja: 'タガログ語（フィリピン語）',
+    name_en: 'Tagalog',
+    name_ja: 'タガログ語',
+    name_alt: 'Filipino',
+    name_alt_ja: 'フィリピン語',
     name_native: 'Tagalog',
     greeting: 'Kamusta!',
   },
