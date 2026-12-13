@@ -614,9 +614,35 @@ export const LockedCopyLoggedIn: Story = {
 };
 
 export const LongBio: Story = {
-  render: (args) => {
-    const t = useTranslations('DiscoveryStories');
-    return <ProfileCard {...args} profile={createMockProfile(t)} />;
+  render: (args) => (
+    <CardStory
+      {...args}
+      modify={(profile) => ({
+        ...profile,
+        about: `${longBio}\nI am usually free on weekends and can make time for a short call after work.`,
+      })}
+    />
+  ),
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const toggle = await canvas.findByRole('button', { name: 'Read more' });
+    const card = toggle.closest('article') as HTMLElement;
+    const height = () => card.getBoundingClientRect().height;
+    const collapsedHeight = height();
+    const arrow = toggle.querySelector('svg');
+
+    toggle.focus();
+    await userEvent.keyboard('{Enter}');
+    await expect(toggle).toHaveAccessibleName('Read less');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(toggle.querySelector('svg')).toBe(arrow);
+    await waitFor(() => expect(height()).toBeGreaterThan(collapsedHeight));
+
+    await userEvent.keyboard('{Enter}');
+    await expect(toggle).toHaveAccessibleName('Read more');
+    await expect(toggle).toHaveFocus();
+    await waitFor(() => expect(height()).toBeCloseTo(collapsedHeight));
+    await expect(args.onViewProfile).not.toHaveBeenCalled();
   },
 };
 

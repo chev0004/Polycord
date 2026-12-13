@@ -12,7 +12,6 @@ import {
 } from 'react-icons/md';
 import { Avatar } from '@/components/Avatar';
 import { Chip } from '@/components/Chip';
-import { ClampedText } from '@/components/ClampedText';
 import {
   ActionSheet,
   type ActionSheetItem,
@@ -312,14 +311,12 @@ export const MobileProfileSheet = ({
           {profile.about ? (
             <div>
               <SheetLabel>{t('descriptionLabel')}</SheetLabel>
-              <ClampedText
-                moreLabel={t('descriptionMore')}
-                lessLabel={t('descriptionLess')}
+              <p
                 lang={chineseLang(profile.about)}
                 className="whitespace-pre-wrap break-words font-light text-[15px] text-soft leading-normal"
               >
                 {profile.about}
-              </ClampedText>
+              </p>
             </div>
           ) : null}
         </div>
