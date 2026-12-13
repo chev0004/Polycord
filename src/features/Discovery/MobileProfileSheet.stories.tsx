@@ -88,6 +88,25 @@ export const SupporterCustomGradient = themedStory(
   true,
 );
 
+export const LongBio: Story = {
+  args: {
+    profile: {
+      ...profile('1', 'Aiko', getFreeCardTheme(0), false),
+      about:
+        'I live in Osaka and work as a designer.\nI want to practice speaking English.\nI am happy to help with Japanese.\nI love drawing and cooking.\nI usually study in the evenings.\nWeekends work for longer calls.\nTell me about your favorite recipe.',
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const dialog = await sheetMatchesCard(canvasElement, 'Aiko');
+    const sheet = within(dialog);
+    const bio = sheet.getByText(/Tell me about your favorite recipe/);
+    await expect(bio.clientHeight).toBe(bio.scrollHeight);
+    await expect(
+      sheet.queryByRole('button', { name: 'Read more' }),
+    ).not.toBeInTheDocument();
+  },
+};
+
 export const SwitchProfiles: Story = {
   render: () => (
     <>

@@ -345,6 +345,24 @@ export const LongContent: Story = {
   },
 };
 
+export const LongBio: Story = {
+  args: {
+    profile: {
+      ...profile,
+      about:
+        'I live in Tokyo and work as a software engineer.\nI am studying English for the IELTS.\nI can help with Japanese grammar and kanji.\nI like hiking on weekends.\nI also play cozy games after work.\nI am usually free on weekday evenings.\nLet me know what you are learning.',
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const bio = canvas.getByText(/Let me know what you are learning/);
+    await expect(bio.clientHeight).toBe(bio.scrollHeight);
+    await expect(
+      canvas.queryByRole('button', { name: 'Read more' }),
+    ).not.toBeInTheDocument();
+  },
+};
+
 export const LongTagsWrapAtHalfWidth: Story = {
   args: {
     profile: {
