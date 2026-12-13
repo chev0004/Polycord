@@ -17,8 +17,8 @@ const rankOf = (option: SearchableOption, query: string) => {
   const names = [option.label, ...(option.names ?? [])].map(fold);
   if (names.includes(query)) return 0;
   if (names.some((name) => name.startsWith(query))) return 1;
-  if ([...query].length > 1 && names.some((name) => name.includes(query)))
-    return 2;
+  const matchesAnywhere = [...query].length > 1 || !/[\p{L}\p{N}]/u.test(query);
+  if (matchesAnywhere && names.some((name) => name.includes(query))) return 2;
   return 3;
 };
 
