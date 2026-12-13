@@ -1177,7 +1177,6 @@ const StatusChips = ({
 }) =>
   user.role ||
   hasStatusChips(user) ||
-  user.warnings > 0 ||
   (showSupporter && hasSupporterSource(user)) ? (
     <div className="flex flex-wrap gap-1.5 [&>span]:h-[26px] [&>span]:px-2.5 [&>span]:text-xs">
       <UserChips user={user} showSupporter={showSupporter} />

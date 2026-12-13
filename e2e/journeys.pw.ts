@@ -393,7 +393,6 @@ test('admins moderate a report while members cannot reach admin tools @smoke', a
       hidden: false,
       suspended: false,
       banned: false,
-      warnings: 1,
       pendingReports: 0,
     });
     const memberCards = (await (await member.request.get(discovery)).json())

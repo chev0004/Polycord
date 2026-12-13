@@ -15,7 +15,6 @@ const user = (
   discordId: `10${id.padStart(16, '0')}`,
   joinedAt: ago(200 * 1440),
   hidden: false,
-  warnings: 0,
   premium: { configured: false, discord: false, discordApp: false },
   profile: {
     bio: `${displayName} is here to practise languages.`,
@@ -38,7 +37,6 @@ export const moderationSnapshot: ModSnapshot = {
     user('dmitri', 'Dmitri Volkov', 'dvolkov', {
       hidden: true,
       suspendedUntil: ago(-4 * 1440),
-      warnings: 1,
     }),
     user('haruka', 'Haruka Sato', 'haruka'),
     user('liam', 'Liam Walker', 'liamw'),

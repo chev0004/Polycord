@@ -28,6 +28,9 @@ export const BumpButton = ({
   const cooling = countdown !== null;
   const disabled = pending || cooling;
   const Icon = cooling ? MdOutlineSchedule : MdArrowUpward;
+  const cooldownLabel = cooling
+    ? t('UserMenu.bumpProfileCooldown', { time: countdown })
+    : undefined;
   const hintId = useId();
   const bumpRef = useRef<HTMLButtonElement>(null);
   const laterRef = useRef<HTMLButtonElement>(null);
@@ -66,17 +69,28 @@ export const BumpButton = ({
               }}
               onKeyDown={cycleHintFocus}
               disabled={disabled}
+              aria-label={wide ? undefined : cooldownLabel}
               className={`flex select-none items-center justify-center gap-2 rounded-full font-bold font-figtree transition-[background-color,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.98] disabled:cursor-not-allowed ${
-                wide ? 'h-[52px] w-full text-base' : 'h-9 px-3.5 text-sm'
+                wide ? 'h-[52px] w-full text-base' : 'h-9 pr-3.5 pl-1 text-sm'
               } ${
                 cooling
                   ? 'bg-white/10 text-soft'
                   : 'bg-primary text-on-primary enabled:hover:bg-primary-light disabled:opacity-50'
               } ${hintOpen ? 'shadow-[0_0_0_4px_rgba(193,213,233,0.45)]' : ''}`}
             >
-              <Icon size={wide ? 20 : 18} />
+              {wide ? (
+                <Icon size={20} />
+              ) : (
+                <span
+                  className={`flex h-7 w-7 items-center justify-center rounded-full bg-background-main ${cooling ? 'text-soft' : 'text-primary'}`}
+                >
+                  <Icon size={16} />
+                </span>
+              )}
               {cooling
-                ? t('UserMenu.bumpProfileCooldown', { time: countdown })
+                ? wide
+                  ? cooldownLabel
+                  : countdown
                 : t(wide ? 'Navigation.dockBump' : 'UserMenu.bumpProfile')}
             </button>
           </div>

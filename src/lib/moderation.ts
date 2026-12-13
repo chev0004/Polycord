@@ -59,7 +59,7 @@ export const staffRoleOf = ({
   isOwnerDiscordId(user.discordUserId) ? 'owner' : (staffRole ?? undefined);
 
 export const toModUser = (row: ModerationUserRow): ModUser => {
-  const { user, profile, warnings } = row;
+  const { user, profile } = row;
   return {
     id: user.id,
     displayName: user.displayName,
@@ -71,7 +71,6 @@ export const toModUser = (row: ModerationUserRow): ModUser => {
     bannedAt: user.bannedAt?.toISOString(),
     suspendedUntil: user.suspendedUntil?.toISOString(),
     hidden: profile?.hiddenByModeration ?? false,
-    warnings,
     premium: {
       grantedUntil: hasActivePremiumGrant(user)
         ? user.premiumGrantedUntil?.toISOString()

@@ -215,7 +215,6 @@
     "chipProfileHidden": "Profile hidden",
     "chipStaff": "Staff",
     "chipOwner": "Owner",
-    "chipWarned": "Warned {count}×",
     "chipPendingReports": "{count, plural, one {# pending report} other {# pending reports}}",
     "actionsLabel": "Moderation actions",
     "pendingReports": "{count, plural, one {# pending report} other {# pending reports}}",
