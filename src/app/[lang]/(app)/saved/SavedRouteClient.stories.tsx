@@ -177,14 +177,20 @@ export const MobileFilters: Story = {
 
 const DockExample = () => {
   const t = useTranslations('DiscoveryStories');
+  const currentProfileId = 'own-profile';
 
   return (
     <RouteProgressProvider>
-      <AppShell locale="en" isLoggedIn userAvatarUrl={MOCK_USER_AVATAR_URL}>
+      <AppShell
+        locale="en"
+        isLoggedIn
+        userAvatarUrl={MOCK_USER_AVATAR_URL}
+        currentProfileId={currentProfileId}
+      >
         <SavedRouteClient
           locale="en"
           profiles={createSampleProfiles(t)}
-          currentProfileId="own-profile"
+          currentProfileId={currentProfileId}
         />
       </AppShell>
     </RouteProgressProvider>
