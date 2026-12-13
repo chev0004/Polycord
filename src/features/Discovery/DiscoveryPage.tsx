@@ -1247,7 +1247,7 @@ export const DiscoveryPage = ({
   );
 
   const navigationBump = useNavigationBump();
-  const bump = navigationBump?.bump;
+  const showBumpHint = navigationBump?.showHint;
   const lastBump = navigationBump?.lastBump;
   const handledBump = useRef(lastBump);
   useEffect(() => {
@@ -1311,37 +1311,20 @@ export const DiscoveryPage = ({
       });
       return;
     }
-    if (hint !== '1' || !currentProfileId || !bump) return;
+    if (hint !== '1' || !currentProfileId || !showBumpHint) return;
     if (bumpReadyAt) {
       clear();
       return;
     }
     hintShown.current = true;
-    const id = addToast({
-      title: t('bumpHintTitle'),
-      variant: 'info',
-      description: t('bumpHintDescription'),
-      mobileDescription: t('bumpHintDescription'),
-      persistent: true,
-      onClose: clear,
-      action: {
-        label: t('bumpHintAction'),
-        onClick: () => {
-          clear();
-          dismissToast(id);
-          bump();
-        },
-      },
-      activity: { actionLabel: t('bumpHintAction'), onOpen: bump },
-    });
+    showBumpHint(clear);
   }, [
     currentProfileId,
     needsOnboarding,
     bumpReadyAt,
     userId,
     addToast,
-    dismissToast,
-    bump,
+    showBumpHint,
     t,
     router,
     locale,

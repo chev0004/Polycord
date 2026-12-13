@@ -1173,9 +1173,9 @@
     "bumpPrivateHintDescription": "Make it public to appear in Discovery.",
     "bumpErrorTitle": "Couldn't bump profile",
     "bumpErrorDescription": "Something went wrong. Please try again.",
-    "bumpHintTitle": "Bump your profile to show it in Discovery",
-    "bumpHintDescription": "New profiles appear after their first bump.",
-    "bumpHintAction": "Bump now",
+    "bumpHintTitle": "Press Bump to get seen",
+    "bumpHintDescription": "New profiles show up in Discovery after their first bump. Press the highlighted button to put yours at the top.",
+    "bumpHintLater": "Later",
     "copyFailed": "Copy failed. Try again or copy this username manually: {username}",
     "searchClear": "Clear search",
     "tagCloudMore": "+{count} more",
@@ -1314,7 +1314,8 @@
     "dockInbox": "Inbox",
     "dockInboxUnread": "Inbox, {count} unread",
     "dockSettings": "Settings",
-    "dockYourCard": "Your card"
+    "dockYourCard": "Your card",
+    "dockBump": "Bump profile"
   },
   "WarningPresets": {
     "spam": "We reviewed a report and found that you posted spam or unsolicited advertising. This goes against the <guidelines>Community Guidelines</guidelines> and makes it harder for people to find real language partners.\n\nKeep your profile and messages about finding language partners, and stop posting promotions.",

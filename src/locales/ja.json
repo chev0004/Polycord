@@ -1173,9 +1173,9 @@
     "bumpPrivateHintDescription": "公開すると、パートナー検索に表示されます。",
     "bumpErrorTitle": "プロフィールをバンプできませんでした",
     "bumpErrorDescription": "問題が発生しました。もう一度お試しください。",
-    "bumpHintTitle": "プロフィールをバンプしてパートナー検索に表示しましょう",
-    "bumpHintDescription": "新しいプロフィールは最初のバンプ後に表示されます。",
-    "bumpHintAction": "今すぐバンプ",
+    "bumpHintTitle": "バンプして表示されよう",
+    "bumpHintDescription": "新しいプロフィールは、最初のバンプのあとにパートナー検索に表示されます。強調されているボタンを押すと、一番上に表示されます。",
+    "bumpHintLater": "あとで",
     "copyFailed": "コピーできませんでした。再試行するか、ユーザー名を手動でコピーしてください：{username}",
     "searchClear": "検索をクリア",
     "tagCloudMore": "他{count}件",
@@ -1314,7 +1314,8 @@
     "dockInbox": "受信トレイ",
     "dockInboxUnread": "受信トレイ、未読{count}件",
     "dockSettings": "設定",
-    "dockYourCard": "マイカード"
+    "dockYourCard": "マイカード",
+    "dockBump": "プロフィールをバンプ"
   },
   "WarningPresets": {
     "spam": "通報を受けて確認したところ、スパムまたは一方的な宣伝の投稿がありました。これらの行為は、ほかのメンバーが言語パートナーを探す妨げになるため<guidelines>コミュニティガイドライン</guidelines>で禁止されています。\n\nプロフィールとメッセージは言語パートナー探しに関する内容にとどめ、宣伝の投稿はお控えください。",

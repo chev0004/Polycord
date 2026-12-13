@@ -4,9 +4,11 @@ import { usePathname } from 'next/navigation';
 import {
   type CSSProperties,
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useLayoutEffect,
+  useRef,
   useState,
 } from 'react';
 import { ToastStack } from '@/components/Toast';
@@ -80,6 +82,17 @@ export const AppShell = ({
     request: bumpRequest,
     onMakePublic: () => router.push(`/${locale}/profile`),
   });
+  const hintClose = useRef<(() => void) | undefined>(undefined);
+  const [bumpHintOpen, setBumpHintOpen] = useState(false);
+  const showBumpHint = useCallback((onClose: () => void) => {
+    hintClose.current = onClose;
+    setBumpHintOpen(true);
+  }, []);
+  const closeBumpHint = useCallback(() => {
+    hintClose.current?.();
+    hintClose.current = undefined;
+    setBumpHintOpen(false);
+  }, []);
   const onLogout = () =>
     window.location.assign(`/api/auth/logout?locale=${locale}`);
   const [liveCases, setLiveCases] = useState(pendingCases);
@@ -106,14 +119,14 @@ export const AppShell = ({
   const docked = dockable && mobile === true;
 
   const shell = (
-    <NavigationBumpContext.Provider value={bump}>
+    <NavigationBumpContext.Provider value={{ ...bump, showHint: showBumpHint }}>
       <PendingCasesContext.Provider value={setLiveCases}>
         <div
           className={`flex min-h-screen flex-col bg-background-main pb-[var(--dock-space,0px)] text-foreground ${onPublicProfileRoute ? 'max-md:[&:not(:has(main))]:invisible' : ''}`}
           style={
             docked
               ? ({
-                  '--dock-space': 'calc(env(safe-area-inset-bottom) + 88px)',
+                  '--dock-space': 'calc(env(safe-area-inset-bottom) + 150px)',
                 } as CSSProperties)
               : undefined
           }
@@ -134,6 +147,8 @@ export const AppShell = ({
             onSavedClick={() => router.push(`/${locale}/saved`)}
             onSettingsClick={() => router.push(`/${locale}/settings`)}
             bumpPending={bump.isBumping}
+            bumpHintOpen={bumpHintOpen}
+            onBumpHintClose={closeBumpHint}
             onLogoutClick={onLogout}
           />
           <div className="flex flex-1 flex-col">{children}</div>
@@ -147,6 +162,8 @@ export const AppShell = ({
               onBump={isLoggedIn ? bump.bump : undefined}
               bumpReadyAt={bump.readyAt}
               bumpPending={bump.isBumping}
+              bumpHintOpen={bumpHintOpen}
+              onBumpHintClose={closeBumpHint}
               onLogout={onLogout}
             />
           ) : null}

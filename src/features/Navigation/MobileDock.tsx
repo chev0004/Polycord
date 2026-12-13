@@ -13,6 +13,7 @@ import {
 } from 'react-icons/md';
 import { Avatar } from '@/components/Avatar';
 import { ActionSheet } from '@/components/Sheet';
+import { BumpButton } from '@/features/Navbar/BumpButton';
 import { useAccountMenuItems } from '@/features/Navbar/useAccountMenuItems';
 
 type DockTab = 'discover' | 'inbox' | 'settings' | 'profile';
@@ -25,6 +26,8 @@ type MobileDockProps = {
   onBump?: () => void;
   bumpReadyAt?: string;
   bumpPending?: boolean;
+  bumpHintOpen?: boolean;
+  onBumpHintClose?: () => void;
   onLogout: () => void;
 };
 
@@ -42,9 +45,6 @@ const dockButtonClassName = (on: boolean) =>
     on ? 'text-on-primary' : 'text-muted focus-visible:text-foreground'
   }`;
 
-const surfaceClassName =
-  'flex items-center gap-1 rounded-full bg-background-darker p-[5px] shadow-[0_0_0_1px_var(--color-line-strong),0_14px_30px_-6px_rgba(0,0,0,0.7)]';
-
 export const MobileDock = ({
   locale,
   unreadCount = 0,
@@ -53,6 +53,8 @@ export const MobileDock = ({
   onBump,
   bumpReadyAt,
   bumpPending,
+  bumpHintOpen,
+  onBumpHintClose,
   onLogout,
 }: MobileDockProps) => {
   const t = useTranslations('Navigation');
@@ -60,9 +62,6 @@ export const MobileDock = ({
   const menuItems = useAccountMenuItems({
     onProfileClick: () => onNavigate(`/${locale}/profile`),
     onSavedClick: () => onNavigate(`/${locale}/saved`),
-    onBumpProfileClick: onBump,
-    bumpReadyAt,
-    bumpPending,
     onSettingsClick: () => onNavigate(`/${locale}/settings`),
     onLogoutClick: onLogout,
   });
@@ -159,20 +158,30 @@ export const MobileDock = ({
   return (
     <nav
       aria-label={t('dockLabel')}
-      className="-translate-x-1/2 fixed bottom-[calc(env(safe-area-inset-bottom)+14px)] left-1/2 z-40 flex items-center gap-3 font-figtree"
+      className={`-translate-x-1/2 fixed bottom-[calc(env(safe-area-inset-bottom)+14px)] left-1/2 flex w-[min(320px,calc(100vw-32px))] flex-col gap-1.5 rounded-[32px] bg-background-darker p-2 font-figtree shadow-[0_0_0_1px_var(--color-line-strong),0_14px_30px_-6px_rgba(0,0,0,0.7)] ${bumpHintOpen ? 'z-[70]' : 'z-40'}`}
     >
-      {indicator ? (
-        <span
-          aria-hidden
-          className={`pointer-events-none absolute top-[5px] z-[1] h-12 rounded-full bg-primary ease-[cubic-bezier(0.16,1,0.3,1)] ${
-            indicator.stretch
-              ? 'scale-y-[0.82] transition-[left,width,transform] duration-[170ms]'
-              : 'transition-[left,width,transform] duration-[340ms]'
-          }`}
-          style={{ left: indicator.left, width: indicator.width }}
+      {onBump ? (
+        <BumpButton
+          wide
+          onBump={onBump}
+          readyAt={bumpReadyAt}
+          pending={bumpPending}
+          hintOpen={bumpHintOpen}
+          onHintClose={onBumpHintClose}
         />
       ) : null}
-      <div className={surfaceClassName}>
+      <div className="relative flex items-center justify-around">
+        {indicator ? (
+          <span
+            aria-hidden
+            className={`pointer-events-none absolute top-0 z-[1] h-12 rounded-full bg-primary ease-[cubic-bezier(0.16,1,0.3,1)] ${
+              indicator.stretch
+                ? 'scale-y-[0.82] transition-[left,width,transform] duration-[170ms]'
+                : 'transition-[left,width,transform] duration-[340ms]'
+            }`}
+            style={{ left: indicator.left, width: indicator.width }}
+          />
+        ) : null}
         {dockButton(
           'discover',
           () => onNavigate(`/${locale}`),
@@ -182,8 +191,6 @@ export const MobileDock = ({
             <MdOutlineExplore size={24} />
           ),
         )}
-      </div>
-      <div className={surfaceClassName}>
         {dockButton(
           'inbox',
           () => onNavigate(`/${locale}/inbox`),
