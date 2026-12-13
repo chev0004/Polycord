@@ -2,7 +2,7 @@
 
 import * as Popover from '@radix-ui/react-popover';
 import { useLocale, useTranslations } from 'next-intl';
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   MdAdd,
   MdBlock,
@@ -126,7 +126,12 @@ type ProfileCardProps = {
 const baseLanguagePillClasses =
   'rounded-md px-2.5 py-[5px] text-xs font-medium whitespace-nowrap flex-shrink-0';
 const languagePillClasses = `${baseLanguagePillClasses} bg-background-darker text-soft`;
+const morePillClasses =
+  'inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-md bg-background-darker px-[9px] py-[5px] font-medium text-[11px] text-soft transition-colors hover:bg-background-main hover:text-foreground focus-visible:text-foreground';
+const languagePillData = (isPrimary: boolean) =>
+  isPrimary ? { 'data-language-primary': '' } : { 'data-language-target': '' };
 const primaryLanguagePillClasses = `${baseLanguagePillClasses} bg-[var(--ct-chip-bg,var(--color-primary-darker))] text-[var(--ct-chip-text,var(--color-foreground))]`;
+const measuredLabelClass = 'after:content-[attr(data-language-label)]';
 
 export const getBumpAge = (value?: string) => {
   if (!value) return null;
@@ -254,7 +259,15 @@ export const ProfileCard = ({
     return () => clearInterval(interval);
   }, [profile.timezone, timeFormat, locale]);
 
-  const visibleTargetLanguageCount = isPreview ? 2 : 1;
+  const languageRow = useRef<HTMLDivElement>(null);
+  const languageMeasurements = useRef<HTMLDivElement>(null);
+  const dummyLanguageChip = useRef<HTMLSpanElement>(null);
+  const languageCount = profile.targetLanguages.length;
+  const languageKey = `${locale}|${languageDisplay}|${profile.synthetic}|${profile.primaryLanguage}|${profile.primaryLanguageLevel}|${profile.targetLanguages
+    .map((lang) => `${lang.language}:${lang.level}`)
+    .join(',')}`;
+  const [fit, setFit] = useState<{ key: string; count: number } | null>(null);
+  const visibleTargetLanguageCount = fit?.key === languageKey ? fit.count : 0;
   const displayedTargetLanguages = profile.targetLanguages.slice(
     0,
     visibleTargetLanguageCount,
@@ -263,6 +276,48 @@ export const ProfileCard = ({
     visibleTargetLanguageCount,
   );
   const remainingLanguagesCount = remainingTargetLanguages.length;
+
+  useLayoutEffect(() => {
+    const row = languageRow.current;
+    const measurements = languageMeasurements.current;
+    if (!row || !measurements) return;
+    const dummy = dummyLanguageChip.current;
+    const pills = dummy
+      ? [dummy, ...measurements.children]
+      : [...measurements.children];
+    const measure = () => {
+      const availableWidth = row.getBoundingClientRect().width;
+      if (!availableWidth) return;
+      const gap =
+        Number.parseFloat(getComputedStyle(measurements).columnGap) || 0;
+      const widths = pills.map((pill) => pill.getBoundingClientRect().width);
+      const overflowWidths = widths.splice(-languageCount);
+      const firstTarget = widths.length - languageCount;
+      let usedWidth =
+        widths.reduce((total, width) => total + width, 0) +
+        gap * (widths.length - 1);
+      let count = languageCount;
+      while (count > 0) {
+        const hidden = languageCount - count;
+        const overflowWidth = hidden ? gap + overflowWidths[hidden - 1] : 0;
+        if (usedWidth + overflowWidth <= availableWidth) break;
+        usedWidth -= widths[firstTarget + count - 1] + gap;
+        count--;
+      }
+      setFit((previous) =>
+        previous?.key === languageKey && previous.count === count
+          ? previous
+          : { key: languageKey, count },
+      );
+    };
+
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(row);
+    observer.observe(measurements);
+    for (const pill of pills) observer.observe(pill);
+    return () => observer.disconnect();
+  }, [languageCount, languageKey]);
 
   useEffect(() => {
     if (!isPopoverOpen) return;
@@ -357,26 +412,33 @@ export const ProfileCard = ({
     <Chip key={key} label={value} onClick={() => handleTagClick(value)} />
   );
 
+  const languagePillLabel = (
+    language: LanguageCode | string,
+    level: Proficiency | string | undefined,
+  ) => {
+    const languageLabel =
+      languageDisplay === 'short' && isValidLanguageCode(language)
+        ? capitalizeLanguageCode(language)
+        : getLanguageName(language, locale);
+    return `${languageLabel}${
+      level ? ` / ${tProfile(getProficiencyTranslationKey(level))}` : ''
+    }`;
+  };
+
   const renderLanguagePill = (
     language: LanguageCode | string,
     level: Proficiency | string | undefined,
     isPrimary: boolean,
     key?: string,
   ) => {
-    const languageLabel =
-      languageDisplay === 'short' && isValidLanguageCode(language)
-        ? capitalizeLanguageCode(language)
-        : getLanguageName(language, locale);
-    const label = `${languageLabel}${
-      level ? ` / ${tProfile(getProficiencyTranslationKey(level))}` : ''
-    }`;
+    const label = languagePillLabel(language, level);
     const classes = isPrimary
       ? primaryLanguagePillClasses
       : languagePillClasses;
 
     if (isPreview) {
       return (
-        <span key={key} className={classes}>
+        <span key={key} className={classes} {...languagePillData(isPrimary)}>
           {label}
         </span>
       );
@@ -388,6 +450,7 @@ export const ProfileCard = ({
         type="button"
         onClick={() => handleLanguageClick(language, level, isPrimary)}
         className={`${classes} cursor-pointer transition-opacity hover:opacity-80 active:opacity-60`}
+        {...languagePillData(isPrimary)}
       >
         {label}
       </button>
@@ -678,8 +741,46 @@ export const ProfileCard = ({
             {t('copyFailed', { username: profile.discordUsername })}
           </p>
         ) : null}
-        <div className="flex flex-wrap items-center gap-2">
-          {profile.synthetic ? <DummyChip /> : null}
+        <div ref={languageRow} className="relative flex items-center gap-2">
+          {languageCount > 0 && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none invisible absolute size-0 overflow-hidden"
+            >
+              <div
+                ref={languageMeasurements}
+                data-language-measurements
+                className="flex w-max items-center gap-2"
+              >
+                <span
+                  className={`${primaryLanguagePillClasses} ${measuredLabelClass}`}
+                  data-language-label={languagePillLabel(
+                    profile.primaryLanguage,
+                    profile.primaryLanguageLevel,
+                  )}
+                />
+                {profile.targetLanguages.map(({ language, level }) => (
+                  <span
+                    key={language}
+                    className={`${languagePillClasses} ${measuredLabelClass}`}
+                    data-language-label={languagePillLabel(language, level)}
+                  />
+                ))}
+                {profile.targetLanguages.map(({ language }, index) => (
+                  <span
+                    key={`overflow-${language}`}
+                    className={`${morePillClasses} ${measuredLabelClass}`}
+                    data-language-label={index + 1}
+                  >
+                    <MdAdd size={14} />
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+          {profile.synthetic ? (
+            <DummyChip className="shrink-0" ref={dummyLanguageChip} />
+          ) : null}
           {renderLanguagePill(
             profile.primaryLanguage,
             profile.primaryLanguageLevel,
@@ -700,7 +801,7 @@ export const ProfileCard = ({
                 <button
                   type="button"
                   suppressHydrationWarning
-                  className="inline-flex items-center gap-0.5 rounded-md bg-background-darker px-[9px] py-[5px] font-medium text-[11px] text-soft transition-colors hover:bg-background-main hover:text-foreground focus-visible:text-foreground"
+                  className={morePillClasses}
                   ref={languageTrigger}
                   aria-label={t('showMoreLanguages', {
                     count: remainingLanguagesCount,
