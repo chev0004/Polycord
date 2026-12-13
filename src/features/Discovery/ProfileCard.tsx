@@ -126,6 +126,7 @@ type ProfileCardProps = {
 const baseLanguagePillClasses =
   'rounded-md px-2.5 py-[5px] text-xs font-medium whitespace-nowrap flex-shrink-0';
 const languagePillClasses = `${baseLanguagePillClasses} bg-background-darker text-soft`;
+const MIN_VISIBLE_LANGUAGES = 2;
 const morePillClasses =
   'inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-md bg-background-darker px-[9px] py-[5px] font-medium text-[11px] text-soft transition-colors hover:bg-background-main hover:text-foreground focus-visible:text-foreground';
 const languagePillData = (isPrimary: boolean) =>
@@ -293,15 +294,30 @@ export const ProfileCard = ({
       const widths = pills.map((pill) => pill.getBoundingClientRect().width);
       const overflowWidths = widths.splice(-languageCount);
       const firstTarget = widths.length - languageCount;
-      let usedWidth =
-        widths.reduce((total, width) => total + width, 0) +
-        gap * (widths.length - 1);
+      const guaranteed = Math.min(MIN_VISIBLE_LANGUAGES, languageCount);
+      const lineOf = (items: number[]) => {
+        let line = 0;
+        let used = 0;
+        return items.map((width) => {
+          if (used && used + gap + width > availableWidth) {
+            line++;
+            used = 0;
+          }
+          used += (used ? gap : 0) + width;
+          return line;
+        });
+      };
       let count = languageCount;
-      while (count > 0) {
+      while (count > guaranteed) {
         const hidden = languageCount - count;
-        const overflowWidth = hidden ? gap + overflowWidths[hidden - 1] : 0;
-        if (usedWidth + overflowWidth <= availableWidth) break;
-        usedWidth -= widths[firstTarget + count - 1] + gap;
+        const lines = lineOf([
+          ...widths.slice(0, firstTarget + count),
+          ...(hidden ? [overflowWidths[hidden - 1]] : []),
+        ]);
+        const anchor = lines[firstTarget + guaranteed - 1];
+        if (lines.slice(firstTarget + guaranteed).every((l) => l === anchor)) {
+          break;
+        }
         count--;
       }
       setFit((previous) =>
@@ -741,7 +757,10 @@ export const ProfileCard = ({
             {t('copyFailed', { username: profile.discordUsername })}
           </p>
         ) : null}
-        <div ref={languageRow} className="relative flex items-center gap-2">
+        <div
+          ref={languageRow}
+          className="relative flex flex-wrap items-center gap-2"
+        >
           {languageCount > 0 && (
             <div
               aria-hidden="true"
