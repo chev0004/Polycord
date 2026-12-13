@@ -173,6 +173,7 @@ test('core pages expose named controls and support keyboard navigation', async (
       ).toEqual([]);
     }
     await sql`delete from user_settings where user_id = ${accountId}`;
+    await sql`update profiles set last_bumped_at = now() - interval '1 day' where user_id = ${accountId}`;
     await page.goto('/en');
     const languageMenu = page.getByRole('button', { name: 'Change language' });
     await languageMenu.click();
@@ -180,7 +181,12 @@ test('core pages expose named controls and support keyboard navigation', async (
     await page.keyboard.press('Escape');
     await expect(languageMenu).toHaveAttribute('aria-expanded', 'false');
     await page.getByRole('button', { name: 'Polycord', exact: true }).focus();
-    for (const name of ['Change language', 'Notifications', 'Account menu']) {
+    for (const name of [
+      'Bump',
+      'Change language',
+      'Notifications',
+      'Account menu',
+    ]) {
       await page.keyboard.press('Tab');
       await expect(
         page.getByRole('button', { name, exact: true }),
