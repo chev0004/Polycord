@@ -21,6 +21,7 @@ import type { CasePreview } from '@/features/Admin/CaseShell';
 import { prefetchCase } from '@/features/Admin/caseCache';
 import type { ModState, StaffRole } from '@/features/Admin/types';
 import { notifyUsernameCopied } from '@/features/Inbox/notificationRequests';
+import { useNavigationBump } from '@/features/Navigation/NavigationBump';
 import { DISCOVERY_RETURN_KEY } from '@/features/Navigation/ReturnLink';
 import {
   useRouteProgress,
@@ -32,7 +33,6 @@ import { profileDraftSchema } from '@/features/Profile/schema';
 import { useIsMobile } from '@/hooks/useMediaQuery';
 import { useToastStack } from '@/hooks/useToast';
 import { copyText } from '@/lib/clipboard';
-import type { BumpProfileResponse } from './bumpProfileRequest';
 import { discoveryCache } from './discoveryCache';
 import {
   DISCOVERY_PAGE_SIZE,
@@ -93,7 +93,6 @@ import { saveProfileRequest } from './saveProfileRequest';
 import { buildPublicProfileUrl } from './shareProfile';
 import { useDiscoverySkeleton } from './skeletonContext';
 import { type AppliedFilter, TagCloud } from './TagCloud';
-import { useProfileBump } from './useProfileBump';
 
 const ProfileGridLoading = () =>
   useDiscoverySkeleton() ? <ProfileGridSkeleton /> : null;
@@ -150,7 +149,6 @@ type DiscoveryPageProps = {
   userAvatarUrl?: string;
   staff?: { meId: string; role: StaffRole };
   sponsors?: DiscoverySponsors | null;
-  onBumpProfile?: () => Promise<BumpProfileResponse>;
   onViewer?: (viewer: DiscoveryViewer) => void;
 };
 
@@ -222,10 +220,8 @@ export const DiscoveryPage = ({
   bumpReadyAt,
   viewerTimezone,
   viewerAvailability,
-  userAvatarUrl,
   staff,
   sponsors,
-  onBumpProfile,
   onViewer,
 }: DiscoveryPageProps) => {
   const router = useRouteProgressRouter();
@@ -1250,30 +1246,29 @@ export const DiscoveryPage = ({
     [],
   );
 
-  const bump = useProfileBump({
-    profileId: currentProfileId,
-    readyAt: bumpReadyAt,
-    avatarUrl: userAvatarUrl,
-    addToast,
-    request: onBumpProfile,
-    onMakePublic: () => router.push(`/${locale}/profile`),
-    onBumped: async (result) => {
-      await refreshDiscovery('refresh');
-      if (!remote)
-        setProfileItems((previous) =>
-          previous.map((profile) =>
-            profile.id === currentProfileId
-              ? {
-                  ...profile,
-                  bumpedMinutesAgo: 0,
-                  lastBumpRelative: undefined,
-                  lastBumpedAt: result.lastBumpedAt,
-                }
-              : profile,
-          ),
-        );
-    },
-  });
+  const navigationBump = useNavigationBump();
+  const bump = navigationBump?.bump;
+  const lastBump = navigationBump?.lastBump;
+  const handledBump = useRef(lastBump);
+  useEffect(() => {
+    if (!lastBump || handledBump.current === lastBump) return;
+    handledBump.current = lastBump;
+    void refreshDiscovery('refresh');
+    if (!remote) {
+      setProfileItems((previous) =>
+        previous.map((profile) =>
+          profile.id === currentProfileId
+            ? {
+                ...profile,
+                bumpedMinutesAgo: 0,
+                lastBumpRelative: undefined,
+                lastBumpedAt: lastBump.lastBumpedAt,
+              }
+            : profile,
+        ),
+      );
+    }
+  }, [currentProfileId, lastBump, refreshDiscovery, remote]);
 
   const hintShown = useRef(false);
 
@@ -1316,7 +1311,7 @@ export const DiscoveryPage = ({
       });
       return;
     }
-    if (hint !== '1' || !currentProfileId) return;
+    if (hint !== '1' || !currentProfileId || !bump) return;
     if (bumpReadyAt) {
       clear();
       return;

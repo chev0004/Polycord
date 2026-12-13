@@ -1,7 +1,8 @@
 'use client';
 
-import { bumpProfileRequest } from '@/features/Discovery/bumpProfileRequest';
+import { useEffect, useRef } from 'react';
 import { discoveryCache } from '@/features/Discovery/discoveryCache';
+import { useNavigationBump } from '@/features/Navigation/NavigationBump';
 import { useRouteProgressRouter } from '@/features/Navigation/RouteProgress';
 import { ProfilePage } from '@/features/Profile';
 import { boostProfileRequest } from '@/features/Profile/boostProfileRequest';
@@ -48,6 +49,14 @@ export const ProfileRouteClient = ({
 }: ProfileRouteClientProps) => {
   const router = useRouteProgressRouter();
   const mobile = useIsMobile();
+  const navigationBump = useNavigationBump();
+  const lastBump = navigationBump?.lastBump;
+  const handledBump = useRef(lastBump);
+  useEffect(() => {
+    if (!lastBump || handledBump.current === lastBump) return;
+    handledBump.current = lastBump;
+    router.refresh();
+  }, [lastBump, router]);
 
   return (
     <ProfilePage
@@ -55,7 +64,8 @@ export const ProfileRouteClient = ({
       userId={userId}
       boostedUntil={boostedUntil}
       boostsRemaining={boostsRemaining}
-      bumpReadyAt={bumpReadyAt}
+      bumpReadyAt={navigationBump?.readyAt ?? bumpReadyAt}
+      bumpPending={navigationBump?.isBumping}
       initialValues={initialValues}
       lastBumpedAt={lastBumpedAt}
       onBoostProfile={
@@ -68,11 +78,8 @@ export const ProfileRouteClient = ({
           : undefined
       }
       onBumpProfile={
-        profileId
-          ? async () => {
-              await bumpProfileRequest();
-              router.refresh();
-            }
+        profileId && navigationBump
+          ? async () => Boolean(await navigationBump.requestBump())
           : undefined
       }
       onViewSaved={() => router.push(`/${locale}/saved`)}

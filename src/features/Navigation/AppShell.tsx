@@ -4,14 +4,15 @@ import { usePathname } from 'next/navigation';
 import {
   type CSSProperties,
   createContext,
-  useCallback,
   useContext,
   useEffect,
   useLayoutEffect,
-  useRef,
   useState,
 } from 'react';
+import { ToastStack } from '@/components/Toast';
 import { StaffPill } from '@/features/Admin/StaffPill';
+import type { BumpProfileResponse } from '@/features/Discovery/bumpProfileRequest';
+import { useProfileBump } from '@/features/Discovery/useProfileBump';
 import { Footer } from '@/features/Footer';
 import { WarningNoticeHost } from '@/features/Inbox/WarningNoticeHost';
 import { Navbar } from '@/features/Navbar';
@@ -21,38 +22,11 @@ import { profileSheetStore } from '@/features/Profile/profileSheetStore';
 import { useLanguageDisplay } from '@/features/Settings/LanguageDisplay';
 import { useTimeFormat } from '@/features/Settings/TimeFormat';
 import { useIsMobile } from '@/hooks/useMediaQuery';
+import { useToastStack } from '@/hooks/useToast';
 import { MobileNavigation } from './MobileNavigation';
+import { NavigationBumpContext } from './NavigationBump';
 import { useRouteProgressRouter } from './RouteProgress';
 import { signInHref } from './signIn';
-
-type BumpAction = { onClick: () => void; readyAt?: string };
-
-const BumpContext = createContext<(action: BumpAction | null) => void>(
-  () => {},
-);
-
-export const useNavbarBump = (
-  onClick: (() => void) | undefined,
-  readyAt?: string,
-) => {
-  const setBump = useContext(BumpContext);
-  const handler = useRef(onClick);
-  const enabled = Boolean(onClick);
-
-  const bump = useCallback(() => handler.current?.(), []);
-
-  useEffect(() => {
-    handler.current = onClick;
-  });
-
-  useEffect(() => {
-    if (!enabled) return;
-    setBump({ onClick: bump, readyAt });
-    return () => setBump(null);
-  }, [setBump, enabled, readyAt, bump]);
-
-  return bump;
-};
 
 const PendingCasesContext = createContext<(count: number) => void>(() => {});
 
@@ -69,6 +43,9 @@ type AppShellProps = {
   viewerUserId?: string;
   userAvatarUrl?: string;
   pendingCases?: number;
+  currentProfileId?: string;
+  bumpReadyAt?: string;
+  bumpRequest?: () => Promise<BumpProfileResponse>;
   children: React.ReactNode;
 };
 
@@ -79,6 +56,9 @@ export const AppShell = ({
   viewerUserId,
   userAvatarUrl,
   pendingCases,
+  currentProfileId,
+  bumpReadyAt,
+  bumpRequest,
   children,
 }: AppShellProps) => {
   const router = useRouteProgressRouter();
@@ -91,7 +71,17 @@ export const AppShell = ({
       profileSheetStore.setPreferences({ languageDisplay, timeFormat });
     }
   }, [viewerLoading, viewerUserId, languageDisplay, timeFormat]);
-  const [bump, setBump] = useState<BumpAction | null>(null);
+  const { addToast, toasts, dismissToast } = useToastStack();
+  const bump = useProfileBump({
+    profileId: currentProfileId,
+    readyAt: bumpReadyAt,
+    avatarUrl: userAvatarUrl,
+    addToast,
+    request: bumpRequest,
+    onMakePublic: () => router.push(`/${locale}/profile`),
+  });
+  const onLogout = () =>
+    window.location.assign(`/api/auth/logout?locale=${locale}`);
   const [liveCases, setLiveCases] = useState(pendingCases);
 
   useEffect(() => setLiveCases(pendingCases), [pendingCases]);
@@ -116,7 +106,7 @@ export const AppShell = ({
   const docked = dockable && mobile === true;
 
   const shell = (
-    <BumpContext.Provider value={setBump}>
+    <NavigationBumpContext.Provider value={bump}>
       <PendingCasesContext.Provider value={setLiveCases}>
         <div
           className={`flex min-h-screen flex-col bg-background-main pb-[var(--dock-space,0px)] text-foreground ${onPublicProfileRoute ? 'max-md:[&:not(:has(main))]:invisible' : ''}`}
@@ -139,13 +129,12 @@ export const AppShell = ({
             onHomeClick={() => router.push(`/${locale}`)}
             onLoginClick={() => window.location.assign(signInHref(locale))}
             onProfileClick={() => router.push(`/${locale}/profile`)}
-            onBumpProfileClick={bump?.onClick}
-            bumpReadyAt={bump?.readyAt}
+            onBumpProfileClick={isLoggedIn ? bump.bump : undefined}
+            bumpReadyAt={bump.readyAt}
             onSavedClick={() => router.push(`/${locale}/saved`)}
             onSettingsClick={() => router.push(`/${locale}/settings`)}
-            onLogoutClick={() =>
-              window.location.assign(`/api/auth/logout?locale=${locale}`)
-            }
+            bumpPending={bump.isBumping}
+            onLogoutClick={onLogout}
           />
           <div className="flex flex-1 flex-col">{children}</div>
           <Footer locale={locale} />
@@ -155,13 +144,16 @@ export const AppShell = ({
               locale={locale}
               userAvatarUrl={userAvatarUrl}
               onNavigate={(href) => router.push(href)}
-              onBump={bump?.onClick}
-              bumpReadyAt={bump?.readyAt}
+              onBump={isLoggedIn ? bump.bump : undefined}
+              bumpReadyAt={bump.readyAt}
+              bumpPending={bump.isBumping}
+              onLogout={onLogout}
             />
           ) : null}
         </div>
+        <ToastStack toasts={toasts} onDismiss={dismissToast} />
       </PendingCasesContext.Provider>
-    </BumpContext.Provider>
+    </NavigationBumpContext.Provider>
   );
 
   return <WarningNoticeHost enabled={isLoggedIn}>{shell}</WarningNoticeHost>;

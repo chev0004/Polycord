@@ -132,6 +132,7 @@ test('every product route shares navigation and returns to discovery @smoke', as
       'profile',
       'settings',
       'saved',
+      'inbox',
       `u/${profileId}`,
       'legal/privacy',
     ];
@@ -150,6 +151,20 @@ test('every product route shares navigation and returns to discovery @smoke', as
         }
         await expect(page.locator('.skeleton-shimmer')).toHaveCount(0);
         await expectShell(page);
+        const menuName = width < 768 ? 'Your card' : 'Account menu';
+        await page.getByRole('button', { name: menuName, exact: true }).click();
+        const menu = page.getByRole('dialog', { name: menuName, exact: true });
+        await expect(
+          menu.getByRole('button', { name: 'Bump', exact: true }),
+        ).toBeEnabled();
+        await expect(
+          menu.getByRole('button', { name: 'Settings', exact: true }),
+        ).toBeVisible();
+        await expect(
+          menu.getByRole('button', { name: 'Log out', exact: true }),
+        ).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(menu).toHaveCount(0);
         await page.screenshot({
           path: testInfo.outputPath(
             `${route.replaceAll('/', '-') || 'discovery'}-${width}.png`,
@@ -170,13 +185,36 @@ test('every product route shares navigation and returns to discovery @smoke', as
     await page.getByRole('button', { name: 'Settings', exact: true }).click();
     await expect(page).toHaveURL('/en/settings');
     await openAccountMenu(page);
-    await expect(page.getByText('Bump', { exact: true })).toHaveCount(0);
+    await expect(
+      page.getByRole('button', { name: 'Bump', exact: true }),
+    ).toBeEnabled();
     await page.keyboard.press('Escape');
     await page
       .getByRole('button', { name: 'Back to Discovery', exact: true })
       .click();
     await expect(page).toHaveURL(search);
     await expect(page.getByText('1 partner', { exact: true })).toBeVisible();
+
+    await page.goto(`/en/u/${profileId}`);
+    await openAccountMenu(page);
+    const bumpResponse = page.waitForResponse(
+      (response) => new URL(response.url()).pathname === '/api/profile/bump',
+    );
+    await page.getByRole('button', { name: 'Bump', exact: true }).click();
+    expect((await bumpResponse).ok()).toBe(true);
+    await expect(
+      page.getByText('Profile bumped', { exact: true }),
+    ).toBeVisible();
+    await openAccountMenu(page);
+    await expect(
+      page.getByRole('button', { name: /^Next bump in / }),
+    ).toBeDisabled();
+    await page.getByRole('button', { name: 'Saved', exact: true }).click();
+    await expect(page).toHaveURL('/en/saved');
+    await openAccountMenu(page);
+    await expect(
+      page.getByRole('button', { name: /^Next bump in / }),
+    ).toBeDisabled();
 
     const fresh = await context.newPage();
     await fresh.goto('/en/profile');
@@ -250,7 +288,7 @@ test('account pages open behind the progress bar without a skeleton', async ({
         if (name === 'Your card')
           await page
             .getByRole('dialog', { name })
-            .getByRole('button', { name: 'My profile' })
+            .getByRole('button', { name: 'Profile' })
             .click();
       }
       await expect(page).toHaveURL(`/en/${path}`);

@@ -1,25 +1,16 @@
 import * as Popover from '@radix-ui/react-popover';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
-import {
-  MdArrowUpward,
-  MdBookmarkBorder,
-  MdOutlineExitToApp,
-  MdOutlineSettings,
-  MdPersonOutline,
-} from 'react-icons/md';
+import { Fragment, useEffect, useState } from 'react';
+import type { IconType } from 'react-icons';
 import { Avatar } from '@/components/Avatar';
 import { menuContentClass, menuItemClass } from '@/components/Menu';
 
-type UserMenuProps = {
-  iconUrl?: string;
-  onProfileClick: () => void;
-  onBumpProfileClick?: () => void;
-  bumpReadyAt?: string;
-  onSavedClick?: () => void;
-  onSettingsClick: () => void;
-  onLogoutClick: () => void;
-};
+import {
+  type AccountMenuActions,
+  useAccountMenuItems,
+} from './useAccountMenuItems';
+
+type UserMenuProps = AccountMenuActions & { iconUrl?: string };
 
 const MenuItem = ({
   icon: Icon,
@@ -27,7 +18,7 @@ const MenuItem = ({
   disabled = false,
   children,
 }: {
-  icon: React.ElementType;
+  icon?: IconType;
   onClick?: () => void;
   disabled?: boolean;
   children: React.ReactNode;
@@ -39,7 +30,7 @@ const MenuItem = ({
       disabled={disabled}
       className={`${menuItemClass} text-foreground enabled:hover:bg-background-main`}
     >
-      <Icon size={20} className="text-muted" />
+      {Icon && <Icon size={20} className="text-muted" />}
       {children}
     </button>
   );
@@ -47,53 +38,10 @@ const MenuItem = ({
   return disabled ? button : <Popover.Close asChild>{button}</Popover.Close>;
 };
 
-const formatBumpCooldown = (ms: number) => {
-  const totalSeconds = Math.ceil(ms / 1000);
-  const hours = Math.floor(totalSeconds / 3600);
-  const minutes = Math.floor((totalSeconds % 3600) / 60);
-  const seconds = totalSeconds % 60;
-  const pad = (value: number) => String(value).padStart(2, '0');
-
-  return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
-};
-
-export const useBumpCountdown = (bumpReadyAt?: string) => {
-  const [now, setNow] = useState(() => Date.now());
-  const readyTime = bumpReadyAt ? new Date(bumpReadyAt).getTime() : 0;
-  const remainingMs = Math.max(0, readyTime - now);
-
-  useEffect(() => {
-    if (readyTime <= Date.now()) {
-      return;
-    }
-
-    setNow(Date.now());
-    const interval = setInterval(() => {
-      const current = Date.now();
-      setNow(current);
-      if (current >= readyTime) {
-        clearInterval(interval);
-      }
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [readyTime]);
-
-  return remainingMs > 0 ? formatBumpCooldown(remainingMs) : null;
-};
-
-export const UserMenu: React.FC<UserMenuProps> = ({
-  iconUrl,
-  onProfileClick,
-  onBumpProfileClick,
-  bumpReadyAt,
-  onSavedClick,
-  onSettingsClick,
-  onLogoutClick,
-}) => {
+export const UserMenu: React.FC<UserMenuProps> = ({ iconUrl, ...actions }) => {
   const t = useTranslations('UserMenu');
   const [isMounted, setIsMounted] = useState(false);
-  const bumpCountdown = useBumpCountdown(bumpReadyAt);
+  const items = useAccountMenuItems(actions);
 
   useEffect(() => {
     setIsMounted(true);
@@ -134,30 +82,16 @@ export const UserMenu: React.FC<UserMenuProps> = ({
           sideOffset={8}
         >
           <div className="flex flex-col">
-            <MenuItem icon={MdPersonOutline} onClick={onProfileClick}>
-              {t('profile')}
-            </MenuItem>
-            <MenuItem icon={MdBookmarkBorder} onClick={onSavedClick}>
-              {t('saved')}
-            </MenuItem>
-            {onBumpProfileClick ? (
-              <MenuItem
-                icon={MdArrowUpward}
-                onClick={onBumpProfileClick}
-                disabled={bumpCountdown !== null}
-              >
-                {bumpCountdown
-                  ? t('bumpProfileCooldown', { time: bumpCountdown })
-                  : t('bumpProfile')}
-              </MenuItem>
-            ) : null}
-            <MenuItem icon={MdOutlineSettings} onClick={onSettingsClick}>
-              {t('settings')}
-            </MenuItem>
-            <div className="my-1 h-[1px] bg-gray-500/50" />
-            <MenuItem icon={MdOutlineExitToApp} onClick={onLogoutClick}>
-              {t('logout')}
-            </MenuItem>
+            {items.map(({ key, icon, onSelect, disabled, label }) => (
+              <Fragment key={key}>
+                {key === 'logout' && (
+                  <div className="my-1 h-[1px] bg-gray-500/50" />
+                )}
+                <MenuItem icon={icon} onClick={onSelect} disabled={disabled}>
+                  {label}
+                </MenuItem>
+              </Fragment>
+            ))}
           </div>
         </Popover.Content>
       </Popover.Portal>

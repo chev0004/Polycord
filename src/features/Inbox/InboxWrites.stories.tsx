@@ -301,7 +301,7 @@ export const DockBadgeFollowsPendingRead: Story = {
   render: () => (
     <>
       <InboxPage />
-      <MobileNavigation locale="en" onNavigate={() => {}} />
+      <MobileNavigation locale="en" onNavigate={() => {}} onLogout={() => {}} />
     </>
   ),
   play: async ({ canvasElement }) => {

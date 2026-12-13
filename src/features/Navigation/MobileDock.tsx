@@ -4,19 +4,16 @@ import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useLayoutEffect, useRef, useState } from 'react';
 import {
-  MdArrowUpward,
-  MdBookmarkBorder,
   MdExplore,
   MdInbox,
   MdOutlineExplore,
   MdOutlineInbox,
   MdOutlineSettings,
-  MdPersonOutline,
   MdSettings,
 } from 'react-icons/md';
 import { Avatar } from '@/components/Avatar';
 import { ActionSheet } from '@/components/Sheet';
-import { useBumpCountdown } from '@/features/Navbar/UserMenu';
+import { useAccountMenuItems } from '@/features/Navbar/useAccountMenuItems';
 
 type DockTab = 'discover' | 'inbox' | 'settings' | 'profile';
 
@@ -27,6 +24,8 @@ type MobileDockProps = {
   onNavigate: (href: string) => void;
   onBump?: () => void;
   bumpReadyAt?: string;
+  bumpPending?: boolean;
+  onLogout: () => void;
 };
 
 const routeTab = (route: string): DockTab | null => {
@@ -53,10 +52,20 @@ export const MobileDock = ({
   onNavigate,
   onBump,
   bumpReadyAt,
+  bumpPending,
+  onLogout,
 }: MobileDockProps) => {
   const t = useTranslations('Navigation');
   const pathname = usePathname();
-  const bumpCountdown = useBumpCountdown(bumpReadyAt);
+  const menuItems = useAccountMenuItems({
+    onProfileClick: () => onNavigate(`/${locale}/profile`),
+    onSavedClick: () => onNavigate(`/${locale}/saved`),
+    onBumpProfileClick: onBump,
+    bumpReadyAt,
+    bumpPending,
+    onSettingsClick: () => onNavigate(`/${locale}/settings`),
+    onLogoutClick: onLogout,
+  });
   const [menuOpen, setMenuOpen] = useState(false);
   const [indicator, setIndicator] = useState<{
     left: number;
@@ -225,33 +234,7 @@ export const MobileDock = ({
         open={menuOpen}
         onOpenChange={setMenuOpen}
         title={labels.profile}
-        items={[
-          {
-            key: 'profile',
-            icon: MdPersonOutline,
-            label: t('dockMyProfile'),
-            onSelect: () => onNavigate(`/${locale}/profile`),
-          },
-          {
-            key: 'saved',
-            icon: MdBookmarkBorder,
-            label: t('dockSavedProfiles'),
-            onSelect: () => onNavigate(`/${locale}/saved`),
-          },
-          ...(onBump
-            ? [
-                {
-                  key: 'bump',
-                  icon: MdArrowUpward,
-                  label: bumpCountdown
-                    ? t('dockBumpCooldown', { time: bumpCountdown })
-                    : t('dockBump'),
-                  disabled: bumpCountdown !== null,
-                  onSelect: onBump,
-                },
-              ]
-            : []),
-        ]}
+        items={menuItems}
       />
     </nav>
   );

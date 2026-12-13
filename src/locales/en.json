@@ -1314,11 +1314,7 @@
     "dockInbox": "Inbox",
     "dockInboxUnread": "Inbox, {count} unread",
     "dockSettings": "Settings",
-    "dockYourCard": "Your card",
-    "dockMyProfile": "My profile",
-    "dockSavedProfiles": "Saved profiles",
-    "dockBump": "Bump",
-    "dockBumpCooldown": "Next bump in {time}"
+    "dockYourCard": "Your card"
   },
   "WarningPresets": {
     "spam": "We reviewed a report and found that you posted spam or unsolicited advertising. This goes against the <guidelines>Community Guidelines</guidelines> and makes it harder for people to find real language partners.\n\nKeep your profile and messages about finding language partners, and stop posting promotions.",
