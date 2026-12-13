@@ -30,6 +30,7 @@ const ToastItem = React.memo(
         timerRef={timerRef}
         iconUrl={toast.iconUrl}
         action={toast.action}
+        variant={toast.variant}
       />
     );
   },
