@@ -285,7 +285,9 @@ test('dock and filter sheets drive discovery on phones @smoke', async ({
     await expect(cardMenu).toHaveCount(0);
     await expect(page).toHaveURL('/en/settings');
     await yourCard.click();
-    await cardMenu.getByRole('button', { name: 'Profile' }).click();
+    await cardMenu
+      .getByRole('button', { name: 'Profile', exact: true })
+      .click();
     await expect(page).toHaveURL('/en/profile');
     await yourCard.click();
     await cardMenu.getByRole('button', { name: 'Saved' }).click();
