@@ -79,6 +79,7 @@ import { MobileDiscordCardPicker } from './DiscordCard/MobileDiscordCardPicker';
 import { DISCORD_CARD_LAYOUTS } from './DiscordCard/registry';
 import { ScaledDiscordCard } from './DiscordCard/ScaledDiscordCard';
 import type { DiscordCardData } from './DiscordCard/types';
+import { ProfileGuide } from './ProfileGuide';
 import {
   FREE_LANGUAGE_CAP,
   PREMIUM_LANGUAGE_CAP,
@@ -133,6 +134,7 @@ type MobileCardEditorProps = {
   onDiscordCardTease: (id: DiscordCardLayout | null) => void;
   submitLabel: string;
   submittingLabel: string;
+  autoGuide?: boolean;
 };
 
 const flashClass = 'animate-[rowFlash_0.9s_cubic-bezier(0.16,1,0.3,1)]';
@@ -142,13 +144,15 @@ const rowDivider =
 const EditGroup = ({
   title,
   count,
+  guide,
   children,
 }: {
   title: string;
   count?: string;
+  guide?: string;
   children: ReactNode;
 }) => (
-  <section className="mt-[22px] flex flex-col gap-2">
+  <section data-guide={guide} className="mt-[22px] flex flex-col gap-2">
     <h2 className="flex items-baseline justify-between px-1 font-semibold text-subtle text-xs uppercase tracking-[0.06em]">
       {title}
       {count ? (
@@ -169,6 +173,7 @@ const ListRow = ({
   muted = false,
   add = false,
   flash = false,
+  guide,
   onClick,
   children,
 }: {
@@ -179,11 +184,13 @@ const ListRow = ({
   muted?: boolean;
   add?: boolean;
   flash?: boolean;
+  guide?: string;
   onClick: () => void;
   children?: ReactNode;
 }) => (
   <button
     type="button"
+    data-guide={guide}
     onClick={onClick}
     className={`flex min-h-[52px] w-full items-center gap-2.5 py-3 pr-3 pl-4 text-left transition-colors duration-150 active:bg-overlay ${rowDivider} ${flash ? flashClass : ''} ${muted ? 'opacity-60' : ''}`}
   >
@@ -228,13 +235,16 @@ const ListRow = ({
 const SwitchRow = ({
   label,
   description,
+  guide,
   children,
 }: {
   label: string;
   description: string;
+  guide?: string;
   children: ReactNode;
 }) => (
   <div
+    data-guide={guide}
     className={`flex min-h-[52px] items-center gap-2.5 px-4 py-3 ${rowDivider}`}
   >
     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -334,6 +344,7 @@ export const MobileCardEditor = ({
   onDiscordCardTease,
   submitLabel,
   submittingLabel,
+  autoGuide = false,
 }: MobileCardEditorProps) => {
   const t = useTranslations('Profile');
   const tCard = useTranslations('DiscordCard');
@@ -495,6 +506,7 @@ export const MobileCardEditor = ({
           {t('yourCard')}
         </h1>
         <div className="flex items-center gap-0.5">
+          <ProfileGuide autoOpen={autoGuide} />
           <button
             type="button"
             onClick={() => openSheet('privacy')}
@@ -635,6 +647,7 @@ export const MobileCardEditor = ({
               count={`${Math.min(targetLanguages.length, languageCap)}/${languageCap}`}
             >
               <ListRow
+                guide="native"
                 label={t('nativeLabel')}
                 value={
                   values.primaryLanguage
@@ -649,6 +662,7 @@ export const MobileCardEditor = ({
                 .map((row, index) => (
                   <ListRow
                     key={row.language}
+                    guide="learning"
                     label={getLanguageName(row.language, locale)}
                     muted={index >= languageCap}
                     value={row.level ? <LevelMeter level={row.level} /> : null}
@@ -659,6 +673,7 @@ export const MobileCardEditor = ({
               {targetLanguages.length < languageCap ? (
                 <ListRow
                   add
+                  guide="learning"
                   label={t('addLanguage')}
                   onClick={() => openSheet('languages')}
                 />
@@ -671,7 +686,10 @@ export const MobileCardEditor = ({
             ) : null}
 
             <EditGroup title={t('aboutYouTitle')}>
-              <label className="relative flex min-h-[52px] w-full cursor-text flex-col gap-1.5 px-4 py-3 before:absolute before:top-0 before:right-0 before:left-4 before:h-px before:bg-line first:before:hidden">
+              <label
+                data-guide="bio"
+                className="relative flex min-h-[52px] w-full cursor-text flex-col gap-1.5 px-4 py-3 before:absolute before:top-0 before:right-0 before:left-4 before:h-px before:bg-line first:before:hidden"
+              >
                 <span className="flex items-center justify-between gap-2">
                   <span
                     className={`font-medium text-[13px] ${errors.bio ? 'text-danger' : 'text-subtle'}`}
@@ -709,6 +727,7 @@ export const MobileCardEditor = ({
                 ) : null}
               </label>
               <ListRow
+                guide="voice"
                 label={t('voiceIntroTitle')}
                 value={
                   voiceSeconds > 0
@@ -721,6 +740,7 @@ export const MobileCardEditor = ({
             </EditGroup>
 
             <EditGroup
+              guide="tags"
               title={t('tagsLabel')}
               count={`${Math.min(tags.length, tagCap)}/${tagCap}`}
             >
@@ -758,6 +778,7 @@ export const MobileCardEditor = ({
             <EditGroup title={t('timePlaceTitle')}>
               <ListRow
                 stacked
+                guide="freeTime"
                 label={t('freeTimeLabel')}
                 flash={flash === 'availability'}
                 onClick={() => openSheet('availability')}
@@ -774,12 +795,14 @@ export const MobileCardEditor = ({
                 )}
               </ListRow>
               <ListRow
+                guide="country"
                 label={t('countryLabel')}
                 value={countryLabel ?? t('addShort')}
                 flash={flash === 'location'}
                 onClick={() => openSheet('location')}
               />
               <SwitchRow
+                guide="localTime"
                 label={t('showLocalTime')}
                 description={
                   values.displayTimezone && values.timezone
@@ -801,7 +824,7 @@ export const MobileCardEditor = ({
               </SwitchRow>
             </EditGroup>
 
-            <EditGroup title={t('discordCardTitle')}>
+            <EditGroup guide="discordCard" title={t('discordCardTitle')}>
               <ListRow
                 stacked
                 label={t('discordCardLayoutLabel')}

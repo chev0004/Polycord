@@ -778,6 +778,62 @@
     "cardColorRose": "Rose",
     "cardColorBlue": "Blue"
   },
+  "ProfileGuide": {
+    "open": "Guide",
+    "back": "Back",
+    "next": "Next",
+    "done": "Done",
+    "step": "Step {n} of {total}",
+    "example": "Example",
+    "steps": {
+      "native": {
+        "title": "Native language",
+        "text": "Choose your native language, or the one you speak best or prefer.",
+        "example": "Japanese"
+      },
+      "learning": {
+        "title": "Languages you are learning",
+        "text": "Add the languages you are learning and choose a level for each.",
+        "example": "English, Intermediate"
+      },
+      "bio": {
+        "title": "Bio",
+        "text": "Say what you want to practice and what you can help with.",
+        "example": "Hi! I'm looking for someone to practice conversation with. Nice to meet you."
+      },
+      "voice": {
+        "title": "Voice intro",
+        "text": "Record a self-introduction that lets people hear your voice and how you speak.",
+        "example": "Hi, nice to meet you."
+      },
+      "tags": {
+        "title": "Tags",
+        "text": "Add your hobbies and interests as tags. Pick from the suggestions or type your own.",
+        "example": "Anime, Cooking, Photography"
+      },
+      "freeTime": {
+        "title": "Free time",
+        "text": "Choose the days and hours you are usually online and free. A time zone is needed to set this.",
+        "example": "Weekdays, 06:00 to 09:00"
+      },
+      "country": {
+        "title": "Country",
+        "text": "Choose where you live. You can set your time zone here too."
+      },
+      "localTime": {
+        "title": "Show my local time",
+        "text": "Turn this on to show your current local time on your card."
+      },
+      "discordCard": {
+        "title": "Discord card",
+        "text": "The image the Polycord bot posts when someone uses /profile in a server. Tap it to choose a layout."
+      },
+      "bump": {
+        "title": "Bump",
+        "text": "Tap Bump profile at the bottom of the screen to move your profile to the top of Discovery. New profiles appear in Discovery after their first bump. You can bump every 3 hours, or every 90 minutes with Supporter."
+      }
+    }
+  },
   "DiscordCard": {
     "botName": "Polycord",
     "currently": "Currently {time}",

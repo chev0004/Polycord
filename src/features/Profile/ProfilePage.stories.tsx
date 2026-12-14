@@ -1479,6 +1479,14 @@ export const CreateModeMobile: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
+    const guide = await screen.findByRole('dialog', {
+      name: 'Native language',
+    });
+    await userEvent.click(within(guide).getByRole('button', { name: 'Close' }));
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
+    );
+
     await expect(
       canvas.queryByRole('button', { name: 'Profile options' }),
     ).not.toBeInTheDocument();
