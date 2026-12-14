@@ -53,20 +53,32 @@ describe('applyDiscoverySearch', () => {
       primaryLanguage: 'ceb',
       targetLanguages: [{ language: 'yue' }],
     });
-    for (const query of [
-      'Cebuano',
-      'Bisaya',
-      'ビサヤ語',
-      'Cantonese',
-      '粵語',
-      '広東語',
-    ]) {
+    for (const query of ['Cebuano', 'Cantonese', '粵語', '広東語']) {
       for (const locale of ['en', 'ja']) {
         expect(applyDiscoverySearch([member, yuki], query, locale)).toEqual([
           member,
         ]);
       }
     }
+  });
+
+  it('keeps Bisaya and Flemish separate from Cebuano and Dutch', () => {
+    const bisaya = profile({ primaryLanguage: 'bis' });
+    const flemish = profile({ primaryLanguage: 'vls' });
+    const cebuano = profile({ primaryLanguage: 'ceb' });
+    const dutch = profile({ primaryLanguage: 'nl' });
+    expect(applyDiscoverySearch([bisaya, cebuano], 'Bisaya', 'en')).toEqual([
+      bisaya,
+    ]);
+    expect(applyDiscoverySearch([bisaya, cebuano], 'ビサヤ語', 'ja')).toEqual([
+      bisaya,
+    ]);
+    expect(applyDiscoverySearch([flemish, dutch], 'Flemish', 'en')).toEqual([
+      flemish,
+    ]);
+    expect(applyDiscoverySearch([flemish, dutch], 'Dutch', 'en')).toEqual([
+      dutch,
+    ]);
   });
 
   it('matches tags and bio text', () => {
