@@ -1,8 +1,11 @@
 import 'server-only';
-import { mkdtemp, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { promisify } from 'node:util';
+import { brotliDecompress } from 'node:zlib';
 import { liftDash } from './dash';
+import type { ShapingScript } from './scripts';
 
 const TTF_AGENT =
   'Mozilla/5.0 (Macintosh; U; Intel Mac OS X 10_6_8; de-at) AppleWebKit/533.21.1 (KHTML, like Gecko) Version/5.0.5 Safari/533.21.1';
@@ -100,6 +103,39 @@ export const loadArabic = () => {
       throw error;
     });
   return arabic;
+};
+
+const decompress = promisify(brotliDecompress);
+const shapingFonts = new Map<ShapingScript, Promise<string>>();
+let shapingFolder: Promise<string> | undefined;
+
+export const shapingFamily = (script: ShapingScript) =>
+  script === 'Tibetan' ? 'Noto Serif Tibetan' : `Noto Sans ${script}`;
+
+export const loadShapingFont = (script: Exclude<ShapingScript, 'Arabic'>) => {
+  const cached = shapingFonts.get(script);
+  if (cached) return cached;
+  const source = join(
+    process.cwd(),
+    'src/features/Profile/DiscordCard/image/noto',
+    `${script}.ttf.br`,
+  );
+  shapingFolder ??= mkdtemp(join(tmpdir(), 'card-shaping-')).catch((error) => {
+    shapingFolder = undefined;
+    throw error;
+  });
+  const font = Promise.all([readFile(source).then(decompress), shapingFolder])
+    .then(async ([bytes, folder]) => {
+      const file = join(folder, `${script}.ttf`);
+      await writeFile(file, bytes);
+      return file;
+    })
+    .catch((error) => {
+      shapingFonts.delete(script);
+      throw error;
+    });
+  shapingFonts.set(script, font);
+  return font;
 };
 
 let mono: Promise<CardFont[]> | undefined;

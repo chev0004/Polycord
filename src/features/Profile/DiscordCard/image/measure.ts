@@ -87,7 +87,6 @@ export type MeasureStyle = {
 
 export type Measure = (text: string, style: MeasureStyle) => number;
 
-export const ARABIC = /\p{Script_Extensions=Arabic}/u;
 export const LIST = /( · | (?=\+\d+$))/;
 
 export const createMeasure = (

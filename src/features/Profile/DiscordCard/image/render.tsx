@@ -20,7 +20,6 @@ import {
   type Shot,
   states,
 } from './animation';
-import { createArabic } from './arabic';
 import { CLOCK_PLACEHOLDER } from './clock';
 import { loadFigtree, loadMono, loadZen } from './fonts';
 import { BASE_PARTS, encodeFrames } from './gif';
@@ -50,6 +49,7 @@ import { createMeasure } from './measure';
 import { cardPalette } from './palette';
 import type { CardImageProps } from './parts';
 import { inkBottom } from './pixels';
+import { createTextShaper } from './shape';
 import { staged } from './staging';
 
 const FPS = 25;
@@ -94,19 +94,19 @@ type DiscordCard = {
 };
 
 const prepare = async ({ layout, data, banner, accent }: DiscordCard) => {
-  const [figtree, mono, zen, arabic] = await Promise.all([
+  const [figtree, mono, zen, text] = await Promise.all([
     loadFigtree(),
     loadMono(),
     loadZen(zenText(data)),
-    createArabic(data),
+    createTextShaper(data),
   ]);
   const fonts = [...figtree, ...mono, ...zen];
   const [Layout, motion] = IMAGE_LAYOUTS[layout];
   const palette = cardPalette(banner, accent);
-  const measure = createMeasure(fonts, arabic.widths);
+  const measure = createMeasure(fonts, text.widths);
 
   const sheet = async (element: ReactNode, width: number, height: number) => {
-    const content = await arabic.shape(element);
+    const content = await text.shape(element);
     const png = new ImageResponse(
       <div
         style={{
