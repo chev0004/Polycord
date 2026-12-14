@@ -231,17 +231,19 @@ export const SupporterDusk: Story = {
   ),
 };
 
+const overflowTargets: DiscoveryProfile['targetLanguages'] = [
+  { language: 'en', level: Proficiency.ADVANCED },
+  { language: 'ko', level: Proficiency.BEGINNER },
+  { language: 'fr', level: Proficiency.INTERMEDIATE },
+  { language: 'es', level: Proficiency.BEGINNER },
+];
+
 export const LanguageOverflow: Story = {
   render: (args) => {
     const t = useTranslations('DiscoveryStories');
     const profile: DiscoveryProfile = {
       ...createMockProfile(t),
-      targetLanguages: [
-        { language: 'en', level: Proficiency.ADVANCED },
-        { language: 'ko', level: Proficiency.BEGINNER },
-        { language: 'fr', level: Proficiency.INTERMEDIATE },
-        { language: 'es', level: Proficiency.BEGINNER },
-      ],
+      targetLanguages: overflowTargets,
     };
     return <ProfileCard {...args} profile={profile} />;
   },
@@ -270,6 +272,9 @@ const languageRowStory = (
   targetLanguages: DiscoveryProfile['targetLanguages'],
   expectedHidden: number,
   width: number,
+  expectedLines: number,
+  refit = false,
+  hiddenLabel?: RegExp,
 ): Story => ({
   render: (args) => (
     <div style={{ width }}>
@@ -283,13 +288,19 @@ const languageRowStory = (
     const row = canvasElement.querySelector<HTMLElement>(
       '[data-language-primary]',
     )?.parentElement as HTMLElement;
+    const lineCount = () => {
+      const centers = [...row.querySelectorAll<HTMLElement>('button')]
+        .map((pill) => {
+          const rect = pill.getBoundingClientRect();
+          return rect.top + rect.height / 2;
+        })
+        .sort((a, b) => a - b);
+      return centers.filter(
+        (center, index) => index === 0 || center - centers[index - 1] > 8,
+      ).length;
+    };
     await waitFor(() => {
-      const pills = [...row.querySelectorAll<HTMLElement>('button')];
-      const centers = pills.map((pill) => {
-        const rect = pill.getBoundingClientRect();
-        return rect.top + rect.height / 2;
-      });
-      expect(Math.max(...centers) - Math.min(...centers)).toBeLessThan(1);
+      expect(lineCount()).toBe(expectedLines);
       expect(row.querySelectorAll('[data-language-target]')).toHaveLength(
         targetLanguages.length - expectedHidden,
       );
@@ -297,10 +308,17 @@ const languageRowStory = (
     const more = within(row).queryByRole('button', { name: /^Show \d+ more/ });
     if (expectedHidden === 0) {
       await expect(more).toBeNull();
+    } else {
+      await expect(more).toHaveTextContent(String(expectedHidden));
+    }
+    if (hiddenLabel) {
+      await expect(within(row).queryByText(hiddenLabel)).toBeNull();
+    }
+    if (refit) {
       const rowWidth = row.getBoundingClientRect().width;
-      row.style.letterSpacing = '0.35em';
+      row.style.letterSpacing = '2em';
       await within(row).findByRole('button', {
-        name: /^Show \d+ more languages$/,
+        name: /^Show \d+ more languages?$/,
       });
       await expect(row.getBoundingClientRect().width).toBe(rowWidth);
       row.style.letterSpacing = '';
@@ -309,8 +327,6 @@ const languageRowStory = (
           targetLanguages.length,
         ),
       );
-    } else {
-      await expect(more).toHaveTextContent(String(expectedHidden));
     }
   },
 });
@@ -323,6 +339,32 @@ export const LanguagesFitOnRow = languageRowStory(
   ],
   0,
   448,
+  1,
+);
+
+export const LanguagesRefitAfterFontChange = languageRowStory(
+  'ja',
+  [
+    { language: 'en', level: Proficiency.BEGINNER },
+    { language: 'fr', level: Proficiency.BEGINNER },
+    { language: 'ko', level: Proficiency.BEGINNER },
+    { language: 'de', level: Proficiency.BEGINNER },
+  ],
+  0,
+  900,
+  1,
+  true,
+);
+
+export const LanguagesWrapOntoSecondRow = languageRowStory(
+  'tl',
+  [
+    { language: 'ja', level: Proficiency.ADVANCED },
+    { language: 'en', level: Proficiency.NATIVE_LEVEL },
+  ],
+  0,
+  378,
+  2,
 );
 
 export const LanguagesWrapIntoMenu = languageRowStory(
@@ -330,67 +372,15 @@ export const LanguagesWrapIntoMenu = languageRowStory(
   [
     { language: 'ja', level: Proficiency.ADVANCED },
     { language: 'en', level: Proficiency.NATIVE_LEVEL },
+    { language: 'id', level: Proficiency.INTERMEDIATE },
+    { language: 'ko', level: Proficiency.BEGINNER },
   ],
   1,
   378,
+  2,
+  false,
+  /Indonesian/,
 );
-
-export const LanguagesFitWithSingleDigitOverflow: Story = {
-  render: (args) => (
-    <CardStory
-      {...args}
-      modify={(profile) => ({
-        ...profile,
-        premium: true,
-        targetLanguages: [
-          'en',
-          'ko',
-          'fr',
-          'es',
-          'de',
-          'it',
-          'nl',
-          'pt',
-          'pl',
-          'ru',
-        ].map((language) => ({
-          language,
-          level: Proficiency.BEGINNER,
-        })),
-      })}
-    />
-  ),
-  play: async ({ canvasElement }) => {
-    const measurements = canvasElement.querySelector<HTMLElement>(
-      '[data-language-measurements]',
-    );
-    if (!measurements) throw new Error('Language measurements are missing');
-    const row = measurements.parentElement?.parentElement;
-    if (!row) throw new Error('Language row is missing');
-
-    const widths = [...measurements.children].map(
-      (pill) => pill.getBoundingClientRect().width,
-    );
-    const gap = Number.parseFloat(getComputedStyle(measurements).columnGap);
-    const singleDigitWidth = widths.at(-2) ?? 0;
-    const doubleDigitWidth = widths.at(-1) ?? 0;
-    expect(doubleDigitWidth).toBeGreaterThan(singleDigitWidth);
-    row.style.width = `${widths[0] + widths[1] + 2 * gap + (singleDigitWidth + doubleDigitWidth) / 2}px`;
-
-    const more = await within(row).findByRole('button', {
-      name: 'Show 9 more languages',
-    });
-    await expect(row.querySelectorAll('[data-language-target]')).toHaveLength(
-      1,
-    );
-    await userEvent.click(more);
-    const menu = await within(canvasElement.ownerDocument.body).findByRole(
-      'dialog',
-      { name: 'Show 9 more languages' },
-    );
-    await expect(within(menu).getAllByRole('button')).toHaveLength(9);
-  },
-};
 
 const overflowStory = (
   cardTheme: CardTheme | undefined,
@@ -405,12 +395,7 @@ const overflowStory = (
         ...p,
         premium,
         cardTheme,
-        targetLanguages: [
-          { language: 'en', level: Proficiency.ADVANCED },
-          { language: 'ko', level: Proficiency.BEGINNER },
-          { language: 'fr', level: Proficiency.INTERMEDIATE },
-          { language: 'es', level: Proficiency.BEGINNER },
-        ],
+        targetLanguages: overflowTargets,
       })}
     />
   ),
@@ -476,7 +461,10 @@ const overflowScrollStory = (nested: boolean): Story => ({
       className={nested ? 'h-[400px] overflow-y-auto' : undefined}
     >
       <div className="min-h-[200vh]">
-        <CardStory {...args} />
+        <CardStory
+          {...args}
+          modify={(p) => ({ ...p, targetLanguages: overflowTargets })}
+        />
       </div>
     </div>
   ),
