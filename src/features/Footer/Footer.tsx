@@ -65,11 +65,13 @@ export const Footer: React.FC<FooterProps> = ({
   inviteUrl = process.env.NEXT_PUBLIC_DISCORD_INVITE_URL,
 }) => {
   const t = useTranslations('Footer');
+  const title = useTranslations('PageTitle');
   const tLegal = useTranslations('Legal');
   const year = new Date().getFullYear();
 
   const exploreLinks: { id: string; label: string; href: string }[] = [
     { id: 'home', label: t('homeLink'), href: `/${locale}` },
+    { id: 'guide', label: title('guide'), href: `/${locale}/guide` },
     { id: 'saved', label: t('savedLink'), href: `/${locale}/saved` },
     { id: 'settings', label: t('settingsLink'), href: `/${locale}/settings` },
     {

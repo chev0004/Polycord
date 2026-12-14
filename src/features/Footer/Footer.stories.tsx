@@ -44,6 +44,9 @@ export const Default: Story = {
     await expect(
       canvas.getByRole('link', { name: 'Terms of Service' }),
     ).toHaveAttribute('href', '/en/legal/terms');
+    await expect(
+      canvas.getByRole('link', { name: 'Profile guide' }),
+    ).toHaveAttribute('href', '/en/guide');
     const footer = canvasElement.querySelector('footer');
     await expect(footer && getComputedStyle(footer).backgroundColor).toBe(
       'rgb(17, 17, 17)',

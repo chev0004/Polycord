@@ -36,6 +36,7 @@ const meta: Meta<typeof Navbar> = {
     onProfileClick: fn(),
     onBumpProfileClick: fn(),
     onSettingsClick: fn(),
+    onGuideClick: fn(),
     onLogoutClick: fn(),
   },
 };

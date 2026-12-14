@@ -137,6 +137,7 @@ export const AppShell = ({
             onBumpProfileClick={isLoggedIn ? bump.bump : undefined}
             bumpReadyAt={bump.readyAt}
             onSavedClick={() => router.push(`/${locale}/saved`)}
+            onGuideClick={() => router.push(`/${locale}/guide`)}
             onSettingsClick={() => router.push(`/${locale}/settings`)}
             bumpPending={bump.isBumping}
             bumpHintOpen={bumpHintOpen}
