@@ -143,27 +143,18 @@ test('discovery cards keep their colour when filters and sorting reorder results
   }
 });
 
-test('discovery display names fill with their own banner colour on hover', async ({
+test('discovery display names switch to the card accent text colour on hover', async ({
   page,
 }) => {
   const sql = postgres(process.env.TEST_DATABASE_URL as string);
   const prefix = randomUUID().slice(0, 8);
-  const solid = (rgb: string) => `linear-gradient(${rgb}, ${rgb})`;
   const fixtures = [
-    { colour: 'pink', premium: false, fill: solid(pink) },
-    { colour: 'sky', premium: false, fill: solid(sky) },
-    { colour: 'blue', premium: true, fill: solid('rgb(89, 100, 242)') },
-    {
-      colour: 'gold',
-      premium: true,
-      fill: goldFill,
-    },
-    {
-      colour: 'custom',
-      premium: true,
-      fill: customFill,
-    },
-    { colour: 'pink', premium: true, accent: '#ff8800', fill: solid(pink) },
+    { colour: 'pink', premium: false },
+    { colour: 'sky', premium: false },
+    { colour: 'blue', premium: true },
+    { colour: 'gold', premium: true },
+    { colour: 'custom', premium: true },
+    { colour: 'pink', premium: true, accent: '#ff8800' },
   ];
   const owners =
     await sql`insert into users (discord_user_id, discord_username, display_name)
@@ -178,8 +169,13 @@ test('discovery display names fill with their own banner colour on hover', async
     const paint = (locator: Locator) =>
       locator.evaluate((element) => {
         const style = getComputedStyle(element);
+        const probe = element.appendChild(document.createElement('i'));
+        probe.style.color = 'var(--ct-chip-text)';
+        const chip = getComputedStyle(probe).color;
+        probe.remove();
         return {
           color: style.color,
+          chip,
           clip: style.backgroundClip,
           fill: style.backgroundImage,
         };
@@ -191,24 +187,19 @@ test('discovery display names fill with their own banner colour on hover', async
       });
     for (const query of ['', '&sort=name-desc']) {
       await page.goto(`/en?tag=${prefix}${query}`);
-      for (const [index, { fill }] of fixtures.entries()) {
+      for (const index of fixtures.keys()) {
         const card = page.locator('article').filter({ has: nameOf(index) });
         await expect(async () => {
           await card.hover({ position: { x: 20, y: 150 } });
-          expect(await paint(nameOf(index))).toEqual({
-            color: 'rgba(0, 0, 0, 0)',
-            clip: 'text',
-            fill,
-          });
+          const { color, chip, clip, fill } = await paint(nameOf(index));
+          expect({ clip, fill }).toEqual({ clip: 'border-box', fill: 'none' });
+          expect(color).toBe(chip);
+          expect(color).not.toBe('rgb(255, 255, 255)');
         }).toPass();
       }
       await page.mouse.move(0, 0);
       await expect(async () => {
-        expect(await paint(nameOf(0))).toEqual({
-          color: 'rgb(255, 255, 255)',
-          clip: 'border-box',
-          fill: 'none',
-        });
+        expect((await paint(nameOf(0))).color).toBe('rgb(255, 255, 255)');
       }).toPass();
     }
   } finally {
