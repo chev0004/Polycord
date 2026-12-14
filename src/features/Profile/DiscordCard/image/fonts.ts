@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { brotliDecompress } from 'node:zlib';
 import { liftDash } from './dash';
-import type { ShapingScript } from './scripts';
+import type { LanguageFont, ShapingScript } from './scripts';
 
 const TTF_AGENT =
   'Mozilla/5.0 (Macintosh; U; Intel Mac OS X 10_6_8; de-at) AppleWebKit/533.21.1 (KHTML, like Gecko) Version/5.0.5 Safari/533.21.1';
@@ -78,6 +78,38 @@ export const loadZen = async (text: string): Promise<CardFont[]> => {
   zen.set(glyphs, cached);
   return cached;
 };
+
+const chinese = new Map<LanguageFont, Promise<CardFont>>();
+
+export const loadChineseFonts = (families: LanguageFont[]) =>
+  Promise.all(
+    [...new Set(families)]
+      .filter((family) => family !== 'Zen')
+      .map((family) => {
+        const cached = chinese.get(family);
+        if (cached) return cached;
+        const file = join(
+          process.cwd(),
+          'src/features/Profile/DiscordCard/image/noto',
+          `${family}.ttf`,
+        );
+        const font = readFile(file)
+          .then(
+            (bytes): CardFont => ({
+              name: family,
+              weight: 700,
+              style: 'normal',
+              data: Uint8Array.from(bytes).buffer,
+            }),
+          )
+          .catch((error) => {
+            chinese.delete(family);
+            throw error;
+          });
+        chinese.set(family, font);
+        return font;
+      }),
+  );
 
 let arabic: Promise<Map<number, string>> | undefined;
 

@@ -21,7 +21,7 @@ import {
   states,
 } from './animation';
 import { CLOCK_PLACEHOLDER } from './clock';
-import { loadFigtree, loadMono, loadZen } from './fonts';
+import { loadChineseFonts, loadFigtree, loadMono, loadZen } from './fonts';
 import { BASE_PARTS, encodeFrames } from './gif';
 import { BleedImage, BleedName } from './layouts/bleed';
 import {
@@ -49,6 +49,7 @@ import { createMeasure } from './measure';
 import { cardPalette } from './palette';
 import type { CardImageProps } from './parts';
 import { inkBottom } from './pixels';
+import { languageFont } from './scripts';
 import { createTextShaper } from './shape';
 import { staged } from './staging';
 
@@ -81,11 +82,6 @@ const t = createTranslator({
   namespace: 'DiscordCard',
 }) as CardImageProps['t'];
 
-const zenText = (data: DiscordCardData) =>
-  [data.native, ...data.targets]
-    .flatMap(({ script, greeting }) => [script, greeting])
-    .join('');
-
 type DiscordCard = {
   layout: DiscordCardLayout;
   data: DiscordCardData;
@@ -94,13 +90,19 @@ type DiscordCard = {
 };
 
 const prepare = async ({ layout, data, banner, accent }: DiscordCard) => {
-  const [figtree, mono, zen, text] = await Promise.all([
+  const languages = [data.native, ...data.targets];
+  const zenText = languages
+    .filter(({ code }) => languageFont(code) === 'Zen')
+    .flatMap(({ script, greeting }) => [script, greeting])
+    .join('');
+  const [figtree, mono, zen, chinese, text] = await Promise.all([
     loadFigtree(),
     loadMono(),
-    loadZen(zenText(data)),
+    loadZen(zenText),
+    loadChineseFonts(languages.map(({ code }) => languageFont(code))),
     createTextShaper(data),
   ]);
-  const fonts = [...figtree, ...mono, ...zen];
+  const fonts = [...figtree, ...mono, ...zen, ...chinese];
   const [Layout, motion] = IMAGE_LAYOUTS[layout];
   const palette = cardPalette(banner, accent);
   const measure = createMeasure(fonts, text.widths);

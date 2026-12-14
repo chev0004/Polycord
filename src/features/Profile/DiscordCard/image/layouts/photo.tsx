@@ -6,6 +6,7 @@ import {
   LocationRow,
   ScheduleRow,
 } from '../parts';
+import { languageFont } from '../scripts';
 
 export const PhotoImage = ({
   data,
@@ -121,7 +122,12 @@ export const PhotoImage = ({
               }}
             >
               {data.native.script !== data.native.name ? (
-                <span style={{ fontFamily: 'Zen', color: palette.primary }}>
+                <span
+                  style={{
+                    fontFamily: languageFont(data.native.code),
+                    color: palette.primary,
+                  }}
+                >
                   {`${data.native.script} `}
                 </span>
               ) : null}

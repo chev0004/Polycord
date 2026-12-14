@@ -7,6 +7,7 @@ import {
   Clock,
   Kicker,
 } from '../parts';
+import { languageFont } from '../scripts';
 
 const RIGHT = 514;
 
@@ -67,7 +68,7 @@ export const SplitImage = ({
           </Kicker>
           <span
             style={{
-              fontFamily: 'Zen',
+              fontFamily: languageFont(data.native.code),
               fontWeight: 700,
               fontSize: fitSize(
                 measure,

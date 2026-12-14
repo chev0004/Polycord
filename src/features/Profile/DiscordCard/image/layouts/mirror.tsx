@@ -8,6 +8,7 @@ import {
   clockLineWidth,
   Kicker,
 } from '../parts';
+import { languageFont } from '../scripts';
 
 export const MirrorImage = ({
   data,
@@ -68,7 +69,7 @@ export const MirrorImage = ({
         <Kicker palette={palette}>{t('speaks')}</Kicker>
         <span
           style={{
-            fontFamily: 'Zen',
+            fontFamily: languageFont(data.native.code),
             fontWeight: 700,
             fontSize: fitSize(measure, data.native.script, { size: 72 }, 300),
             lineHeight: 1.05,

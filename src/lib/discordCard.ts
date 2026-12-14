@@ -12,6 +12,7 @@ import {
   ARABIC,
   BUNDLED_SCRIPT_TEXT,
   cardText,
+  languageFont,
 } from '@/features/Profile/DiscordCard/image/scripts';
 
 export type PublicProfileRow = NonNullable<
@@ -61,6 +62,12 @@ export const discordCardVersion = (row: PublicProfileRow) => {
   const shaped = ARABIC.test(JSON.stringify(data)) ? ['shaped'] : [];
   if (cardText(data).some((text) => BUNDLED_SCRIPT_TEXT.test(text)))
     shaped.push('complex-text-v1');
+  if (
+    [data.native, ...data.targets].some(
+      ({ code }) => languageFont(code) !== 'Zen',
+    )
+  )
+    shaped.push('chinese-font-v1');
   const look = createHash('sha256')
     .update(JSON.stringify([banner, accent, data.avatarUrl, ...shaped]))
     .digest('base64url')

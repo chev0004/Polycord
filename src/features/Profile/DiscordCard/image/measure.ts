@@ -1,4 +1,5 @@
 import type { CardFont } from './fonts';
+import type { LanguageFont } from './scripts';
 
 type Metrics = { unitsPerEm: number; advance: (code: number) => number | null };
 
@@ -82,7 +83,7 @@ export type MeasureStyle = {
   weight?: number;
   spacing?: number;
   mono?: boolean;
-  zen?: boolean;
+  family?: LanguageFont;
 };
 
 export type Measure = (text: string, style: MeasureStyle) => number;
@@ -99,20 +100,23 @@ export const createMeasure = (
       .map((font) => [font.weight, readMetrics(font.data)]),
   );
 
-  const japanese = fonts.find((font) => font.name === 'Zen');
-  const zenMetrics = japanese && readMetrics(japanese.data);
+  const languageMetrics = new Map(
+    fonts
+      .filter(({ name }) => name !== 'Figtree' && name !== 'Mono')
+      .map(({ name, data }) => [name, readMetrics(data)]),
+  );
 
   const measure: Measure = (text, style) => {
     const parts = text.split(LIST);
     if (parts.some((part) => part !== text && widths.has(part)))
       return parts.reduce((sum, part) => sum + measure(part, style), 0);
-    const { size, weight = 400, spacing = 0, mono, zen } = style;
+    const { size, weight = 400, spacing = 0, mono, family } = style;
     const shaped = widths.get(text);
     if (shaped !== undefined) return shaped * size;
     const font = mono
       ? undefined
-      : zen
-        ? zenMetrics
+      : family
+        ? languageMetrics.get(family)
         : (metrics.get(weight as CardFont['weight']) ?? metrics.get(400));
     let units = 0;
     for (const char of text) {

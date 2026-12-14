@@ -44,6 +44,15 @@ export const scriptsIn = (text: string) =>
     .filter(([, pattern]) => pattern.test(text))
     .map(([script]) => script);
 
+const chineseFonts = new Map<string, 'Noto Sans SC' | 'Noto Sans HK'>([
+  ['ZH', 'Noto Sans SC'],
+  ['YUE', 'Noto Sans HK'],
+]);
+
+export const languageFont = (code: string) => chineseFonts.get(code) ?? 'Zen';
+
+export type LanguageFont = ReturnType<typeof languageFont>;
+
 export const cardText = (data: DiscordCardData) => [
   data.name,
   data.initials,

@@ -65,7 +65,7 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ['ffprobe-static'],
   transpilePackages: ['pg'],
   outputFileTracingIncludes: {
-    '/api/discord-card/**': [`${cardImages}/noto/*.ttf.br`],
+    '/api/discord-card/**': [`${cardImages}/noto/*.ttf*`],
     '/api/profile/voice': [
       `node_modules/ffprobe-static/bin/${process.platform}/${process.arch}/*`,
     ],

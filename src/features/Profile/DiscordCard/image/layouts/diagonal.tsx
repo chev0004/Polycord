@@ -7,6 +7,7 @@ import {
   ClockLine,
   Kicker,
 } from '../parts';
+import { languageFont } from '../scripts';
 
 export const DiagonalImage = ({
   data,
@@ -106,7 +107,7 @@ export const DiagonalImage = ({
         </Kicker>
         <span
           style={{
-            fontFamily: 'Zen',
+            fontFamily: languageFont(data.native.code),
             fontWeight: 700,
             fontSize: fitSize(measure, data.native.script, { size: 64 }, 320),
             lineHeight: 1.05,

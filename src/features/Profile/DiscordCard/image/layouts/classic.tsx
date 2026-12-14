@@ -6,6 +6,7 @@ import {
   LocationRow,
   ScheduleRow,
 } from '../parts';
+import { languageFont } from '../scripts';
 
 const RIGHT_COLUMN = 387.6;
 
@@ -106,7 +107,9 @@ export const ClassicImage = (props: CardImageProps) => {
               }}
             >
               {data.native.script !== data.native.name ? (
-                <span style={{ fontFamily: 'Zen' }}>{data.native.script}</span>
+                <span style={{ fontFamily: languageFont(data.native.code) }}>
+                  {data.native.script}
+                </span>
               ) : null}
               <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
                 {data.native.name}
