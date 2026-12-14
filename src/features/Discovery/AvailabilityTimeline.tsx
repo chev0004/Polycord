@@ -151,15 +151,15 @@ export const AvailabilityTimeline = ({
           ))}
         </span>
         <span className="relative block h-[38px]">
+          <Lane runs={day.theirs} className="top-[3px]" fill={bannerFill} />
+          <Lane runs={day.yours} className="top-[21px]" fill="bg-foreground" />
           {day.overlap.map((run) => (
             <span
               key={run.left}
-              className={`absolute inset-y-0 rounded-lg ${overlapFill}`}
+              className="absolute inset-y-0 rounded-lg bg-white/5 ring-1 ring-white/50 ring-inset"
               style={runStyle(run)}
             />
           ))}
-          <Lane runs={day.theirs} className="top-[3px]" fill={bannerFill} />
-          <Lane runs={day.yours} className="top-[21px]" fill="bg-foreground" />
           <span
             className="-inset-y-[3px] -ml-px absolute z-[2] w-0.5 rounded-sm bg-foreground"
             style={{ left: `${day.now}%` }}

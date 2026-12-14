@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+import type { Decorator, Meta, StoryObj } from '@storybook/react';
 import { expect, fn, screen, userEvent, waitFor } from '@storybook/test';
 import { MOCK_USER_AVATAR_URL } from '@/constants/mock-data';
 import { MobileDock } from './MobileDock';
@@ -80,6 +80,34 @@ export const BumpReady: Story = {
   },
 };
 
+const tall: Decorator = (Story) => (
+  <div style={{ height: 2400 }}>
+    <Story />
+  </div>
+);
+
+const scrollTo = (top: number) => {
+  window.scrollTo(0, top);
+  window.dispatchEvent(new Event('scroll'));
+};
+
+export const BumpScroll: Story = {
+  decorators: [tall],
+  play: async () => {
+    const bump = await screen.findByRole('button', { name: 'Bump profile' });
+    await expect(bump.getBoundingClientRect().width).toBeGreaterThan(200);
+    scrollTo(600);
+    await waitFor(() =>
+      expect(bump.getBoundingClientRect().width).toBeLessThanOrEqual(50),
+    );
+    scrollTo(400);
+    await waitFor(() =>
+      expect(bump.getBoundingClientRect().width).toBeGreaterThan(200),
+    );
+    scrollTo(0);
+  },
+};
+
 export const BumpHint: Story = {
   args: { bumpHintOpen: true, onBumpHintClose: fn() },
   play: async ({ args }) => {
@@ -102,8 +130,11 @@ export const BumpCoolingDown: Story = {
     const bump = await screen.findByRole('button', {
       name: /^Next bump in 01:/,
     });
-    await expect(bump).toBeDisabled();
+    await expect(bump.nextElementSibling).toHaveClass('opacity-0');
     await userEvent.click(bump);
+    await waitFor(() =>
+      expect(bump.nextElementSibling).toHaveClass('opacity-100'),
+    );
     await expect(args.onBump).not.toHaveBeenCalled();
   },
 };
