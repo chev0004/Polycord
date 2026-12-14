@@ -63,7 +63,7 @@ describe('applyDiscoverySearch', () => {
   });
 
   it('keeps Bisaya and Flemish separate from Cebuano and Dutch', () => {
-    const bisaya = profile({ primaryLanguage: 'bis' });
+    const bisaya = profile({ primaryLanguage: 'qbi' });
     const flemish = profile({ primaryLanguage: 'vls' });
     const cebuano = profile({ primaryLanguage: 'ceb' });
     const dutch = profile({ primaryLanguage: 'nl' });

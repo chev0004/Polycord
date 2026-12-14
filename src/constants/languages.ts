@@ -121,7 +121,7 @@ export const languages: Language[] = [
     greeting: 'प्रणाम!',
   },
   {
-    code: 'bis',
+    code: 'qbi',
     name_en: 'Bisaya',
     name_ja: 'ビサヤ語',
     name_native: 'Bisaya',

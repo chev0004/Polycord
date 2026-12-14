@@ -93,9 +93,12 @@ describe('added languages', () => {
   });
 
   it('lists Bisaya apart from Cebuano', () => {
-    expect(isValidLanguageCode('bis')).toBe(true);
-    expect(find('en', 'bisaya')).toEqual(['bis']);
-    expect(find('ja', 'ビサヤ語')).toEqual(['bis']);
+    expect(isValidLanguageCode('qbi')).toBe(true);
+    expect(isValidLanguageCode('bis')).toBe(false);
+    expect(Intl.getCanonicalLocales(['qbi', 'bi'])).toEqual(['qbi', 'bi']);
+    expect(find('en', 'bislama')).toEqual(['bi']);
+    expect(find('en', 'bisaya')).toEqual(['qbi']);
+    expect(find('ja', 'ビサヤ語')).toEqual(['qbi']);
     expect(find('en', 'cebuano')).toEqual(['ceb']);
   });
 
