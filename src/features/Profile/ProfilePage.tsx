@@ -952,6 +952,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
     return (
       <>
         <MobileCardEditor
+          autoGuide={isCreate}
           form={form}
           onSubmit={onSubmit}
           onInvalidSubmit={flagPreviewErrors}

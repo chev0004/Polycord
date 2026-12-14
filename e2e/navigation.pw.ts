@@ -285,7 +285,7 @@ test('account pages open behind the progress bar without a skeleton', async ({
         if (name === 'Your card')
           await page
             .getByRole('dialog', { name })
-            .getByRole('button', { name: 'Profile' })
+            .getByRole('button', { name: 'Profile', exact: true })
             .click();
       }
       await expect(page).toHaveURL(`/en/${path}`);

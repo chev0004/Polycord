@@ -29,6 +29,7 @@ type MobileDockProps = {
   bumpReadyAt?: string;
   bumpPending?: boolean;
   bumpHintOpen?: boolean;
+  expanded?: boolean;
   onBumpHintClose?: () => void;
   onLogout: () => void;
 };
@@ -56,6 +57,7 @@ export const MobileDock = ({
   bumpReadyAt,
   bumpPending,
   bumpHintOpen,
+  expanded,
   onBumpHintClose,
   onLogout,
 }: MobileDockProps) => {
@@ -64,12 +66,14 @@ export const MobileDock = ({
   const menuItems = useAccountMenuItems({
     onProfileClick: () => onNavigate(`/${locale}/profile`),
     onSavedClick: () => onNavigate(`/${locale}/saved`),
+    onGuideClick: () => onNavigate(`/${locale}/guide`),
     onSettingsClick: () => onNavigate(`/${locale}/settings`),
     onLogoutClick: onLogout,
   });
   const scrolled = useScrollCollapsed();
   const cooling = useBumpCountdown(bumpReadyAt) !== null;
-  const compact = Boolean(onBump) && (cooling || (scrolled && !bumpHintOpen));
+  const compact =
+    Boolean(onBump) && !expanded && (cooling || (scrolled && !bumpHintOpen));
   const [menuOpen, setMenuOpen] = useState(false);
   const [indicator, setIndicator] = useState<{
     left: number;
