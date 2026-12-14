@@ -16,6 +16,7 @@ import {
   type Pixels,
   rotateDisc,
 } from '../pixels';
+import { languageFont } from '../scripts';
 
 const RIGHT = 462;
 const PAGE = 3;
@@ -299,7 +300,12 @@ export const NowPlayingImage = ({
         >
           <Track code="A1" level={t('native')} color={palette.soft}>
             {data.native.script !== data.native.name ? (
-              <span style={{ fontFamily: 'Zen', color: palette.primary }}>
+              <span
+                style={{
+                  fontFamily: languageFont(data.native.code),
+                  color: palette.primary,
+                }}
+              >
                 {`${data.native.script} `}
               </span>
             ) : null}

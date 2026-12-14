@@ -10,16 +10,19 @@ import {
   Row,
   Strong,
 } from '../parts';
+import { languageFont } from '../scripts';
 
 const Bubble = ({
   label,
   greeting,
+  code,
   style,
   labelColor,
   motion,
 }: {
   label: ReactNode;
   greeting: string;
+  code: string;
   style: CSSProperties;
   labelColor?: string;
   motion?: string;
@@ -32,7 +35,7 @@ const Bubble = ({
       {label}
       <span
         style={{
-          fontFamily: 'Zen',
+          fontFamily: languageFont(code),
           fontSize: 34,
           fontWeight: 700,
           lineHeight: 1.15,
@@ -63,7 +66,7 @@ export const GreetingImage = ({
           weight: 700,
           spacing: 0.12,
         }),
-        measure(item.greeting, { size: 34, zen: true }),
+        measure(item.greeting, { size: 34, family: languageFont(item.code) }),
       ]),
     );
 
@@ -169,6 +172,7 @@ export const GreetingImage = ({
             </Kicker>
           }
           greeting={data.native.greeting}
+          code={data.native.code}
           labelColor={palette.ink}
           style={{
             alignSelf: 'flex-start',
@@ -188,6 +192,7 @@ export const GreetingImage = ({
               </Kicker>
             }
             greeting={target.greeting}
+            code={target.code}
             style={{
               alignSelf: 'flex-end',
               minWidth: learning,

@@ -1,6 +1,10 @@
 import { mock } from 'bun:test';
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
+import {
+  assertCardGlyphs,
+  glyphsFromFrame,
+} from '../fixtures/discord-card-glyphs/mask.mjs';
 
 const url = new URL(process.env.TEST_DATABASE_URL);
 assert.ok(['localhost', '127.0.0.1'].includes(url.hostname));
@@ -53,6 +57,9 @@ const { GET } = await import(
 );
 const { discordCardFor, discordCardImagePath } = await import(
   '../../src/lib/discordCard'
+);
+const { buildDiscordCardData, ENGLISH_CARD_LABELS } = await import(
+  '../../src/features/Profile/DiscordCard/data'
 );
 const { renderDiscordCardPart, renderDiscordCardStill } = await import(
   '../../src/features/Profile/DiscordCard/image/render'
@@ -276,19 +283,113 @@ try {
     (await image(supporterPath.replace(/[^/]+\/(\d+\.gif)$/, 'old/$1'))).status,
     404,
   );
-  for (const layout of DISCORD_CARDS)
-    await assertAnimation(
-      joinFrames(
-        await Promise.all(
-          BASE_PARTS.map((_, part) =>
-            renderDiscordCardPart(
-              { ...discordCardFor(supporter), layout },
-              part,
+  assert.equal(
+    (
+      await save({
+        discordCard: 'greeting',
+        primaryLanguage: 'hi',
+        targetLanguages: [
+          { language: 'bn', level: 'intermediate' },
+          { language: 'ar', level: 'beginner' },
+        ],
+      })
+    ).status,
+    200,
+  );
+  const shaped = await row();
+  const shapedPath = discordCardImagePath(shaped, at1111);
+  const shapedCard = discordCardFor(shaped, at1111);
+  const legacyLook = createHash('sha256')
+    .update(
+      JSON.stringify([
+        shapedCard.banner,
+        shapedCard.accent,
+        shapedCard.data.avatarUrl,
+        'shaped',
+      ]),
+    )
+    .digest('base64url')
+    .slice(0, 8);
+  const oldPath = shapedPath.replace(
+    /-greeting-[\w-]{8}-/,
+    `-greeting-${legacyLook}-`,
+  );
+  assert.notEqual(oldPath, shapedPath);
+  assert.equal((await image(oldPath)).status, 404);
+  await runAfterSave();
+  const shapedResponse = await image(shapedPath);
+  assert.equal(shapedResponse.status, 200);
+  const shapedGif = Buffer.from(await shapedResponse.arrayBuffer());
+  await assertCardGlyphs(
+    await glyphsFromFrame(shapedGif, {
+      left: 352,
+      top: 78,
+      width: 95,
+      height: 38,
+    }),
+    'hi-greeting',
+  );
+
+  const chineseCard = await renderDiscordCardStill({
+    ...shapedCard,
+    banner: '#c1d5e9',
+    data: buildDiscordCardData({
+      name: 'Card image test',
+      primaryLanguage: 'zh',
+      targetLanguages: [{ language: 'yue', level: 'intermediate' }],
+      tags: ['Anime', 'Cooking'],
+      locale: 'en',
+      labels: ENGLISH_CARD_LABELS,
+    }),
+  });
+  await assertCardGlyphs(
+    await glyphsFromFrame(chineseCard, {
+      left: 352,
+      top: 82,
+      width: 95,
+      height: 40,
+    }),
+    'zh-greeting',
+  );
+  await assertCardGlyphs(
+    await glyphsFromFrame(chineseCard, {
+      left: 691,
+      top: 185,
+      width: 100,
+      height: 40,
+    }),
+    'yue-greeting',
+  );
+
+  for (const layout of DISCORD_CARDS) {
+    const animation =
+      layout === 'greeting'
+        ? shapedGif
+        : joinFrames(
+            await Promise.all(
+              BASE_PARTS.map((_, part) =>
+                renderDiscordCardPart({ ...shapedCard, layout }, part),
+              ),
             ),
-          ),
-        ),
-      ),
+          );
+    assert.equal(
+      await assertAnimation(animation),
+      layout === 'now-playing' ? 16800 : 5600,
+      layout,
     );
+    if (layout === 'classic') {
+      await assertCardGlyphs(
+        await glyphsFromFrame(animation, {
+          left: 52,
+          top: 256,
+          width: 37,
+          height: 25,
+        }),
+        'hi-name-small',
+        0.32,
+      );
+    }
+  }
 
   process.env.POLYCORD_PREMIUM_USER_IDS = '';
   const ended = await row();

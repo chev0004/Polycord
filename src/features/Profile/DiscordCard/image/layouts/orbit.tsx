@@ -11,6 +11,7 @@ import {
   Kicker,
 } from '../parts';
 import { clamp, cropSprite, drawSprite } from '../pixels';
+import { languageFont } from '../scripts';
 
 const CENTER_X = 744;
 const CENTER_Y = 160;
@@ -246,7 +247,7 @@ export const OrbitImage = ({
           </Kicker>
           <span
             style={{
-              fontFamily: 'Zen',
+              fontFamily: languageFont(data.native.code),
               fontWeight: 700,
               fontSize: fitSize(measure, data.native.script, { size: 64 }, 380),
               lineHeight: 1.05,

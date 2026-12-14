@@ -7,6 +7,7 @@ import {
   clockLineWidth,
   Kicker,
 } from '../parts';
+import { languageFont } from '../scripts';
 
 export const WatermarkImage = ({
   data,
@@ -44,7 +45,7 @@ export const WatermarkImage = ({
           position: 'absolute',
           right: -20,
           bottom: -56,
-          fontFamily: 'Zen',
+          fontFamily: languageFont(data.native.code),
           fontWeight: 700,
           fontSize: 220,
           lineHeight: 1,

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { ARABIC, createMeasure } from './measure';
+import { createMeasure } from './measure';
 
 describe('card text measure', () => {
   const plain = createMeasure([]);
@@ -14,10 +14,5 @@ describe('card text measure', () => {
   test('adds shaped and plain parts of a joined list', () => {
     expect(measure('abc · مرحبا', style)).toBe(plain('abc · ', style) + 20);
     expect(measure('مرحبا +2', style)).toBe(20 + plain(' +2', style));
-  });
-
-  test('detects Arabic script but not Hebrew', () => {
-    expect(ARABIC.test('اردو')).toBe(true);
-    expect(ARABIC.test('שלום')).toBe(false);
   });
 });

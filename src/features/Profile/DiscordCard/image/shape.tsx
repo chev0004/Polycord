@@ -7,8 +7,14 @@ import {
 } from 'react';
 import sharp from 'sharp';
 import type { DiscordCardData } from '../types';
-import { loadArabic } from './fonts';
-import { ARABIC, LIST } from './measure';
+import { loadArabic, loadShapingFont, shapingFamily } from './fonts';
+import { LIST } from './measure';
+import {
+  cardText,
+  SHAPED_TEXT,
+  type ShapingScript,
+  scriptsIn,
+} from './scripts';
 
 const MEASURE = { size: 100, weight: 900, color: '#fff' };
 const BASELINE = 0.35;
@@ -23,6 +29,7 @@ type TextStyle = Ink & {
 };
 type Line = { src: string; width: number; height: number; ascent: number };
 type NodeProps = { style?: CSSProperties; children?: ReactNode };
+type Font = { family: string; file?: string };
 
 const ROOT: TextStyle = {
   size: 16,
@@ -43,20 +50,65 @@ const isolated = (text: string) =>
     .map((part, index) =>
       index % 2
         ? part
-        : `\u2068${part.replaceAll('&', '&amp;').replaceAll('<', '&lt;')}\u2069`,
+        : `\u2068${part
+            .replaceAll('&', '&amp;')
+            .replaceAll('<', '&lt;')
+            .replaceAll('>', '&gt;')}\u2069`,
     )
     .join('');
 
-const draw = async (
+const registered = new Map<string, Promise<unknown>>();
+
+const register = ({ family, file }: Font) => {
+  if (!file) return;
+  const cached = registered.get(file);
+  if (cached) return cached;
+  const ready = sharp({
+    text: { text: '.', font: `${family} 12`, fontfile: file },
+  })
+    .raw()
+    .toBuffer()
+    .catch((error) => {
+      registered.delete(file);
+      throw error;
+    });
+  registered.set(file, ready);
+  return ready;
+};
+
+const getFont = async (
+  script: ShapingScript,
+  weight: number,
+): Promise<Font> => ({
+  family: shapingFamily(script),
+  file:
+    script === 'Arabic'
+      ? (await loadArabic()).get(weight)
+      : await loadShapingFont(script),
+});
+
+const fontFor = async (text: string, weight: number) => {
+  const [primary, ...fallback] = await Promise.all(
+    scriptsIn(text).map((script) => getFont(script, weight)),
+  );
+  // Sharp accepts one font file per text call. Register the other faces before layout.
+  await Promise.all(fallback.map(register));
+  return {
+    family: [primary, ...fallback].map((font) => font.family).join(','),
+    file: primary.file,
+  };
+};
+
+const raster = async (
   text: string,
   { size, weight, color }: Ink,
-  files: Map<number, string>,
-): Promise<Line> => {
+  font: Font,
+) => {
   const { data, info } = await sharp({
     text: {
       text: `\u200e<span foreground="${color}" weight="${weight}">${strut(2 * size)}${strut(-size)}${isolated(text)}</span>`,
-      font: `Noto Sans Arabic ${size}`,
-      fontfile: files.get(weight),
+      font: `${font.family} ${size}`,
+      fontfile: font.file,
       rgba: true,
       dpi: 72,
     },
@@ -73,31 +125,43 @@ const draw = async (
     right = Math.max(right, x + 1);
     bottom = Math.max(bottom, y + 1);
   }
-  const box = { left, top, width: right - left, height: bottom - top };
+  return {
+    data,
+    info,
+    box: {
+      left,
+      top,
+      width: Math.max(0, right - left),
+      height: Math.max(0, bottom - top),
+    },
+    ascent: info.height - size - top,
+  };
+};
+
+const segmenter = new Intl.Segmenter();
+
+const fit = async (text: string, style: TextStyle): Promise<Line | null> => {
+  const font = await fontFor(text, style.weight);
+  let line = await raster(text, style, font);
+  if (line.box.width > style.room) {
+    const letters = Array.from(
+      segmenter.segment(text),
+      ({ segment }) => segment,
+    );
+    while (line.box.width > style.room && letters.length > 1) {
+      letters.pop();
+      line = await raster(`${letters.join('').trimEnd()}…`, style, font);
+    }
+  }
+  const { box, data, info, ascent } = line;
+  if (!box.width || !box.height) return null;
   const png = await sharp(data, { raw: info }).extract(box).png().toBuffer();
   return {
     src: `data:image/png;base64,${png.toString('base64')}`,
     width: box.width,
     height: box.height,
-    ascent: info.height - size - top,
+    ascent,
   };
-};
-
-const fit = async (
-  text: string,
-  style: TextStyle,
-  files: Map<number, string>,
-) => {
-  const letters = Array.from(
-    new Intl.Segmenter().segment(text),
-    ({ segment }) => segment,
-  );
-  let line = await draw(text, style, files);
-  while (line.width > style.room && letters.length > 1) {
-    letters.pop();
-    line = await draw(`${letters.join('').trimEnd()}…`, style, files);
-  }
-  return line;
 };
 
 const sides = (padding: CSSProperties['padding'] = 0) => {
@@ -127,32 +191,27 @@ const roomIn = (style: CSSProperties, room: number) => {
 const bledBy = (offset: CSSProperties['top']) =>
   Math.max(0, -(Number(offset) || 0));
 
-export const createArabic = async (data: DiscordCardData) => {
+export const createTextShaper = async (data: DiscordCardData) => {
   const texts = new Set(
-    [
-      data.name,
-      data.initials,
-      ...data.tags,
-      ...[data.native, ...data.targets].flatMap(({ script, greeting }) => [
-        script,
-        greeting,
-      ]),
-    ]
-      .flatMap((text) => [text, text.toLocaleUpperCase()])
-      .filter((text) => ARABIC.test(text)),
+    cardText(data)
+      .filter((text) => SHAPED_TEXT.test(text))
+      .flatMap((text) => [text, text.toLocaleUpperCase()]),
   );
   if (!texts.size) return { shape: async (node: ReactNode) => node };
 
-  const files = await loadArabic();
   const widths = new Map(
     await Promise.all(
       [...texts].map(async (text) => {
-        const { width } = await draw(text, MEASURE, files);
-        return [text, width / MEASURE.size] as const;
+        const { box } = await raster(
+          text,
+          MEASURE,
+          await fontFor(text, MEASURE.weight),
+        );
+        return [text, box.width / MEASURE.size] as const;
       }),
     ),
   );
-  const lines = new Map<string, Promise<Line>>();
+  const lines = new Map<string, Promise<Line | null>>();
 
   const walk = async (
     node: ReactNode,
@@ -160,6 +219,8 @@ export const createArabic = async (data: DiscordCardData) => {
   ): Promise<ReactNode> => {
     if (Array.isArray(node))
       return Promise.all(node.map((child) => walk(child, inherited)));
+    if (typeof node === 'string' && SHAPED_TEXT.test(node))
+      return walk(<span>{node}</span>, inherited);
     if (!isValidElement<NodeProps>(node)) return node;
     if (typeof node.type === 'function') {
       const rendered = (node.type as (props: NodeProps) => ReactNode)(
@@ -188,7 +249,7 @@ export const createArabic = async (data: DiscordCardData) => {
           ? { top: bledBy(style.top), left: bledBy(style.left) }
           : inherited.bled,
     };
-    if (typeof children !== 'string' || !ARABIC.test(children))
+    if (typeof children !== 'string' || !SHAPED_TEXT.test(children))
       return cloneElement(
         node,
         undefined,
@@ -199,9 +260,11 @@ export const createArabic = async (data: DiscordCardData) => {
 
     const text = own.uppercase ? children.toLocaleUpperCase() : children;
     const key = JSON.stringify([text, own]);
-    const line = lines.get(key) ?? fit(text.trim(), own, files);
+    const line = lines.get(key) ?? fit(text.trim(), own);
     lines.set(key, line);
-    const { src, width, height, ascent } = await line;
+    const rasterized = await line;
+    if (!rasterized) return cloneElement(node, undefined, null);
+    const { src, width, height, ascent } = rasterized;
     const box = own.size * own.lineHeight;
     const scale = Math.min(1, (box - own.bled.top) / height);
     const baseline = own.size * (own.lineHeight / 2 + BASELINE);

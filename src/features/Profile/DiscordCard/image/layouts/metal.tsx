@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { type Motion, slides } from '../animation';
 import { fitSize, fitTags } from '../measure';
 import { Avatar, type CardImageProps, ICONS, Icon } from '../parts';
+import { languageFont } from '../scripts';
 
 const EMBOSSED: CSSProperties = {
   color: '#c4ccd4',
@@ -209,7 +210,7 @@ export const MetalImage = ({
           <span
             style={{
               ...EMBOSSED,
-              fontFamily: 'Zen',
+              fontFamily: languageFont(data.native.code),
               fontSize: fitSize(measure, data.native.script, number, 200),
             }}
           >

@@ -10,6 +10,7 @@ import {
   Segments,
 } from '../parts';
 import { addLayer, cropSprite, drawSprite } from '../pixels';
+import { languageFont } from '../scripts';
 
 const RIGHT = 550;
 const PAGE = 3;
@@ -291,7 +292,7 @@ export const CharacterSelectImage = ({
           >
             <span
               style={{
-                fontFamily: 'Zen',
+                fontFamily: languageFont(data.native.code),
                 fontWeight: 700,
                 fontSize: fitSize(
                   measure,

@@ -8,6 +8,7 @@ import {
   ClockLine,
   Kicker,
 } from '../parts';
+import { languageFont } from '../scripts';
 
 const TOP_OFFSET = 0.19;
 const DESCENT_LINE = 0.174;
@@ -58,7 +59,7 @@ export const BleedName = ({
         position: 'absolute',
         left: -10,
         top: -TOP_OFFSET * size * scale,
-        fontFamily: 'Zen',
+        fontFamily: languageFont(data.native.code),
         fontWeight: 700,
         fontSize: size * scale,
         lineHeight: 1,
