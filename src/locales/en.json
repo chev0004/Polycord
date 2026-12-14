@@ -779,6 +779,25 @@
     "cardColorBlue": "Blue"
   },
   "ProfileGuide": {
+    "faq": {
+      "title": "Frequently asked questions",
+      "discovery": {
+        "question": "Why isn’t my profile in Discovery?",
+        "answer": "Make your profile public and save it. New profiles appear in Discovery after their first bump."
+      },
+      "draft": {
+        "question": "Can I finish my profile later?",
+        "answer": "Reopen the editor in the same tab with the same account to recover your draft. Closing the tab clears it."
+      },
+      "time": {
+        "question": "Why can’t I set my free time?",
+        "answer": "Choose a time zone under Country or region, then set your free time."
+      },
+      "limits": {
+        "question": "How many languages and tags can I add?",
+        "answer": "You can add up to 2 languages you’re learning and 5 tags. With Supporter, you can add 10 languages and 8 tags."
+      }
+    },
     "open": "Guide",
     "back": "Back",
     "next": "Next",
@@ -1429,6 +1448,7 @@
     "previewAlt": "The Polycord logo peeking over language exchange profile cards"
   },
   "PageTitle": {
+    "guide": "Profile guide",
     "discovery": "Polycord | Find language exchange partners on Discord",
     "profile": "Profile",
     "saved": "Saved",

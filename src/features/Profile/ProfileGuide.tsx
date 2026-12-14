@@ -6,19 +6,7 @@ import { MdHelpOutline } from 'react-icons/md';
 import { Button } from '@/components/Button';
 import { Sheet } from '@/components/Sheet';
 import { MobileDock } from '@/features/Navigation/MobileDock';
-
-const STEPS = [
-  'native',
-  'learning',
-  'bio',
-  'voice',
-  'tags',
-  'freeTime',
-  'country',
-  'localTime',
-  'discordCard',
-  'bump',
-] as const;
+import { PROFILE_GUIDE_STEPS as STEPS } from './profileGuideSteps';
 
 type Box = {
   top: number;
