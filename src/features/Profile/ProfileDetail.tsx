@@ -237,13 +237,6 @@ const TheirTime = ({
             {tzAbbr(timezone)}
           </span>
           <span className="relative col-start-2 row-span-2 row-start-2 h-[30px]">
-            {comparison.day.overlap.map((run) => (
-              <span
-                key={run.left}
-                className={`-inset-y-[3px] absolute rounded-md ${overlapFill}`}
-                style={runStyle(run)}
-              />
-            ))}
             <Lane
               runs={comparison.day.theirs}
               className="top-[3px]"
@@ -254,6 +247,13 @@ const TheirTime = ({
               className="bottom-[3px]"
               fill="bg-foreground"
             />
+            {comparison.day.overlap.map((run) => (
+              <span
+                key={run.left}
+                className="-inset-y-[3px] absolute rounded-md bg-white/5 ring-1 ring-line-strong ring-inset"
+                style={runStyle(run)}
+              />
+            ))}
             <span
               className="-inset-y-0.5 -ml-px absolute z-[2] w-0.5 rounded-sm bg-foreground"
               style={{ left: `${comparison.day.now}%` }}
