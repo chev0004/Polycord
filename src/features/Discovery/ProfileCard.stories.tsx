@@ -316,7 +316,7 @@ const languageRowStory = (
     }
     if (refit) {
       const rowWidth = row.getBoundingClientRect().width;
-      row.style.letterSpacing = '1em';
+      row.style.letterSpacing = '2em';
       await within(row).findByRole('button', {
         name: /^Show \d+ more languages?$/,
       });
@@ -351,7 +351,7 @@ export const LanguagesRefitAfterFontChange = languageRowStory(
     { language: 'de', level: Proficiency.BEGINNER },
   ],
   0,
-  640,
+  900,
   1,
   true,
 );
