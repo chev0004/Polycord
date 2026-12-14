@@ -162,8 +162,11 @@ try {
     proficiencyLevel: 'beginner',
     position: 1,
   });
-  for (const query of ['Bisaya', 'ビサヤ語', '粵語', '広東語']) {
+  for (const query of ['Cebuano', 'セブアノ語', '粵語', '広東語']) {
     assert.equal((await load(`q=${encodeURIComponent(query)}`)).total, 1);
+  }
+  for (const query of ['Bisaya', 'ビサヤ語', 'Flemish', 'フラマン語']) {
+    assert.equal((await load(`q=${encodeURIComponent(query)}`)).total, 0);
   }
   const searchable = await listPublicProfilesByIds(
     items.map((item) => item.id),

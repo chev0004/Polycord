@@ -121,6 +121,13 @@ export const languages: Language[] = [
     greeting: 'प्रणाम!',
   },
   {
+    code: 'qbi',
+    name_en: 'Bisaya',
+    name_ja: 'ビサヤ語',
+    name_native: 'Bisaya',
+    greeting: 'Kumusta!',
+  },
+  {
     code: 'bi',
     name_en: 'Bislama',
     name_ja: 'ビスラマ語',
@@ -181,8 +188,6 @@ export const languages: Language[] = [
     code: 'ceb',
     name_en: 'Cebuano',
     name_ja: 'セブアノ語',
-    name_alt: 'Bisaya',
-    name_alt_ja: 'ビサヤ語',
     name_native: 'Cebuano',
     greeting: 'Kumusta!',
   },
@@ -1285,6 +1290,13 @@ export const languages: Language[] = [
     name_ja: 'ベトナム語',
     name_native: 'Tiếng Việt',
     greeting: 'Xin chào!',
+  },
+  {
+    code: 'vls',
+    name_en: 'Flemish',
+    name_ja: 'フラマン語',
+    name_native: 'Vlaams',
+    greeting: 'Dag!',
   },
   {
     code: 'vo',

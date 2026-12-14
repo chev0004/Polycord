@@ -92,9 +92,24 @@ describe('added languages', () => {
     expect(getLanguageName('ckb', 'en')).toBe('Kurdish (Sorani)');
   });
 
+  it('lists Bisaya apart from Cebuano', () => {
+    expect(isValidLanguageCode('qbi')).toBe(true);
+    expect(isValidLanguageCode('bis')).toBe(false);
+    expect(Intl.getCanonicalLocales(['qbi', 'bi'])).toEqual(['qbi', 'bi']);
+    expect(find('en', 'bislama')).toEqual(['bi']);
+    expect(find('en', 'bisaya')).toEqual(['qbi']);
+    expect(find('ja', 'ビサヤ語')).toEqual(['qbi']);
+    expect(find('en', 'cebuano')).toEqual(['ceb']);
+  });
+
+  it('lists Flemish apart from Dutch', () => {
+    expect(isValidLanguageCode('vls')).toBe(true);
+    expect(find('en', 'flemish')).toEqual(['vls']);
+    expect(find('ja', 'フラマン語')).toEqual(['vls']);
+    expect(find('en', 'dutch')).toEqual(['nl']);
+  });
+
   it('finds them by the names speakers use', () => {
-    expect(find('en', 'bisaya')).toContain('ceb');
-    expect(find('ja', 'ビサヤ語')).toContain('ceb');
     expect(find('en', 'ilonggo')).toContain('hil');
     expect(find('en', 'iloko')).toContain('ilo');
     expect(find('en', '粵語')).toContain('yue');
