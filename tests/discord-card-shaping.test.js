@@ -1,14 +1,30 @@
-import { mock, test } from 'bun:test';
+import { expect, mock, test } from 'bun:test';
 import { createElement } from 'react';
 import {
   getLanguageGreeting,
   getNativeLanguageName,
 } from '../src/constants/languages';
+import { readFont } from '../src/features/Profile/DiscordCard/image/measure';
+import { languageFont } from '../src/features/Profile/DiscordCard/image/scripts';
 import { assertCardGlyphs } from './fixtures/discord-card-glyphs/mask.mjs';
 
 mock.module('server-only', () => ({}));
 const { createTextShaper } = await import(
   '../src/features/Profile/DiscordCard/image/shape'
+);
+const { loadChineseFonts } = await import(
+  '../src/features/Profile/DiscordCard/image/fonts'
+);
+
+test.each(['zh', 'yue'])(
+  'one regional face covers %s card text',
+  async (code) => {
+    const [font] = await loadChineseFonts([languageFont(code.toUpperCase())]);
+    const { glyph } = readFont(font.data);
+    const text = getNativeLanguageName(code) + getLanguageGreeting(code);
+    for (const char of text)
+      expect(glyph(char.codePointAt(0))).toBeGreaterThan(0);
+  },
 );
 
 const cases = [

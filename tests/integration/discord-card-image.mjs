@@ -58,6 +58,9 @@ const { GET } = await import(
 const { discordCardFor, discordCardImagePath } = await import(
   '../../src/lib/discordCard'
 );
+const { buildDiscordCardData, ENGLISH_CARD_LABELS } = await import(
+  '../../src/features/Profile/DiscordCard/data'
+);
 const { renderDiscordCardPart, renderDiscordCardStill } = await import(
   '../../src/features/Profile/DiscordCard/image/render'
 );
@@ -325,6 +328,37 @@ try {
       height: 38,
     }),
     'hi-greeting',
+  );
+
+  const chineseCard = await renderDiscordCardStill({
+    ...shapedCard,
+    banner: '#c1d5e9',
+    data: buildDiscordCardData({
+      name: 'Card image test',
+      primaryLanguage: 'zh',
+      targetLanguages: [{ language: 'yue', level: 'intermediate' }],
+      tags: ['Anime', 'Cooking'],
+      locale: 'en',
+      labels: ENGLISH_CARD_LABELS,
+    }),
+  });
+  await assertCardGlyphs(
+    await glyphsFromFrame(chineseCard, {
+      left: 352,
+      top: 82,
+      width: 95,
+      height: 40,
+    }),
+    'zh-greeting',
+  );
+  await assertCardGlyphs(
+    await glyphsFromFrame(chineseCard, {
+      left: 691,
+      top: 185,
+      width: 100,
+      height: 40,
+    }),
+    'yue-greeting',
   );
 
   for (const layout of DISCORD_CARDS) {
