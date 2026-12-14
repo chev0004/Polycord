@@ -830,7 +830,7 @@
       },
       "bump": {
         "title": "Bump",
-        "text": "Tap Bump profile at the bottom of the screen to move your profile to the top of Discovery. New profiles appear in Discovery after their first bump. You can bump every 3 hours, or every 90 minutes with Supporter."
+        "text": "Only public profiles can be bumped. Tap Bump profile to appear at the top of Discovery. You can bump every 3 hours, or every 90 minutes with Supporter."
       }
     }
   },

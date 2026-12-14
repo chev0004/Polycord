@@ -1500,6 +1500,51 @@ export const CreateModeMobile: Story = {
   },
 };
 
+export const GuideFromPreview: Story = {
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+  args: { initialValues: sampleProfile },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const draft = Array(9).fill('I am learning Japanese.').join('\n');
+    setFieldValue(
+      (await canvas.findByLabelText('Bio')) as HTMLTextAreaElement,
+      draft,
+    );
+    await userEvent.click(canvas.getByRole('button', { name: 'Preview' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Guide' }));
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Native language',
+    });
+    await expect(
+      canvasElement.querySelector('[data-guide="native"]'),
+    ).toBeInTheDocument();
+    for (let step = 1; step < 10; step++) {
+      await userEvent.click(
+        within(dialog).getByRole('button', { name: 'Next' }),
+      );
+      if (step === 2) {
+        const section = canvasElement
+          .querySelector('[data-guide="bio"]')
+          ?.closest('section');
+        await waitFor(() => {
+          expect(section).toBeInTheDocument();
+          expect(Number(getComputedStyle(dialog).zIndex)).toBeGreaterThan(
+            Number(getComputedStyle(section as HTMLElement).zIndex),
+          );
+        });
+      }
+    }
+    await expect(
+      within(dialog).getByText(/Only public profiles/),
+    ).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Done' }));
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
+    );
+    await expect(canvas.getByLabelText('Bio')).toHaveValue(draft);
+  },
+};
+
 export const PreviewVoicePlayback: Story = {
   args: {
     premium: true,

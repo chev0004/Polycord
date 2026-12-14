@@ -73,7 +73,13 @@ const useBox = (id: string, active: boolean) => {
   return box;
 };
 
-export const ProfileGuide = ({ autoOpen }: { autoOpen: boolean }) => {
+export const ProfileGuide = ({
+  autoOpen,
+  onStart,
+}: {
+  autoOpen: boolean;
+  onStart: () => void;
+}) => {
   const t = useTranslations('ProfileGuide');
   const [open, setOpen] = useState(autoOpen);
   const [step, setStep] = useState(0);
@@ -106,6 +112,7 @@ export const ProfileGuide = ({ autoOpen }: { autoOpen: boolean }) => {
       <button
         type="button"
         onClick={() => {
+          onStart();
           setStep(0);
           setOpen(true);
         }}
@@ -130,6 +137,7 @@ export const ProfileGuide = ({ autoOpen }: { autoOpen: boolean }) => {
 
       <Sheet
         open={open}
+        style={{ zIndex: 53 }}
         onOpenChange={setOpen}
         title={t(`steps.${id}.title`)}
         footer={
@@ -166,14 +174,14 @@ export const ProfileGuide = ({ autoOpen }: { autoOpen: boolean }) => {
               />
             </span>
           </div>
-          <p className="text-[15px] text-soft leading-relaxed">
+          <p className="text-[15px] text-soft leading-relaxed [@media(max-height:600px)]:text-sm">
             {t(`steps.${id}.text`)}
           </p>
           {id === 'bump' ? (
             <div
               aria-hidden
               inert
-              className="relative h-[140px] overflow-hidden rounded-xl bg-background-main [transform:translateZ(0)]"
+              className="relative h-[140px] overflow-hidden rounded-xl bg-background-main [transform:translateZ(0)] [&>nav]:bottom-2 [&>nav]:w-[calc(100%-16px)]"
             >
               <MobileDock
                 expanded

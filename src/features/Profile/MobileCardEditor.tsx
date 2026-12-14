@@ -506,7 +506,7 @@ export const MobileCardEditor = ({
           {t('yourCard')}
         </h1>
         <div className="flex items-center gap-0.5">
-          <ProfileGuide autoOpen={autoGuide} />
+          <ProfileGuide autoOpen={autoGuide} onStart={() => setMode('edit')} />
           <button
             type="button"
             onClick={() => openSheet('privacy')}
