@@ -1287,6 +1287,13 @@ export const languages: Language[] = [
     greeting: 'Xin chào!',
   },
   {
+    code: 'vls',
+    name_en: 'Flemish',
+    name_ja: 'フラマン語',
+    name_native: 'Vlaams',
+    greeting: 'Dag!',
+  },
+  {
     code: 'vo',
     name_en: 'Volapük',
     name_ja: 'ヴォラピュク語',
