@@ -113,8 +113,7 @@ export const AppShell = ({
   const onPublicProfileRoute = pathname.split('/')[2] === 'u';
   const mobile = useIsMobile();
   const staffArea = pathname.split('/')[2] === 'admin';
-  const dockable =
-    isLoggedIn && !pathname.endsWith('/onboarding') && !staffArea;
+  const dockable = isLoggedIn && !staffArea;
   const docked = dockable && mobile === true;
 
   const shell = (
