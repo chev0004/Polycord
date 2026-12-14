@@ -226,6 +226,6 @@ export const MobileDockBump: Story = {
     await expect(await screen.findByText('Profile bumped')).toBeInTheDocument();
     await expect(
       await screen.findByRole('button', { name: /^Next bump in/ }),
-    ).toBeDisabled();
+    ).toHaveAttribute('aria-disabled', 'true');
   },
 };
