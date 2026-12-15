@@ -70,4 +70,19 @@ describe('groupTags', () => {
       'Art',
     ]);
   });
+
+  test('groups and sorts by a custom key', () => {
+    const readings: Record<string, string> = {
+      splatoon: 'すぷら',
+      'league-of-legends': 'ろる',
+      'apex-legends': 'えぺ',
+    };
+    const groups = groupTags(
+      Object.keys(readings).map((tag) => ({ tag })),
+      'ja',
+      (tag) => readings[tag],
+    );
+    expect(groups.map(({ key }) => key)).toEqual(['あ', 'さ', 'ら']);
+    expect(groups[0].tags[0].tag).toBe('apex-legends');
+  });
 });

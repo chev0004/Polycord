@@ -42,11 +42,12 @@ export const tagBucket = (tag: string, locale: string) => {
 export const groupTags = <T extends { tag: string }>(
   tags: T[],
   locale: string,
+  sortKey: (tag: string) => string = (tag) => tag,
 ) => {
   const collator = new Intl.Collator(locale);
   const buckets = new Map<string, T[]>();
   for (const entry of tags) {
-    const key = tagBucket(entry.tag, locale);
+    const key = tagBucket(sortKey(entry.tag), locale);
     buckets.set(key, [...(buckets.get(key) ?? []), entry]);
   }
   return tagIndex(locale)
@@ -54,7 +55,7 @@ export const groupTags = <T extends { tag: string }>(
     .map((key) => ({
       key,
       tags: (buckets.get(key) as T[]).sort((a, b) =>
-        collator.compare(a.tag, b.tag),
+        collator.compare(sortKey(a.tag), sortKey(b.tag)),
       ),
     }));
 };
