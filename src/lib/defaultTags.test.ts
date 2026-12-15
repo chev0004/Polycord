@@ -1,0 +1,124 @@
+import { describe, expect, test } from 'bun:test';
+import {
+  DEFAULT_TAGS,
+  matchDefaultTags,
+  normalizeTags,
+  resolveTag,
+  TAG_CATEGORIES,
+  tagCategory,
+  tagLabel,
+  tagSearchText,
+  tagSortKey,
+} from './defaultTags';
+
+const fold = (text: string) => text.normalize('NFKC').toLowerCase().trim();
+
+describe('default tag data', () => {
+  test('uses unique kebab-case ids', () => {
+    const ids = DEFAULT_TAGS.map(({ id }) => id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const id of ids) expect(id).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+  });
+
+  test('puts every tag in a known category', () => {
+    for (const { category } of DEFAULT_TAGS)
+      expect(TAG_CATEGORIES).toContain(category);
+  });
+
+  test('gives every tag a hiragana reading', () => {
+    for (const { readingJa } of DEFAULT_TAGS)
+      expect(readingJa).toMatch(/^[ぁ-ゖー・]+$/);
+  });
+
+  test('never shares a spelling between two tags', () => {
+    const owners = new Map<string, string>();
+    for (const { id, labelEn, labelJa, aliases } of DEFAULT_TAGS) {
+      for (const spelling of [id, labelEn, labelJa, ...aliases]) {
+        const owner = owners.get(fold(spelling));
+        expect(owner === undefined || owner === id).toBe(true);
+        owners.set(fold(spelling), id);
+      }
+    }
+  });
+
+  test('resolves every id to itself', () => {
+    for (const { id } of DEFAULT_TAGS) expect(resolveTag(id)).toBe(id);
+  });
+});
+
+describe('resolveTag', () => {
+  test('maps every spelling of a default to its id', () => {
+    expect(resolveTag('VALO')).toBe('valorant');
+    expect(resolveTag('ヴァロ')).toBe('valorant');
+    expect(resolveTag('VALORANT')).toBe('valorant');
+    expect(resolveTag('Study buddy')).toBe('study-buddy');
+    expect(resolveTag('勉強仲間')).toBe('study-buddy');
+  });
+
+  test('ignores case, padding and full-width letters', () => {
+    expect(resolveTag('  valo ')).toBe('valorant');
+    expect(resolveTag('ＦＰＳ')).toBe('fps');
+  });
+
+  test('keeps hiragana and katakana spellings separate', () => {
+    expect(resolveTag('ねこ')).toBe('cats');
+    expect(resolveTag('ネコ')).toBe('cats');
+    expect(resolveTag('ぱんだ')).toBe('ぱんだ');
+  });
+
+  test('leaves user-added tags untouched apart from trimming', () => {
+    expect(resolveTag(' Netflix ')).toBe('Netflix');
+    expect(resolveTag('movies/anime')).toBe('movies/anime');
+  });
+});
+
+describe('normalizeTags', () => {
+  test('collapses spellings of one default into a single id', () => {
+    expect(normalizeTags(['VALO', 'Netflix', 'VALORANT', 'valo'])).toEqual([
+      'valorant',
+      'Netflix',
+    ]);
+  });
+
+  test('drops user-added duplicates that differ only by case', () => {
+    expect(normalizeTags(['Comedy', 'comedy'])).toEqual(['Comedy']);
+  });
+});
+
+describe('labels', () => {
+  test('shows defaults in the viewer locale', () => {
+    expect(tagLabel('casual-chat', 'en')).toBe('Chat');
+    expect(tagLabel('casual-chat', 'ja')).toBe('雑談');
+  });
+
+  test('shows user-added tags as typed', () => {
+    expect(tagLabel('Netflix', 'ja')).toBe('Netflix');
+  });
+
+  test('sorts Japanese defaults by reading and English by label', () => {
+    expect(tagSortKey('league-of-legends', 'ja')).toBe('ろる');
+    expect(tagSortKey('league-of-legends', 'en')).toBe('League of Legends');
+    expect(tagSortKey('Netflix', 'ja')).toBe('Netflix');
+  });
+
+  test('reports a category for defaults only', () => {
+    expect(tagCategory('minecraft')).toBe('gaming');
+    expect(tagCategory('Minecraft')).toBeUndefined();
+    expect(tagCategory('Netflix')).toBeUndefined();
+  });
+});
+
+describe('search', () => {
+  test('finds a default by any of its spellings', () => {
+    expect(matchDefaultTags('valo').map(({ id }) => id)).toContain('valorant');
+    expect(matchDefaultTags('ヴァロ').map(({ id }) => id)).toContain(
+      'valorant',
+    );
+    expect(matchDefaultTags('zzzz-nothing')).toEqual([]);
+  });
+
+  test('exposes every spelling as search text', () => {
+    expect(tagSearchText('valorant')).toContain('ヴァロ');
+    expect(tagSearchText('Netflix')).toBe('Netflix');
+  });
+});

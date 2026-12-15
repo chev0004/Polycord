@@ -1,0 +1,87 @@
+import entries from './defaultTags.json';
+
+export const TAG_CATEGORIES = [
+  'language-learning',
+  'social',
+  'gaming',
+  'media',
+  'creative',
+  'lifestyle',
+] as const;
+
+export type TagCategory = (typeof TAG_CATEGORIES)[number];
+
+export type DefaultTag = {
+  id: string;
+  category: TagCategory;
+  labelEn: string;
+  labelJa: string;
+  readingJa: string;
+  aliases: string[];
+};
+
+export const DEFAULT_TAGS = entries as DefaultTag[];
+
+const fold = (text: string) => text.normalize('NFKC').toLowerCase().trim();
+
+const spellingsOf = (tag: DefaultTag) => [
+  tag.id,
+  tag.labelEn,
+  tag.labelJa,
+  ...tag.aliases,
+];
+
+const byId = new Map(DEFAULT_TAGS.map((tag) => [tag.id, tag]));
+
+const idBySpelling = new Map(
+  DEFAULT_TAGS.flatMap((tag) =>
+    spellingsOf(tag).map((spelling) => [fold(spelling), tag.id] as const),
+  ),
+);
+
+const foldedSpellings = DEFAULT_TAGS.map(
+  (tag) => [tag, spellingsOf(tag).map(fold)] as const,
+);
+
+export const isDefaultTagId = (tag: string) => byId.has(tag);
+
+export const resolveTag = (input: string) =>
+  idBySpelling.get(fold(input)) ?? input.trim();
+
+export const normalizeTags = (tags: string[]) => {
+  const seen = new Set<string>();
+  return tags.map(resolveTag).filter((tag) => {
+    const key = tag.toLowerCase();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+};
+
+export const tagLabel = (tag: string, locale: string) => {
+  const found = byId.get(tag);
+  if (!found) return tag;
+  return locale === 'ja' ? found.labelJa : found.labelEn;
+};
+
+export const tagSortKey = (tag: string, locale: string) => {
+  const found = byId.get(tag);
+  if (!found) return tag;
+  return locale === 'ja' ? found.readingJa : found.labelEn;
+};
+
+export const tagCategory = (tag: string) => byId.get(tag)?.category;
+
+export const tagSearchText = (tag: string) => {
+  const found = byId.get(tag);
+  return found ? spellingsOf(found).join(' ') : tag;
+};
+
+export const matchDefaultTags = (query: string) => {
+  const needle = fold(query);
+  return foldedSpellings
+    .filter(([, spellings]) =>
+      spellings.some((spelling) => spelling.includes(needle)),
+    )
+    .map(([tag]) => tag);
+};
