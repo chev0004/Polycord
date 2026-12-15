@@ -47,6 +47,7 @@ import type { ModState } from '@/features/Admin/types';
 import { useLanguageDisplay } from '@/features/Settings/LanguageDisplay';
 import { useTimeFormat } from '@/features/Settings/TimeFormat';
 import { useIsMobile } from '@/hooks/useMediaQuery';
+import { tagLabel } from '@/lib/defaultTags';
 import { chineseLang } from '@/utils/chineseLang';
 import { AvailabilityRow } from './AvailabilityRow';
 import { BlockDialog } from './BlockDialog';
@@ -434,7 +435,11 @@ export const ProfileCard = ({
   ].filter((item) => item !== undefined);
 
   const renderTag = (value: string, key?: string) => (
-    <Chip key={key} label={value} onClick={() => handleTagClick(value)} />
+    <Chip
+      key={key}
+      label={tagLabel(value, locale)}
+      onClick={() => handleTagClick(value)}
+    />
   );
 
   const languagePillLabel = (

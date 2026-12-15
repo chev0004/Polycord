@@ -1,6 +1,6 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { type ReactNode, useCallback, useEffect, useState } from 'react';
 import {
   MdArrowBack,
@@ -27,6 +27,7 @@ import {
   SheetTextButton,
 } from '@/components/Sheet';
 import { BrowseTags } from '@/features/Tags/BrowseTags';
+import { tagLabel } from '@/lib/defaultTags';
 import type { DiscoveryFilterValues } from './discoveryFilters';
 import type { DiscoverySortValue } from './discoverySort';
 import { type DiscoveryTagCount, MAX_SELECTED_TAGS } from './discoveryTags';
@@ -202,6 +203,7 @@ export const FilterSheet = ({
   countResults,
 }: FilterSheetProps) => {
   const t = useTranslations('Discovery');
+  const locale = useLocale();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(value);
   const [subpage, setSubpage] = useState<string | null>(null);
@@ -499,7 +501,7 @@ export const FilterSheet = ({
                     }
                     onClick={() => toggleTag(tag)}
                   >
-                    {tag}
+                    {tagLabel(tag, locale)}
                     <span className="text-subtle text-xs">({tagCount})</span>
                   </ToggleChip>
                 ))}
