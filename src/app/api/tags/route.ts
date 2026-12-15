@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { scopedRoute } from '@/db/client';
-import { suggestTags } from '@/db/discovery';
+import { listAllTags, suggestTags } from '@/db/discovery';
 import { getActiveUser } from '@/lib/auth';
 import { entitlementLimit } from '@/lib/entitlements';
 
@@ -11,13 +11,15 @@ export const GET = scopedRoute(async (request: Request) => {
   if (!currentUser)
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   const { searchParams } = new URL(request.url);
-  const tags = await suggestTags(
-    currentUser.accountId,
-    (searchParams.get('q') ?? '').slice(0, MAX_QUERY_LENGTH),
-    searchParams
-      .getAll('exclude')
-      .slice(0, entitlementLimit('profile.tags', true)),
-  );
+  const tags = searchParams.has('all')
+    ? await listAllTags(currentUser.accountId)
+    : await suggestTags(
+        currentUser.accountId,
+        (searchParams.get('q') ?? '').slice(0, MAX_QUERY_LENGTH),
+        searchParams
+          .getAll('exclude')
+          .slice(0, entitlementLimit('profile.tags', true)),
+      );
   return NextResponse.json(
     { tags },
     { headers: { 'Cache-Control': 'private, no-store' } },
