@@ -7,22 +7,35 @@ export const useScrollCollapsed = () => {
   const [collapsed, setCollapsed] = useState(false);
 
   useEffect(() => {
+    const scroller = document.scrollingElement ?? document.documentElement;
     let anchor = window.scrollY;
-    const onScroll = () => {
-      const y = window.scrollY;
-      if (y < TOP_ZONE) {
-        setCollapsed(false);
-        anchor = y;
-      } else if (y - anchor > STEP) {
-        setCollapsed(true);
-        anchor = y;
-      } else if (anchor - y > STEP) {
-        setCollapsed(false);
-        anchor = y;
-      }
+    let frame: number | undefined;
+
+    const update = () => {
+      frame = undefined;
+      const scrollLimit = Math.max(
+        0,
+        scroller.scrollHeight - scroller.clientHeight,
+      );
+      const y = Math.max(0, window.scrollY);
+      anchor = Math.min(anchor, scrollLimit);
+      if (y === anchor || (y >= TOP_ZONE && Math.abs(y - anchor) <= STEP))
+        return;
+      setCollapsed(y >= TOP_ZONE && y > anchor);
+      anchor = y;
     };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+
+    const scheduleUpdate = () => {
+      frame ??= window.requestAnimationFrame(update);
+    };
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate);
+
+    return () => {
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+      if (frame !== undefined) window.cancelAnimationFrame(frame);
+    };
   }, []);
 
   return collapsed;
