@@ -7,22 +7,47 @@ export const useScrollCollapsed = () => {
   const [collapsed, setCollapsed] = useState(false);
 
   useEffect(() => {
+    const viewport = window.visualViewport;
+    let layoutHeight = window.innerHeight;
+    let visibleHeight = viewport?.height;
     let anchor = window.scrollY;
-    const onScroll = () => {
+    let frame: number | undefined;
+
+    const update = () => {
+      frame = undefined;
       const y = window.scrollY;
-      if (y < TOP_ZONE) {
-        setCollapsed(false);
+      const nextLayoutHeight = window.innerHeight;
+      const nextVisibleHeight = viewport?.height;
+      const resized =
+        nextLayoutHeight !== layoutHeight ||
+        nextVisibleHeight !== visibleHeight;
+      layoutHeight = nextLayoutHeight;
+      visibleHeight = nextVisibleHeight;
+
+      if (resized) {
+        // Browser controls can change the scroll offset without reversing a swipe.
         anchor = y;
-      } else if (y - anchor > STEP) {
-        setCollapsed(true);
-        anchor = y;
-      } else if (anchor - y > STEP) {
-        setCollapsed(false);
-        anchor = y;
+        return;
       }
+
+      if (y >= TOP_ZONE && Math.abs(y - anchor) <= STEP) return;
+      setCollapsed(y >= TOP_ZONE && y > anchor);
+      anchor = y;
     };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+
+    const scheduleUpdate = () => {
+      frame ??= window.requestAnimationFrame(update);
+    };
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate);
+    viewport?.addEventListener('resize', scheduleUpdate);
+
+    return () => {
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+      viewport?.removeEventListener('resize', scheduleUpdate);
+      if (frame !== undefined) window.cancelAnimationFrame(frame);
+    };
   }, []);
 
   return collapsed;

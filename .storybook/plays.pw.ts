@@ -164,6 +164,47 @@ test('reports a new corner pair and rejects a known mismatch', async ({
   );
 });
 
+const bumpScrollStory = 'navigation-mobiledock--bump-scroll';
+if (!only || only.has(bumpScrollStory)) {
+  test('keeps Bump compact when a taller viewport clamps scroll', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 700 });
+    await page.goto(`/iframe.html?id=${bumpScrollStory}&viewMode=story`);
+    expect(await play(page)).toBe('passed');
+
+    await page.addStyleTag({
+      content: '* { transition-duration: 0s !important }',
+    });
+    const bump = page.getByRole('button', { name: 'Bump profile' });
+    const bumpWidth = () =>
+      bump.evaluate((button) => button.getBoundingClientRect().width);
+
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await expect.poll(bumpWidth).toBeLessThanOrEqual(50);
+    const previousY = await page.evaluate(() => window.scrollY);
+
+    await page.setViewportSize({ width: 390, height: 750 });
+    await expect
+      .poll(() => page.evaluate(() => window.scrollY))
+      .toBeLessThan(previousY - 8);
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) => {
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+        }),
+    );
+    expect(await bumpWidth()).toBeLessThanOrEqual(50);
+
+    await page.evaluate(() => window.scrollBy(0, -20));
+    await expect.poll(bumpWidth).toBeGreaterThan(200);
+    await page.evaluate(() => window.scrollBy(0, 20));
+    await expect.poll(bumpWidth).toBeLessThanOrEqual(50);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect.poll(bumpWidth).toBeGreaterThan(200);
+  });
+}
+
 for (const { id } of Object.values(entries).filter(
   ({ id, type }) => type === 'story' && (!only || only.has(id)),
 )) {
