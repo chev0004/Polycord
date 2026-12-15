@@ -66,7 +66,6 @@ export const MobileDock = ({
   const menuItems = useAccountMenuItems({
     onProfileClick: () => onNavigate(`/${locale}/profile`),
     onSavedClick: () => onNavigate(`/${locale}/saved`),
-    onGuideClick: () => onNavigate(`/${locale}/guide`),
     onSettingsClick: () => onNavigate(`/${locale}/settings`),
     onLogoutClick: onLogout,
   });

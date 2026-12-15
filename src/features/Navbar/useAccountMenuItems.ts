@@ -1,7 +1,6 @@
 import { useTranslations } from 'next-intl';
 import {
   MdBookmarkBorder,
-  MdHelpOutline,
   MdOutlineExitToApp,
   MdOutlineSettings,
   MdPersonOutline,
@@ -12,7 +11,6 @@ export type AccountMenuActions = {
   onProfileClick: () => void;
   onSavedClick?: () => void;
   onSettingsClick: () => void;
-  onGuideClick: () => void;
   onLogoutClick: () => void;
 };
 
@@ -20,11 +18,9 @@ export const useAccountMenuItems = ({
   onProfileClick,
   onSavedClick,
   onSettingsClick,
-  onGuideClick,
   onLogoutClick,
 }: AccountMenuActions): ActionSheetItem[] => {
   const t = useTranslations('UserMenu');
-  const title = useTranslations('PageTitle');
   const items: ActionSheetItem[] = [
     {
       key: 'profile',
@@ -48,12 +44,6 @@ export const useAccountMenuItems = ({
       icon: MdOutlineSettings,
       label: t('settings'),
       onSelect: onSettingsClick,
-    },
-    {
-      key: 'guide',
-      icon: MdHelpOutline,
-      label: title('guide'),
-      onSelect: onGuideClick,
     },
     {
       key: 'logout',
