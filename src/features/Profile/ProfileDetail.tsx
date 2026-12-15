@@ -346,10 +346,9 @@ export const ProfileDetail = ({
       : getLanguageName(language, locale);
   const levelLabel = (level: Proficiency | string) =>
     tProfile(getProficiencyTranslationKey(level));
-  const nameEffect =
-    'group-hover:bg-clip-text group-hover:text-transparent group-hover:[background-image:var(--member-banner-fill)]';
+  const nameEffect = 'group-hover:text-[var(--ct-chip-text)]';
   const iconEffect =
-    'group-hover:translate-x-0 group-hover:text-[#0b0b0c] group-hover:opacity-100 group-hover:[background:var(--member-banner)]';
+    'group-hover:translate-x-0 group-hover:bg-[var(--ct-chip-text)] group-hover:text-[#0b0b0c] group-hover:opacity-100';
 
   const copy = async () => {
     if (!canCopy) return onSignIn?.();
@@ -427,9 +426,6 @@ export const ProfileDetail = ({
         {
           ...deriveCardAccent(profile.premium ? theme.accent : FREE_ACCENT),
           '--member-banner': theme.banner,
-          '--member-banner-fill': theme.banner.startsWith('#')
-            ? `linear-gradient(${theme.banner},${theme.banner})`
-            : theme.banner,
           ...(tinted
             ? { '--card-tint': theme.tint, background: tintedSurface }
             : {}),
@@ -534,9 +530,7 @@ export const ProfileDetail = ({
               <span
                 lang={chineseLang(profile.displayName)}
                 className={`truncate font-bold font-figtree text-[32px] text-foreground leading-[1.1] tracking-[-0.01em] transition-colors ${
-                  copied
-                    ? 'bg-clip-text text-transparent [background-image:var(--member-banner-fill)]'
-                    : nameEffect
+                  copied ? 'text-[var(--ct-chip-text)]' : nameEffect
                 }`}
               >
                 {profile.displayName}
@@ -544,7 +538,7 @@ export const ProfileDetail = ({
               <span
                 className={`flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full transition-all duration-200 ${
                   copied
-                    ? 'text-[#0b0b0c] [background:var(--member-banner)]'
+                    ? 'bg-[var(--ct-chip-text)] text-[#0b0b0c]'
                     : `-translate-x-1 text-muted opacity-0 ${iconEffect}`
                 }`}
               >
