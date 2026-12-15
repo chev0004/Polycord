@@ -142,6 +142,8 @@ export const FilteredTags: Story = {
         onToggle={() => {}}
         onClear={() => {}}
         onApply={() => {}}
+        matchAll={false}
+        onMatchChange={() => {}}
         collapsible
         applied={[{ key: 'country', label: 'Japan', onRemove: () => {} }]}
       />

@@ -42,6 +42,7 @@ const ControlledTagCloud = ({
   collapsible?: boolean;
 }) => {
   const [selected, setSelected] = useState(initial);
+  const [matchAll, setMatchAll] = useState(false);
 
   const toggle = (tag: string) =>
     setSelected((previous) =>
@@ -57,6 +58,8 @@ const ControlledTagCloud = ({
       onToggle={toggle}
       onClear={() => setSelected([])}
       onApply={setSelected}
+      matchAll={matchAll}
+      onMatchChange={setMatchAll}
       collapsible={collapsible}
     />
   );
@@ -101,5 +104,55 @@ export const MobileAtLimit: Story = {
 
     await expect(canvas.getByText('8 selected')).toBeInTheDocument();
     await expect(canvas.getByRole('button', { name: 'Clear' })).toBeVisible();
+  },
+};
+
+export const MatchToggle: Story = {
+  render: () => <ControlledTagCloud />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    expect(
+      canvas.queryByRole('group', { name: 'Tag matching' }),
+    ).not.toBeInTheDocument();
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Gaming (4)' }));
+    const group = within(canvas.getByRole('group', { name: 'Tag matching' }));
+    await expect(group.getByRole('button', { name: 'Any' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+
+    await userEvent.click(group.getByRole('button', { name: 'All' }));
+    await expect(group.getByRole('button', { name: 'All' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  },
+};
+
+export const MobileMoreButton: Story = {
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+  render: () => (
+    <ControlledTagCloud
+      collapsible
+      initial={sampleTags.slice(0, 2).map(({ tag }) => tag)}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const more = await canvas.findByRole('button', { name: /more$/ });
+    const cloud = more.parentElement as HTMLElement;
+
+    await expect(more).toHaveAttribute('aria-expanded', 'false');
+    expect(
+      Math.round(
+        cloud.getBoundingClientRect().right -
+          more.getBoundingClientRect().right,
+      ),
+    ).toBeLessThanOrEqual(4);
+
+    await userEvent.click(more);
+    await expect(more).toHaveAttribute('aria-expanded', 'true');
   },
 };

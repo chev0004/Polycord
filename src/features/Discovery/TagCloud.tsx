@@ -19,9 +19,53 @@ type TagCloudProps = {
   onToggle: (tag: string) => void;
   onClear: () => void;
   onApply: (tags: string[]) => void;
+  matchAll: boolean;
+  onMatchChange: (matchAll: boolean) => void;
   countResults?: (tags: string[], signal: AbortSignal) => Promise<number>;
   collapsible?: boolean;
   applied?: AppliedFilter[];
+};
+
+const CLOUD_ROWS = 3;
+const MORE_RESERVE = 112;
+const MORE_ROW = 38;
+
+type MatchToggleProps = {
+  matchAll: boolean;
+  onChange: (matchAll: boolean) => void;
+  fullWidth?: boolean;
+};
+
+const MatchToggle = ({ matchAll, onChange, fullWidth }: MatchToggleProps) => {
+  const t = useTranslations('Discovery');
+  const segment = (value: boolean, label: string) => (
+    <button
+      type="button"
+      aria-pressed={matchAll === value}
+      onClick={() => onChange(value)}
+      className={`inline-flex h-[30px] items-center justify-center rounded-full px-3 font-medium text-[13px] transition-colors ${
+        fullWidth ? 'flex-1' : ''
+      } ${
+        matchAll === value
+          ? 'bg-primary-darker text-primary-light'
+          : 'text-muted hover:text-foreground'
+      }`}
+    >
+      {label}
+    </button>
+  );
+
+  return (
+    <fieldset
+      aria-label={t('tagMatchLabel')}
+      className={`m-0 gap-0.5 rounded-full border-0 bg-background-darker p-[3px] ${
+        fullWidth ? 'flex w-full' : 'inline-flex'
+      }`}
+    >
+      {segment(false, t('tagMatchAny'))}
+      {segment(true, t('tagMatchAll'))}
+    </fieldset>
+  );
 };
 
 type CloudLayout = {
@@ -37,6 +81,8 @@ export const TagCloud = ({
   onToggle,
   onClear,
   onApply,
+  matchAll,
+  onMatchChange,
   countResults,
   collapsible = false,
   applied = [],
@@ -64,20 +110,31 @@ export const TagCloud = ({
     }
 
     const measure = () => {
-      const chips = [...cloud.children] as HTMLElement[];
+      const chips = [...cloud.children].filter(
+        (child) => !child.hasAttribute('data-more'),
+      ) as HTMLElement[];
       const tops = [...new Set(chips.map((chip) => chip.offsetTop))].sort(
         (a, b) => a - b,
       );
-      if (tops.length <= 2) {
+      if (tops.length <= CLOUD_ROWS) {
         setLayout(null);
         return;
       }
       const rows = chips.map((chip) => tops.indexOf(chip.offsetTop));
+      const limit = cloud.clientWidth - MORE_RESERVE;
       setLayout({
-        cut: rows.findIndex((row) => row >= 2),
+        cut: chips.findIndex(
+          (chip, index) =>
+            rows[index] >= CLOUD_ROWS ||
+            (rows[index] === CLOUD_ROWS - 1 &&
+              chip.offsetLeft + chip.offsetWidth > limit),
+        ),
         rows,
-        closedHeight: tops[1] + tops[0] + chips[0].offsetHeight,
-        fullHeight: cloud.scrollHeight,
+        closedHeight: tops[CLOUD_ROWS - 1] + tops[0] + chips[0].offsetHeight,
+        fullHeight:
+          Math.max(...chips.map((chip) => chip.offsetTop + chip.offsetHeight)) +
+          tops[0] +
+          MORE_ROW,
       });
     };
 
@@ -95,7 +152,9 @@ export const TagCloud = ({
           {t('tagCloudLabel')}
         </span>
         {selected.length > 0 ? (
-          <span className="flex items-center gap-1.5 font-medium text-[13px]">
+          <span
+            className={`flex items-center gap-1.5 font-medium text-[13px] ${collapsible ? 'ml-auto' : ''}`}
+          >
             <span className="text-primary-light">
               {t('tagCloudSelected', { count: selected.length })}
             </span>
@@ -119,23 +178,11 @@ export const TagCloud = ({
             countResults={countResults}
           />
         )}
-        {layout ? (
-          <button
-            type="button"
-            aria-expanded={open}
-            onClick={() => setOpen((previous) => !previous)}
-            className="ml-auto inline-flex h-8 items-center gap-0.5 pl-2 font-semibold text-[13px] text-primary focus-visible:text-primary-light active:opacity-70"
-          >
-            {open
-              ? t('tagCloudLess')
-              : t('tagCloudMore', { count: hiddenCount })}
-            <MdExpandMore
-              size={18}
-              aria-hidden
-              className={`transition-transform duration-[450ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${open ? 'rotate-180' : ''}`}
-            />
-          </button>
-        ) : null}
+        {collapsible || selected.length === 0 ? null : (
+          <span className="ml-auto">
+            <MatchToggle matchAll={matchAll} onChange={onMatchChange} />
+          </span>
+        )}
         {limitReached ? (
           <output
             className={`text-[13px] text-subtle ${collapsible ? 'basis-full' : ''}`}
@@ -144,6 +191,9 @@ export const TagCloud = ({
           </output>
         ) : null}
       </div>
+      {collapsible && selected.length > 0 ? (
+        <MatchToggle matchAll={matchAll} onChange={onMatchChange} fullWidth />
+      ) : null}
       <div
         ref={cloudRef}
         className="-m-1 relative flex flex-wrap content-start gap-2 overflow-hidden p-1 transition-[height] duration-[550ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
@@ -184,7 +234,7 @@ export const TagCloud = ({
               style={
                 layout && folded && open
                   ? {
-                      transitionDelay: `${(layout.rows[position] - 2) * 60 + (position % 6) * 18}ms`,
+                      transitionDelay: `${Math.max(0, layout.rows[position] - CLOUD_ROWS) * 60 + (position % 6) * 18}ms`,
                     }
                   : undefined
               }
@@ -239,6 +289,24 @@ export const TagCloud = ({
             </button>
           );
         })}
+        {layout ? (
+          <button
+            type="button"
+            data-more
+            aria-expanded={open}
+            onClick={() => setOpen((previous) => !previous)}
+            className="absolute right-1 bottom-1 inline-flex h-[34px] items-center gap-0.5 pl-2 font-semibold text-[13px] text-primary focus-visible:text-primary-light active:opacity-70"
+          >
+            {open
+              ? t('tagCloudLess')
+              : t('tagCloudMore', { count: hiddenCount })}
+            <MdExpandMore
+              size={18}
+              aria-hidden
+              className={`transition-transform duration-[450ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${open ? 'rotate-180' : ''}`}
+            />
+          </button>
+        ) : null}
       </div>
     </div>
   );
