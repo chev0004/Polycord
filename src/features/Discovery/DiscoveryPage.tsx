@@ -500,22 +500,19 @@ export const DiscoveryPage = ({
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
-  const query = buildDiscoveryQuery({
+  const discoveryState = {
     filterValues,
     searchQuery: debouncedSearch,
     selectedTags,
     matchAllTags,
     sortValue,
     page,
-  });
+  };
 
+  const query = buildDiscoveryQuery(discoveryState);
   const requestUrl = `/api/discovery?${query}&locale=${locale}${stacked && page > 1 ? '&stack=1' : ''}`;
   const nextPageUrl = `/api/discovery?${buildDiscoveryQuery({
-    filterValues,
-    searchQuery: debouncedSearch,
-    selectedTags,
-    matchAllTags,
-    sortValue,
+    ...discoveryState,
     page: page + 1,
   })}&locale=${locale}${stacked ? '&stack=1' : ''}`;
   const [loadedUrl, setLoadedUrl] = useState(requestUrl);
@@ -710,14 +707,7 @@ export const DiscoveryPage = ({
     setLoadedUrl(requestUrl);
   }, [remote, urlQuery, requestUrl, discoveryData]);
 
-  const criteriaKey = buildDiscoveryQuery({
-    filterValues,
-    searchQuery: debouncedSearch,
-    selectedTags,
-    matchAllTags,
-    sortValue,
-    page: 1,
-  });
+  const criteriaKey = buildDiscoveryQuery({ ...discoveryState, page: 1 });
 
   useEffect(() => {
     if (urlQuery !== null) discoveryCache.setCriteria(criteriaKey);
