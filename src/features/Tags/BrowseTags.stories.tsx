@@ -5,7 +5,16 @@ import { BrowseTags } from './BrowseTags';
 import 'src/app/globals.css';
 
 const catalog = [
-  ...['Anime', 'Gaming', 'Cooking', 'Travel', 'Music', 'Photography', 'Zelda'],
+  ...[
+    'Anime',
+    'Gaming',
+    'Cooking',
+    'Travel',
+    'Music',
+    'Photography',
+    'Zelda',
+    'ANIME',
+  ],
   ...['Valorant', 'ゲーム', 'アニメ', 'ラーメン', '写真', '音楽', 'Élan'],
   ...Array.from({ length: 40 }, (_, index) => `Topic ${index + 1}`),
 ].map((tag, index) => ({ tag, count: 60 - index }));
@@ -24,11 +33,24 @@ const installTagApi = () => {
   };
 };
 
-const Harness = ({ limit = 3 }: { limit?: number }) => {
+const Harness = ({
+  limit = 3,
+  caseInsensitive,
+  countResults,
+}: Pick<
+  React.ComponentProps<typeof BrowseTags>,
+  'caseInsensitive' | 'countResults'
+> & { limit?: number }) => {
   const [selected, setSelected] = useState<string[]>(['Anime']);
   return (
     <div className="flex min-h-[560px] flex-col items-start gap-3 p-6">
-      <BrowseTags selected={selected} limit={limit} onApply={setSelected} />
+      <BrowseTags
+        selected={selected}
+        limit={limit}
+        onApply={setSelected}
+        caseInsensitive={caseInsensitive}
+        countResults={countResults}
+      />
       <output className="text-sm">{selected.join(', ')}</output>
     </div>
   );
@@ -104,6 +126,47 @@ export const SearchFiltersTheList: Story = {
   },
 };
 
+export const ProfileSelectionIgnoresCase: Story = {
+  render: () => <Harness caseInsensitive />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Browse all tags' }),
+    );
+    const panel = within(await within(document.body).findByRole('dialog'));
+    const variant = await panel.findByRole('button', { name: /^ANIME/ });
+    await expect(variant).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(variant);
+    await userEvent.click(panel.getByRole('button', { name: 'Done' }));
+    await waitFor(() =>
+      expect(canvas.getByRole('status')).toBeEmptyDOMElement(),
+    );
+  },
+};
+
+export const DiscoveryPreviewsResultCount: Story = {
+  render: () => (
+    <Harness countResults={async (tags) => (tags.length === 1 ? 3 : 1)} />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Browse all tags' }),
+    );
+    const panel = within(await within(document.body).findByRole('dialog'));
+    await panel.findByRole('button', { name: 'Show 3 profiles' });
+    await userEvent.click(
+      await panel.findByRole('button', { name: /^Gaming/ }),
+    );
+    await userEvent.click(
+      await panel.findByRole('button', { name: 'Show 1 profile' }),
+    );
+    await waitFor(() =>
+      expect(canvas.getByRole('status')).toHaveTextContent('Anime, Gaming'),
+    );
+  },
+};
+
 export const AlphabeticalTab: Story = {
   render: () => <Harness />,
   play: async ({ canvasElement }) => {
@@ -115,5 +178,9 @@ export const AlphabeticalTab: Story = {
     await userEvent.click(await panel.findByRole('tab', { name: 'A to Z' }));
     await expect(panel.getByRole('heading', { name: 'A' })).toBeVisible();
     await expect(panel.getByRole('heading', { name: '#' })).toBeInTheDocument();
+    await userEvent.type(panel.getByRole('textbox'), 'a');
+    await expect(panel.getByRole('heading', { name: 'A' })).toBeInTheDocument();
+    await expect(panel.getByRole('heading', { name: 'Z' })).toBeInTheDocument();
+    await expect(panel.queryByRole('heading', { name: 'C' })).toBeNull();
   },
 };
