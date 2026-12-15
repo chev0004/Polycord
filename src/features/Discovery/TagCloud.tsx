@@ -145,6 +145,22 @@ export const TagCloud = ({
 
   const hiddenCount = layout ? applied.length + ordered.length - layout.cut : 0;
 
+  const foldProps = (position: number) => {
+    if (!layout || position < layout.cut) {
+      return { className: 'transition-colors duration-150' };
+    }
+    return {
+      'aria-hidden': !open || undefined,
+      tabIndex: open ? undefined : -1,
+      style: open
+        ? {
+            transitionDelay: `${Math.max(0, layout.rows[position] - CLOUD_ROWS) * 60 + (position % 6) * 18}ms`,
+          }
+        : undefined,
+      className: `transition-[opacity,transform,background-color,border-color] duration-500 ${open ? '' : '-translate-y-2.5 pointer-events-none scale-90 opacity-0'}`,
+    };
+  };
+
   return (
     <div className="mt-1 flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -203,24 +219,28 @@ export const TagCloud = ({
             : undefined
         }
       >
-        {applied.map((filter) => (
-          <button
-            key={filter.key}
-            type="button"
-            lang={chineseLang(filter.label)}
-            onClick={filter.onRemove}
-            aria-label={t('removeFilter', { label: filter.label })}
-            className="inline-flex items-center gap-1 rounded-full border border-primary bg-primary px-[13px] py-1.5 font-semibold text-[13px] text-on-primary focus-visible:bg-primary-light"
-          >
-            {filter.label}
-            <MdClose size={15} aria-hidden />
-          </button>
-        ))}
+        {applied.map((filter, index) => {
+          const { className: foldClass, ...fold } = foldProps(index);
+          return (
+            <button
+              key={filter.key}
+              type="button"
+              lang={chineseLang(filter.label)}
+              onClick={filter.onRemove}
+              aria-label={t('removeFilter', { label: filter.label })}
+              {...fold}
+              className={`inline-flex items-center gap-1 rounded-full border border-primary bg-primary px-[13px] py-1.5 font-semibold text-[13px] text-on-primary focus-visible:bg-primary-light ${foldClass}`}
+            >
+              {filter.label}
+              <MdClose size={15} aria-hidden />
+            </button>
+          );
+        })}
         {ordered.map(({ tag, count }, index) => {
           const active = selected.includes(tag);
-          const position = index + applied.length;
-          const folded = layout !== null && position >= layout.cut;
-          const hidden = folded && !open;
+          const { className: foldClass, ...fold } = foldProps(
+            index + applied.length,
+          );
 
           return (
             <button
@@ -228,21 +248,9 @@ export const TagCloud = ({
               type="button"
               aria-pressed={active}
               disabled={limitReached && !active}
-              aria-hidden={hidden || undefined}
-              tabIndex={hidden ? -1 : undefined}
               onClick={() => onToggle(tag)}
-              style={
-                layout && folded && open
-                  ? {
-                      transitionDelay: `${Math.max(0, layout.rows[position] - CLOUD_ROWS) * 60 + (position % 6) * 18}ms`,
-                    }
-                  : undefined
-              }
-              className={`inline-flex items-center gap-1.5 rounded-full border px-[13px] py-1.5 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                folded
-                  ? `transition-[opacity,transform,background-color,border-color] duration-500 ${hidden ? '-translate-y-2.5 scale-90 opacity-0' : ''}`
-                  : 'transition-colors duration-150'
-              } ${
+              {...fold}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-[13px] py-1.5 ease-[cubic-bezier(0.16,1,0.3,1)] ${foldClass} ${
                 limitReached && !active ? 'cursor-not-allowed opacity-50' : ''
               } ${
                 collapsible

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { expect, userEvent, within } from '@storybook/test';
 import { useState } from 'react';
 import { type DiscoveryTagCount, MAX_SELECTED_TAGS } from './discoveryTags';
-import { TagCloud } from './TagCloud';
+import { type AppliedFilter, TagCloud } from './TagCloud';
 import 'src/app/globals.css';
 
 const sampleTags: DiscoveryTagCount[] = [
@@ -35,9 +35,11 @@ export default meta;
 type Story = StoryObj<typeof TagCloud>;
 
 const ControlledTagCloud = ({
+  applied,
   initial = [],
   collapsible,
 }: {
+  applied?: AppliedFilter[];
   initial?: string[];
   collapsible?: boolean;
 }) => {
@@ -60,6 +62,7 @@ const ControlledTagCloud = ({
       onApply={setSelected}
       matchAll={matchAll}
       onMatchChange={setMatchAll}
+      applied={applied}
       collapsible={collapsible}
     />
   );
@@ -131,11 +134,25 @@ export const MatchToggle: Story = {
   },
 };
 
+const appliedFilters = [
+  'Japanese',
+  'English',
+  'French',
+  'Korean',
+  'Portuguese',
+  'Mandarin Chinese',
+  'United States',
+  'United Kingdom',
+  'Spain',
+  'Australia',
+].map((label) => ({ key: label, label, onRemove: () => {} }));
+
 export const MobileMoreButton: Story = {
   parameters: { viewport: { defaultViewport: 'mobile1' } },
   render: () => (
     <ControlledTagCloud
       collapsible
+      applied={appliedFilters}
       initial={sampleTags.slice(0, 2).map(({ tag }) => tag)}
     />
   ),
@@ -146,6 +163,9 @@ export const MobileMoreButton: Story = {
 
     await expect(more).toHaveAttribute('aria-expanded', 'false');
     expect(
+      canvas.getAllByRole('button', { name: /^Remove / }).length,
+    ).toBeLessThan(appliedFilters.length);
+    expect(
       Math.round(
         cloud.getBoundingClientRect().right -
           more.getBoundingClientRect().right,
@@ -154,5 +174,8 @@ export const MobileMoreButton: Story = {
 
     await userEvent.click(more);
     await expect(more).toHaveAttribute('aria-expanded', 'true');
+    expect(canvas.getAllByRole('button', { name: /^Remove / })).toHaveLength(
+      appliedFilters.length,
+    );
   },
 };
