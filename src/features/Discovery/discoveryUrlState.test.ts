@@ -40,4 +40,12 @@ describe('tag match url state', () => {
     expect(state.matchAllTags).toBe(true);
     expect(buildDiscoveryQuery(state)).toBe('tag=a&tag=b&match=all');
   });
+
+  it('deduplicates tags before applying the selection cap', () => {
+    const params = new URLSearchParams(
+      [...'aabcdefghi'].map((tag) => ['tag', tag]),
+    );
+
+    expect(parseDiscoveryState(params).selectedTags).toEqual([...'abcdefgh']);
+  });
 });
