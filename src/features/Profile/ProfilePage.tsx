@@ -71,6 +71,7 @@ import {
 import { useBumpCountdown } from '@/features/Navbar/useBumpCountdown';
 import { ReturnLink } from '@/features/Navigation/ReturnLink';
 import { BrowseTags } from '@/features/Tags/BrowseTags';
+import { RelatedTags } from '@/features/Tags/RelatedTags';
 import { useFormDraft } from '@/hooks/useFormDraft';
 import { useIsMobile } from '@/hooks/useMediaQuery';
 import { isDefaultTagId, resolveTag, tagLabel } from '@/lib/defaultTags';
@@ -775,6 +776,11 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
               </button>
             </div>
             <FieldError id={`${tagsInputId}-error`}>{tagsError}</FieldError>
+            <RelatedTags
+              seeds={currentTags.slice(0, tagCap)}
+              onPick={handleAddTag}
+              disabled={currentTags.length >= tagCap}
+            />
             <p className="text-[12px] text-subtle">
               {t('tagCounterHint', {
                 count: Math.min(currentTags.length, tagCap),
