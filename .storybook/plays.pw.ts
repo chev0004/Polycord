@@ -202,6 +202,25 @@ if (!only || only.has(bumpScrollStory)) {
     await expect.poll(bumpWidth).toBeLessThanOrEqual(50);
     await page.evaluate(() => window.scrollTo(0, 0));
     await expect.poll(bumpWidth).toBeGreaterThan(200);
+
+    await page.evaluate(() => window.scrollTo(0, 150));
+    await expect.poll(bumpWidth).toBeLessThanOrEqual(50);
+    await page.evaluate(async () => {
+      const viewport = window.visualViewport;
+      if (!viewport) throw new Error('Expected a visual viewport');
+      let height = viewport.height;
+      Object.defineProperty(viewport, 'height', { get: () => height });
+
+      for (const y of [120, 90, 60, 30, 0]) {
+        window.scrollTo(0, y);
+        height -= 5;
+        viewport.dispatchEvent(new Event('resize'));
+        await new Promise<void>((resolve) => {
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+        });
+      }
+    });
+    await expect.poll(bumpWidth).toBeGreaterThan(200);
   });
 }
 
