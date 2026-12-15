@@ -13,6 +13,7 @@ type BrowseTagsProps = {
   selected: string[];
   limit: number;
   onApply: (tags: string[]) => void;
+  caseInsensitive?: boolean;
   className?: string;
 };
 
@@ -20,6 +21,7 @@ export const BrowseTags = ({
   selected,
   limit,
   onApply,
+  caseInsensitive = false,
   className,
 }: BrowseTagsProps) => {
   const t = useTranslations('Tags');
@@ -32,19 +34,28 @@ export const BrowseTags = ({
     setOpen(next);
   };
 
+  const tagKey = (tag: string) => (caseInsensitive ? tag.toLowerCase() : tag);
+
   const toggle = (tag: string) =>
-    setDraft((previous) =>
-      previous.includes(tag)
-        ? previous.filter((entry) => entry !== tag)
-        : [...previous, tag],
-    );
+    setDraft((previous) => {
+      const next = previous.filter((entry) => tagKey(entry) !== tagKey(tag));
+      if (next.length !== previous.length) return next;
+      return previous.length < limit ? [...previous, tag] : previous;
+    });
 
   const apply = () => {
     onApply(draft);
     setOpen(false);
   };
 
-  const picker = <TagPicker selected={draft} limit={limit} onToggle={toggle} />;
+  const picker = (
+    <TagPicker
+      selectedCount={draft.length}
+      isSelected={(tag) => draft.some((entry) => tagKey(entry) === tagKey(tag))}
+      limit={limit}
+      onToggle={toggle}
+    />
+  );
 
   const footer = (
     <>

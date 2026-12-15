@@ -717,6 +717,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
               <BrowseTags
                 selected={currentTags}
                 limit={tagCap}
+                caseInsensitive
                 onApply={(tags) => {
                   setTagError(null);
                   field.onChange(tags);

@@ -12,7 +12,8 @@ type TagCount = { tag: string; count: number };
 type Tab = 'popular' | 'az';
 
 type TagPickerProps = {
-  selected: string[];
+  selectedCount: number;
+  isSelected: (tag: string) => boolean;
   limit: number;
   onToggle: (tag: string) => void;
 };
@@ -35,7 +36,12 @@ const chipClasses = (on: boolean) =>
       : 'border-transparent bg-primary-darker text-primary-light hover:bg-primary-dark'
   }`;
 
-export const TagPicker = ({ selected, limit, onToggle }: TagPickerProps) => {
+export const TagPicker = ({
+  selectedCount,
+  isSelected,
+  limit,
+  onToggle,
+}: TagPickerProps) => {
   const t = useTranslations('Tags');
   const locale = useLocale();
   const all = useAllTags();
@@ -57,7 +63,7 @@ export const TagPicker = ({ selected, limit, onToggle }: TagPickerProps) => {
   const present = sections.map(({ key }) => key);
   const bandStart = Math.min(...visible.map((key) => index.indexOf(key)));
   const bandEnd = Math.max(...visible.map((key) => index.indexOf(key)));
-  const full = selected.length >= limit;
+  const full = selectedCount >= limit;
 
   const syncVisible = () => {
     const box = listRef.current;
@@ -118,7 +124,7 @@ export const TagPicker = ({ selected, limit, onToggle }: TagPickerProps) => {
           ))}
         </div>
         <span className="text-primary text-xs">
-          {t('selected', { count: selected.length, limit })}
+          {t('selected', { count: selectedCount, limit })}
         </span>
       </div>
       {indexed ? (
@@ -165,7 +171,7 @@ export const TagPicker = ({ selected, limit, onToggle }: TagPickerProps) => {
               ) : null}
               <div className="flex flex-wrap gap-1.5">
                 {group.map(({ tag, count }) => {
-                  const on = selected.includes(tag);
+                  const on = isSelected(tag);
                   return (
                     <button
                       key={tag}
