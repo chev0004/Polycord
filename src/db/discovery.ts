@@ -468,11 +468,13 @@ export const suggestTags = async (
   return matches.filter(available).slice(0, SEARCH_TAG_SUGGESTIONS);
 };
 
-export const listAllTags = (viewerUserId: string) =>
+export const listAllTags = (viewerUserId?: string) =>
   tagCounts(
     and(
       discoverable(),
-      sql`${profiles.userId} not in ${blockedUserIds(viewerUserId)}`,
+      viewerUserId
+        ? sql`${profiles.userId} not in ${blockedUserIds(viewerUserId)}`
+        : undefined,
     ),
     BROWSE_TAG_LIMIT,
   );
