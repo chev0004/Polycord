@@ -40,7 +40,6 @@ export const ProfileMenu: Story = {
       'Profile',
       'Saved',
       'Settings',
-      'Profile guide',
       'Log out',
     ]);
     await expect(args.onNavigate).not.toHaveBeenCalled();
@@ -63,19 +62,11 @@ export const ProfileMenu: Story = {
     );
 
     await openMenu();
-    await userEvent.click(
-      screen.getByRole('button', { name: 'Profile guide' }),
-    );
-    await waitFor(() =>
-      expect(args.onNavigate).toHaveBeenCalledWith('/en/guide'),
-    );
-
-    await openMenu();
     await userEvent.click(screen.getByRole('button', { name: 'Close' }));
     await waitFor(() =>
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
     );
-    await expect(args.onNavigate).toHaveBeenCalledTimes(3);
+    await expect(args.onNavigate).toHaveBeenCalledTimes(2);
     await expect(args.onBump).not.toHaveBeenCalled();
   },
 };

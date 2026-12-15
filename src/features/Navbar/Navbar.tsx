@@ -31,7 +31,6 @@ type NavbarProps = {
   onBumpHintClose?: () => void;
   onSavedClick?: () => void;
   onSettingsClick: () => void;
-  onGuideClick: () => void;
   onLogoutClick: () => void;
 };
 
@@ -55,7 +54,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   onBumpHintClose,
   onSavedClick,
   onSettingsClick,
-  onGuideClick,
   onLogoutClick,
 }) => {
   const t = useTranslations();
@@ -125,7 +123,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onProfileClick={onProfileClick}
                 onSavedClick={onSavedClick}
                 onSettingsClick={onSettingsClick}
-                onGuideClick={onGuideClick}
                 onLogoutClick={onLogoutClick}
               />
             </div>

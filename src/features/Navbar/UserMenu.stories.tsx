@@ -10,7 +10,6 @@ const meta: Meta<typeof UserMenu> = {
     iconUrl: MOCK_USER_AVATAR_URL,
     onProfileClick: fn(),
     onSettingsClick: fn(),
-    onGuideClick: fn(),
     onLogoutClick: fn(),
   },
   decorators: [
@@ -33,7 +32,6 @@ export const Default: Story = {
     await userEvent.click(trigger);
 
     await expect(await screen.findByText('Profile')).toBeInTheDocument();
-    await expect(await screen.findByText('Profile guide')).toBeInTheDocument();
     await expect(await screen.findByText('Settings')).toBeInTheDocument();
     await expect(await screen.findByText('Log out')).toBeInTheDocument();
     await expect(screen.queryByText('Bump')).not.toBeInTheDocument();
