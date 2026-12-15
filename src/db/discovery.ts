@@ -29,9 +29,11 @@ import {
   DEFAULT_TAGS,
   isDefaultTagId,
   matchDefaultTags,
+  normalizeTags,
   resolveTag,
 } from '@/lib/defaultTags';
 import { entitlementLimit } from '@/lib/entitlements';
+import { MIN_SHARED_PROFILES, rankRelatedTags } from '@/lib/relatedTags';
 import { premiumAccountSql } from './billing';
 import { db } from './client';
 import { discoveryAvailability } from './discoveryAvailability';
@@ -492,6 +494,39 @@ export const suggestTags = async (
   ]
     .filter(available)
     .slice(0, SEARCH_TAG_SUGGESTIONS);
+};
+
+export const relatedTags = async (
+  viewerUserId: string | undefined,
+  seeds: string[],
+) => {
+  const seedTags = normalizeTags(seeds);
+  if (!seedTags.length) return [];
+  const visible = and(
+    discoverable(),
+    viewerUserId
+      ? sql`${profiles.userId} not in ${blockedUserIds(viewerUserId)}`
+      : undefined,
+  );
+  const overlap = sql`${activeTagsSql()} && array[${sql.join(
+    seedTags.map((tag) => sql`${tag}`),
+    sql`, `,
+  )}]::text[]`;
+  const [{ rows: candidates }, { rows: seeded }] = await Promise.all([
+    db.execute<{ tag: string; shared: number; total: number }>(
+      sql`select tag, shared, total from (
+        select tag, (count(*) filter (where ${overlap}))::int as shared, count(*)::int as total
+        from ${profiles} inner join ${users} on ${profiles.userId} = ${users.id}
+        cross join lateral unnest(${activeTagsSql()}) tag where ${visible} group by tag
+      ) counted where shared >= ${MIN_SHARED_PROFILES}`,
+    ),
+    db.execute<{ count: number }>(
+      sql`select count(*)::int as count from ${profiles}
+        inner join ${users} on ${profiles.userId} = ${users.id}
+        where ${visible} and ${overlap}`,
+    ),
+  ]);
+  return rankRelatedTags(seedTags, seeded[0].count, candidates);
 };
 
 export const listAllTags = async (viewerUserId?: string) => {
