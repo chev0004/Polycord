@@ -1053,30 +1053,44 @@ const Dock = ({
   useLayoutEffect(() => {
     const element = items.current[tab];
     if (!element) return;
-    const to = { left: element.offsetLeft, width: element.offsetWidth };
+    const measure = () => ({
+      left: element.offsetLeft,
+      width: element.offsetWidth,
+    });
+    const to = measure();
     const from = previous.current;
     previous.current = to;
-    if (!from || from.left === to.left) {
+    let settle: ReturnType<typeof setTimeout> | undefined;
+    let hide: ReturnType<typeof setTimeout> | undefined;
+    if (from && from.left !== to.left) {
+      const left = Math.min(from.left, to.left);
+      setIndicator({
+        left,
+        width: Math.max(from.left + from.width, to.left + to.width) - left,
+        stretch: true,
+      });
+      setTip(tab);
+      settle = setTimeout(() => setIndicator({ ...to, stretch: false }), 170);
+      hide = setTimeout(
+        () => setTip((current) => (current === tab ? null : current)),
+        1300,
+      );
+    } else {
       setIndicator({ ...to, stretch: false });
-      return;
     }
-    setIndicator({
-      left: Math.min(from.left, to.left),
-      width:
-        Math.max(from.left + from.width, to.left + to.width) -
-        Math.min(from.left, to.left),
-      stretch: true,
+
+    const observer = new ResizeObserver(() => {
+      const next = measure();
+      const measured = previous.current;
+      if (measured?.left === next.left && measured.width === next.width) return;
+      clearTimeout(settle);
+      previous.current = next;
+      setIndicator({ ...next, stretch: false });
     });
-    setTip(tab);
-    const settle = setTimeout(
-      () => setIndicator({ ...to, stretch: false }),
-      170,
-    );
-    const hide = setTimeout(
-      () => setTip((current) => (current === tab ? null : current)),
-      1300,
-    );
+    if (element.parentElement) observer.observe(element.parentElement);
+
     return () => {
+      observer.disconnect();
       clearTimeout(settle);
       clearTimeout(hide);
     };
