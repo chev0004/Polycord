@@ -3,6 +3,7 @@ import {
   getLanguageName,
   proficiencyOptions,
 } from '@/constants/languages';
+import { tagSearchText } from '@/lib/defaultTags';
 import { matchingLanguageCodes } from './languageSearch';
 import type { DiscoveryProfile } from './ProfileCard';
 
@@ -26,7 +27,7 @@ export const buildProfileSearchText = (
     profile.timezone ?? '',
     profile.timezone ? formatTimezone(profile.timezone) : '',
     profile.about ?? '',
-    profile.tags.join(' '),
+    profile.tags.map(tagSearchText).join(' '),
     profile.targetLanguages
       .map(
         (language) =>
