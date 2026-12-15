@@ -27,6 +27,7 @@ import { useToastStack } from '@/hooks/useToast';
 import { MobileNavigation } from './MobileNavigation';
 import { NavigationBumpContext } from './NavigationBump';
 import { useRouteProgressRouter } from './RouteProgress';
+import { StaffBackBar } from './StaffBackBar';
 import { signInHref } from './signIn';
 
 const PendingCasesContext = createContext<(count: number) => void>(() => {});
@@ -115,15 +116,18 @@ export const AppShell = ({
   const staffArea = pathname.split('/')[2] === 'admin';
   const dockable = isLoggedIn && !staffArea;
   const docked = dockable && mobile === true;
+  const staffMobile = staffArea && mobile === true;
+  const Header = staffMobile ? StaffBackBar : Navbar;
 
   const shell = (
     <NavigationBumpContext.Provider value={{ ...bump, showHint: showBumpHint }}>
       <PendingCasesContext.Provider value={setLiveCases}>
         <div
           className={`flex min-h-screen flex-col bg-background-main pb-[var(--dock-space,0px)] text-foreground ${onPublicProfileRoute ? 'max-md:[&:not(:has(main))]:invisible' : ''}`}
-          data-mobile-dock={docked || undefined}
+          data-mobile-dock={docked || staffMobile || undefined}
         >
-          <Navbar
+          <Header
+            locale={locale}
             iconUrl={userAvatarUrl}
             isLoggedIn={isLoggedIn}
             viewerLoading={viewerLoading}

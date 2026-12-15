@@ -1053,83 +1053,94 @@ const Dock = ({
   useLayoutEffect(() => {
     const element = items.current[tab];
     if (!element) return;
-    const to = { left: element.offsetLeft, width: element.offsetWidth };
+    const measure = () => ({
+      left: element.offsetLeft,
+      width: element.offsetWidth,
+    });
+    const to = measure();
     const from = previous.current;
     previous.current = to;
-    if (!from || from.left === to.left) {
+    let settle: ReturnType<typeof setTimeout> | undefined;
+    let hide: ReturnType<typeof setTimeout> | undefined;
+    if (from && from.left !== to.left) {
+      const left = Math.min(from.left, to.left);
+      setIndicator({
+        left,
+        width: Math.max(from.left + from.width, to.left + to.width) - left,
+        stretch: true,
+      });
+      setTip(tab);
+      settle = setTimeout(() => setIndicator({ ...to, stretch: false }), 170);
+      hide = setTimeout(
+        () => setTip((current) => (current === tab ? null : current)),
+        1300,
+      );
+    } else {
       setIndicator({ ...to, stretch: false });
-      return;
     }
-    setIndicator({
-      left: Math.min(from.left, to.left),
-      width:
-        Math.max(from.left + from.width, to.left + to.width) -
-        Math.min(from.left, to.left),
-      stretch: true,
+
+    const observer = new ResizeObserver(() => {
+      const next = measure();
+      const measured = previous.current;
+      if (measured?.left === next.left && measured.width === next.width) return;
+      clearTimeout(settle);
+      previous.current = next;
+      setIndicator({ ...next, stretch: false });
     });
-    setTip(tab);
-    const settle = setTimeout(
-      () => setIndicator({ ...to, stretch: false }),
-      170,
-    );
-    const hide = setTimeout(
-      () => setTip((current) => (current === tab ? null : current)),
-      1300,
-    );
+    if (element.parentElement) observer.observe(element.parentElement);
+
     return () => {
+      observer.disconnect();
       clearTimeout(settle);
       clearTimeout(hide);
     };
   }, [tab]);
 
   const button = (id: ModTab, Icon: IconType, badge?: number) => (
-    <button
-      ref={(element) => {
-        items.current[id] = element;
-      }}
-      type="button"
-      onClick={() => setTab(id)}
-      onPointerDown={prefetch[id]}
-      onFocus={prefetch[id]}
-      aria-label={labels[id]}
-      aria-current={tab === id ? 'page' : undefined}
-      className={`relative z-[2] flex h-12 w-12 items-center justify-center rounded-full transition-[color,transform] duration-300 active:scale-[0.92] ${tab === id ? 'text-on-primary' : 'text-muted'}`}
-    >
-      <Icon size={24} />
-      {badge ? (
-        <span
-          className={`absolute top-1.5 right-1.5 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-discord-blue px-[5px] font-bold text-[10px] text-white ring-2 ${tab === id ? 'ring-primary' : 'ring-background-darker'}`}
-        >
-          {badge}
-        </span>
-      ) : null}
-      <span
-        aria-hidden
-        className={`-translate-x-1/2 pointer-events-none absolute bottom-[calc(100%+12px)] left-1/2 whitespace-nowrap rounded-full bg-primary px-2.5 py-[5px] font-bold text-on-primary text-xs transition-[opacity,transform] duration-300 ${tip === id ? 'translate-y-0 opacity-100' : 'translate-y-1.5 opacity-0'}`}
+    <div className="flex flex-1 basis-0 justify-center">
+      <button
+        ref={(element) => {
+          items.current[id] = element;
+        }}
+        type="button"
+        onClick={() => setTab(id)}
+        onPointerDown={prefetch[id]}
+        onFocus={prefetch[id]}
+        aria-label={labels[id]}
+        aria-current={tab === id ? 'page' : undefined}
+        className={`relative z-[2] flex h-12 w-12 items-center justify-center rounded-full transition-[color,transform] duration-300 active:scale-[0.92] ${tab === id ? 'text-on-primary' : 'text-muted'}`}
       >
-        {labels[id]}
-      </span>
-    </button>
+        <Icon size={24} />
+        {badge ? (
+          <span
+            className={`absolute top-1.5 right-1.5 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-discord-blue px-[5px] font-bold text-[10px] text-white ring-2 ${tab === id ? 'ring-primary' : 'ring-background-darker'}`}
+          >
+            {badge}
+          </span>
+        ) : null}
+        <span
+          aria-hidden
+          className={`-translate-x-1/2 pointer-events-none absolute bottom-[calc(100%+12px)] left-1/2 whitespace-nowrap rounded-full bg-primary px-2.5 py-[5px] font-bold text-on-primary text-xs transition-[opacity,transform] duration-300 ${tip === id ? 'translate-y-0 opacity-100' : 'translate-y-1.5 opacity-0'}`}
+        >
+          {labels[id]}
+        </span>
+      </button>
+    </div>
   );
-  const surface =
-    'flex items-center gap-1 rounded-full bg-background-darker p-[5px] shadow-[0_0_0_1px_var(--color-line-strong),0_14px_30px_-6px_rgba(0,0,0,0.7)]';
-
   return (
     <nav
       aria-label={t('dockLabel')}
-      className="-translate-x-1/2 fixed bottom-[calc(env(safe-area-inset-bottom)+14px)] left-1/2 z-40 flex items-center gap-3 font-figtree"
+      className="-translate-x-1/2 fixed bottom-[calc(env(safe-area-inset-bottom)+14px)] left-1/2 z-40 flex w-[min(320px,calc(100vw-32px))] flex-col rounded-[32px] bg-background-darker p-2 font-figtree shadow-[0_0_0_1px_var(--color-line-strong),0_14px_30px_-6px_rgba(0,0,0,0.7)]"
     >
-      {indicator ? (
-        <span
-          aria-hidden
-          className={`pointer-events-none absolute top-[5px] z-[1] h-12 rounded-full bg-primary ease-[cubic-bezier(0.16,1,0.3,1)] ${indicator.stretch ? 'scale-y-[0.82] transition-[left,width,transform] duration-[170ms]' : 'transition-[left,width,transform] duration-[340ms]'}`}
-          style={{ left: indicator.left, width: indicator.width }}
-        />
-      ) : null}
-      <div className={surface}>
+      <div className="relative flex items-center">
+        {indicator ? (
+          <span
+            aria-hidden
+            className={`pointer-events-none absolute top-0 z-[1] h-12 rounded-full bg-primary ease-[cubic-bezier(0.16,1,0.3,1)] ${indicator.stretch ? 'scale-y-[0.82] transition-[left,width,transform] duration-[170ms]' : 'transition-[left,width,transform] duration-[340ms]'}`}
+            style={{ left: indicator.left, width: indicator.width }}
+          />
+        ) : null}
         {button('reports', MdOutlinedFlag, pending)}
-      </div>
-      <div className={surface}>
         {button('users', MdPersonSearch)}
         {button('log', MdHistory)}
         {button('suspicious', MdPolicy)}
@@ -2237,7 +2248,7 @@ export const ModerationMobile = ({
     : null;
 
   return (
-    <div className="pb-[calc(env(safe-area-inset-bottom)+96px)] font-figtree text-foreground">
+    <div className="font-figtree text-foreground">
       {tab === 'reports' ? (
         <ReportsScreen
           store={store}
