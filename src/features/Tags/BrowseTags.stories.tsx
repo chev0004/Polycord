@@ -17,7 +17,13 @@ const catalog = [
   ],
   ...['Valorant', 'ゲーム', 'アニメ', 'ラーメン', '写真', '音楽', 'Élan'],
   ...Array.from({ length: 40 }, (_, index) => `Topic ${index + 1}`),
-].map((tag, index) => ({ tag, count: 60 - index }));
+]
+  .map((tag, index) => ({ tag, count: 60 - index }))
+  .concat([
+    { tag: 'voice-chat', count: 30 },
+    { tag: 'valorant', count: 12 },
+    { tag: 'karaoke', count: 0 },
+  ]);
 
 const installTagApi = () => {
   const original = globalThis.fetch;
@@ -164,6 +170,58 @@ export const DiscoveryPreviewsResultCount: Story = {
     await waitFor(() =>
       expect(canvas.getByRole('status')).toHaveTextContent('Anime, Gaming'),
     );
+  },
+};
+
+export const CategoriesTab: Story = {
+  render: () => <Harness />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Browse all tags' }),
+    );
+    const panel = within(await within(document.body).findByRole('dialog'));
+    await panel.findByRole('button', { name: /^Voice chat/ });
+    await expect(panel.queryByRole('button', { name: /^Karaoke/ })).toBeNull();
+
+    await userEvent.click(panel.getByRole('tab', { name: 'Categories' }));
+    const social = within(
+      panel
+        .getByRole('heading', { name: 'Social' })
+        .closest('section') as HTMLElement,
+    );
+    await expect(
+      social.getByRole('button', { name: /^Voice chat/ }),
+    ).toBeVisible();
+    await expect(
+      social.getByRole('button', { name: /^Karaoke/ }),
+    ).toBeVisible();
+
+    const added = within(
+      panel
+        .getByRole('heading', { name: 'Added by people' })
+        .closest('section') as HTMLElement,
+    );
+    await expect(added.getByRole('button', { name: /^Anime/ })).toBeVisible();
+    await expect(
+      added.queryByRole('button', { name: /^Voice chat/ }),
+    ).toBeNull();
+  },
+};
+
+export const SearchFindsDefaultsByAlias: Story = {
+  render: () => <Harness />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Browse all tags' }),
+    );
+    const panel = within(await within(document.body).findByRole('dialog'));
+    await userEvent.type(await panel.findByRole('textbox'), 'valo');
+    await expect(
+      panel.getByRole('button', { name: /^VALORANT/ }),
+    ).toBeVisible();
+    await expect(panel.queryByRole('button', { name: /^Gaming/ })).toBeNull();
   },
 };
 
