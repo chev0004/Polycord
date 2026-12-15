@@ -19,6 +19,7 @@ type TagCloudProps = {
   onToggle: (tag: string) => void;
   onClear: () => void;
   onApply: (tags: string[]) => void;
+  countResults?: (tags: string[], signal: AbortSignal) => Promise<number>;
   collapsible?: boolean;
   applied?: AppliedFilter[];
 };
@@ -36,6 +37,7 @@ export const TagCloud = ({
   onToggle,
   onClear,
   onApply,
+  countResults,
   collapsible = false,
   applied = [],
 }: TagCloudProps) => {
@@ -114,6 +116,7 @@ export const TagCloud = ({
             selected={selected}
             limit={MAX_SELECTED_TAGS}
             onApply={onApply}
+            countResults={countResults}
           />
         )}
         {layout ? (

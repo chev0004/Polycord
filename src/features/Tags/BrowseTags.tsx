@@ -2,7 +2,7 @@
 
 import * as Popover from '@radix-ui/react-popover';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { MdGridView } from 'react-icons/md';
 import { Button } from '@/components/Button';
 import { Sheet } from '@/components/Sheet';
@@ -13,6 +13,7 @@ type BrowseTagsProps = {
   selected: string[];
   limit: number;
   onApply: (tags: string[]) => void;
+  countResults?: (tags: string[], signal: AbortSignal) => Promise<number>;
   caseInsensitive?: boolean;
   className?: string;
 };
@@ -21,16 +22,43 @@ export const BrowseTags = ({
   selected,
   limit,
   onApply,
+  countResults,
   caseInsensitive = false,
   className,
 }: BrowseTagsProps) => {
   const t = useTranslations('Tags');
+  const tDiscovery = useTranslations('Discovery');
   const mobile = useIsMobile();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(selected);
+  const [result, setResult] = useState<{
+    tags: string[];
+    count: number | null;
+  }>();
+  const count = result?.tags === draft ? result.count : undefined;
+
+  useEffect(() => {
+    if (!open || !countResults) return;
+    const controller = new AbortController();
+    const saveCount = (count: number | null) => {
+      if (!controller.signal.aborted) setResult({ tags: draft, count });
+    };
+    const timer = setTimeout(() => {
+      countResults(draft, controller.signal).then(saveCount, () =>
+        saveCount(null),
+      );
+    }, 250);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [open, draft, countResults]);
 
   const change = (next: boolean) => {
-    if (next) setDraft(selected);
+    if (next) {
+      setDraft(selected);
+      setResult(undefined);
+    }
     setOpen(next);
   };
 
@@ -57,6 +85,14 @@ export const BrowseTags = ({
     />
   );
 
+  let applyLabel = t('done');
+  if (countResults) {
+    applyLabel = tDiscovery('filterSheetShowResults');
+    if (count === 0) applyLabel = tDiscovery('filterSheetNoMatches');
+    else if (typeof count === 'number')
+      applyLabel = tDiscovery('filterSheetShow', { count });
+  }
+
   const footer = (
     <>
       <Button
@@ -69,9 +105,10 @@ export const BrowseTags = ({
       <Button
         weight="semibold"
         onClick={apply}
+        disabled={Boolean(countResults && (count === undefined || count === 0))}
         className="h-11 flex-1 rounded-full"
       >
-        {t('done')}
+        {applyLabel}
       </Button>
     </>
   );

@@ -621,6 +621,12 @@ export const DiscoveryPage = ({
     [remote, profileItems, viewerContext, searchQuery, debouncedSearch, locale],
   );
 
+  const countTagResults = useCallback(
+    (selectedTags: string[], signal: AbortSignal) =>
+      countResults({ filterValues, selectedTags, sortValue }, signal),
+    [countResults, filterValues, sortValue],
+  );
+
   useEffect(() => {
     if (
       remote &&
@@ -1430,6 +1436,7 @@ export const DiscoveryPage = ({
                 onToggle={handleToggleTag}
                 onClear={handleClearTags}
                 onApply={handleApplyTags}
+                countResults={countTagResults}
                 collapsible={mobile === true}
                 applied={mobile === true ? appliedFilters : undefined}
               />

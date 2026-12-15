@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useState } from 'react';
 import {
   MdArrowBack,
   MdArrowUpward,
@@ -229,6 +229,12 @@ export const FilterSheet = ({
       controller.abort();
     };
   }, [open, draft, countResults]);
+
+  const countTagResults = useCallback(
+    (selectedTags: string[], signal: AbortSignal) =>
+      countResults({ ...draft, selectedTags }, signal),
+    [countResults, draft],
+  );
 
   const selection = (id: string) => toSelection(draft.filterValues[id]);
 
@@ -477,9 +483,11 @@ export const FilterSheet = ({
                 <BrowseTags
                   selected={draft.selectedTags}
                   limit={MAX_SELECTED_TAGS}
-                  onApply={(selectedTags) =>
-                    setDraft((previous) => ({ ...previous, selectedTags }))
-                  }
+                  countResults={countTagResults}
+                  onApply={(selectedTags) => {
+                    onApply({ ...draft, selectedTags });
+                    setOpen(false);
+                  }}
                 />
                 {tags.map(({ tag, count: tagCount }) => (
                   <ToggleChip
