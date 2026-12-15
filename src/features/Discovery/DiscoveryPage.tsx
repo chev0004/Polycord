@@ -396,6 +396,7 @@ export const DiscoveryPage = ({
             ),
             selectedTags,
             matchAllTags,
+            sortValue,
           ),
     [
       profileItems,

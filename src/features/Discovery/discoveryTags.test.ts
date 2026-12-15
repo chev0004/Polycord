@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { DEFAULT_SORT } from './discoverySort';
 import {
   applyTagFilter,
   rankByTagMatches,
@@ -76,16 +77,35 @@ describe('applyTagFilter', () => {
 
 describe('rankByTagMatches', () => {
   test('puts profiles with more matching tags first and keeps ties in order', () => {
-    expect(ids(rankByTagMatches(people, ['x', 'y', 'z'], false))).toEqual([
-      'c',
-      'b',
-      'a',
-      'd',
-    ]);
+    const ordered = [profile('e', ['x']), ...people];
+    expect(
+      ids(rankByTagMatches(ordered, ['x', 'y', 'z'], false, DEFAULT_SORT)),
+    ).toEqual(['c', 'b', 'e', 'a', 'd']);
   });
 
   test('leaves the order alone for a single tag or in all mode', () => {
-    expect(rankByTagMatches(people, ['x'], false)).toBe(people);
-    expect(rankByTagMatches(people, ['x', 'y'], true)).toBe(people);
+    expect(rankByTagMatches(people, ['x'], false, DEFAULT_SORT)).toBe(people);
+    expect(rankByTagMatches(people, ['x', 'y'], true, DEFAULT_SORT)).toBe(
+      people,
+    );
+  });
+
+  test('preserves boosts and their order only with the default sort', () => {
+    const ordered = [
+      { ...profile('boosted-one', ['x']), boosted: true },
+      { ...profile('boosted-two', ['x', 'y']), boosted: true },
+      people[2],
+    ];
+    const tags = ['x', 'y', 'z'];
+    expect(ids(rankByTagMatches(ordered, tags, false, DEFAULT_SORT))).toEqual([
+      'boosted-one',
+      'boosted-two',
+      'c',
+    ]);
+    expect(ids(rankByTagMatches(ordered, tags, false, 'name-asc'))).toEqual([
+      'c',
+      'boosted-two',
+      'boosted-one',
+    ]);
   });
 });

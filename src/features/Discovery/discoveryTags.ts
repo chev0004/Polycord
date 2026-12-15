@@ -1,3 +1,4 @@
+import { DEFAULT_SORT, type DiscoverySortValue } from './discoverySort';
 import type { DiscoveryProfile } from './ProfileCard';
 
 export const MAX_SELECTED_TAGS = 8;
@@ -70,16 +71,20 @@ export const rankByTagMatches = (
   profiles: DiscoveryProfile[],
   selectedTags: string[],
   matchAllTags: boolean,
+  sortValue: DiscoverySortValue,
 ): DiscoveryProfile[] => {
   if (matchAllTags || selectedTags.length < 2) {
     return profiles;
   }
 
-  const score = (profile: DiscoveryProfile) =>
-    selectedTags.filter((tag) => profile.tags.includes(tag)).length;
+  const score = (profile: DiscoveryProfile) => {
+    if (sortValue === DEFAULT_SORT && profile.boosted)
+      return selectedTags.length + 1;
+    return selectedTags.filter((tag) => profile.tags.includes(tag)).length;
+  };
 
   return profiles
-    .map((profile, index) => ({ profile, index, score: score(profile) }))
-    .sort((a, b) => b.score - a.score || a.index - b.index)
+    .map((profile) => ({ profile, score: score(profile) }))
+    .sort((a, b) => b.score - a.score)
     .map(({ profile }) => profile);
 };
