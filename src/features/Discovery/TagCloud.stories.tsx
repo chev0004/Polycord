@@ -56,6 +56,7 @@ const ControlledTagCloud = ({
       selected={selected}
       onToggle={toggle}
       onClear={() => setSelected([])}
+      onApply={setSelected}
       collapsible={collapsible}
     />
   );

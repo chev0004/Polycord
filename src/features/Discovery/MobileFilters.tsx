@@ -26,6 +26,7 @@ import {
   SheetRow,
   SheetTextButton,
 } from '@/components/Sheet';
+import { BrowseTags } from '@/features/Tags/BrowseTags';
 import type { DiscoveryFilterValues } from './discoveryFilters';
 import type { DiscoverySortValue } from './discoverySort';
 import { type DiscoveryTagCount, MAX_SELECTED_TAGS } from './discoveryTags';
@@ -473,6 +474,13 @@ export const FilterSheet = ({
                 {t('filterSheetTags')}
               </SheetLabel>
               <div className="flex flex-wrap gap-2">
+                <BrowseTags
+                  selected={draft.selectedTags}
+                  limit={MAX_SELECTED_TAGS}
+                  onApply={(selectedTags) =>
+                    setDraft((previous) => ({ ...previous, selectedTags }))
+                  }
+                />
                 {tags.map(({ tag, count: tagCount }) => (
                   <ToggleChip
                     key={tag}

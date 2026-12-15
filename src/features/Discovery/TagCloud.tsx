@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { MdCheck, MdClose, MdExpandMore } from 'react-icons/md';
+import { BrowseTags } from '@/features/Tags/BrowseTags';
 import { chineseLang } from '@/utils/chineseLang';
 import { type DiscoveryTagCount, MAX_SELECTED_TAGS } from './discoveryTags';
 
@@ -17,6 +18,7 @@ type TagCloudProps = {
   selected: string[];
   onToggle: (tag: string) => void;
   onClear: () => void;
+  onApply: (tags: string[]) => void;
   collapsible?: boolean;
   applied?: AppliedFilter[];
 };
@@ -33,6 +35,7 @@ export const TagCloud = ({
   selected,
   onToggle,
   onClear,
+  onApply,
   collapsible = false,
   applied = [],
 }: TagCloudProps) => {
@@ -106,6 +109,13 @@ export const TagCloud = ({
             </button>
           </span>
         ) : null}
+        {collapsible ? null : (
+          <BrowseTags
+            selected={selected}
+            limit={MAX_SELECTED_TAGS}
+            onApply={onApply}
+          />
+        )}
         {layout ? (
           <button
             type="button"

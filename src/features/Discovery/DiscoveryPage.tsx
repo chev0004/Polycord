@@ -926,6 +926,12 @@ export const DiscoveryPage = ({
     trackRequest();
   };
 
+  const handleApplyTags = (tags: string[]) => {
+    setSelectedTags(tags);
+    setPage(1);
+    trackRequest();
+  };
+
   const handleClearTags = () => {
     setSelectedTags([]);
     setPage(1);
@@ -1423,6 +1429,7 @@ export const DiscoveryPage = ({
                 selected={selectedTags}
                 onToggle={handleToggleTag}
                 onClear={handleClearTags}
+                onApply={handleApplyTags}
                 collapsible={mobile === true}
                 applied={mobile === true ? appliedFilters : undefined}
               />
