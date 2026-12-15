@@ -1,0 +1,744 @@
+[
+  {
+    "id": "study-buddy",
+    "category": "language-learning",
+    "labelEn": "Study buddies",
+    "labelJa": "勉強仲間",
+    "readingJa": "べんきょうなかま",
+    "aliases": ["study partner", "Study buddy"]
+  },
+  {
+    "id": "conversation-practice",
+    "category": "language-learning",
+    "labelEn": "Speaking practice",
+    "labelJa": "会話練習",
+    "readingJa": "かいわれんしゅう",
+    "aliases": []
+  },
+  {
+    "id": "pronunciation",
+    "category": "language-learning",
+    "labelEn": "Pronunciation",
+    "labelJa": "発音練習",
+    "readingJa": "はつおんれんしゅう",
+    "aliases": []
+  },
+  {
+    "id": "reading-practice",
+    "category": "language-learning",
+    "labelEn": "Reading practice",
+    "labelJa": "読解練習",
+    "readingJa": "どっかいれんしゅう",
+    "aliases": []
+  },
+  {
+    "id": "writing-practice",
+    "category": "language-learning",
+    "labelEn": "Writing practice",
+    "labelJa": "作文練習",
+    "readingJa": "さくぶんれんしゅう",
+    "aliases": ["作文"]
+  },
+  {
+    "id": "listening-practice",
+    "category": "language-learning",
+    "labelEn": "Listening practice",
+    "labelJa": "リスニング練習",
+    "readingJa": "りすにんぐれんしゅう",
+    "aliases": ["リスニング"]
+  },
+  {
+    "id": "vocabulary",
+    "category": "language-learning",
+    "labelEn": "Vocabulary",
+    "labelJa": "単語学習",
+    "readingJa": "たんごがくしゅう",
+    "aliases": ["語彙"]
+  },
+  {
+    "id": "grammar",
+    "category": "language-learning",
+    "labelEn": "Grammar",
+    "labelJa": "文法",
+    "readingJa": "ぶんぽう",
+    "aliases": []
+  },
+  {
+    "id": "translation",
+    "category": "language-learning",
+    "labelEn": "Translation",
+    "labelJa": "翻訳",
+    "readingJa": "ほんやく",
+    "aliases": []
+  },
+  {
+    "id": "cultural-exchange",
+    "category": "language-learning",
+    "labelEn": "Cultural exchange",
+    "labelJa": "文化交流",
+    "readingJa": "ぶんかこうりゅう",
+    "aliases": []
+  },
+  {
+    "id": "casual-chat",
+    "category": "social",
+    "labelEn": "Chat",
+    "labelJa": "雑談",
+    "readingJa": "ざつだん",
+    "aliases": [
+      "chatting",
+      "hangout",
+      "ゆる雑談",
+      "なんでも雑談",
+      "Casual chat"
+    ]
+  },
+  {
+    "id": "voice-chat",
+    "category": "social",
+    "labelEn": "Voice chat",
+    "labelJa": "通話",
+    "readingJa": "つうわ",
+    "aliases": ["voice call", "ボイチャ", "通話募集"]
+  },
+  {
+    "id": "making-friends",
+    "category": "social",
+    "labelEn": "Make friends",
+    "labelJa": "友達募集",
+    "readingJa": "ともだちぼしゅう",
+    "aliases": ["フレンド募集", "お友達募集", "Making friends"]
+  },
+  {
+    "id": "co-working",
+    "category": "social",
+    "labelEn": "Co-working",
+    "labelJa": "作業通話",
+    "readingJa": "さぎょうつうわ",
+    "aliases": [
+      "coworking",
+      "作業通話募集",
+      "作業VC",
+      "Co-working calls",
+      "work calls"
+    ]
+  },
+  {
+    "id": "karaoke",
+    "category": "social",
+    "labelEn": "Karaoke",
+    "labelJa": "カラオケ",
+    "readingJa": "からおけ",
+    "aliases": []
+  },
+  {
+    "id": "gaming",
+    "category": "gaming",
+    "labelEn": "Gaming",
+    "labelJa": "ゲーム",
+    "readingJa": "げーむ",
+    "aliases": ["video games", "ゲーム全般", "games"]
+  },
+  {
+    "id": "casual-gaming",
+    "category": "gaming",
+    "labelEn": "Casual gaming",
+    "labelJa": "エンジョイ勢",
+    "readingJa": "えんじょいぜい",
+    "aliases": ["エンジョイ"]
+  },
+  {
+    "id": "fps",
+    "category": "gaming",
+    "labelEn": "FPS",
+    "labelJa": "FPS",
+    "readingJa": "えふぴーえす",
+    "aliases": []
+  },
+  {
+    "id": "rhythm-games",
+    "category": "gaming",
+    "labelEn": "Rhythm games",
+    "labelJa": "音ゲー",
+    "readingJa": "おとげー",
+    "aliases": ["音楽ゲーム"]
+  },
+  {
+    "id": "board-games",
+    "category": "gaming",
+    "labelEn": "Board games",
+    "labelJa": "ボードゲーム",
+    "readingJa": "ぼーどげーむ",
+    "aliases": ["ボドゲ"]
+  },
+  {
+    "id": "trpg",
+    "category": "gaming",
+    "labelEn": "Tabletop RPGs",
+    "labelJa": "TRPG",
+    "readingJa": "てぃーあーるぴーじー",
+    "aliases": []
+  },
+  {
+    "id": "murder-mystery",
+    "category": "gaming",
+    "labelEn": "Murder mystery games",
+    "labelJa": "マダミス",
+    "readingJa": "まだみす",
+    "aliases": ["マーダーミステリー"]
+  },
+  {
+    "id": "chess",
+    "category": "gaming",
+    "labelEn": "Chess",
+    "labelJa": "チェス",
+    "readingJa": "ちぇす",
+    "aliases": []
+  },
+  {
+    "id": "mahjong",
+    "category": "gaming",
+    "labelEn": "Mahjong",
+    "labelJa": "麻雀",
+    "readingJa": "まーじゃん",
+    "aliases": ["マージャン"]
+  },
+  {
+    "id": "minecraft",
+    "category": "gaming",
+    "labelEn": "Minecraft",
+    "labelJa": "マイクラ",
+    "readingJa": "まいくら",
+    "aliases": ["マインクラフト"]
+  },
+  {
+    "id": "valorant",
+    "category": "gaming",
+    "labelEn": "VALORANT",
+    "labelJa": "VALORANT",
+    "readingJa": "ゔぁろらんと",
+    "aliases": ["VALO", "ヴァロ", "ヴァロラント"]
+  },
+  {
+    "id": "apex-legends",
+    "category": "gaming",
+    "labelEn": "Apex Legends",
+    "labelJa": "エペ",
+    "readingJa": "えぺ",
+    "aliases": ["Apex", "エーペックス", "エーペックスレジェンズ"]
+  },
+  {
+    "id": "fortnite",
+    "category": "gaming",
+    "labelEn": "Fortnite",
+    "labelJa": "フォトナ",
+    "readingJa": "ふぉとな",
+    "aliases": ["フォートナイト"]
+  },
+  {
+    "id": "roblox",
+    "category": "gaming",
+    "labelEn": "Roblox",
+    "labelJa": "Roblox",
+    "readingJa": "ろぶろっくす",
+    "aliases": ["ロブロックス"]
+  },
+  {
+    "id": "genshin-impact",
+    "category": "gaming",
+    "labelEn": "Genshin Impact",
+    "labelJa": "原神",
+    "readingJa": "げんしん",
+    "aliases": ["Genshin"]
+  },
+  {
+    "id": "overwatch",
+    "category": "gaming",
+    "labelEn": "Overwatch",
+    "labelJa": "オーバーウォッチ",
+    "readingJa": "おーばーうぉっち",
+    "aliases": []
+  },
+  {
+    "id": "league-of-legends",
+    "category": "gaming",
+    "labelEn": "League of Legends",
+    "labelJa": "LoL",
+    "readingJa": "ろる",
+    "aliases": ["リーグ・オブ・レジェンド", "リーグオブレジェンド", "ロル"]
+  },
+  {
+    "id": "splatoon",
+    "category": "gaming",
+    "labelEn": "Splatoon",
+    "labelJa": "スプラ",
+    "readingJa": "すぷら",
+    "aliases": ["スプラトゥーン"]
+  },
+  {
+    "id": "monster-hunter",
+    "category": "gaming",
+    "labelEn": "Monster Hunter",
+    "labelJa": "モンハン",
+    "readingJa": "もんはん",
+    "aliases": ["モンスターハンター"]
+  },
+  {
+    "id": "dead-by-daylight",
+    "category": "gaming",
+    "labelEn": "Dead by Daylight",
+    "labelJa": "DBD",
+    "readingJa": "でぃーびーでぃー",
+    "aliases": ["デドバ", "デッドバイデイライト"]
+  },
+  {
+    "id": "final-fantasy-xiv",
+    "category": "gaming",
+    "labelEn": "Final Fantasy XIV",
+    "labelJa": "FF14",
+    "readingJa": "えふえふじゅうよん",
+    "aliases": [
+      "FFXIV",
+      "ファイナルファンタジーXIV",
+      "ファイナルファンタジー14"
+    ]
+  },
+  {
+    "id": "animal-crossing",
+    "category": "gaming",
+    "labelEn": "Animal Crossing",
+    "labelJa": "どうぶつの森",
+    "readingJa": "どうぶつのもり",
+    "aliases": ["どう森"]
+  },
+  {
+    "id": "pokemon",
+    "category": "gaming",
+    "labelEn": "Pokémon",
+    "labelJa": "ポケモン",
+    "readingJa": "ぽけもん",
+    "aliases": ["Pokemon", "ポケットモンスター"]
+  },
+  {
+    "id": "vrchat",
+    "category": "gaming",
+    "labelEn": "VRChat",
+    "labelJa": "VRChat",
+    "readingJa": "ぶいあーるちゃっと",
+    "aliases": ["ブイチャ"]
+  },
+  {
+    "id": "stardew-valley",
+    "category": "gaming",
+    "labelEn": "Stardew Valley",
+    "labelJa": "スターデューバレー",
+    "readingJa": "すたーでゅーばれー",
+    "aliases": []
+  },
+  {
+    "id": "neverness-to-everness",
+    "category": "gaming",
+    "labelEn": "NTE",
+    "labelJa": "NTE",
+    "readingJa": "えぬてぃーいー",
+    "aliases": ["ネバエバ", "Neverness to Everness"]
+  },
+  {
+    "id": "project-sekai",
+    "category": "gaming",
+    "labelEn": "Project SEKAI",
+    "labelJa": "プロセカ",
+    "readingJa": "ぷろせか",
+    "aliases": ["プロジェクトセカイ"]
+  },
+  {
+    "id": "honkai-star-rail",
+    "category": "gaming",
+    "labelEn": "HSR",
+    "labelJa": "崩壊",
+    "readingJa": "ほうかい",
+    "aliases": [
+      "Honkai: Star Rail",
+      "Honkai Star Rail",
+      "崩壊：スターレイル",
+      "スタレ",
+      "崩スタ"
+    ]
+  },
+  {
+    "id": "zenless-zone-zero",
+    "category": "gaming",
+    "labelEn": "ZZZ",
+    "labelJa": "ゼンゼロ",
+    "readingJa": "ぜんぜろ",
+    "aliases": ["Zenless Zone Zero", "ゼンレスゾーンゼロ"]
+  },
+  {
+    "id": "wuthering-waves",
+    "category": "gaming",
+    "labelEn": "WuWa",
+    "labelJa": "鳴潮",
+    "readingJa": "めいちょう",
+    "aliases": ["Wuthering Waves"]
+  },
+  {
+    "id": "super-smash-bros",
+    "category": "gaming",
+    "labelEn": "Super Smash Bros.",
+    "labelJa": "スマブラ",
+    "readingJa": "すまぶら",
+    "aliases": ["Super Smash Bros", "大乱闘スマッシュブラザーズ"]
+  },
+  {
+    "id": "mario-kart",
+    "category": "gaming",
+    "labelEn": "Mario Kart",
+    "labelJa": "マリカ",
+    "readingJa": "まりか",
+    "aliases": ["マリオカート"]
+  },
+  {
+    "id": "street-fighter",
+    "category": "gaming",
+    "labelEn": "Street Fighter",
+    "labelJa": "ストリートファイター",
+    "readingJa": "すとりーとふぁいたー",
+    "aliases": []
+  },
+  {
+    "id": "osu",
+    "category": "gaming",
+    "labelEn": "osu!",
+    "labelJa": "osu!",
+    "readingJa": "おす",
+    "aliases": []
+  },
+  {
+    "id": "anime",
+    "category": "media",
+    "labelEn": "Anime",
+    "labelJa": "アニメ",
+    "readingJa": "あにめ",
+    "aliases": []
+  },
+  {
+    "id": "manga",
+    "category": "media",
+    "labelEn": "Manga",
+    "labelJa": "漫画",
+    "readingJa": "まんが",
+    "aliases": ["マンガ"]
+  },
+  {
+    "id": "movies",
+    "category": "media",
+    "labelEn": "Movies",
+    "labelJa": "映画",
+    "readingJa": "えいが",
+    "aliases": ["films"]
+  },
+  {
+    "id": "music",
+    "category": "media",
+    "labelEn": "Music",
+    "labelJa": "音楽",
+    "readingJa": "おんがく",
+    "aliases": []
+  },
+  {
+    "id": "j-pop",
+    "category": "media",
+    "labelEn": "J-pop",
+    "labelJa": "J-POP",
+    "readingJa": "じぇいぽっぷ",
+    "aliases": ["JPOP"]
+  },
+  {
+    "id": "k-pop",
+    "category": "media",
+    "labelEn": "K-pop",
+    "labelJa": "K-POP",
+    "readingJa": "けーぽっぷ",
+    "aliases": ["KPOP"]
+  },
+  {
+    "id": "vocaloid",
+    "category": "media",
+    "labelEn": "Vocaloid",
+    "labelJa": "ボカロ",
+    "readingJa": "ぼかろ",
+    "aliases": ["ボーカロイド"]
+  },
+  {
+    "id": "vtubers",
+    "category": "media",
+    "labelEn": "VTubers",
+    "labelJa": "VTuber",
+    "readingJa": "ぶいちゅーばー",
+    "aliases": ["バーチャルYouTuber"]
+  },
+  {
+    "id": "reading",
+    "category": "media",
+    "labelEn": "Reading",
+    "labelJa": "読書",
+    "readingJa": "どくしょ",
+    "aliases": ["books"]
+  },
+  {
+    "id": "dramas",
+    "category": "media",
+    "labelEn": "TV dramas",
+    "labelJa": "ドラマ",
+    "readingJa": "どらま",
+    "aliases": ["テレビドラマ"]
+  },
+  {
+    "id": "drawing",
+    "category": "creative",
+    "labelEn": "Drawing",
+    "labelJa": "イラスト",
+    "readingJa": "いらすと",
+    "aliases": ["illustration", "お絵描き", "絵描き"]
+  },
+  {
+    "id": "photography",
+    "category": "creative",
+    "labelEn": "Photography",
+    "labelJa": "写真",
+    "readingJa": "しゃしん",
+    "aliases": ["写真撮影"]
+  },
+  {
+    "id": "music-production",
+    "category": "creative",
+    "labelEn": "Music production",
+    "labelJa": "音楽制作",
+    "readingJa": "おんがくせいさく",
+    "aliases": ["DTM"]
+  },
+  {
+    "id": "programming",
+    "category": "creative",
+    "labelEn": "Programming",
+    "labelJa": "プログラミング",
+    "readingJa": "ぷろぐらみんぐ",
+    "aliases": ["coding", "コーディング"]
+  },
+  {
+    "id": "game-development",
+    "category": "creative",
+    "labelEn": "Game development",
+    "labelJa": "ゲーム開発",
+    "readingJa": "げーむかいはつ",
+    "aliases": ["game dev", "ゲーム制作"]
+  },
+  {
+    "id": "art",
+    "category": "creative",
+    "labelEn": "Art",
+    "labelJa": "アート",
+    "readingJa": "あーと",
+    "aliases": []
+  },
+  {
+    "id": "creative-writing",
+    "category": "creative",
+    "labelEn": "Creative writing",
+    "labelJa": "創作",
+    "readingJa": "そうさく",
+    "aliases": ["小説執筆", "小説を書く"]
+  },
+  {
+    "id": "guitar",
+    "category": "creative",
+    "labelEn": "Guitar",
+    "labelJa": "ギター",
+    "readingJa": "ぎたー",
+    "aliases": []
+  },
+  {
+    "id": "piano",
+    "category": "creative",
+    "labelEn": "Piano",
+    "labelJa": "ピアノ",
+    "readingJa": "ぴあの",
+    "aliases": []
+  },
+  {
+    "id": "singing",
+    "category": "creative",
+    "labelEn": "Singing",
+    "labelJa": "歌",
+    "readingJa": "うた",
+    "aliases": ["歌うこと"]
+  },
+  {
+    "id": "crafts",
+    "category": "creative",
+    "labelEn": "Crafts",
+    "labelJa": "手芸",
+    "readingJa": "しゅげい",
+    "aliases": ["ハンドメイド"]
+  },
+  {
+    "id": "cosplay",
+    "category": "creative",
+    "labelEn": "Cosplay",
+    "labelJa": "コスプレ",
+    "readingJa": "こすぷれ",
+    "aliases": []
+  },
+  {
+    "id": "video-editing",
+    "category": "creative",
+    "labelEn": "Video editing",
+    "labelJa": "動画編集",
+    "readingJa": "どうがへんしゅう",
+    "aliases": []
+  },
+  {
+    "id": "3d-modeling",
+    "category": "creative",
+    "labelEn": "3D modeling",
+    "labelJa": "3Dモデリング",
+    "readingJa": "すりーでぃーもでりんぐ",
+    "aliases": ["3D modelling"]
+  },
+  {
+    "id": "travel",
+    "category": "lifestyle",
+    "labelEn": "Travel",
+    "labelJa": "旅行",
+    "readingJa": "りょこう",
+    "aliases": ["travelling", "traveling"]
+  },
+  {
+    "id": "cooking",
+    "category": "lifestyle",
+    "labelEn": "Cooking",
+    "labelJa": "料理",
+    "readingJa": "りょうり",
+    "aliases": []
+  },
+  {
+    "id": "coffee",
+    "category": "lifestyle",
+    "labelEn": "Coffee",
+    "labelJa": "コーヒー",
+    "readingJa": "こーひー",
+    "aliases": []
+  },
+  {
+    "id": "food",
+    "category": "lifestyle",
+    "labelEn": "Food",
+    "labelJa": "グルメ",
+    "readingJa": "ぐるめ",
+    "aliases": []
+  },
+  {
+    "id": "animals",
+    "category": "lifestyle",
+    "labelEn": "Animals",
+    "labelJa": "動物",
+    "readingJa": "どうぶつ",
+    "aliases": ["animal"]
+  },
+  {
+    "id": "cats",
+    "category": "lifestyle",
+    "labelEn": "Cats",
+    "labelJa": "猫",
+    "readingJa": "ねこ",
+    "aliases": ["cat", "ねこ", "ネコ"]
+  },
+  {
+    "id": "dogs",
+    "category": "lifestyle",
+    "labelEn": "Dogs",
+    "labelJa": "犬",
+    "readingJa": "いぬ",
+    "aliases": ["dog", "いぬ", "イヌ"]
+  },
+  {
+    "id": "fitness",
+    "category": "lifestyle",
+    "labelEn": "Fitness",
+    "labelJa": "フィットネス",
+    "readingJa": "ふぃっとねす",
+    "aliases": []
+  },
+  {
+    "id": "sports",
+    "category": "lifestyle",
+    "labelEn": "Sports",
+    "labelJa": "スポーツ",
+    "readingJa": "すぽーつ",
+    "aliases": []
+  },
+  {
+    "id": "fashion",
+    "category": "lifestyle",
+    "labelEn": "Fashion",
+    "labelJa": "ファッション",
+    "readingJa": "ふぁっしょん",
+    "aliases": []
+  },
+  {
+    "id": "baking",
+    "category": "lifestyle",
+    "labelEn": "Baking",
+    "labelJa": "お菓子作り",
+    "readingJa": "おかしづくり",
+    "aliases": []
+  },
+  {
+    "id": "history",
+    "category": "lifestyle",
+    "labelEn": "History",
+    "labelJa": "歴史",
+    "readingJa": "れきし",
+    "aliases": []
+  },
+  {
+    "id": "hiking",
+    "category": "lifestyle",
+    "labelEn": "Hiking",
+    "labelJa": "ハイキング",
+    "readingJa": "はいきんぐ",
+    "aliases": []
+  },
+  {
+    "id": "fishing",
+    "category": "lifestyle",
+    "labelEn": "Fishing",
+    "labelJa": "釣り",
+    "readingJa": "つり",
+    "aliases": []
+  },
+  {
+    "id": "cars",
+    "category": "lifestyle",
+    "labelEn": "Cars",
+    "labelJa": "車",
+    "readingJa": "くるま",
+    "aliases": ["car", "自動車"]
+  },
+  {
+    "id": "basketball",
+    "category": "lifestyle",
+    "labelEn": "Basketball",
+    "labelJa": "バスケットボール",
+    "readingJa": "ばすけっとぼーる",
+    "aliases": ["バスケ"]
+  },
+  {
+    "id": "soccer",
+    "category": "lifestyle",
+    "labelEn": "Soccer",
+    "labelJa": "サッカー",
+    "readingJa": "さっかー",
+    "aliases": ["association football"]
+  }
+]
