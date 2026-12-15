@@ -101,6 +101,17 @@ describe('buildDiscordCardData', () => {
     expect(build({ locale: 'ja' }).country).toBe('日本');
   });
 
+  it('shows default tags by label and keeps added tags as typed', () => {
+    expect(build({ tags: ['valorant', 'Anime'] }).tags).toEqual([
+      'VALORANT',
+      'Anime',
+    ]);
+    expect(build({ tags: ['voice-chat'] }).tags).toEqual(['Voice chat']);
+    expect(build({ tags: ['voice-chat'], locale: 'ja' }).tags).toEqual([
+      '通話',
+    ]);
+  });
+
   it('prefixes the handle and leaves it empty when missing', () => {
     expect(build().handle).toBe('@kenji');
     expect(build({ handle: undefined }).handle).toBe('');
