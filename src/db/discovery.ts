@@ -229,7 +229,7 @@ const discoveryWhere = async (
     conditions.push(
       state.matchAllTags
         ? sql`${profiles.tags} @> ${selectedTags} and ${activeTagsSql()} @> ${selectedTags}`
-        : sql`${activeTagsSql()} && ${selectedTags}`,
+        : sql`${profiles.tags} && ${selectedTags} and ${activeTagsSql()} && ${selectedTags}`,
     );
 
   const query = state.searchQuery.trim().toLowerCase();
@@ -245,7 +245,11 @@ const discoveryWhere = async (
     conditions.push(sql`${availability.overlap} >= 30`);
   if (selection('voiceIntro')[0] === 'yes')
     conditions.push(playableVoiceIntro());
-  return { where: and(...conditions), overlap: availability.overlap };
+  return {
+    where: and(...conditions),
+    overlap: availability.overlap,
+    selectedTags,
+  };
 };
 
 export const countDiscovery = async (
@@ -270,7 +274,7 @@ export const listDiscoveryPage = async (
   viewerUserId?: string,
   stacked = false,
 ) => {
-  const { where, overlap } = await discoveryWhere(
+  const { where, overlap, selectedTags } = await discoveryWhere(
     state,
     locale,
     viewer,
@@ -286,10 +290,7 @@ export const listDiscoveryPage = async (
     'overlap-desc': sql`${overlap} desc, ${bumped}`,
   }[state.sortValue];
   const rankedByTags = !state.matchAllTags && state.selectedTags.length > 1;
-  const tagMatches = sql`cardinality(array(select unnest(${activeTagsSql()}) intersect select unnest(array[${sql.join(
-    state.selectedTags.map((tag) => sql`${tag}`),
-    sql`,`,
-  )}]::text[])))`;
+  const tagMatches = sql`cardinality(array(select unnest(${activeTagsSql()}) intersect select unnest(${selectedTags})))`;
   const order = rankedByTags
     ? sql`${tagMatches} desc, ${sortOrder}`
     : sortOrder;
