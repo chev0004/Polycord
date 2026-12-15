@@ -186,7 +186,16 @@
   background: #2b3138;
 }
 .dc-cs .dc-seg i.dc-on {
-  background: var(--cf);
+  background: var(--cf) 0 0 / 140px 100% no-repeat;
+}
+.dc-cs .dc-seg i:nth-child(2).dc-on {
+  background-position: -36.5px 0;
+}
+.dc-cs .dc-seg i:nth-child(3).dc-on {
+  background-position: -73px 0;
+}
+.dc-cs .dc-seg i:nth-child(4).dc-on {
+  background-position: -109.5px 0;
 }
 .dc-cs-r {
   min-width: 0;

@@ -384,6 +384,7 @@ export const CharacterSelectImage = ({
                 width={140}
                 height={10}
                 off="#2b3138"
+                continuous
               />
             </div>
           </div>
