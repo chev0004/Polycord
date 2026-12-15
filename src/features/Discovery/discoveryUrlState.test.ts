@@ -26,3 +26,18 @@ describe('voice intro filter url state', () => {
     );
   });
 });
+
+describe('tag match url state', () => {
+  it('matches any tag by default and round trips match=all', () => {
+    expect(
+      parseDiscoveryState(new URLSearchParams('tag=a&tag=b')).matchAllTags,
+    ).toBe(false);
+
+    const state = parseDiscoveryState(
+      new URLSearchParams('tag=a&tag=b&match=all'),
+    );
+
+    expect(state.matchAllTags).toBe(true);
+    expect(buildDiscoveryQuery(state)).toBe('tag=a&tag=b&match=all');
+  });
+});

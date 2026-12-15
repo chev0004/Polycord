@@ -55,6 +55,7 @@ import {
   applyTagFilter,
   buildTagCounts,
   MAX_SELECTED_TAGS,
+  rankByTagMatches,
 } from './discoveryTags';
 import {
   buildDiscoveryQuery,
@@ -264,6 +265,7 @@ export const DiscoveryPage = ({
   const [selectedTags, setSelectedTags] = useState<string[]>(
     initialState.selectedTags,
   );
+  const [matchAllTags, setMatchAllTags] = useState(initialState.matchAllTags);
   const [sortValue, setSortValue] = useState<DiscoverySortValue>(
     initialState.sortValue,
   );
@@ -374,21 +376,26 @@ export const DiscoveryPage = ({
     () =>
       remoteData
         ? profileItems
-        : applyDiscoverySort(
-            applyTagFilter(
-              applyDiscoverySearch(
-                applyDiscoveryFilters(
-                  profileItems,
-                  filterValues,
-                  viewerContext,
+        : rankByTagMatches(
+            applyDiscoverySort(
+              applyTagFilter(
+                applyDiscoverySearch(
+                  applyDiscoveryFilters(
+                    profileItems,
+                    filterValues,
+                    viewerContext,
+                  ),
+                  searchQuery,
+                  locale,
                 ),
-                searchQuery,
-                locale,
+                selectedTags,
+                matchAllTags,
               ),
-              selectedTags,
+              sortValue,
+              viewerContext,
             ),
-            sortValue,
-            viewerContext,
+            selectedTags,
+            matchAllTags,
           ),
     [
       profileItems,
@@ -396,6 +403,7 @@ export const DiscoveryPage = ({
       searchQuery,
       locale,
       selectedTags,
+      matchAllTags,
       sortValue,
       viewerContext,
       remoteData,
@@ -479,6 +487,7 @@ export const DiscoveryPage = ({
     setSearchQuery(state.searchQuery);
     setDebouncedSearch(state.searchQuery);
     setSelectedTags(state.selectedTags);
+    setMatchAllTags(state.matchAllTags);
     setSortValue(state.sortValue);
     setPage(state.page);
     setQueryAuthError(params.get('authError') ?? undefined);
@@ -494,6 +503,7 @@ export const DiscoveryPage = ({
     filterValues,
     searchQuery: debouncedSearch,
     selectedTags,
+    matchAllTags,
     sortValue,
     page,
   });
@@ -503,6 +513,7 @@ export const DiscoveryPage = ({
     filterValues,
     searchQuery: debouncedSearch,
     selectedTags,
+    matchAllTags,
     sortValue,
     page: page + 1,
   })}&locale=${locale}${stacked ? '&stack=1' : ''}`;
@@ -608,17 +619,26 @@ export const DiscoveryPage = ({
             locale,
           ),
           draft.selectedTags,
+          matchAllTags,
         ).length;
       }
       const response = await fetch(
-        `/api/discovery?${buildDiscoveryQuery({ ...draft, searchQuery: debouncedSearch, page: 1 })}&locale=${locale}&count=1`,
+        `/api/discovery?${buildDiscoveryQuery({ ...draft, matchAllTags, searchQuery: debouncedSearch, page: 1 })}&locale=${locale}&count=1`,
         { cache: 'no-store', signal },
       );
       if (!response.ok) throw new Error('Discovery count failed');
       const data: Pick<DiscoveryData, 'total'> = await response.json();
       return data.total;
     },
-    [remote, profileItems, viewerContext, searchQuery, debouncedSearch, locale],
+    [
+      remote,
+      profileItems,
+      viewerContext,
+      searchQuery,
+      debouncedSearch,
+      matchAllTags,
+      locale,
+    ],
   );
 
   const countTagResults = useCallback(
@@ -693,6 +713,7 @@ export const DiscoveryPage = ({
     filterValues,
     searchQuery: debouncedSearch,
     selectedTags,
+    matchAllTags,
     sortValue,
     page: 1,
   });
@@ -775,7 +796,14 @@ export const DiscoveryPage = ({
   useEffect(() => {
     if (urlQuery === null) return;
     const query = buildDiscoveryQuery(
-      { filterValues, searchQuery, selectedTags, sortValue, page },
+      {
+        filterValues,
+        searchQuery,
+        selectedTags,
+        matchAllTags,
+        sortValue,
+        page,
+      },
       new URLSearchParams(window.location.search),
     );
 
@@ -793,6 +821,7 @@ export const DiscoveryPage = ({
     filterValues,
     searchQuery,
     selectedTags,
+    matchAllTags,
     sortValue,
     page,
     pathname,
@@ -934,6 +963,12 @@ export const DiscoveryPage = ({
 
   const handleApplyTags = (tags: string[]) => {
     setSelectedTags(tags);
+    setPage(1);
+    trackRequest();
+  };
+
+  const handleMatchChange = (matchAll: boolean) => {
+    setMatchAllTags(matchAll);
     setPage(1);
     trackRequest();
   };
@@ -1436,6 +1471,8 @@ export const DiscoveryPage = ({
                 onToggle={handleToggleTag}
                 onClear={handleClearTags}
                 onApply={handleApplyTags}
+                matchAll={matchAllTags}
+                onMatchChange={handleMatchChange}
                 countResults={countTagResults}
                 collapsible={mobile === true}
                 applied={mobile === true ? appliedFilters : undefined}

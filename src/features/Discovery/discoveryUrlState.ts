@@ -11,6 +11,7 @@ export type DiscoveryUrlState = {
   filterValues: DiscoveryFilterValues;
   searchQuery: string;
   selectedTags: string[];
+  matchAllTags: boolean;
   sortValue: DiscoverySortValue;
   page: number;
 };
@@ -21,6 +22,7 @@ type ReadableParams = URLSearchParams | ReadonlyURLSearchParams;
 
 const SEARCH_PARAM = 'q';
 const TAGS_PARAM = 'tag';
+const MATCH_PARAM = 'match';
 const SORT_PARAM = 'sort';
 const PAGE_PARAM = 'page';
 const SINGLE_FILTER_PARAMS = [
@@ -39,6 +41,7 @@ const MULTI_FILTER_PARAMS = [
 const MANAGED_PARAMS = [
   SEARCH_PARAM,
   TAGS_PARAM,
+  MATCH_PARAM,
   SORT_PARAM,
   PAGE_PARAM,
   ...SINGLE_FILTER_PARAMS.map(([, param]) => param),
@@ -87,6 +90,7 @@ export const parseDiscoveryState = (
       .getAll(TAGS_PARAM)
       .slice(0, MAX_SELECTED_TAGS)
       .map((value) => value.slice(0, 50)),
+    matchAllTags: params.get(MATCH_PARAM) === 'all',
     sortValue: isSortValue(sort) ? sort : DEFAULT_SORT,
     page: parsePage(params.get(PAGE_PARAM)),
   };
@@ -144,6 +148,9 @@ export const buildDiscoveryQuery = (
 
   for (const tag of state.selectedTags) {
     params.append(TAGS_PARAM, tag);
+  }
+  if (state.matchAllTags) {
+    params.set(MATCH_PARAM, 'all');
   }
 
   if (state.searchQuery.trim()) {

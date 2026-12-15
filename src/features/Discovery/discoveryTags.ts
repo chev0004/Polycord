@@ -53,12 +53,33 @@ export const buildTagCounts = (
 export const applyTagFilter = (
   profiles: DiscoveryProfile[],
   selectedTags: string[],
+  matchAllTags: boolean,
 ): DiscoveryProfile[] => {
   if (selectedTags.length === 0) {
     return profiles;
   }
 
+  const matches = matchAllTags ? 'every' : 'some';
+
   return profiles.filter((profile) =>
-    selectedTags.every((tag) => profile.tags.includes(tag)),
+    selectedTags[matches]((tag) => profile.tags.includes(tag)),
   );
+};
+
+export const rankByTagMatches = (
+  profiles: DiscoveryProfile[],
+  selectedTags: string[],
+  matchAllTags: boolean,
+): DiscoveryProfile[] => {
+  if (matchAllTags || selectedTags.length < 2) {
+    return profiles;
+  }
+
+  const score = (profile: DiscoveryProfile) =>
+    selectedTags.filter((tag) => profile.tags.includes(tag)).length;
+
+  return profiles
+    .map((profile, index) => ({ profile, index, score: score(profile) }))
+    .sort((a, b) => b.score - a.score || a.index - b.index)
+    .map(({ profile }) => profile);
 };

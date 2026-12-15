@@ -227,7 +227,9 @@ const discoveryWhere = async (
   )}]::text[]`;
   if (state.selectedTags.length)
     conditions.push(
-      sql`${profiles.tags} @> ${selectedTags} and ${activeTagsSql()} @> ${selectedTags}`,
+      state.matchAllTags
+        ? sql`${profiles.tags} @> ${selectedTags} and ${activeTagsSql()} @> ${selectedTags}`
+        : sql`${activeTagsSql()} && ${selectedTags}`,
     );
 
   const query = state.searchQuery.trim().toLowerCase();
@@ -276,13 +278,21 @@ export const listDiscoveryPage = async (
   );
   const bumped = sql`${profiles.lastBumpedAt} desc nulls last, ${users.displayName} asc, ${profiles.id} asc`;
   const name = sql`${users.displayName} asc, ${profiles.id} asc`;
-  const order = {
+  const sortOrder = {
     'bumped-desc': bumped,
     'bumped-asc': sql`${profiles.lastBumpedAt} asc nulls first, ${name}`,
     'name-asc': name,
     'name-desc': sql`${users.displayName} desc, ${profiles.id} asc`,
     'overlap-desc': sql`${overlap} desc, ${bumped}`,
   }[state.sortValue];
+  const rankedByTags = !state.matchAllTags && state.selectedTags.length > 1;
+  const tagMatches = sql`cardinality(array(select unnest(${activeTagsSql()}) intersect select unnest(array[${sql.join(
+    state.selectedTags.map((tag) => sql`${tag}`),
+    sql`,`,
+  )}]::text[])))`;
+  const order = rankedByTags
+    ? sql`${tagMatches} desc, ${sortOrder}`
+    : sortOrder;
   const boosted = sql`${profiles.boostedUntil} > now() and (${premiumAccountSql()} or ${users.isSynthetic})`;
   const boostOrder = sql`${profiles.boostedUntil} desc, ${profiles.id} asc`;
   const interleaved = state.sortValue === 'bumped-desc';
