@@ -27,6 +27,7 @@ import { useToastStack } from '@/hooks/useToast';
 import { MobileNavigation } from './MobileNavigation';
 import { NavigationBumpContext } from './NavigationBump';
 import { useRouteProgressRouter } from './RouteProgress';
+import { StaffBackBar } from './StaffBackBar';
 import { signInHref } from './signIn';
 
 const PendingCasesContext = createContext<(count: number) => void>(() => {});
@@ -115,35 +116,40 @@ export const AppShell = ({
   const staffArea = pathname.split('/')[2] === 'admin';
   const dockable = isLoggedIn && !staffArea;
   const docked = dockable && mobile === true;
+  const staffMobile = staffArea && mobile === true;
 
   const shell = (
     <NavigationBumpContext.Provider value={{ ...bump, showHint: showBumpHint }}>
       <PendingCasesContext.Provider value={setLiveCases}>
         <div
           className={`flex min-h-screen flex-col bg-background-main pb-[var(--dock-space,0px)] text-foreground ${onPublicProfileRoute ? 'max-md:[&:not(:has(main))]:invisible' : ''}`}
-          data-mobile-dock={docked || undefined}
+          data-mobile-dock={docked || staffMobile || undefined}
         >
-          <Navbar
-            iconUrl={userAvatarUrl}
-            isLoggedIn={isLoggedIn}
-            viewerLoading={viewerLoading}
-            dockable={dockable}
-            badge={staffArea ? <StaffPill /> : undefined}
-            notifications={[]}
-            pendingCases={liveCases}
-            onHomeClick={() => router.push(`/${locale}`)}
-            onLoginClick={() => window.location.assign(signInHref(locale))}
-            onProfileClick={() => router.push(`/${locale}/profile`)}
-            onBumpProfileClick={isLoggedIn ? bump.bump : undefined}
-            bumpReadyAt={bump.readyAt}
-            onSavedClick={() => router.push(`/${locale}/saved`)}
-            onGuideClick={() => router.push(`/${locale}/guide`)}
-            onSettingsClick={() => router.push(`/${locale}/settings`)}
-            bumpPending={bump.isBumping}
-            bumpHintOpen={bumpHintOpen}
-            onBumpHintClose={closeBumpHint}
-            onLogoutClick={onLogout}
-          />
+          {staffMobile ? (
+            <StaffBackBar locale={locale} />
+          ) : (
+            <Navbar
+              iconUrl={userAvatarUrl}
+              isLoggedIn={isLoggedIn}
+              viewerLoading={viewerLoading}
+              dockable={dockable}
+              badge={staffArea ? <StaffPill /> : undefined}
+              notifications={[]}
+              pendingCases={liveCases}
+              onHomeClick={() => router.push(`/${locale}`)}
+              onLoginClick={() => window.location.assign(signInHref(locale))}
+              onProfileClick={() => router.push(`/${locale}/profile`)}
+              onBumpProfileClick={isLoggedIn ? bump.bump : undefined}
+              bumpReadyAt={bump.readyAt}
+              onSavedClick={() => router.push(`/${locale}/saved`)}
+              onGuideClick={() => router.push(`/${locale}/guide`)}
+              onSettingsClick={() => router.push(`/${locale}/settings`)}
+              bumpPending={bump.isBumping}
+              bumpHintOpen={bumpHintOpen}
+              onBumpHintClose={closeBumpHint}
+              onLogoutClick={onLogout}
+            />
+          )}
           <div className="flex flex-1 flex-col">{children}</div>
           <Footer locale={locale} />
           {persistentProfileSheet ? null : <ProfileSheetHost />}
