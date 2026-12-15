@@ -25,6 +25,12 @@ import {
   type DiscoveryUrlState,
   MAX_STACK_PAGES,
 } from '@/features/Discovery/discoveryUrlState';
+import {
+  DEFAULT_TAGS,
+  isDefaultTagId,
+  matchDefaultTags,
+  resolveTag,
+} from '@/lib/defaultTags';
 import { entitlementLimit } from '@/lib/entitlements';
 import { premiumAccountSql } from './billing';
 import { db } from './client';
@@ -456,20 +462,40 @@ export const suggestTags = async (
   }
 
   const escaped = term.replace(/[\\%_]/g, '\\$&');
-  const matches = await tagCounts(
-    and(
-      discoverable(),
-      sql`${profiles.userId} not in ${blockedUserIds(viewerUserId)}`,
-      sql`tag ilike ${`%${escaped}%`}`,
+  const notBlocked = sql`${profiles.userId} not in ${blockedUserIds(viewerUserId)}`;
+  const defaults = matchDefaultTags(term).map(({ id }) => id);
+  const [matches, known] = await Promise.all([
+    tagCounts(
+      and(discoverable(), notBlocked, sql`tag ilike ${`%${escaped}%`}`),
+      SEARCH_TAG_SUGGESTIONS + skipped.size,
+      sql`(lower(tag) = lower(${term})) desc, (tag ilike ${`${escaped}%`}) desc,`,
     ),
-    SEARCH_TAG_SUGGESTIONS + skipped.size,
-    sql`(lower(tag) = lower(${term})) desc, (tag ilike ${`${escaped}%`}) desc,`,
-  );
-  return matches.filter(available).slice(0, SEARCH_TAG_SUGGESTIONS);
+    defaults.length
+      ? tagCounts(
+          and(
+            discoverable(),
+            notBlocked,
+            sql`tag in (${sql.join(
+              defaults.map((id) => sql`${id}`),
+              sql`, `,
+            )})`,
+          ),
+        )
+      : [],
+  ]);
+  const counts = new Map(known.map(({ tag, count }) => [tag, count]));
+  return [
+    ...defaults.map((id) => ({ tag: id, count: counts.get(id) ?? 0 })),
+    ...matches.filter(
+      ({ tag }) => resolveTag(tag) === tag && !isDefaultTagId(tag),
+    ),
+  ]
+    .filter(available)
+    .slice(0, SEARCH_TAG_SUGGESTIONS);
 };
 
-export const listAllTags = (viewerUserId?: string) =>
-  tagCounts(
+export const listAllTags = async (viewerUserId?: string) => {
+  const counted = await tagCounts(
     and(
       discoverable(),
       viewerUserId
@@ -478,3 +504,12 @@ export const listAllTags = (viewerUserId?: string) =>
     ),
     BROWSE_TAG_LIMIT,
   );
+  const present = new Set(counted.map(({ tag }) => tag));
+  return [
+    ...counted,
+    ...DEFAULT_TAGS.filter(({ id }) => !present.has(id)).map(({ id }) => ({
+      tag: id,
+      count: 0,
+    })),
+  ];
+};

@@ -117,6 +117,13 @@ describe('search', () => {
     expect(matchDefaultTags('zzzz-nothing')).toEqual([]);
   });
 
+  test('lists exact spellings before partial ones', () => {
+    const ids = matchDefaultTags('chat').map(({ id }) => id);
+    expect(ids[0]).toBe('casual-chat');
+    expect(ids).toContain('voice-chat');
+    expect(matchDefaultTags('cat')[0].id).toBe('cats');
+  });
+
   test('exposes every spelling as search text', () => {
     expect(tagSearchText('valorant')).toContain('ヴァロ');
     expect(tagSearchText('Netflix')).toBe('Netflix');

@@ -79,9 +79,15 @@ export const tagSearchText = (tag: string) => {
 
 export const matchDefaultTags = (query: string) => {
   const needle = fold(query);
+  const rank = (spellings: string[]) => {
+    if (spellings.includes(needle)) return 0;
+    return spellings.some((spelling) => spelling.startsWith(needle)) ? 1 : 2;
+  };
   return foldedSpellings
     .filter(([, spellings]) =>
       spellings.some((spelling) => spelling.includes(needle)),
     )
-    .map(([tag]) => tag);
+    .map(([tag, spellings]) => ({ tag, rank: rank(spellings) }))
+    .sort((a, b) => a.rank - b.rank)
+    .map(({ tag }) => tag);
 };
