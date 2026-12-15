@@ -1474,7 +1474,17 @@
     "title": "Browse tags",
     "search": "Search tags",
     "popular": "Popular",
+    "categories": "Categories",
     "az": "A to Z",
+    "addedByPeople": "Added by people",
+    "category": {
+      "language-learning": "Language learning",
+      "social": "Social",
+      "gaming": "Gaming",
+      "media": "Media",
+      "creative": "Creative",
+      "lifestyle": "Lifestyle"
+    },
     "selected": "{count} of {limit} selected",
     "loading": "Loading tags...",
     "error": "Couldn’t load tags.",
