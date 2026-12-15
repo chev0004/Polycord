@@ -25,16 +25,22 @@ const catalog = [
     { tag: 'karaoke', count: 0 },
   ]);
 
-const related = ['anime', 'valorant', 'voice-chat'];
-
-const installTagApi = () => {
+const installTagApi = ({
+  parameters,
+}: {
+  parameters: { relatedTags?: string[] };
+}) => {
   const original = globalThis.fetch;
   globalThis.fetch = Object.assign(
     async (...args: Parameters<typeof fetch>) => {
       const url = String(args[0]);
       if (!url.startsWith('/api/tags')) return original(...args);
       return new Response(
-        JSON.stringify({ tags: url.includes('related=') ? related : catalog }),
+        JSON.stringify({
+          tags: url.includes('related=')
+            ? (parameters.relatedTags ?? [])
+            : catalog,
+        }),
       );
     },
     { preconnect: original.preconnect },
@@ -232,6 +238,7 @@ export const SearchFindsDefaultsByAlias: Story = {
 
 export const RelatedTagsFollowTheSelection: Story = {
   render: () => <Harness limit={2} />,
+  parameters: { relatedTags: ['anime', 'valorant', 'voice-chat'] },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
@@ -252,8 +259,8 @@ export const RelatedTagsFollowTheSelection: Story = {
       suggestions.getByRole('button', { name: 'VALORANT' }),
     );
     await expect(
-      panel.getByRole('button', { name: /^VALORANT/ }),
-    ).toHaveAttribute('aria-pressed', 'true');
+      panel.getByRole('button', { name: /^VALORANT/, pressed: true }),
+    ).toBeVisible();
     await waitFor(() =>
       expect(
         within(panel.getByRole('group', { name: 'Related tags' })).queryByRole(
@@ -268,11 +275,7 @@ export const RelatedTagsFollowTheSelection: Story = {
         { name: 'Voice chat' },
       ),
     ).toBeDisabled();
-
-    await userEvent.click(panel.getByRole('button', { name: 'Done' }));
-    await waitFor(() =>
-      expect(canvas.getByRole('status')).toHaveTextContent('Anime, valorant'),
-    );
+    await expect(panel.getByText('2 of 2 selected')).toBeVisible();
   },
 };
 

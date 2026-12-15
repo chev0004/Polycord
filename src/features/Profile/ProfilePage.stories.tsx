@@ -2058,7 +2058,11 @@ export const SupporterSavesCustomColours: Story = {
   },
 };
 
-const mockTagApi = () => {
+const mockTagApi = ({
+  parameters,
+}: {
+  parameters: { relatedTags?: string[] };
+}) => {
   const original = globalThis.fetch;
   globalThis.fetch = Object.assign(
     async (...args: Parameters<typeof fetch>) => {
@@ -2067,7 +2071,7 @@ const mockTagApi = () => {
       return new Response(
         JSON.stringify({
           tags: url.includes('related=')
-            ? ['cooking', 'hiking', 'karaoke']
+            ? (parameters.relatedTags ?? [])
             : [
                 { tag: 'gaming', count: 40 },
                 { tag: 'travel', count: 27 },
@@ -2111,6 +2115,7 @@ export const TypedAliasSavesTheDefaultTag: Story = {
 
 export const AddsARelatedTag: Story = {
   args: { initialValues: sampleProfile },
+  parameters: { relatedTags: ['cooking', 'hiking', 'karaoke'] },
   beforeEach: mockTagApi,
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
