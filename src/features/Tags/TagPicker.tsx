@@ -54,11 +54,10 @@ export const TagPicker = ({
   const matches = tags.filter(({ tag }) =>
     normalizeSearch(tag).includes(needle),
   );
-  const sections =
-    tab === 'az' && !needle
-      ? groupTags(matches, locale)
-      : [{ key: '', tags: matches }];
-  const indexed = tab === 'az' && !needle;
+  const indexed = tab === 'az';
+  const sections = indexed
+    ? groupTags(matches, locale)
+    : [{ key: '', tags: matches }];
   const index = tagIndex(locale);
   const present = sections.map(({ key }) => key);
   const bandStart = Math.min(...visible.map((key) => index.indexOf(key)));
