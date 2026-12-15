@@ -7,9 +7,14 @@ assert.ok(['localhost', '127.0.0.1'].includes(url.hostname));
 process.env.DATABASE_URL = url.href;
 process.env.POLYCORD_PREMIUM_USER_IDS = '';
 mock.module('server-only', () => ({}));
+let activeUser;
+mock.module('@/lib/auth', () => ({
+  getActiveUser: async () => activeUser,
+}));
 const { db } = await import('../../src/db/client');
 const { users, profiles, userBlocks } = await import('../../src/db/schema');
 const { suggestTags } = await import('../../src/db/discovery');
+const { GET } = await import('../../src/app/api/tags/route');
 const { inArray } = await import('drizzle-orm');
 
 const prefix = randomUUID().slice(0, 6);
@@ -62,6 +67,25 @@ try {
   await db
     .insert(userBlocks)
     .values({ blockerUserId: viewer.id, blockedUserId: blocked.id });
+
+  const tagUrl = 'http://localhost/api/tags';
+  const browse = async () => {
+    const response = await GET(new Request(`${tagUrl}?all=1`));
+    assert.equal(response.status, 200);
+    const { tags } = await response.json();
+    return new Map(tags.map(({ tag: name, count }) => [name, count]));
+  };
+
+  assert.equal((await GET(new Request(tagUrl))).status, 401);
+  const publicTags = await browse();
+  assert.equal(publicTags.get(tag('Rugby')), 10);
+  assert.equal(publicTags.get(tag('Blocked')), 1);
+  assert.ok(!publicTags.has(tag('Hidden')));
+
+  activeUser = { accountId: viewer.id };
+  const viewerTags = await browse();
+  assert.equal(viewerTags.get(tag('Rugby')), 9);
+  assert.ok(!viewerTags.has(tag('Blocked')));
 
   const popular = await suggestTags(viewer.id, '', []);
   assert.ok(popular.length <= 5);

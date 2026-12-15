@@ -1469,6 +1469,19 @@
     "cancel": "Cancel",
     "done": "Done"
   },
+  "Tags": {
+    "browseAll": "Browse all tags",
+    "title": "Browse tags",
+    "search": "Search tags",
+    "popular": "Popular",
+    "az": "A to Z",
+    "selected": "{count} of {limit} selected",
+    "loading": "Loading tags...",
+    "error": "Couldn’t load tags.",
+    "empty": "No tags found.",
+    "cancel": "Cancel",
+    "done": "Done"
+  },
   "Sheet": {
     "search": "Search",
     "noResults": "No matching options",

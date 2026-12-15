@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useState } from 'react';
 import {
   MdArrowBack,
   MdArrowUpward,
@@ -26,6 +26,7 @@ import {
   SheetRow,
   SheetTextButton,
 } from '@/components/Sheet';
+import { BrowseTags } from '@/features/Tags/BrowseTags';
 import type { DiscoveryFilterValues } from './discoveryFilters';
 import type { DiscoverySortValue } from './discoverySort';
 import { type DiscoveryTagCount, MAX_SELECTED_TAGS } from './discoveryTags';
@@ -228,6 +229,12 @@ export const FilterSheet = ({
       controller.abort();
     };
   }, [open, draft, countResults]);
+
+  const countTagResults = useCallback(
+    (selectedTags: string[], signal: AbortSignal) =>
+      countResults({ ...draft, selectedTags }, signal),
+    [countResults, draft],
+  );
 
   const selection = (id: string) => toSelection(draft.filterValues[id]);
 
@@ -473,6 +480,15 @@ export const FilterSheet = ({
                 {t('filterSheetTags')}
               </SheetLabel>
               <div className="flex flex-wrap gap-2">
+                <BrowseTags
+                  selected={draft.selectedTags}
+                  limit={MAX_SELECTED_TAGS}
+                  countResults={countTagResults}
+                  onApply={(selectedTags) => {
+                    onApply({ ...draft, selectedTags });
+                    setOpen(false);
+                  }}
+                />
                 {tags.map(({ tag, count: tagCount }) => (
                   <ToggleChip
                     key={tag}

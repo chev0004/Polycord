@@ -70,6 +70,7 @@ import {
 } from '@/features/Discovery/cardTheme';
 import { useBumpCountdown } from '@/features/Navbar/useBumpCountdown';
 import { ReturnLink } from '@/features/Navigation/ReturnLink';
+import { BrowseTags } from '@/features/Tags/BrowseTags';
 import { useFormDraft } from '@/hooks/useFormDraft';
 import { useIsMobile } from '@/hooks/useMediaQuery';
 import { entitlementLimit } from '@/lib/entitlements';
@@ -711,7 +712,18 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
 
         return (
           <FormGroup>
-            <Label htmlFor={tagsInputId}>{t('tagsLabel')}</Label>
+            <div className="flex items-center justify-between gap-2">
+              <Label htmlFor={tagsInputId}>{t('tagsLabel')}</Label>
+              <BrowseTags
+                selected={currentTags}
+                limit={tagCap}
+                caseInsensitive
+                onApply={(tags) => {
+                  setTagError(null);
+                  field.onChange(tags);
+                }}
+              />
+            </div>
             {currentTags.length > 0 && (
               <div className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-background-darker p-2.5">
                 {currentTags.slice(0, tagCap).map((tag, index) => (

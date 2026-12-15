@@ -42,6 +42,7 @@ import { profiles, savedProfiles, users } from './schema';
 const TOP_TAGS = 32;
 const POPULAR_TAG_SUGGESTIONS = 5;
 const SEARCH_TAG_SUGGESTIONS = 8;
+const BROWSE_TAG_LIMIT = 500;
 const TAG_CACHE_SIZE = 64;
 const TAG_CACHE_MS = 60000;
 
@@ -466,3 +467,14 @@ export const suggestTags = async (
   );
   return matches.filter(available).slice(0, SEARCH_TAG_SUGGESTIONS);
 };
+
+export const listAllTags = (viewerUserId?: string) =>
+  tagCounts(
+    and(
+      discoverable(),
+      viewerUserId
+        ? sql`${profiles.userId} not in ${blockedUserIds(viewerUserId)}`
+        : undefined,
+    ),
+    BROWSE_TAG_LIMIT,
+  );

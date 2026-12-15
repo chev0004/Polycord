@@ -621,6 +621,12 @@ export const DiscoveryPage = ({
     [remote, profileItems, viewerContext, searchQuery, debouncedSearch, locale],
   );
 
+  const countTagResults = useCallback(
+    (selectedTags: string[], signal: AbortSignal) =>
+      countResults({ filterValues, selectedTags, sortValue }, signal),
+    [countResults, filterValues, sortValue],
+  );
+
   useEffect(() => {
     if (
       remote &&
@@ -922,6 +928,12 @@ export const DiscoveryPage = ({
         ? previous.filter((value) => value !== tag)
         : [...previous, tag],
     );
+    setPage(1);
+    trackRequest();
+  };
+
+  const handleApplyTags = (tags: string[]) => {
+    setSelectedTags(tags);
     setPage(1);
     trackRequest();
   };
@@ -1423,6 +1435,8 @@ export const DiscoveryPage = ({
                 selected={selectedTags}
                 onToggle={handleToggleTag}
                 onClear={handleClearTags}
+                onApply={handleApplyTags}
+                countResults={countTagResults}
                 collapsible={mobile === true}
                 applied={mobile === true ? appliedFilters : undefined}
               />
