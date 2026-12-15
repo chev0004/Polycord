@@ -1,10 +1,11 @@
 'use client';
 
 import * as Popover from '@radix-ui/react-popover';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState } from 'react';
 import { MdAdd } from 'react-icons/md';
 import { TextInput } from '@/components/Form';
+import { isDefaultTagId, resolveTag, tagLabel } from '@/lib/defaultTags';
 import {
   fetchTagSuggestions,
   type TagSuggestion,
@@ -52,6 +53,7 @@ export const TagAutocomplete = ({
   error,
 }: TagAutocompleteProps) => {
   const t = useTranslations('Profile');
+  const locale = useLocale();
   const listboxId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
@@ -119,6 +121,7 @@ export const TagAutocomplete = ({
     suggestions.status !== 'loading' &&
     query.length >= MIN_TAG_LENGTH &&
     query.length <= MAX_TAG_LENGTH &&
+    !isDefaultTagId(resolveTag(query)) &&
     !tags.some(({ tag }) => tag.toLowerCase() === lowered) &&
     !selected.some((tag) => tag.toLowerCase() === lowered);
   const options: TagOption[] = [
@@ -259,7 +262,7 @@ export const TagAutocomplete = ({
                   ) : (
                     <>
                       <span className="min-w-0 flex-1 truncate">
-                        {option.tag}
+                        {tagLabel(option.tag, locale)}
                       </span>
                       <span className="shrink-0 text-subtle text-xs">
                         ({option.count})
