@@ -1,0 +1,114 @@
+'use client';
+
+import * as Popover from '@radix-ui/react-popover';
+import { useTranslations } from 'next-intl';
+import { useState } from 'react';
+import { MdGridView } from 'react-icons/md';
+import { Button } from '@/components/Button';
+import { Sheet } from '@/components/Sheet';
+import { useIsMobile } from '@/hooks/useMediaQuery';
+import { TagPicker } from './TagPicker';
+
+type BrowseTagsProps = {
+  selected: string[];
+  limit: number;
+  onApply: (tags: string[]) => void;
+  className?: string;
+};
+
+export const BrowseTags = ({
+  selected,
+  limit,
+  onApply,
+  className,
+}: BrowseTagsProps) => {
+  const t = useTranslations('Tags');
+  const mobile = useIsMobile();
+  const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState(selected);
+
+  const change = (next: boolean) => {
+    if (next) setDraft(selected);
+    setOpen(next);
+  };
+
+  const toggle = (tag: string) =>
+    setDraft((previous) =>
+      previous.includes(tag)
+        ? previous.filter((entry) => entry !== tag)
+        : [...previous, tag],
+    );
+
+  const apply = () => {
+    onApply(draft);
+    setOpen(false);
+  };
+
+  const picker = <TagPicker selected={draft} limit={limit} onToggle={toggle} />;
+
+  const footer = (
+    <>
+      <Button
+        variant="outline"
+        onClick={() => setOpen(false)}
+        className="h-11 flex-1 rounded-full"
+      >
+        {t('cancel')}
+      </Button>
+      <Button
+        weight="semibold"
+        onClick={apply}
+        className="h-11 flex-1 rounded-full"
+      >
+        {t('done')}
+      </Button>
+    </>
+  );
+
+  const trigger = (
+    <button
+      type="button"
+      onClick={mobile ? () => change(true) : undefined}
+      className={`inline-flex min-h-8 items-center gap-1.5 rounded-full border border-primary-dark px-3 py-1 font-medium text-primary-light text-sm transition-colors duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-primary-darker focus-visible:bg-primary-darker ${className ?? ''}`}
+    >
+      <MdGridView size={16} aria-hidden />
+      {t('browseAll')}
+    </button>
+  );
+
+  if (mobile)
+    return (
+      <>
+        {trigger}
+        <Sheet
+          open={open}
+          onOpenChange={change}
+          title={t('title')}
+          footer={footer}
+          full
+          flush
+        >
+          <div className="h-full px-5 pt-1">{picker}</div>
+        </Sheet>
+      </>
+    );
+
+  return (
+    <Popover.Root open={open} onOpenChange={change}>
+      <Popover.Trigger asChild>{trigger}</Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Content
+          aria-label={t('title')}
+          side="bottom"
+          align="start"
+          sideOffset={8}
+          collisionPadding={16}
+          className="PopoverContent z-50 flex h-[min(480px,var(--radix-popover-content-available-height))] w-[min(440px,calc(100vw-32px))] flex-col gap-3 rounded-list border border-gray-500/50 bg-background-dark p-4 shadow-lg"
+        >
+          <div className="min-h-0 flex-1">{picker}</div>
+          <div className="flex shrink-0 gap-2">{footer}</div>
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+};

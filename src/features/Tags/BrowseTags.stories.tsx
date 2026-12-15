@@ -1,0 +1,119 @@
+import type { Meta, StoryObj } from '@storybook/react';
+import { expect, userEvent, waitFor, within } from '@storybook/test';
+import { useState } from 'react';
+import { BrowseTags } from './BrowseTags';
+import 'src/app/globals.css';
+
+const catalog = [
+  ...['Anime', 'Gaming', 'Cooking', 'Travel', 'Music', 'Photography', 'Zelda'],
+  ...['Valorant', 'ゲーム', 'アニメ', 'ラーメン', '写真', '音楽', 'Élan'],
+  ...Array.from({ length: 40 }, (_, index) => `Topic ${index + 1}`),
+].map((tag, index) => ({ tag, count: 60 - index }));
+
+const installTagApi = () => {
+  const original = globalThis.fetch;
+  globalThis.fetch = Object.assign(
+    async (...args: Parameters<typeof fetch>) =>
+      String(args[0]).startsWith('/api/tags')
+        ? new Response(JSON.stringify({ tags: catalog }))
+        : original(...args),
+    { preconnect: original.preconnect },
+  );
+  return () => {
+    globalThis.fetch = original;
+  };
+};
+
+const Harness = ({ limit = 3 }: { limit?: number }) => {
+  const [selected, setSelected] = useState<string[]>(['Anime']);
+  return (
+    <div className="flex min-h-[560px] flex-col items-start gap-3 p-6">
+      <BrowseTags selected={selected} limit={limit} onApply={setSelected} />
+      <output className="text-sm">{selected.join(', ')}</output>
+    </div>
+  );
+};
+
+const meta: Meta<typeof BrowseTags> = {
+  title: 'Tags/BrowseTags',
+  component: BrowseTags,
+  parameters: { layout: 'fullscreen' },
+  beforeEach: installTagApi,
+};
+
+export default meta;
+type Story = StoryObj<typeof BrowseTags>;
+
+export const Default: Story = {
+  render: () => <Harness />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Browse all tags' }),
+    );
+    const dialog = await within(document.body).findByRole('dialog');
+    const panel = within(dialog);
+    await panel.findByRole('button', { name: /^Gaming/ });
+    await expect(panel.getByRole('button', { name: /^Anime/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+
+    await userEvent.click(panel.getByRole('button', { name: /^Gaming/ }));
+    await userEvent.click(panel.getByRole('button', { name: /^Music/ }));
+    await expect(panel.getByRole('button', { name: /^Travel/ })).toBeDisabled();
+
+    await userEvent.click(panel.getByRole('button', { name: 'Done' }));
+    await waitFor(() =>
+      expect(canvas.getByRole('status')).toHaveTextContent(
+        'Anime, Gaming, Music',
+      ),
+    );
+  },
+};
+
+export const CancelDiscardsChanges: Story = {
+  render: () => <Harness />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Browse all tags' }),
+    );
+    const panel = within(await within(document.body).findByRole('dialog'));
+    await userEvent.click(
+      await panel.findByRole('button', { name: /^Gaming/ }),
+    );
+    await userEvent.click(panel.getByRole('button', { name: 'Cancel' }));
+    await expect(canvas.getByRole('status')).toHaveTextContent(/^Anime$/);
+  },
+};
+
+export const SearchFiltersTheList: Story = {
+  render: () => <Harness />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Browse all tags' }),
+    );
+    const panel = within(await within(document.body).findByRole('dialog'));
+    await userEvent.type(await panel.findByRole('textbox'), 'val');
+    await expect(
+      panel.getByRole('button', { name: /^Valorant/ }),
+    ).toBeVisible();
+    await expect(panel.queryByRole('button', { name: /^Gaming/ })).toBeNull();
+  },
+};
+
+export const AlphabeticalTab: Story = {
+  render: () => <Harness />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Browse all tags' }),
+    );
+    const panel = within(await within(document.body).findByRole('dialog'));
+    await userEvent.click(await panel.findByRole('tab', { name: 'A to Z' }));
+    await expect(panel.getByRole('heading', { name: 'A' })).toBeVisible();
+    await expect(panel.getByRole('heading', { name: '#' })).toBeInTheDocument();
+  },
+};
