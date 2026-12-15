@@ -7,6 +7,8 @@ import { SearchField } from '@/components/Form';
 import { tagLabel, tagSearchText, tagSortKey } from '@/lib/defaultTags';
 import { normalizeSearch } from '@/lib/normalizeSearch';
 import { chineseLang } from '@/utils/chineseLang';
+import { chipClasses } from './chipClasses';
+import { RelatedTags } from './RelatedTags';
 import { groupByCategory } from './tagCategories';
 import { groupTags, tagIndex } from './tagIndex';
 
@@ -14,7 +16,7 @@ type TagCount = { tag: string; count: number };
 type Tab = 'popular' | 'categories' | 'az';
 
 type TagPickerProps = {
-  selectedCount: number;
+  selected: string[];
   isSelected: (tag: string) => boolean;
   limit: number;
   onToggle: (tag: string) => void;
@@ -31,15 +33,8 @@ const useAllTags = () => {
   return tags;
 };
 
-const chipClasses = (on: boolean) =>
-  `inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3 py-1 text-sm transition-colors duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] disabled:cursor-not-allowed disabled:opacity-40 ${
-    on
-      ? 'border-primary-dark bg-primary-dark text-foreground'
-      : 'border-transparent bg-primary-darker text-primary-light hover:bg-primary-dark'
-  }`;
-
 export const TagPicker = ({
-  selectedCount,
+  selected,
   isSelected,
   limit,
   onToggle,
@@ -87,7 +82,7 @@ export const TagPicker = ({
   const present = sections.map(({ key }) => key);
   const bandStart = Math.min(...visible.map((key) => index.indexOf(key)));
   const bandEnd = Math.max(...visible.map((key) => index.indexOf(key)));
-  const full = selectedCount >= limit;
+  const full = selected.length >= limit;
 
   const syncVisible = () => {
     const box = listRef.current;
@@ -148,9 +143,10 @@ export const TagPicker = ({
           ))}
         </div>
         <span className="text-primary text-xs">
-          {t('selected', { count: selectedCount, limit })}
+          {t('selected', { count: selected.length, limit })}
         </span>
       </div>
+      <RelatedTags seeds={selected} onPick={onToggle} disabled={full} />
       {indexed ? (
         <div className="flex shrink-0 flex-wrap gap-0.5" aria-hidden>
           {index.map((key, position) => {

@@ -78,7 +78,7 @@ export const BrowseTags = ({
 
   const picker = (
     <TagPicker
-      selectedCount={draft.length}
+      selected={draft}
       isSelected={(tag) => draft.some((entry) => tagKey(entry) === tagKey(tag))}
       limit={limit}
       onToggle={toggle}
