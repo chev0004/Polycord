@@ -6,6 +6,7 @@ import {
   mapProfileToDiscoveryProfile,
   toViewerAvailabilityContext,
 } from '@/db';
+import { loadDefaultTags } from '@/db/defaultTags';
 import { listDiscoveryPage } from '@/db/discovery';
 import { parseDiscoveryState } from '@/features/Discovery/discoveryUrlState';
 import type { DiscoveryViewer } from '@/features/Discovery/discoveryViewer';
@@ -21,6 +22,7 @@ export const GET = gatedRoute(async ({ user, measure }, request: Request) => {
   try {
     const { searchParams } = new URL(request.url);
     const locale = searchParams.get('locale') === 'ja' ? 'ja' : 'en';
+    await loadDefaultTags();
     const state = parseDiscoveryState(searchParams);
     const profile = user
       ? await measure('profile', () => getProfileByUserId(user.accountId))

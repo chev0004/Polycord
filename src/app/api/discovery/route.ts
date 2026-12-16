@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getProfileByUserId, toViewerAvailabilityContext } from '@/db';
 import { scopedRoute } from '@/db/client';
+import { loadDefaultTags } from '@/db/defaultTags';
 import { countDiscovery, listDiscoveryPage } from '@/db/discovery';
 import { parseDiscoveryState } from '@/features/Discovery/discoveryUrlState';
 import { getStaffRole } from '@/lib/admin';
@@ -17,6 +18,7 @@ export const GET = scopedRoute(async (request: Request) => {
     const profile = user
       ? await measure('profile', () => getProfileByUserId(user.accountId))
       : null;
+    await loadDefaultTags();
     const state = parseDiscoveryState(searchParams);
     const locale = searchParams.get('locale') === 'ja' ? 'ja' : 'en';
     const viewer = profile ? toViewerAvailabilityContext(profile.profile) : {};

@@ -7,6 +7,7 @@ import {
   toViewerAvailabilityContext,
 } from '@/db';
 import { withRenderPool } from '@/db/client';
+import { loadDefaultTags } from '@/db/defaultTags';
 import type { StaffRole } from '@/features/Admin/types';
 import { parseDiscoveryState } from '@/features/Discovery/discoveryUrlState';
 import { PageLoadReady } from '@/features/Navigation/PageLoadTrace';
@@ -111,6 +112,8 @@ async function renderDiscovery(
       locale: lang,
     }),
   );
+
+  await loadDefaultTags();
 
   return DiscoveryFeed({
     userId: user?.id,
