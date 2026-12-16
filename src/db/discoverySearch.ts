@@ -6,11 +6,8 @@ import {
   proficiencyOptions,
 } from '@/constants/languages';
 import { matchingLanguageCodes } from '@/features/Discovery/languageSearch';
-import {
-  DEFAULT_TAGS,
-  matchDefaultTags,
-  tagSearchText,
-} from '@/lib/defaultTags';
+import { matchDefaultTags } from '@/lib/defaultTags';
+import { discoveryTagsSql } from './discoveryTags';
 import { activeTagsSql, activeTargetSql } from './profiles';
 import { profiles, users } from './schema';
 
@@ -34,10 +31,6 @@ const loadTimezoneLabels = () => {
   }
   return timezoneLabels;
 };
-
-const defaultTagTexts = JSON.stringify(
-  Object.fromEntries(DEFAULT_TAGS.map(({ id }) => [id, tagSearchText(id)])),
-);
 
 const valueList = (values: string[]) =>
   values.length
@@ -65,13 +58,9 @@ const tokenMatches = (token: string, locale: string, isLoggedIn: boolean) => {
       .filter(([, label]) => matches(label))
       .map(([zone]) => zone),
   );
-  const tagIds = valueList(matchDefaultTags(token).map(({ id }) => id));
-
   return sql`${profiles.id} in (
     select id from profiles
       where discovery_profile_text(bio, country, tags, display_timezone, timezone) like ${pattern}
-    union all
-    select id from profiles where tags && array[${tagIds}]::text[]
     union all
     select id from profiles where primary_language in (${codes})
     union all
@@ -117,15 +106,13 @@ const exactMatch = (query: string, locale: string, isLoggedIn: boolean) => {
     from profile_target_languages where profile_id = ${profiles.id} and ${activeTargetSql(sql`position`)}),
     concat_ws(' ', coalesce(${languageLabels}::jsonb ->> ${profiles.targetLanguage}, ${profiles.targetLanguage}),
       coalesce(${levelLabels}::jsonb ->> ${profiles.proficiencyLevel}::text, ${profiles.proficiencyLevel}::text)))`;
-  const tags = sql`coalesce((select string_agg(coalesce(${defaultTagTexts}::jsonb ->> tag, tag), ' ')
-    from unnest(${activeTagsSql()}) as tag), '')`;
   const timezone = sql`case when ${profiles.displayTimezone} then coalesce(${profiles.timezone}, '') else '' end`;
   const username = isLoggedIn
     ? users.discordUsername
     : sql`case when ${profiles.allowAnonymousCopy} then ${users.discordUsername} else '' end`;
   return sql`strpos(lower(concat_ws(' ', ${users.displayName}, ${username}, ${primary}, '',
     coalesce(${profiles.country}, ''), ${timezone}, coalesce(${timezoneJson}::jsonb ->> (${timezone}), ${timezone}),
-    ${profiles.bio}, ${tags}, ${targets})), ${query}) > 0`;
+    ${profiles.bio}, array_to_string(${activeTagsSql()}, ' '), ${targets})), ${query}) > 0`;
 };
 
 const languageMatch = (query: string) => {
@@ -145,8 +132,12 @@ export const discoverySearch = (
   isLoggedIn: boolean,
 ) => {
   const tokens = [...new Set(query.split(' ').filter(Boolean))];
+  const defaultIds = matchDefaultTags(query).map(({ id }) => id);
   return or(
     languageMatch(query),
+    defaultIds.length
+      ? sql`${discoveryTagsSql()} && array[${valueList(defaultIds)}]::text[]`
+      : undefined,
     and(
       ...tokens
         .filter(

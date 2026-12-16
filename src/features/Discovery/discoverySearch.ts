@@ -3,7 +3,7 @@ import {
   getLanguageName,
   proficiencyOptions,
 } from '@/constants/languages';
-import { tagSearchText } from '@/lib/defaultTags';
+import { matchDefaultTags, resolveTag } from '@/lib/defaultTags';
 import { matchingLanguageCodes } from './languageSearch';
 import type { DiscoveryProfile } from './ProfileCard';
 
@@ -27,7 +27,7 @@ export const buildProfileSearchText = (
     profile.timezone ?? '',
     profile.timezone ? formatTimezone(profile.timezone) : '',
     profile.about ?? '',
-    profile.tags.map(tagSearchText).join(' '),
+    profile.tags.join(' '),
     profile.targetLanguages
       .map(
         (language) =>
@@ -51,10 +51,12 @@ export const applyDiscoverySearch = (
   }
 
   const codes = matchingLanguageCodes(normalized);
+  const defaultIds = new Set(matchDefaultTags(normalized).map(({ id }) => id));
   return profiles.filter(
     (profile) =>
       codes.has(profile.primaryLanguage) ||
       profile.targetLanguages.some(({ language }) => codes.has(language)) ||
+      profile.tags.some((tag) => defaultIds.has(resolveTag(tag))) ||
       buildProfileSearchText(profile, locale).includes(normalized),
   );
 };
