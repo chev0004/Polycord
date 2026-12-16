@@ -169,9 +169,8 @@ export const MobileMoreButton: Story = {
     const cloud = more.parentElement as HTMLElement;
 
     await expect(more).toHaveAttribute('aria-expanded', 'false');
-    expect(
-      canvas.getAllByRole('button', { name: /^Remove / }).length,
-    ).toBeLessThan(appliedFilters.length);
+    const visibleFilters = canvas.getAllByRole('button', { name: /^Remove / });
+    expect(visibleFilters.length).toBeLessThan(appliedFilters.length);
     expect(
       Math.round(
         cloud.getBoundingClientRect().right -
@@ -179,10 +178,11 @@ export const MobileMoreButton: Story = {
       ),
     ).toBeLessThanOrEqual(4);
 
-    await userEvent.click(more);
+    more.focus();
+    await userEvent.keyboard('{Enter}');
     await expect(more).toHaveAttribute('aria-expanded', 'true');
-    expect(canvas.getAllByRole('button', { name: /^Remove / })).toHaveLength(
-      appliedFilters.length,
-    );
+    const expandedFilters = canvas.getAllByRole('button', { name: /^Remove / });
+    expect(expandedFilters).toHaveLength(appliedFilters.length);
+    await expect(expandedFilters[visibleFilters.length]).toHaveFocus();
   },
 };

@@ -91,6 +91,7 @@ export const TagCloud = ({
 }: TagCloudProps) => {
   const t = useTranslations('Discovery');
   const cloudRef = useRef<HTMLDivElement>(null);
+  const focusRevealed = useRef(false);
   const [open, setOpen] = useState(false);
   const [layout, setLayout] = useState<CloudLayout | null>(null);
   const limitReached = selected.length >= MAX_SELECTED_TAGS;
@@ -144,6 +145,18 @@ export const TagCloud = ({
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
   }, [signature]);
+
+  useLayoutEffect(() => {
+    if (!open || !layout || !focusRevealed.current) return;
+    focusRevealed.current = false;
+    const chips = cloudRef.current?.querySelectorAll<HTMLButtonElement>(
+      ':scope > button:not([data-more])',
+    );
+    Array.from(chips ?? [])
+      .slice(layout.cut)
+      .find((chip) => !chip.disabled)
+      ?.focus({ preventScroll: true });
+  }, [open, layout]);
 
   const hiddenCount = layout ? applied.length + ordered.length - layout.cut : 0;
 
@@ -304,7 +317,10 @@ export const TagCloud = ({
             type="button"
             data-more
             aria-expanded={open}
-            onClick={() => setOpen((previous) => !previous)}
+            onClick={(event) => {
+              focusRevealed.current = !open && event.detail === 0;
+              setOpen(!open);
+            }}
             className="absolute right-1 bottom-1 inline-flex h-[34px] items-center gap-0.5 pl-2 font-semibold text-[13px] text-primary focus-visible:text-primary-light active:opacity-70"
           >
             {open
