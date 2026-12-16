@@ -16,6 +16,7 @@ import {
   SEARCHABLE_THRESHOLD,
   toSelection,
 } from '@/components/Filter/FilterButton';
+import { SearchField } from '@/components/Form';
 import {
   ActionSheet,
   Sheet,
@@ -26,6 +27,7 @@ import {
   SheetRow,
   SheetTextButton,
 } from '@/components/Sheet';
+import { fetchTagSuggestions } from '@/features/Profile/tagSuggestionsRequest';
 import { BrowseTags } from '@/features/Tags/BrowseTags';
 import { tagLabel } from '@/lib/defaultTags';
 import { useDefaultTagsVersion } from '@/lib/useDefaultTags';
@@ -204,6 +206,7 @@ export const FilterSheet = ({
   countResults,
 }: FilterSheetProps) => {
   const t = useTranslations('Discovery');
+  const tTags = useTranslations('Tags');
   const locale = useLocale();
   useDefaultTagsVersion();
   const [open, setOpen] = useState(false);
@@ -212,12 +215,26 @@ export const FilterSheet = ({
   const [drilled, setDrilled] = useState(false);
   const [search, setSearch] = useState('');
   const [count, setCount] = useState<number | null>(null);
+  const [tagQuery, setTagQuery] = useState('');
+  const [found, setFound] = useState<DiscoveryTagCount[]>();
 
   const appliedCount =
     Object.values(value.filterValues).reduce(
       (total, entry) => total + toSelection(entry).length,
       0,
     ) + value.selectedTags.length;
+
+  useEffect(() => {
+    const query = tagQuery.trim();
+    if (!query) {
+      setFound(undefined);
+      return;
+    }
+    const timer = setTimeout(() => {
+      fetchTagSuggestions(query, []).then(setFound, () => setFound([]));
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [tagQuery]);
 
   useEffect(() => {
     if (!open) return;
@@ -483,17 +500,22 @@ export const FilterSheet = ({
               >
                 {t('filterSheetTags')}
               </SheetLabel>
-              <div className="flex flex-wrap gap-2">
-                <BrowseTags
-                  selected={draft.selectedTags}
-                  limit={MAX_SELECTED_TAGS}
-                  countResults={countTagResults}
-                  onApply={(selectedTags) => {
-                    onApply({ ...draft, selectedTags });
-                    setOpen(false);
-                  }}
-                />
-                {tags.map(({ tag, count: tagCount }) => (
+              <SearchField
+                value={tagQuery}
+                onChange={(event) => setTagQuery(event.target.value)}
+                onClear={() => setTagQuery('')}
+                placeholder={tTags('find')}
+                aria-label={tTags('find')}
+                className="h-[46px] border-line pr-2 pl-4 focus-within:border-line-strong"
+                inputClassName="text-[15px]"
+              />
+              <div className="mt-3 flex flex-wrap gap-2">
+                {(found ?? tags).length === 0 ? (
+                  <p className="px-1 text-sm text-subtle">
+                    {t('filterNoResults')}
+                  </p>
+                ) : null}
+                {(found ?? tags).map(({ tag, count: tagCount }) => (
                   <ToggleChip
                     key={tag}
                     on={draft.selectedTags.includes(tag)}
@@ -507,6 +529,18 @@ export const FilterSheet = ({
                     <span className="text-subtle text-xs">({tagCount})</span>
                   </ToggleChip>
                 ))}
+              </div>
+              <div className="mt-4">
+                <BrowseTags
+                  selected={draft.selectedTags}
+                  limit={MAX_SELECTED_TAGS}
+                  countResults={countTagResults}
+                  trigger="row"
+                  onApply={(selectedTags) => {
+                    onApply({ ...draft, selectedTags });
+                    setOpen(false);
+                  }}
+                />
               </div>
             </>
           ) : null}
