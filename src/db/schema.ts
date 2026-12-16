@@ -753,6 +753,46 @@ export const sponsors = pgTable(
   ],
 ).enableRLS();
 
+export const tagCategories = pgTable('tag_categories', {
+  id: varchar('id', { length: 40 }).primaryKey(),
+  labelEn: varchar('label_en', { length: 60 }).notNull(),
+  labelJa: varchar('label_ja', { length: 60 }).notNull(),
+  position: integer('position').notNull(),
+}).enableRLS();
+
+export const defaultTags = pgTable(
+  'default_tags',
+  {
+    id: varchar('id', { length: 60 }).primaryKey(),
+    categoryId: varchar('category_id', { length: 40 })
+      .references(() => tagCategories.id)
+      .notNull(),
+    labelEn: varchar('label_en', { length: 60 }).notNull(),
+    labelJa: varchar('label_ja', { length: 60 }).notNull(),
+    readingJa: varchar('reading_ja', { length: 120 }).notNull(),
+  },
+  (table) => [index('default_tags_category_idx').on(table.categoryId)],
+).enableRLS();
+
+export const defaultTagAliases = pgTable(
+  'default_tag_aliases',
+  {
+    alias: varchar('alias', { length: 60 }).primaryKey(),
+    tagId: varchar('tag_id', { length: 60 })
+      .references(() => defaultTags.id, { onDelete: 'cascade' })
+      .notNull(),
+  },
+  (table) => [index('default_tag_aliases_tag_idx').on(table.tagId)],
+).enableRLS();
+
+export const tagSnapshots = pgTable('tag_snapshots', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  tags: jsonb('tags').$type<string[]>().notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+}).enableRLS();
+
 export const usersRelations = relations(users, ({ many, one }) => ({
   profile: one(profiles),
   savedProfiles: many(savedProfiles),

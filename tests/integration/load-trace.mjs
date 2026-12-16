@@ -187,6 +187,9 @@ mock.module('../../src/db', () => ({
 mock.module('../../src/lib/sponsors', () => ({
   loadDiscoverySponsors: async () => null,
 }));
+mock.module('../../src/db/defaultTags', () => ({
+  loadDefaultTags: async () => {},
+}));
 mock.module('../../src/db/discovery', () => ({
   countDiscovery: async () => 0,
   listDiscoveryPage: async () => ({

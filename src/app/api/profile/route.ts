@@ -9,6 +9,7 @@ import {
   upsertProfileForUser,
 } from '@/db';
 import { scopedRoute } from '@/db/client';
+import { loadDefaultTags } from '@/db/defaultTags';
 import {
   CUSTOM_CARD_THEME_ID,
   FREE_CARD_COLORS,
@@ -57,6 +58,7 @@ export const POST = scopedRoute(async (request: Request) => {
     return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 });
   }
 
+  await loadDefaultTags();
   const payload = profileSchema.safeParse(body);
 
   if (!payload.success) {

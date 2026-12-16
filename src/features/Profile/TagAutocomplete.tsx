@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { MdAdd } from 'react-icons/md';
 import { TextInput } from '@/components/Form';
 import { isDefaultTagId, resolveTag, tagLabel } from '@/lib/defaultTags';
+import { useDefaultTagsVersion } from '@/lib/useDefaultTags';
 import {
   fetchTagSuggestions,
   type TagSuggestion,
@@ -54,6 +55,7 @@ export const TagAutocomplete = ({
 }: TagAutocompleteProps) => {
   const t = useTranslations('Profile');
   const locale = useLocale();
+  useDefaultTagsVersion();
   const listboxId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);

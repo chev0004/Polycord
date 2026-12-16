@@ -15,7 +15,7 @@ const { listAllTags, listDiscoveryPage, suggestTags } = await import(
 const { parseDiscoveryState } = await import(
   '../../src/features/Discovery/discoveryUrlState'
 );
-const { DEFAULT_TAGS } = await import('../../src/lib/defaultTags');
+const { getDefaultTags } = await import('../../src/lib/defaultTags');
 const { inArray } = await import('drizzle-orm');
 
 const prefix = randomUUID().slice(0, 8);
@@ -76,7 +76,7 @@ try {
   );
   assert.equal(counts.get('VALO'), undefined);
   assert.equal(counts.get('ＶＡＬＯ'), undefined);
-  assert.ok(DEFAULT_TAGS.every(({ id }) => counts.has(id)));
+  assert.ok(getDefaultTags().every(({ id }) => counts.has(id)));
   assert.equal(counts.get(`${prefix}-custom`), 1);
   assert.equal(
     new Set(after.map(({ tag }) => tag)).size,

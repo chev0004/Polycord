@@ -1,5 +1,5 @@
 import {
-  TAG_CATEGORIES,
+  getTagCategories,
   type TagCategory,
   tagCategory,
   tagSortKey,
@@ -14,7 +14,7 @@ export const groupByCategory = <T extends { tag: string }>(
     collator.compare(tagSortKey(a.tag, locale), tagSortKey(b.tag, locale)),
   );
   const categories: (TagCategory | undefined)[] = [
-    ...TAG_CATEGORIES,
+    ...getTagCategories().map(({ id }) => id),
     undefined,
   ];
   return categories

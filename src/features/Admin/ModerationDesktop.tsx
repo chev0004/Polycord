@@ -22,6 +22,7 @@ import {
   MdOutlineInbox,
   MdPersonSearch,
   MdPolicy,
+  MdSell,
   MdStorage,
   MdTaskAlt,
   MdTune,
@@ -64,6 +65,7 @@ import { StaffPanel } from './ModerationStaff';
 import { SeedPanel } from './SeedPanel';
 import { SponsorsPanel } from './SponsorsPanel';
 import { SuspiciousEvents, useEventLabel } from './SuspiciousEvents';
+import { TagsPanel } from './TagsPanel';
 import type {
   ActivityRange,
   ModAction,
@@ -88,7 +90,8 @@ export type ModTab =
   | 'log'
   | 'suspicious'
   | 'dummy'
-  | 'sponsors';
+  | 'sponsors'
+  | 'tags';
 
 export type Notify = (
   user: ModUser,
@@ -1240,6 +1243,7 @@ export const ModerationDesktop = ({
               icon: MdCampaign,
               label: t('tabSponsors'),
             },
+            { id: 'tags' as const, icon: MdSell, label: t('tabTags') },
           ]
         : []),
     ];
@@ -1392,6 +1396,7 @@ export const ModerationDesktop = ({
       ) : null}
       {tab === 'dummy' && seed ? <SeedPanel initial={seed} /> : null}
       {tab === 'sponsors' ? <SponsorsPanel /> : null}
+      {tab === 'tags' ? <TagsPanel /> : null}
     </main>
   );
 };

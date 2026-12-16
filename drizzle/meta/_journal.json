@@ -344,6 +344,13 @@
       "when": 1797102729821,
       "tag": "0048_profile_visibility_and_cooldown",
       "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1797399848672,
+      "tag": "0049_default_tag_tables",
+      "breakpoints": true
     }
   ]
 }
