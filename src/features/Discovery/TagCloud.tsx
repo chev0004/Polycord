@@ -311,12 +311,14 @@ export const TagCloud = ({
           );
         })}
         {collapsible ? null : (
-          <BrowseTags
-            selected={selected}
-            limit={MAX_SELECTED_TAGS}
-            onApply={onApply}
-            countResults={countResults}
-          />
+          <span className="ml-auto">
+            <BrowseTags
+              selected={selected}
+              limit={MAX_SELECTED_TAGS}
+              onApply={onApply}
+              countResults={countResults}
+            />
+          </span>
         )}
         {layout ? (
           <button
