@@ -42,7 +42,9 @@ const MatchToggle = ({ matchAll, onChange, fullWidth }: MatchToggleProps) => {
     <button
       type="button"
       aria-pressed={matchAll === value}
-      onClick={() => onChange(value)}
+      onClick={() => {
+        if (matchAll !== value) onChange(value);
+      }}
       className={`inline-flex h-[30px] items-center justify-center rounded-full px-3 font-medium text-[13px] transition-colors ${
         fullWidth ? 'flex-1' : ''
       } ${

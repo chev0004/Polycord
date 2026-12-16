@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { expect, userEvent, within } from '@storybook/test';
+import { expect, fn, userEvent, within } from '@storybook/test';
 import { useState } from 'react';
 import { type DiscoveryTagCount, MAX_SELECTED_TAGS } from './discoveryTags';
 import { type AppliedFilter, TagCloud } from './TagCloud';
@@ -38,10 +38,12 @@ const ControlledTagCloud = ({
   applied,
   initial = [],
   collapsible,
+  onMatchChange,
 }: {
   applied?: AppliedFilter[];
   initial?: string[];
   collapsible?: boolean;
+  onMatchChange?: (matchAll: boolean) => void;
 }) => {
   const [selected, setSelected] = useState(initial);
   const [matchAll, setMatchAll] = useState(false);
@@ -61,7 +63,10 @@ const ControlledTagCloud = ({
       onClear={() => setSelected([])}
       onApply={setSelected}
       matchAll={matchAll}
-      onMatchChange={setMatchAll}
+      onMatchChange={(next) => {
+        setMatchAll(next);
+        onMatchChange?.(next);
+      }}
       applied={applied}
       collapsible={collapsible}
     />
@@ -111,8 +116,11 @@ export const MobileAtLimit: Story = {
 };
 
 export const MatchToggle: Story = {
-  render: () => <ControlledTagCloud />,
-  play: async ({ canvasElement }) => {
+  args: { onMatchChange: fn() },
+  render: ({ onMatchChange }) => (
+    <ControlledTagCloud onMatchChange={onMatchChange} />
+  ),
+  play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
 
     expect(
@@ -126,11 +134,10 @@ export const MatchToggle: Story = {
       'true',
     );
 
-    await userEvent.click(group.getByRole('button', { name: 'All' }));
-    await expect(group.getByRole('button', { name: 'All' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    const all = group.getByRole('button', { name: 'All' });
+    await userEvent.dblClick(all);
+    await expect(all).toHaveAttribute('aria-pressed', 'true');
+    await expect(args.onMatchChange).toHaveBeenCalledTimes(1);
   },
 };
 
