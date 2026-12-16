@@ -230,10 +230,17 @@ export const FilterSheet = ({
       setFound(undefined);
       return;
     }
+    let stale = false;
     const timer = setTimeout(() => {
-      fetchTagSuggestions(query, []).then(setFound, () => setFound([]));
+      fetchTagSuggestions(query, []).then(
+        (tags) => !stale && setFound(tags),
+        () => !stale && setFound([]),
+      );
     }, 200);
-    return () => clearTimeout(timer);
+    return () => {
+      stale = true;
+      clearTimeout(timer);
+    };
   }, [tagQuery]);
 
   useEffect(() => {
