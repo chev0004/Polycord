@@ -71,7 +71,7 @@ import {
 import { useBumpCountdown } from '@/features/Navbar/useBumpCountdown';
 import { ReturnLink } from '@/features/Navigation/ReturnLink';
 import { BrowseTags } from '@/features/Tags/BrowseTags';
-import { RelatedTags } from '@/features/Tags/RelatedTags';
+import { FindMoreTags } from '@/features/Tags/FindMoreTags';
 import { useFormDraft } from '@/hooks/useFormDraft';
 import { useIsMobile } from '@/hooks/useMediaQuery';
 import { isDefaultTagId, resolveTag, tagLabel } from '@/lib/defaultTags';
@@ -718,15 +718,19 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
           <FormGroup>
             <div className="flex items-center justify-between gap-2">
               <Label htmlFor={tagsInputId}>{t('tagsLabel')}</Label>
-              <BrowseTags
-                selected={currentTags}
-                limit={tagCap}
-                caseInsensitive
-                onApply={(tags) => {
-                  setTagError(null);
-                  field.onChange(tags);
-                }}
-              />
+              <span className="max-md:hidden">
+                <BrowseTags
+                  selected={currentTags}
+                  limit={tagCap}
+                  caseInsensitive
+                  live
+                  trigger="link"
+                  onApply={(tags) => {
+                    setTagError(null);
+                    field.onChange(tags);
+                  }}
+                />
+              </span>
             </div>
             {currentTags.length > 0 && (
               <div className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-background-darker p-2.5">
@@ -778,12 +782,18 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
               </button>
             </div>
             <FieldError id={`${tagsInputId}-error`}>{tagsError}</FieldError>
-            <RelatedTags
-              seeds={currentTags.slice(0, tagCap)}
-              onPick={handleAddTag}
-              disabled={currentTags.length >= tagCap}
-            />
-            <p className="text-[12px] text-subtle">
+            <div className="order-1">
+              <FindMoreTags
+                selected={currentTags}
+                limit={tagCap}
+                onAdd={handleAddTag}
+                onChange={(tags) => {
+                  setTagError(null);
+                  field.onChange(tags);
+                }}
+              />
+            </div>
+            <p className="text-[12px] text-subtle md:order-2">
               {t('tagCounterHint', {
                 count: Math.min(currentTags.length, tagCap),
                 cap: tagCap,
