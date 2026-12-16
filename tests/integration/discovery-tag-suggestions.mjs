@@ -76,7 +76,7 @@ try {
     return new Map(tags.map(({ tag: name, count }) => [name, count]));
   };
 
-  assert.equal((await GET(new Request(tagUrl))).status, 401);
+  assert.equal((await GET(new Request(tagUrl))).status, 200);
   const publicTags = await browse();
   assert.equal(publicTags.get(tag('Rugby')), 10);
   assert.equal(publicTags.get(tag('Blocked')), 1);

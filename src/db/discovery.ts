@@ -465,7 +465,7 @@ export const listDiscoveryPage = async (
 };
 
 export const suggestTags = async (
-  viewerUserId: string,
+  viewerUserId: string | undefined,
   query: string,
   exclude: string[],
 ) => {
@@ -483,7 +483,9 @@ export const suggestTags = async (
   }
 
   const escaped = term.replace(/[\\%_]/g, '\\$&');
-  const notBlocked = sql`${profiles.userId} not in ${blockedUserIds(viewerUserId)}`;
+  const notBlocked = viewerUserId
+    ? sql`${profiles.userId} not in ${blockedUserIds(viewerUserId)}`
+    : undefined;
   const defaults = matchDefaultTags(term).map(({ id }) => id);
   const [matches, known] = await Promise.all([
     tagCounts(

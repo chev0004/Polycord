@@ -102,7 +102,7 @@ try {
   ]);
   assert.equal(
     (await GET(new Request('http://localhost/api/tags'))).status,
-    401,
+    200,
   );
   activeUser = { accountId: viewer.id };
   assert.deepEqual((await (await request(tag('a'))).json()).tags, [

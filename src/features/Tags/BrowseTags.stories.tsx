@@ -2,53 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { expect, userEvent, waitFor, within } from '@storybook/test';
 import { useState } from 'react';
 import { BrowseTags } from './BrowseTags';
+import { installTagApi } from './tagApiMock';
 import 'src/app/globals.css';
-
-const catalog = [
-  ...[
-    'Anime',
-    'Gaming',
-    'Cooking',
-    'Travel',
-    'Music',
-    'Photography',
-    'Zelda',
-    'ANIME',
-  ],
-  ...['Valorant', 'ゲーム', 'アニメ', 'ラーメン', '写真', '音楽', 'Élan'],
-  ...Array.from({ length: 40 }, (_, index) => `Topic ${index + 1}`),
-]
-  .map((tag, index) => ({ tag, count: 60 - index }))
-  .concat([
-    { tag: 'voice-chat', count: 30 },
-    { tag: 'valorant', count: 12 },
-    { tag: 'karaoke', count: 0 },
-  ]);
-
-const installTagApi = ({
-  parameters,
-}: {
-  parameters: { relatedTags?: string[] };
-}) => {
-  const original = globalThis.fetch;
-  globalThis.fetch = Object.assign(
-    async (...args: Parameters<typeof fetch>) => {
-      const url = String(args[0]);
-      if (!url.startsWith('/api/tags')) return original(...args);
-      return new Response(
-        JSON.stringify({
-          tags: url.includes('related=')
-            ? (parameters.relatedTags ?? [])
-            : catalog,
-        }),
-      );
-    },
-    { preconnect: original.preconnect },
-  );
-  return () => {
-    globalThis.fetch = original;
-  };
-};
 
 const Harness = ({
   limit = 3,
@@ -241,44 +196,25 @@ export const SearchFindsDefaultsByAlias: Story = {
   },
 };
 
-export const RelatedTagsFollowTheSelection: Story = {
-  render: () => <Harness limit={2} />,
-  parameters: { relatedTags: ['anime', 'valorant', 'voice-chat'] },
+export const MobilePage: Story = {
+  render: () => <Harness countResults={async (tags) => tags.length + 2} />,
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(
       canvas.getByRole('button', { name: 'Browse all tags' }),
     );
-    const panel = within(await within(document.body).findByRole('dialog'));
-    const suggestions = within(
-      await panel.findByRole('group', { name: 'Related tags' }),
-    );
-    await expect(
-      suggestions.queryByRole('button', { name: /anime/i }),
-    ).toBeNull();
-    await expect(
-      suggestions.getByRole('button', { name: 'Voice chat' }),
-    ).toBeVisible();
-
+    const page = within(await within(document.body).findByRole('dialog'));
+    await expect(page.getByRole('heading', { name: 'Tags' })).toBeVisible();
+    await page.findByRole('button', { name: /^Gaming/ });
+    await userEvent.click(page.getByRole('tab', { name: 'A–Z' }));
+    await userEvent.click(page.getByRole('button', { name: /^Cooking/ }));
     await userEvent.click(
-      suggestions.getByRole('button', { name: 'VALORANT' }),
+      await page.findByRole('button', { name: 'Show 4 profiles' }),
     );
-    await expect(
-      panel.queryByRole('group', { name: 'Related tags' }),
-    ).not.toBeInTheDocument();
-    await expect(
-      panel.getByRole('button', { name: /^VALORANT/, pressed: true }),
-    ).toBeVisible();
-    const refreshed = within(
-      await panel.findByRole('group', { name: 'Related tags' }),
+    await waitFor(() =>
+      expect(canvas.getByRole('status')).toHaveTextContent('Anime, Cooking'),
     );
-    await expect(
-      refreshed.queryByRole('button', { name: 'VALORANT' }),
-    ).toBeNull();
-    await expect(
-      refreshed.getByRole('button', { name: 'Voice chat' }),
-    ).toBeDisabled();
-    await expect(panel.getByText('2 of 2 selected')).toBeVisible();
   },
 };
 
@@ -290,7 +226,7 @@ export const AlphabeticalTab: Story = {
       canvas.getByRole('button', { name: 'Browse all tags' }),
     );
     const panel = within(await within(document.body).findByRole('dialog'));
-    await userEvent.click(await panel.findByRole('tab', { name: 'A to Z' }));
+    await userEvent.click(await panel.findByRole('tab', { name: 'A–Z' }));
     await expect(panel.getByRole('heading', { name: 'A' })).toBeVisible();
     await expect(panel.getByRole('heading', { name: '#' })).toBeInTheDocument();
     await userEvent.type(panel.getByRole('textbox'), 'a');

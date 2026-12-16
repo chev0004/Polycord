@@ -1,0 +1,81 @@
+import type { Meta, StoryObj } from '@storybook/react';
+import { expect, userEvent, waitFor, within } from '@storybook/test';
+import { useState } from 'react';
+import { FindMoreTags } from './FindMoreTags';
+import { installTagApi } from './tagApiMock';
+import 'src/app/globals.css';
+
+const Harness = () => {
+  const [selected, setSelected] = useState<string[]>(['Anime']);
+  return (
+    <div className="flex min-h-[560px] w-[640px] flex-col gap-3 p-6">
+      <FindMoreTags
+        selected={selected}
+        limit={2}
+        onAdd={(tag) => setSelected((previous) => [...previous, tag])}
+        onChange={setSelected}
+      />
+      <output className="text-sm">{selected.join(', ')}</output>
+    </div>
+  );
+};
+
+const meta: Meta<typeof FindMoreTags> = {
+  title: 'Tags/FindMoreTags',
+  component: FindMoreTags,
+  parameters: { layout: 'fullscreen' },
+  beforeEach: installTagApi,
+};
+
+export default meta;
+type Story = StoryObj<typeof FindMoreTags>;
+
+export const FollowsTheSelection: Story = {
+  render: () => <Harness />,
+  parameters: { relatedTags: ['anime', 'valorant', 'voice-chat'] },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByRole('button', { name: /^VALORANT/ }),
+    ).toBeVisible();
+    await expect(canvas.queryByRole('button', { name: /^Anime/ })).toBeNull();
+
+    await userEvent.click(canvas.getByRole('button', { name: /^VALORANT/ }));
+    await waitFor(() =>
+      expect(canvas.getByRole('status')).toHaveTextContent('Anime, valorant'),
+    );
+    await expect(
+      await canvas.findByRole('button', { name: /^Voice chat/ }),
+    ).toBeDisabled();
+  },
+};
+
+export const PopularTab: Story = {
+  render: () => <Harness />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole('tab', { name: 'Popular' }));
+    await expect(
+      await canvas.findByRole('button', { name: /^Gaming/ }),
+    ).toBeVisible();
+    await expect(canvas.queryByRole('button', { name: /^Anime/ })).toBeNull();
+  },
+};
+
+export const BrowseAllUpdatesLive: Story = {
+  render: () => <Harness />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Browse all tags' }),
+    );
+    const panel = within(await within(document.body).findByRole('dialog'));
+    await userEvent.click(
+      await panel.findByRole('button', { name: /^Gaming/ }),
+    );
+    await expect(panel.getByText('2/2 tags added')).toBeVisible();
+    await waitFor(() =>
+      expect(canvas.getByRole('status')).toHaveTextContent('Anime, Gaming'),
+    );
+  },
+};

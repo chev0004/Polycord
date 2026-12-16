@@ -2119,21 +2119,22 @@ export const AddsARelatedTag: Story = {
   beforeEach: mockTagApi,
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
+    const finder = () =>
+      within(canvas.getByRole('group', { name: 'Find more tags' }));
 
-    const related = within(
-      await canvas.findByRole('group', { name: 'Related tags' }),
-    );
-    await expect(related.queryByRole('button', { name: 'Cooking' })).toBeNull();
-    await userEvent.click(related.getByRole('button', { name: 'Hiking' }));
+    await expect(
+      await within(
+        await canvas.findByRole('group', { name: 'Find more tags' }),
+      ).findByRole('button', { name: /^Hiking/ }),
+    ).toBeVisible();
+    await expect(
+      finder().queryByRole('button', { name: /^Cooking/ }),
+    ).toBeNull();
+    await userEvent.click(finder().getByRole('button', { name: /^Hiking/ }));
 
     await expect(canvas.getByText(/4\/5 tags/)).toBeInTheDocument();
     await waitFor(() =>
-      expect(
-        within(canvas.getByRole('group', { name: 'Related tags' })).queryByRole(
-          'button',
-          { name: 'Hiking' },
-        ),
-      ).toBeNull(),
+      expect(finder().queryByRole('button', { name: /^Hiking/ })).toBeNull(),
     );
     fireEvent.click(await canvas.findByRole('button', { name: 'Save' }));
 
