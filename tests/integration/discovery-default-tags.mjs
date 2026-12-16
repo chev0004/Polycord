@@ -62,8 +62,8 @@ try {
     .insert(profiles)
     .values([
       profile(viewer, ['fps']),
-      profile(withBoth, ['VALO', 'valorant', 'cats']),
-      profile(withDefault, ['ＶＡＬＯ']),
+      profile(withBoth, ['VALO', 'ＶＡＬＯ', 'cats']),
+      profile(withDefault, ['valorant']),
       profile(withOthers, ['minecraft', `${prefix}-custom`]),
       profile(hidden, ['valorant'], { isPublic: false }),
     ]);
@@ -115,9 +115,25 @@ try {
     ).tags,
     ['valorant', 'cats'],
   );
-  const viaAlias = await load([['tag', 'VALO']]);
+  const viaAlias = await load([['tag', 'ＶＡＬＯ']]);
   assert.deepEqual(mine(viaAlias), mine(filtered));
   assert.equal(viaAlias.total, filtered.total);
+
+  const combined = [
+    ['tag', 'ヴァロ'],
+    ['tag', 'cats'],
+    ['sort', 'name-desc'],
+  ];
+  const any = await load(combined);
+  assert.deepEqual(
+    any.profiles
+      .map(({ displayName }) => displayName)
+      .filter((name) => name.includes(prefix)),
+    [withBoth.displayName, withDefault.displayName],
+  );
+  assert.deepEqual(mine(await load([...combined, ['match', 'all']])), [
+    withBoth.displayName,
+  ]);
 
   const searched = await load([['q', 'ヴァロ']]);
   assert.deepEqual(mine(searched), [

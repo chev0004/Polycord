@@ -233,12 +233,14 @@ const discoveryWhere = async (
     state.selectedTags.map((tag) => sql`${tag}`),
     sql`,`,
   )}]::text[]`;
-  if (state.selectedTags.length)
-    conditions.push(
-      state.selectedTags.some(isDefaultTagId)
-        ? sql`${discoveryTagsSql()} @> ${selectedTags}`
-        : sql`${profiles.tags} @> ${selectedTags} and ${activeTagsSql()} @> ${selectedTags}`,
-    );
+  const hasDefaultTags = state.selectedTags.some(isDefaultTagId);
+  const activeTags = hasDefaultTags ? discoveryTagsSql() : activeTagsSql();
+  if (state.selectedTags.length) {
+    const operator = state.matchAllTags ? sql`@>` : sql`&&`;
+    conditions.push(sql`${activeTags} ${operator} ${selectedTags}`);
+    if (!hasDefaultTags)
+      conditions.push(sql`${profiles.tags} ${operator} ${selectedTags}`);
+  }
 
   const query = state.searchQuery.trim().toLowerCase();
   if (query)
@@ -253,7 +255,12 @@ const discoveryWhere = async (
     conditions.push(sql`${availability.overlap} >= 30`);
   if (selection('voiceIntro')[0] === 'yes')
     conditions.push(playableVoiceIntro());
-  return { where: and(...conditions), overlap: availability.overlap };
+  return {
+    where: and(...conditions),
+    overlap: availability.overlap,
+    selectedTags,
+    activeTags,
+  };
 };
 
 export const countDiscovery = async (
@@ -278,7 +285,7 @@ export const listDiscoveryPage = async (
   viewerUserId?: string,
   stacked = false,
 ) => {
-  const { where, overlap } = await discoveryWhere(
+  const { where, overlap, selectedTags, activeTags } = await discoveryWhere(
     state,
     locale,
     viewer,
@@ -286,13 +293,18 @@ export const listDiscoveryPage = async (
   );
   const bumped = sql`${profiles.lastBumpedAt} desc nulls last, ${users.displayName} asc, ${profiles.id} asc`;
   const name = sql`${users.displayName} asc, ${profiles.id} asc`;
-  const order = {
+  const sortOrder = {
     'bumped-desc': bumped,
     'bumped-asc': sql`${profiles.lastBumpedAt} asc nulls first, ${name}`,
     'name-asc': name,
     'name-desc': sql`${users.displayName} desc, ${profiles.id} asc`,
     'overlap-desc': sql`${overlap} desc, ${bumped}`,
   }[state.sortValue];
+  const rankedByTags = !state.matchAllTags && state.selectedTags.length > 1;
+  const tagMatches = sql`cardinality(array(select unnest(${activeTags}) intersect select unnest(${selectedTags})))`;
+  const order = rankedByTags
+    ? sql`${tagMatches} desc, ${sortOrder}`
+    : sortOrder;
   const boosted = sql`${profiles.boostedUntil} > now() and (${premiumAccountSql()} or ${users.isSynthetic})`;
   const boostOrder = sql`${profiles.boostedUntil} desc, ${profiles.id} asc`;
   const interleaved = state.sortValue === 'bumped-desc';

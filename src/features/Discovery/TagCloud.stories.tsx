@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { expect, userEvent, within } from '@storybook/test';
+import { expect, fn, userEvent, within } from '@storybook/test';
 import { useState } from 'react';
 import { type DiscoveryTagCount, MAX_SELECTED_TAGS } from './discoveryTags';
-import { TagCloud } from './TagCloud';
+import { type AppliedFilter, TagCloud } from './TagCloud';
 import 'src/app/globals.css';
 
 const sampleTags: DiscoveryTagCount[] = [
@@ -35,13 +35,18 @@ export default meta;
 type Story = StoryObj<typeof TagCloud>;
 
 const ControlledTagCloud = ({
+  applied,
   initial = [],
   collapsible,
+  onMatchChange,
 }: {
+  applied?: AppliedFilter[];
   initial?: string[];
   collapsible?: boolean;
+  onMatchChange?: (matchAll: boolean) => void;
 }) => {
   const [selected, setSelected] = useState(initial);
+  const [matchAll, setMatchAll] = useState(false);
 
   const toggle = (tag: string) =>
     setSelected((previous) =>
@@ -57,6 +62,12 @@ const ControlledTagCloud = ({
       onToggle={toggle}
       onClear={() => setSelected([])}
       onApply={setSelected}
+      matchAll={matchAll}
+      onMatchChange={(next) => {
+        setMatchAll(next);
+        onMatchChange?.(next);
+      }}
+      applied={applied}
       collapsible={collapsible}
     />
   );
@@ -101,5 +112,77 @@ export const MobileAtLimit: Story = {
 
     await expect(canvas.getByText('8 selected')).toBeInTheDocument();
     await expect(canvas.getByRole('button', { name: 'Clear' })).toBeVisible();
+  },
+};
+
+export const MatchToggle: Story = {
+  args: { onMatchChange: fn() },
+  render: ({ onMatchChange }) => (
+    <ControlledTagCloud onMatchChange={onMatchChange} />
+  ),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    expect(
+      canvas.queryByRole('group', { name: 'Tag matching' }),
+    ).not.toBeInTheDocument();
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Gaming (4)' }));
+    const group = within(canvas.getByRole('group', { name: 'Tag matching' }));
+    await expect(group.getByRole('button', { name: 'Any' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+
+    const all = group.getByRole('button', { name: 'All' });
+    await userEvent.dblClick(all);
+    await expect(all).toHaveAttribute('aria-pressed', 'true');
+    await expect(args.onMatchChange).toHaveBeenCalledTimes(1);
+  },
+};
+
+const appliedFilters = [
+  'Japanese',
+  'English',
+  'French',
+  'Korean',
+  'Portuguese',
+  'Mandarin Chinese',
+  'United States',
+  'United Kingdom',
+  'Spain',
+  'Australia',
+].map((label) => ({ key: label, label, onRemove: () => {} }));
+
+export const MobileMoreButton: Story = {
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+  render: () => (
+    <ControlledTagCloud
+      collapsible
+      applied={appliedFilters}
+      initial={sampleTags.slice(0, 2).map(({ tag }) => tag)}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const more = await canvas.findByRole('button', { name: /more$/ });
+    const cloud = more.parentElement as HTMLElement;
+
+    await expect(more).toHaveAttribute('aria-expanded', 'false');
+    const visibleFilters = canvas.getAllByRole('button', { name: /^Remove / });
+    expect(visibleFilters.length).toBeLessThan(appliedFilters.length);
+    expect(
+      Math.round(
+        cloud.getBoundingClientRect().right -
+          more.getBoundingClientRect().right,
+      ),
+    ).toBeLessThanOrEqual(4);
+
+    more.focus();
+    await userEvent.keyboard('{Enter}');
+    await expect(more).toHaveAttribute('aria-expanded', 'true');
+    const expandedFilters = canvas.getAllByRole('button', { name: /^Remove / });
+    expect(expandedFilters).toHaveLength(appliedFilters.length);
+    await expect(expandedFilters[visibleFilters.length]).toHaveFocus();
   },
 };
