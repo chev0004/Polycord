@@ -48,6 +48,7 @@ export const TagPicker = ({
   const all = useAllTags();
   const [query, setQuery] = useState('');
   const [tab, setTab] = useState<Tab>('popular');
+  const [atEnd, setAtEnd] = useState(false);
   const [visible, setVisible] = useState<string[]>([]);
   const listRef = useRef<HTMLDivElement>(null);
   const page = variant === 'page';
@@ -99,6 +100,7 @@ export const TagPicker = ({
     const box = listRef.current;
     if (!box) return;
     const bottom = box.scrollTop + box.clientHeight;
+    setAtEnd(bottom >= box.scrollHeight - 1);
     setVisible(
       [...box.querySelectorAll<HTMLElement>('[data-group]')]
         .filter(
@@ -123,7 +125,10 @@ export const TagPicker = ({
   const letterState = (key: string) => {
     const position = index.indexOf(key);
     if (position < bandStart || position > bandEnd) return 'out';
-    return position === bandStart ? 'first' : 'in';
+    return (
+      `${position === bandStart ? 'start' : ''}${position === bandEnd ? 'end' : ''}` ||
+      'in'
+    );
   };
 
   const search = (
@@ -312,7 +317,7 @@ export const TagPicker = ({
         {segmented}
       </div>
       {indexed ? (
-        <div className="flex shrink-0 flex-wrap gap-0.5" aria-hidden>
+        <div className="flex shrink-0 flex-wrap" aria-hidden>
           {index.map((key) => {
             const state = letterState(key);
             return (
@@ -322,12 +327,12 @@ export const TagPicker = ({
                 tabIndex={-1}
                 disabled={!present.includes(key)}
                 onClick={() => jump(key)}
-                className={`inline-flex h-[26px] w-[22px] items-center justify-center rounded-md font-semibold text-xs transition-colors duration-150 ${
-                  state === 'first'
-                    ? 'bg-primary text-on-primary'
-                    : state === 'in'
-                      ? 'text-primary-light'
-                      : 'text-subtle'
+                className={`inline-flex h-[26px] w-[22px] items-center justify-center font-semibold text-xs transition-colors duration-150 ${
+                  state === 'out'
+                    ? 'text-subtle'
+                    : `bg-primary-darker text-primary-light ${
+                        state.startsWith('start') ? 'rounded-l-md' : ''
+                      } ${state.endsWith('end') ? 'rounded-r-md' : ''}`
                 }`}
               >
                 {key}
@@ -362,7 +367,7 @@ export const TagPicker = ({
         </div>
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-14"
+          className={`pointer-events-none absolute inset-x-0 bottom-0 h-8 transition-opacity duration-150 ${atEnd ? 'opacity-0' : ''}`}
           style={{
             background:
               'linear-gradient(transparent, var(--color-background-dark))',
