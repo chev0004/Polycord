@@ -34,6 +34,7 @@ import {
   MdPersonSearch,
   MdPolicy,
   MdSchedule,
+  MdSell,
   MdSettingsBackupRestore,
   MdStorage,
   MdSwipeLeft,
@@ -97,6 +98,7 @@ import { canDismissReports, protectionOf } from './permissions';
 import { SeedPanel } from './SeedPanel';
 import { SponsorsPanel } from './SponsorsPanel';
 import { SuspiciousEvents, useEventLabel } from './SuspiciousEvents';
+import { TagsPanel } from './TagsPanel';
 import type {
   ActivityRange,
   ModAction,
@@ -1048,6 +1050,7 @@ const Dock = ({
     suspicious: t('tabSuspicious'),
     dummy: t('tabDummy'),
     sponsors: t('tabSponsors'),
+    tags: t('tabTags'),
   };
 
   useLayoutEffect(() => {
@@ -1146,6 +1149,7 @@ const Dock = ({
         {button('suspicious', MdPolicy)}
         {seeding ? button('dummy', MdStorage) : null}
         {owner ? button('sponsors', MdCampaign) : null}
+        {owner ? button('tags', MdSell) : null}
       </div>
     </nav>
   );
@@ -2281,6 +2285,11 @@ export const ModerationMobile = ({
       {tab === 'sponsors' ? (
         <div className="pt-[calc(env(safe-area-inset-top)+16px)]">
           <SponsorsPanel mobile />
+        </div>
+      ) : null}
+      {tab === 'tags' ? (
+        <div className="pt-[calc(env(safe-area-inset-top)+16px)]">
+          <TagsPanel mobile />
         </div>
       ) : null}
       <Dock
