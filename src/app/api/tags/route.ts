@@ -13,13 +13,11 @@ export const GET = scopedRoute(async (request: Request) => {
     .getAll('related')
     .slice(0, entitlementLimit('profile.tags', true));
   const currentUser = await getActiveUser();
-  if (!all && !related.length && !currentUser)
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   const tags = related.length
     ? await relatedTags(currentUser?.accountId, related)
-    : currentUser && !all
+    : !all
       ? await suggestTags(
-          currentUser.accountId,
+          currentUser?.accountId,
           (searchParams.get('q') ?? '').slice(0, MAX_QUERY_LENGTH),
           searchParams
             .getAll('exclude')
