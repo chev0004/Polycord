@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import {
-  DEFAULT_TAGS,
+  getDefaultTags,
+  getTagCategories,
   matchDefaultTags,
   normalizeTags,
   resolveTag,
-  TAG_CATEGORIES,
   tagCategory,
   tagLabel,
   tagSearchText,
@@ -15,24 +15,24 @@ const fold = (text: string) => text.normalize('NFKC').toLowerCase().trim();
 
 describe('default tag data', () => {
   test('uses unique kebab-case ids', () => {
-    const ids = DEFAULT_TAGS.map(({ id }) => id);
+    const ids = getDefaultTags().map(({ id }) => id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const id of ids) expect(id).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
   });
 
   test('puts every tag in a known category', () => {
-    for (const { category } of DEFAULT_TAGS)
-      expect(TAG_CATEGORIES).toContain(category);
+    for (const { category } of getDefaultTags())
+      expect(getTagCategories().map(({ id }) => id)).toContain(category);
   });
 
   test('gives every tag a hiragana reading', () => {
-    for (const { readingJa } of DEFAULT_TAGS)
+    for (const { readingJa } of getDefaultTags())
       expect(readingJa).toMatch(/^[ぁ-ゖー・]+$/);
   });
 
   test('never shares a spelling between two tags', () => {
     const owners = new Map<string, string>();
-    for (const { id, labelEn, labelJa, aliases } of DEFAULT_TAGS) {
+    for (const { id, labelEn, labelJa, aliases } of getDefaultTags()) {
       for (const spelling of [id, labelEn, labelJa, ...aliases]) {
         const owner = owners.get(fold(spelling));
         expect(owner === undefined || owner === id).toBe(true);
@@ -42,7 +42,7 @@ describe('default tag data', () => {
   });
 
   test('resolves every id to itself', () => {
-    for (const { id } of DEFAULT_TAGS) expect(resolveTag(id)).toBe(id);
+    for (const { id } of getDefaultTags()) expect(resolveTag(id)).toBe(id);
   });
 });
 

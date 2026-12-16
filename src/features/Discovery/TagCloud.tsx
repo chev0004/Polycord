@@ -5,6 +5,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { MdCheck, MdClose, MdExpandMore } from 'react-icons/md';
 import { BrowseTags } from '@/features/Tags/BrowseTags';
 import { tagLabel } from '@/lib/defaultTags';
+import { useDefaultTagsVersion } from '@/lib/useDefaultTags';
 import { chineseLang } from '@/utils/chineseLang';
 import { type DiscoveryTagCount, MAX_SELECTED_TAGS } from './discoveryTags';
 
@@ -92,6 +93,7 @@ export const TagCloud = ({
 }: TagCloudProps) => {
   const t = useTranslations('Discovery');
   const locale = useLocale();
+  useDefaultTagsVersion();
   const cloudRef = useRef<HTMLDivElement>(null);
   const focusRevealed = useRef(false);
   const [open, setOpen] = useState(false);

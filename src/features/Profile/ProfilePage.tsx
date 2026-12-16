@@ -78,6 +78,7 @@ import { isDefaultTagId, resolveTag, tagLabel } from '@/lib/defaultTags';
 import { entitlementLimit } from '@/lib/entitlements';
 import { FieldValidationError, SessionExpiredError } from '@/lib/formErrors';
 import { searchOptions } from '@/lib/searchOptions';
+import { useDefaultTagsVersion } from '@/lib/useDefaultTags';
 import { AvailabilityEditor } from './AvailabilityEditor';
 import { BioCounter } from './BioCounter';
 import { BoostDialog, type BoostDialogError } from './BoostDialog';
@@ -264,6 +265,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
   const tagsInputId = useId();
   const t = useTranslations('Profile');
   const locale = useLocale();
+  useDefaultTagsVersion();
   const isCreate = mode === 'create';
   const submitIdleLabel = isCreate ? t('publishButton') : t('saveProfile');
   const submittingLabel = isCreate ? t('publishing') : t('saving');

@@ -28,6 +28,7 @@ import {
 } from '@/components/Sheet';
 import { BrowseTags } from '@/features/Tags/BrowseTags';
 import { tagLabel } from '@/lib/defaultTags';
+import { useDefaultTagsVersion } from '@/lib/useDefaultTags';
 import type { DiscoveryFilterValues } from './discoveryFilters';
 import type { DiscoverySortValue } from './discoverySort';
 import { type DiscoveryTagCount, MAX_SELECTED_TAGS } from './discoveryTags';
@@ -204,6 +205,7 @@ export const FilterSheet = ({
 }: FilterSheetProps) => {
   const t = useTranslations('Discovery');
   const locale = useLocale();
+  useDefaultTagsVersion();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(value);
   const [subpage, setSubpage] = useState<string | null>(null);

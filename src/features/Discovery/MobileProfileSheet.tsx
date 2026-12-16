@@ -31,6 +31,7 @@ import {
 import { useLanguageDisplay } from '@/features/Settings/LanguageDisplay';
 import { useTimeFormat } from '@/features/Settings/TimeFormat';
 import { tagLabel } from '@/lib/defaultTags';
+import { useDefaultTagsVersion } from '@/lib/useDefaultTags';
 import { chineseLang } from '@/utils/chineseLang';
 import { AvailabilityRow } from './AvailabilityRow';
 import { AvailabilityTimeline } from './AvailabilityTimeline';
@@ -132,6 +133,7 @@ export const MobileProfileSheet = ({
   const tProfile = useTranslations('Profile');
   const tSheet = useTranslations('Sheet');
   const locale = useLocale();
+  useDefaultTagsVersion();
   const timeFormat = useTimeFormat();
   const languageDisplay = useLanguageDisplay();
   const { copy, copied, copyFailed } = useUsernameCopy(profile, onCopyUsername);

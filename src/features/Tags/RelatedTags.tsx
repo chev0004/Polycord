@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { MdAdd } from 'react-icons/md';
 import { tagLabel } from '@/lib/defaultTags';
+import { useDefaultTagsVersion } from '@/lib/useDefaultTags';
 import { chineseLang } from '@/utils/chineseLang';
 import { chipClasses } from './chipClasses';
 
@@ -47,6 +48,7 @@ type RelatedTagsProps = {
 export const RelatedTags = ({ seeds, onPick, disabled }: RelatedTagsProps) => {
   const t = useTranslations('Tags');
   const locale = useLocale();
+  useDefaultTagsVersion();
   const tags = useRelatedTags(seeds);
   if (seeds.length === 0 || tags.length === 0) return null;
 

@@ -1481,14 +1481,6 @@
     "az": "A to Z",
     "addedByPeople": "Added by people",
     "related": "Related tags",
-    "category": {
-      "language-learning": "Language learning",
-      "social": "Social",
-      "gaming": "Gaming",
-      "media": "Media",
-      "creative": "Creative",
-      "lifestyle": "Lifestyle"
-    },
     "selected": "{count} of {limit} selected",
     "loading": "Loading tags...",
     "error": "Couldn’t load tags.",

@@ -26,7 +26,7 @@ import {
   MAX_STACK_PAGES,
 } from '@/features/Discovery/discoveryUrlState';
 import {
-  DEFAULT_TAGS,
+  getDefaultTags,
   isDefaultTagId,
   matchDefaultTags,
   normalizeTags,
@@ -35,6 +35,7 @@ import { entitlementLimit } from '@/lib/entitlements';
 import { MIN_SHARED_PROFILES, rankRelatedTags } from '@/lib/relatedTags';
 import { premiumAccountSql } from './billing';
 import { db } from './client';
+import { loadDefaultTags } from './defaultTags';
 import { discoveryAvailability } from './discoveryAvailability';
 import { discoverySearch } from './discoverySearch';
 import { discoveryTagsSql } from './discoveryTags';
@@ -186,6 +187,7 @@ const discoveryWhere = async (
   viewer: ViewerAvailabilityContext,
   viewerUserId?: string,
 ) => {
+  await loadDefaultTags();
   const conditions: (SQL | undefined)[] = [
     discoverable(),
     viewerUserId
@@ -467,6 +469,7 @@ export const suggestTags = async (
   query: string,
   exclude: string[],
 ) => {
+  await loadDefaultTags();
   const skipped = new Set(
     normalizeTags(exclude).map((tag) => tag.toLowerCase()),
   );
@@ -514,6 +517,7 @@ export const relatedTags = async (
   viewerUserId: string | undefined,
   seeds: string[],
 ) => {
+  await loadDefaultTags();
   const seedTags = normalizeTags(seeds);
   if (!seedTags.length) return [];
   const visible = and(
@@ -544,6 +548,7 @@ export const relatedTags = async (
 };
 
 export const listAllTags = async (viewerUserId?: string) => {
+  await loadDefaultTags();
   const counted = await tagCounts(
     and(
       discoverable(),
@@ -556,9 +561,11 @@ export const listAllTags = async (viewerUserId?: string) => {
   const present = new Set(counted.map(({ tag }) => tag));
   return [
     ...counted,
-    ...DEFAULT_TAGS.filter(({ id }) => !present.has(id)).map(({ id }) => ({
-      tag: id,
-      count: 0,
-    })),
+    ...getDefaultTags()
+      .filter(({ id }) => !present.has(id))
+      .map(({ id }) => ({
+        tag: id,
+        count: 0,
+      })),
   ];
 };

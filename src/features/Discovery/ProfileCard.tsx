@@ -48,6 +48,7 @@ import { useLanguageDisplay } from '@/features/Settings/LanguageDisplay';
 import { useTimeFormat } from '@/features/Settings/TimeFormat';
 import { useIsMobile } from '@/hooks/useMediaQuery';
 import { tagLabel } from '@/lib/defaultTags';
+import { useDefaultTagsVersion } from '@/lib/useDefaultTags';
 import { chineseLang } from '@/utils/chineseLang';
 import { AvailabilityRow } from './AvailabilityRow';
 import { BlockDialog } from './BlockDialog';
@@ -179,6 +180,7 @@ export const ProfileCard = ({
   const t = useTranslations('Discovery');
   const tProfile = useTranslations('Profile');
   const locale = useLocale();
+  useDefaultTagsVersion();
   const isPreview = variant === 'preview';
   const [boostExpired, setBoostExpired] = useState(() =>
     Boolean(

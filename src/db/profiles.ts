@@ -40,6 +40,7 @@ import {
   premiumAccountSql,
 } from './billing';
 import { db } from './client';
+import { loadDefaultTags } from './defaultTags';
 import { getModerationRestrictionByDiscordId } from './moderation';
 import { isBlockedEitherWay } from './safety';
 import {
@@ -350,6 +351,7 @@ export const getProfileById = async (profileId: string) => {
 };
 
 export const getProfileByUserId = async (userId: string) => {
+  await loadDefaultTags();
   const [row] = await db
     .select({
       profile: profiles,
@@ -364,6 +366,7 @@ export const getProfileByUserId = async (userId: string) => {
 };
 
 export const getProfileByDiscordUserId = async (discordUserId: string) => {
+  await loadDefaultTags();
   const [row] = await db
     .select({
       profile: profiles,
@@ -396,6 +399,7 @@ export const getPublicProfileById = async (
   profileId: string,
   viewerUserId?: string,
 ) => {
+  await loadDefaultTags();
   const row = await getProfileById(profileId);
 
   if (!row || !isVisibleProfile(row)) {

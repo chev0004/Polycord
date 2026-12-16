@@ -4,8 +4,14 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { MdCheck } from 'react-icons/md';
 import { SearchField } from '@/components/Form';
-import { tagLabel, tagSearchText, tagSortKey } from '@/lib/defaultTags';
+import {
+  categoryLabel,
+  tagLabel,
+  tagSearchText,
+  tagSortKey,
+} from '@/lib/defaultTags';
 import { normalizeSearch } from '@/lib/normalizeSearch';
+import { useDefaultTagsVersion } from '@/lib/useDefaultTags';
 import { chineseLang } from '@/utils/chineseLang';
 import { chipClasses } from './chipClasses';
 import { RelatedTags } from './RelatedTags';
@@ -41,6 +47,7 @@ export const TagPicker = ({
 }: TagPickerProps) => {
   const t = useTranslations('Tags');
   const locale = useLocale();
+  useDefaultTagsVersion();
   const all = useAllTags();
   const [query, setQuery] = useState('');
   const [tab, setTab] = useState<Tab>('popular');
@@ -61,7 +68,9 @@ export const TagPicker = ({
       return groupByCategory(matches, locale).map(
         ({ key, category, tags: group }) => ({
           key,
-          title: category ? t(`category.${category}`) : t('addedByPeople'),
+          title: category
+            ? categoryLabel(category, locale)
+            : t('addedByPeople'),
           tags: group,
         }),
       );
