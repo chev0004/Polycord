@@ -207,14 +207,6 @@ export const TagCloud = ({
             </button>
           </span>
         ) : null}
-        {collapsible ? null : (
-          <BrowseTags
-            selected={selected}
-            limit={MAX_SELECTED_TAGS}
-            onApply={onApply}
-            countResults={countResults}
-          />
-        )}
         {limitReached && !collapsible ? (
           <output className="text-[13px] text-subtle">{limitMessage}</output>
         ) : null}
@@ -318,6 +310,14 @@ export const TagCloud = ({
             </button>
           );
         })}
+        {collapsible ? null : (
+          <BrowseTags
+            selected={selected}
+            limit={MAX_SELECTED_TAGS}
+            onApply={onApply}
+            countResults={countResults}
+          />
+        )}
         {layout ? (
           <button
             type="button"
