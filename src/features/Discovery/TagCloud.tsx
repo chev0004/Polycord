@@ -342,7 +342,7 @@ export const TagCloud = ({
           );
         })}
         {collapsible ? null : (
-          <span data-browse className="ml-auto">
+          <span data-browse>
             <BrowseTags
               selected={selected}
               limit={MAX_SELECTED_TAGS}
