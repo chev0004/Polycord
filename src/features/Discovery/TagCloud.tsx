@@ -213,7 +213,7 @@ export const TagCloud = ({
             countResults={countResults}
           />
         )}
-        {collapsible || selected.length === 0 ? null : (
+        {collapsible ? null : (
           <span className="ml-auto">
             <MatchToggle matchAll={matchAll} onChange={onMatchChange} />
           </span>
@@ -226,7 +226,7 @@ export const TagCloud = ({
           </output>
         ) : null}
       </div>
-      {collapsible && selected.length > 0 ? (
+      {collapsible ? (
         <MatchToggle matchAll={matchAll} onChange={onMatchChange} fullWidth />
       ) : null}
       <div

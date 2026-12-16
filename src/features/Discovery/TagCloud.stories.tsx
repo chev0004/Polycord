@@ -123,11 +123,6 @@ export const MatchToggle: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
 
-    expect(
-      canvas.queryByRole('group', { name: 'Tag matching' }),
-    ).not.toBeInTheDocument();
-
-    await userEvent.click(canvas.getByRole('button', { name: 'Gaming (4)' }));
     const group = within(canvas.getByRole('group', { name: 'Tag matching' }));
     await expect(group.getByRole('button', { name: 'Any' })).toHaveAttribute(
       'aria-pressed',
