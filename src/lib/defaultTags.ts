@@ -33,7 +33,7 @@ const spellingsOf = (tag: DefaultTag) => [
 
 const byId = new Map(DEFAULT_TAGS.map((tag) => [tag.id, tag]));
 
-const idBySpelling = new Map(
+export const defaultTagIdsBySpelling: ReadonlyMap<string, string> = new Map(
   DEFAULT_TAGS.flatMap((tag) =>
     spellingsOf(tag).map((spelling) => [fold(spelling), tag.id] as const),
   ),
@@ -46,7 +46,7 @@ const foldedSpellings = DEFAULT_TAGS.map(
 export const isDefaultTagId = (tag: string) => byId.has(tag);
 
 export const resolveTag = (input: string) =>
-  idBySpelling.get(fold(input)) ?? input.trim();
+  defaultTagIdsBySpelling.get(fold(input)) ?? input.trim();
 
 export const normalizeTags = (tags: string[]) => {
   const seen = new Set<string>();

@@ -62,8 +62,8 @@ try {
     .insert(profiles)
     .values([
       profile(viewer, ['fps']),
-      profile(withBoth, ['valorant', 'cats']),
-      profile(withDefault, ['valorant']),
+      profile(withBoth, ['VALO', 'valorant', 'cats']),
+      profile(withDefault, ['ＶＡＬＯ']),
       profile(withOthers, ['minecraft', `${prefix}-custom`]),
       profile(hidden, ['valorant'], { isPublic: false }),
     ]);
@@ -74,6 +74,8 @@ try {
     (counts.get('valorant') ?? 0) - (before.get('valorant') ?? 0),
     2,
   );
+  assert.equal(counts.get('VALO'), undefined);
+  assert.equal(counts.get('ＶＡＬＯ'), undefined);
   assert.ok(DEFAULT_TAGS.every(({ id }) => counts.has(id)));
   assert.equal(counts.get(`${prefix}-custom`), 1);
   assert.equal(
@@ -107,6 +109,12 @@ try {
     withBoth.displayName,
     withDefault.displayName,
   ]);
+  assert.deepEqual(
+    filtered.profiles.find(
+      ({ displayName }) => displayName === withBoth.displayName,
+    ).tags,
+    ['valorant', 'cats'],
+  );
   const viaAlias = await load([['tag', 'VALO']]);
   assert.deepEqual(mine(viaAlias), mine(filtered));
   assert.equal(viaAlias.total, filtered.total);

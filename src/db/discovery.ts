@@ -30,7 +30,6 @@ import {
   isDefaultTagId,
   matchDefaultTags,
   normalizeTags,
-  resolveTag,
 } from '@/lib/defaultTags';
 import { entitlementLimit } from '@/lib/entitlements';
 import { MIN_SHARED_PROFILES, rankRelatedTags } from '@/lib/relatedTags';
@@ -38,6 +37,7 @@ import { premiumAccountSql } from './billing';
 import { db } from './client';
 import { discoveryAvailability } from './discoveryAvailability';
 import { discoverySearch } from './discoverySearch';
+import { discoveryTagsSql } from './discoveryTags';
 import {
   activeTagsSql,
   activeTargetSql,
@@ -93,7 +93,7 @@ const tagCounts = (where: SQL | undefined, limit?: number, lead?: SQL) =>
   db
     .execute<DiscoveryTagCount>(sql`select tag, count(*)::int as count from ${profiles}
       inner join ${users} on ${profiles.userId} = ${users.id}
-      cross join lateral unnest(${activeTagsSql()}) tag where ${where}
+      cross join lateral unnest(${discoveryTagsSql()}) tag where ${where}
       group by tag order by ${lead ?? sql``} count(*) desc, tag ${limit ? sql`limit ${limit}` : sql``}`)
     .then(({ rows }) => rows);
 
@@ -235,7 +235,9 @@ const discoveryWhere = async (
   )}]::text[]`;
   if (state.selectedTags.length)
     conditions.push(
-      sql`${profiles.tags} @> ${selectedTags} and ${activeTagsSql()} @> ${selectedTags}`,
+      state.selectedTags.some(isDefaultTagId)
+        ? sql`${discoveryTagsSql()} @> ${selectedTags}`
+        : sql`${profiles.tags} @> ${selectedTags} and ${activeTagsSql()} @> ${selectedTags}`,
     );
 
   const query = state.searchQuery.trim().toLowerCase();
@@ -453,7 +455,9 @@ export const suggestTags = async (
   query: string,
   exclude: string[],
 ) => {
-  const skipped = new Set(exclude.map((tag) => tag.toLowerCase()));
+  const skipped = new Set(
+    normalizeTags(exclude).map((tag) => tag.toLowerCase()),
+  );
   const available = ({ tag }: DiscoveryTagCount) =>
     !skipped.has(tag.toLowerCase());
   const term = query.trim();
@@ -488,9 +492,7 @@ export const suggestTags = async (
   const counts = new Map(known.map(({ tag, count }) => [tag, count]));
   return [
     ...defaults.map((id) => ({ tag: id, count: counts.get(id) ?? 0 })),
-    ...matches.filter(
-      ({ tag }) => resolveTag(tag) === tag && !isDefaultTagId(tag),
-    ),
+    ...matches.filter(({ tag }) => !isDefaultTagId(tag)),
   ]
     .filter(available)
     .slice(0, SEARCH_TAG_SUGGESTIONS);
@@ -508,7 +510,7 @@ export const relatedTags = async (
       ? sql`${profiles.userId} not in ${blockedUserIds(viewerUserId)}`
       : undefined,
   );
-  const overlap = sql`${activeTagsSql()} && array[${sql.join(
+  const overlap = sql`${discoveryTagsSql()} && array[${sql.join(
     seedTags.map((tag) => sql`${tag}`),
     sql`, `,
   )}]::text[]`;
@@ -517,7 +519,7 @@ export const relatedTags = async (
       sql`select tag, shared, total from (
         select tag, (count(*) filter (where ${overlap}))::int as shared, count(*)::int as total
         from ${profiles} inner join ${users} on ${profiles.userId} = ${users.id}
-        cross join lateral unnest(${activeTagsSql()}) tag where ${visible} group by tag
+        cross join lateral unnest(${discoveryTagsSql()}) tag where ${visible} group by tag
       ) counted where shared >= ${MIN_SHARED_PROFILES}`,
     ),
     db.execute<{ count: number }>(

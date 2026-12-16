@@ -25,7 +25,9 @@ const groups = [
   [2, [tag('a'), tag('d')]],
   [3, [tag('a'), tag('f')]],
   [4, [tag('b')]],
-  [3, ['valorant', tag('fps')]],
+  [1, ['valorant', tag('fps')]],
+  [1, ['ヴァロ', 'VALO', tag('fps')]],
+  [1, ['ＶＡＬＯ', tag('fps')]],
   [3, [tag('a'), tag('g')], { isPublic: false }],
 ];
 const total = groups.reduce((sum, [size]) => sum + size, 0);
