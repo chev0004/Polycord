@@ -162,6 +162,8 @@ export const TagCloud = ({
       ?.focus({ preventScroll: true });
   }, [open, layout]);
 
+  const limitMessage = t('tagCloudLimit', { max: MAX_SELECTED_TAGS });
+
   const hiddenCount = layout ? applied.length + ordered.length - layout.cut : 0;
 
   const foldProps = (position: number) => {
@@ -182,7 +184,7 @@ export const TagCloud = ({
 
   return (
     <div className="mt-1 flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <div className="flex min-h-5 flex-wrap items-center gap-x-3 gap-y-1">
         <span className="font-semibold text-[11px] text-subtle uppercase tracking-[0.06em]">
           {t('tagCloudLabel')}
         </span>
@@ -213,21 +215,20 @@ export const TagCloud = ({
             countResults={countResults}
           />
         )}
-        {collapsible || selected.length === 0 ? null : (
+        {limitReached && !collapsible ? (
+          <output className="text-[13px] text-subtle">{limitMessage}</output>
+        ) : null}
+        {collapsible ? null : (
           <span className="ml-auto">
             <MatchToggle matchAll={matchAll} onChange={onMatchChange} />
           </span>
         )}
-        {limitReached ? (
-          <output
-            className={`text-[13px] text-subtle ${collapsible ? 'basis-full' : ''}`}
-          >
-            {t('tagCloudLimit', { max: MAX_SELECTED_TAGS })}
-          </output>
-        ) : null}
       </div>
-      {collapsible && selected.length > 0 ? (
+      {collapsible ? (
         <MatchToggle matchAll={matchAll} onChange={onMatchChange} fullWidth />
+      ) : null}
+      {limitReached && collapsible ? (
+        <output className="text-[13px] text-subtle">{limitMessage}</output>
       ) : null}
       <div
         ref={cloudRef}
