@@ -264,21 +264,19 @@ export const RelatedTagsFollowTheSelection: Story = {
       suggestions.getByRole('button', { name: 'VALORANT' }),
     );
     await expect(
+      panel.queryByRole('group', { name: 'Related tags' }),
+    ).not.toBeInTheDocument();
+    await expect(
       panel.getByRole('button', { name: /^VALORANT/, pressed: true }),
     ).toBeVisible();
-    await waitFor(() =>
-      expect(
-        within(panel.getByRole('group', { name: 'Related tags' })).queryByRole(
-          'button',
-          { name: 'VALORANT' },
-        ),
-      ).toBeNull(),
+    const refreshed = within(
+      await panel.findByRole('group', { name: 'Related tags' }),
     );
     await expect(
-      within(panel.getByRole('group', { name: 'Related tags' })).getByRole(
-        'button',
-        { name: 'Voice chat' },
-      ),
+      refreshed.queryByRole('button', { name: 'VALORANT' }),
+    ).toBeNull();
+    await expect(
+      refreshed.getByRole('button', { name: 'Voice chat' }),
     ).toBeDisabled();
     await expect(panel.getByText('2 of 2 selected')).toBeVisible();
   },

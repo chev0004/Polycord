@@ -11,7 +11,7 @@ const FETCH_DELAY_MS = 200;
 
 const useRelatedTags = (seeds: string[]) => {
   const key = JSON.stringify(seeds);
-  const [tags, setTags] = useState<string[]>([]);
+  const [result, setResult] = useState<{ key: string; tags: string[] }>();
 
   useEffect(() => {
     const params = new URLSearchParams();
@@ -22,7 +22,9 @@ const useRelatedTags = (seeds: string[]) => {
     const timer = setTimeout(() => {
       fetch(`/api/tags?${params}`, { signal: controller.signal })
         .then((response) => (response.ok ? response.json() : Promise.reject()))
-        .then((body) => setTags(body.tags))
+        .then(({ tags }: { tags: string[] }) => {
+          if (!controller.signal.aborted) setResult({ key, tags });
+        })
         .catch(() => undefined);
     }, FETCH_DELAY_MS);
     return () => {
@@ -31,8 +33,9 @@ const useRelatedTags = (seeds: string[]) => {
     };
   }, [key]);
 
+  if (result?.key !== key) return [];
   const picked = new Set(seeds.map((seed) => seed.toLowerCase()));
-  return tags.filter((tag) => !picked.has(tag.toLowerCase()));
+  return result.tags.filter((tag) => !picked.has(tag.toLowerCase()));
 };
 
 type RelatedTagsProps = {
