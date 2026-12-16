@@ -73,7 +73,7 @@ export const TagPicker = ({
       {
         key: '',
         title: '',
-        tags: matches.filter(({ count }) => count > 0),
+        tags: needle ? matches : matches.filter(({ count }) => count > 0),
       },
     ];
   };

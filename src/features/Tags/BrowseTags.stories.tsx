@@ -228,11 +228,16 @@ export const SearchFindsDefaultsByAlias: Story = {
       canvas.getByRole('button', { name: 'Browse all tags' }),
     );
     const panel = within(await within(document.body).findByRole('dialog'));
-    await userEvent.type(await panel.findByRole('textbox'), 'valo');
+    const search = await panel.findByRole('textbox');
+    await userEvent.type(search, 'valo');
     await expect(
       panel.getByRole('button', { name: /^VALORANT/ }),
     ).toBeVisible();
     await expect(panel.queryByRole('button', { name: /^Gaming/ })).toBeNull();
+
+    await userEvent.clear(search);
+    await userEvent.type(search, 'karaoke');
+    await expect(panel.getByRole('button', { name: 'Karaoke' })).toBeVisible();
   },
 };
 
