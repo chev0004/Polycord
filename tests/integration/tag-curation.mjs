@@ -18,10 +18,10 @@ const { getDefaultTags, resolveTag } = await import(
 const { eq, inArray } = await import('drizzle-orm');
 
 const prefix = randomUUID().slice(0, 8);
-const [first, second, third, late] = await db
+const [first, second, third, late, hidden] = await db
   .insert(users)
   .values(
-    Array.from({ length: 4 }, (_, index) => ({
+    Array.from({ length: 5 }, (_, index) => ({
       discordUserId: `${prefix}-${index}`,
       discordUsername: `${prefix}-${index}`,
       displayName: `Curation ${prefix} ${index}`,
@@ -48,6 +48,7 @@ const names = {
   other: `${prefix}tetris`,
   lone: `${prefix}lone`,
   added: `${prefix}added`,
+  secret: `${prefix}secret`,
 };
 const categoryId = `cat-${prefix}`;
 const defaultId = `fan-${prefix}`;
@@ -59,19 +60,23 @@ try {
       row(first, [names.short, names.long, names.lone]),
       row(second, [names.long, names.short, names.other]),
       row(third, [names.other, 'valorant']),
+      { ...row(hidden, [names.secret, names.short]), isPublic: false },
     ]);
 
   const exported = await exportTags();
   const exportedNames = exported.tags.map(({ tag }) => tag);
   assert.ok(exportedNames.includes(names.short));
   assert.ok(!exportedNames.includes('valorant'));
+  assert.ok(!exportedNames.includes(names.secret));
   const short = exported.tags.find(({ tag }) => tag === names.short);
   assert.equal(short.profiles, 2);
   assert.deepEqual(short.related[0], { tag: names.long, shared: 2 });
 
   await db.insert(profiles).values(row(late, [names.added]));
 
-  const mine = Object.values(names).filter((name) => name !== names.added);
+  const mine = Object.values(names).filter(
+    (name) => name !== names.added && name !== names.secret,
+  );
   const rest = exportedNames.filter((tag) => !mine.includes(tag));
   const curation = (groups, snapshotId = exported.snapshotId) => ({
     snapshotId,
@@ -109,11 +114,21 @@ try {
     null,
   );
 
+  const claimsLate = curation([
+    { ...organized[0], labelEn: names.added },
+    organized[1],
+  ]);
+  assert.deepEqual(await saveCuration(claimsLate), [
+    { code: 'spelling', tag: names.added },
+  ]);
+  assert.deepEqual(await tagsOf(first), [names.short, names.long, names.lone]);
+
   assert.deepEqual(await saveCuration(curation(organized)), []);
   assert.deepEqual(await tagsOf(first), [defaultId, names.other]);
   assert.deepEqual(await tagsOf(second), [defaultId, names.other]);
   assert.deepEqual(await tagsOf(third), [names.other, 'valorant']);
   assert.deepEqual(await tagsOf(late), [names.added]);
+  assert.deepEqual(await tagsOf(hidden), [names.secret, defaultId]);
   assert.ok(getDefaultTags().some(({ id }) => id === defaultId));
   assert.equal(resolveTag(names.short), defaultId);
   assert.equal(resolveTag(names.added), names.added);
@@ -124,7 +139,7 @@ try {
   await db.delete(profiles).where(
     inArray(
       profiles.userId,
-      [first, second, third, late].map(({ id }) => id),
+      [first, second, third, late, hidden].map(({ id }) => id),
     ),
   );
   await db
@@ -135,7 +150,7 @@ try {
   await db.delete(users).where(
     inArray(
       users.id,
-      [first, second, third, late].map(({ id }) => id),
+      [first, second, third, late, hidden].map(({ id }) => id),
     ),
   );
   await db.$client.end();

@@ -50,6 +50,7 @@ type Known = {
   categoryIds: ReadonlySet<string>;
   defaultIds: ReadonlySet<string>;
   spellings: ReadonlyMap<string, string>;
+  currentTags: readonly string[];
 };
 
 export const validateCuration = (
@@ -77,10 +78,16 @@ export const validateCuration = (
   }
 
   const owners = new Map(known.spellings);
+  const unplaced = new Set(
+    known.currentTags
+      .filter((name) => !inSnapshot.has(name))
+      .map(fold)
+      .filter((key) => !known.spellings.has(key)),
+  );
   const claim = (spelling: string, owner: string) => {
     const key = fold(spelling);
     const current = owners.get(key);
-    if (current !== undefined && current !== owner)
+    if ((current !== undefined && current !== owner) || unplaced.has(key))
       errors.push({ code: 'spelling', tag: spelling });
     owners.set(key, owner);
   };
@@ -109,6 +116,9 @@ export const validateCuration = (
         claim(spelling, group.id);
     }
   }
+  for (const group of curation.groups)
+    if (group.kind === 'merge' && owners.has(fold(group.into)))
+      errors.push({ code: 'mergeTarget', tag: group.into });
   return errors;
 };
 

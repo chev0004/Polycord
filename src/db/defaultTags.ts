@@ -10,12 +10,21 @@ const CACHE_MS = 30_000;
 let loadedAt = 0;
 let pending: Promise<void> | undefined;
 
-export const readDefaultTags = async (): Promise<DefaultTagData> => {
-  const [categories, tags, aliases] = await Promise.all([
-    db.select().from(tagCategories).orderBy(asc(tagCategories.position)),
-    db.select().from(defaultTags).orderBy(asc(defaultTags.id)),
-    db.select().from(defaultTagAliases).orderBy(asc(defaultTagAliases.alias)),
-  ]);
+export const readDefaultTags = async (
+  client: Pick<typeof db, 'select'> = db,
+): Promise<DefaultTagData> => {
+  const categories = await client
+    .select()
+    .from(tagCategories)
+    .orderBy(asc(tagCategories.position));
+  const tags = await client
+    .select()
+    .from(defaultTags)
+    .orderBy(asc(defaultTags.id));
+  const aliases = await client
+    .select()
+    .from(defaultTagAliases)
+    .orderBy(asc(defaultTagAliases.alias));
   return {
     categories: categories.map(({ id, labelEn, labelJa }) => ({
       id,

@@ -18,6 +18,7 @@ const known = {
   categoryIds: new Set(getTagCategories().map(({ id }) => id)),
   defaultIds: new Set(getDefaultTags().map(({ id }) => id)),
   spellings: getSpellingIds(),
+  currentTags: snapshot,
 };
 
 const base = {
@@ -183,5 +184,27 @@ describe('curationSchema', () => {
         groups: [{ ...base.groups[0], id: 'Bad Id' }],
       }).success,
     ).toBe(false);
+  });
+});
+
+describe('validateCuration against changes after export', () => {
+  test('rejects a new default that claims a tag added after export', () => {
+    const result = validateCuration(snapshot, base, {
+      ...known,
+      currentTags: [...snapshot, 'Valorant Fans'],
+    });
+    expect(result).toContainEqual({ code: 'spelling', tag: 'Valorant fans' });
+  });
+
+  test('rejects a merge into a tag another save promoted', () => {
+    const result = validateCuration(
+      snapshot,
+      withGroups([
+        { kind: 'merge', into: 'Quiltbee', tags: ['Quiltbee', 'Quilt club'] },
+        { kind: 'keep', tags: ['Zorbing', 'Chessboxing'] },
+      ]),
+      { ...known, spellings: new Map([...known.spellings, ['quiltbee', 'x']]) },
+    );
+    expect(result).toContainEqual({ code: 'mergeTarget', tag: 'Quiltbee' });
   });
 });

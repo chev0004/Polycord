@@ -41,6 +41,13 @@ const spellingsOf = (tag: DefaultTag) => [
   ...tag.aliases,
 ];
 
+export const spellingIds = (tags: readonly DefaultTag[]) =>
+  new Map(
+    tags.flatMap((tag) =>
+      spellingsOf(tag).map((spelling) => [fold(spelling), tag.id] as const),
+    ),
+  );
+
 const build = ({ categories, tags }: DefaultTagData) => ({
   categories,
   tags,
@@ -48,11 +55,7 @@ const build = ({ categories, tags }: DefaultTagData) => ({
   categoriesById: new Map(
     categories.map((category) => [category.id, category]),
   ),
-  idsBySpelling: new Map(
-    tags.flatMap((tag) =>
-      spellingsOf(tag).map((spelling) => [fold(spelling), tag.id] as const),
-    ),
-  ),
+  idsBySpelling: spellingIds(tags),
   foldedSpellings: tags.map(
     (tag) => [tag, spellingsOf(tag).map(fold)] as const,
   ),
