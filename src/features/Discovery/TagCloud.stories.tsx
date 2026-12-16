@@ -181,3 +181,21 @@ export const MobileMoreButton: Story = {
     await expect(expandedFilters[visibleFilters.length]).toHaveFocus();
   },
 };
+
+export const BrowsePillEndsLastRow: Story = {
+  render: () => <ControlledTagCloud />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const pill = (await canvas.findByRole('button', { name: /browse all/i }))
+      .parentElement as HTMLElement;
+    const wrapper = canvasElement.firstElementChild as HTMLElement;
+
+    for (let width = 320; width <= 760; width += 23) {
+      wrapper.style.width = `${width}px`;
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      const chips = pill.parentElement?.querySelectorAll(':scope > button');
+      const last = chips?.[chips.length - 1] as HTMLElement;
+      await expect(pill.offsetTop).toBe(last.offsetTop);
+    }
+  },
+};

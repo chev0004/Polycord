@@ -98,6 +98,8 @@ export const TagCloud = ({
   const focusRevealed = useRef(false);
   const [open, setOpen] = useState(false);
   const [layout, setLayout] = useState<CloudLayout | null>(null);
+  const [fitCount, setFitCount] = useState<number | null>(null);
+  const [cloudWidth, setCloudWidth] = useState(0);
   const limitReached = selected.length >= MAX_SELECTED_TAGS;
 
   const ordered = collapsible
@@ -106,6 +108,7 @@ export const TagCloud = ({
         ...tags.filter(({ tag }) => !selected.includes(tag)),
       ]
     : tags;
+  const shown = ordered.slice(0, fitCount ?? undefined);
   const signature = `${collapsible}|${applied.map(({ key }) => key).join()}|${ordered.map(({ tag }) => tag).join()}|${selected.join()}`;
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: signature captures every input that changes chip placement
@@ -149,6 +152,34 @@ export const TagCloud = ({
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
   }, [signature]);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: signature captures every input that changes chip placement
+  useLayoutEffect(() => {
+    const cloud = cloudRef.current;
+    if (collapsible || !cloud) return;
+    setFitCount(null);
+    let width = cloud.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (cloud.clientWidth === width) return;
+      width = cloud.clientWidth;
+      setFitCount(null);
+      setCloudWidth(width);
+    });
+    observer.observe(cloud);
+    return () => observer.disconnect();
+  }, [signature]);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: signature captures every input that changes chip placement
+  useLayoutEffect(() => {
+    const cloud = cloudRef.current;
+    const browse = cloud?.querySelector<HTMLElement>('[data-browse]');
+    if (collapsible || !cloud || !browse) return;
+    const chips = cloud.querySelectorAll<HTMLElement>(':scope > button');
+    const last = chips[chips.length - 1];
+    if (chips.length > 1 && browse.offsetTop > last.offsetTop) {
+      setFitCount(chips.length - 1);
+    }
+  }, [signature, fitCount, cloudWidth]);
 
   useLayoutEffect(() => {
     if (!open || !layout || !focusRevealed.current) return;
@@ -248,7 +279,7 @@ export const TagCloud = ({
             </button>
           );
         })}
-        {ordered.map(({ tag, count }, index) => {
+        {shown.map(({ tag, count }, index) => {
           const label = tagLabel(tag, locale);
           const active = selected.includes(tag);
           const { className: foldClass, ...fold } = foldProps(
@@ -311,7 +342,7 @@ export const TagCloud = ({
           );
         })}
         {collapsible ? null : (
-          <span className="ml-auto">
+          <span data-browse className="ml-auto">
             <BrowseTags
               selected={selected}
               limit={MAX_SELECTED_TAGS}
