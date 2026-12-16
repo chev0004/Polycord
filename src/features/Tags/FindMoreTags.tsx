@@ -4,7 +4,7 @@ import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { MdAdd } from 'react-icons/md';
 import { useIsMobile } from '@/hooks/useMediaQuery';
-import { tagLabel, tagSortKey } from '@/lib/defaultTags';
+import { tagLabel } from '@/lib/defaultTags';
 import { useDefaultTagsVersion } from '@/lib/useDefaultTags';
 import { chineseLang } from '@/utils/chineseLang';
 import { BrowseTags } from './BrowseTags';
@@ -81,7 +81,7 @@ export const FindMoreTags = ({
       return rest
         .map(({ tag }) => tag)
         .sort((a, b) =>
-          collator.compare(tagSortKey(a, locale), tagSortKey(b, locale)),
+          collator.compare(tagLabel(a, locale), tagLabel(b, locale)),
         );
     return rest.filter(({ count }) => count > 0).map(({ tag }) => tag);
   })().slice(0, SUGGESTION_COUNT);

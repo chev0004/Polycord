@@ -10,7 +10,6 @@ import {
   tagCategory,
   tagLabel,
   tagSearchText,
-  tagSortKey,
 } from '@/lib/defaultTags';
 import { normalizeSearch } from '@/lib/normalizeSearch';
 import { useDefaultTagsVersion } from '@/lib/useDefaultTags';
@@ -78,7 +77,7 @@ export const TagPicker = ({
         }),
       );
     if (tab === 'az')
-      return groupTags(matches, locale, (tag) => tagSortKey(tag, locale)).map(
+      return groupTags(matches, locale, (tag) => tagLabel(tag, locale)).map(
         ({ key, tags: group }) => ({ key, title: key, tags: group }),
       );
     return [

@@ -8,7 +8,6 @@ import {
   tagCategory,
   tagLabel,
   tagSearchText,
-  tagSortKey,
 } from './defaultTags';
 
 const fold = (text: string) => text.normalize('NFKC').toLowerCase().trim();
@@ -93,12 +92,6 @@ describe('labels', () => {
 
   test('shows user-added tags as typed', () => {
     expect(tagLabel('Netflix', 'ja')).toBe('Netflix');
-  });
-
-  test('sorts Japanese defaults by reading and English by label', () => {
-    expect(tagSortKey('league-of-legends', 'ja')).toBe('ろる');
-    expect(tagSortKey('league-of-legends', 'en')).toBe('League of Legends');
-    expect(tagSortKey('Netflix', 'ja')).toBe('Netflix');
   });
 
   test('reports a category for defaults only', () => {

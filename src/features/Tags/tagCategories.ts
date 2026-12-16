@@ -2,7 +2,7 @@ import {
   getTagCategories,
   type TagCategory,
   tagCategory,
-  tagSortKey,
+  tagLabel,
 } from '@/lib/defaultTags';
 
 export const groupByCategory = <T extends { tag: string }>(
@@ -11,7 +11,7 @@ export const groupByCategory = <T extends { tag: string }>(
 ) => {
   const collator = new Intl.Collator(locale);
   const sorted = [...tags].sort((a, b) =>
-    collator.compare(tagSortKey(a.tag, locale), tagSortKey(b.tag, locale)),
+    collator.compare(tagLabel(a.tag, locale), tagLabel(b.tag, locale)),
   );
   const categories: (TagCategory | undefined)[] = [
     ...getTagCategories().map(({ id }) => id),
