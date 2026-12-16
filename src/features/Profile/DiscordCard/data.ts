@@ -10,6 +10,7 @@ import {
   getNativeLanguageName,
   Proficiency,
 } from '@/constants/languages';
+import { tagLabel } from '@/lib/defaultTags';
 import en from '@/locales/en.json';
 import type {
   DiscordCardAvailability,
@@ -147,7 +148,7 @@ export const buildDiscordCardData = ({
   targets: targetLanguages
     .filter((row) => row.language)
     .map((row) => buildTarget(row, locale, labels)),
-  tags,
+  tags: tags.map((tag) => tagLabel(tag, locale)),
   availability: availability
     ? buildAvailability(availability, labels)
     : undefined,

@@ -30,6 +30,7 @@ import {
 } from '@/constants/languages';
 import { useLanguageDisplay } from '@/features/Settings/LanguageDisplay';
 import { useTimeFormat } from '@/features/Settings/TimeFormat';
+import { tagLabel } from '@/lib/defaultTags';
 import { chineseLang } from '@/utils/chineseLang';
 import { AvailabilityRow } from './AvailabilityRow';
 import { AvailabilityTimeline } from './AvailabilityTimeline';
@@ -296,7 +297,11 @@ export const MobileProfileSheet = ({
               <SheetLabel>{t('tagsLabel')}</SheetLabel>
               <div className="flex flex-wrap gap-2">
                 {profile.tags.map((tag) => (
-                  <Chip key={tag} label={tag} className="!rounded-full" />
+                  <Chip
+                    key={tag}
+                    label={tagLabel(tag, locale)}
+                    className="!rounded-full"
+                  />
                 ))}
               </div>
             </div>

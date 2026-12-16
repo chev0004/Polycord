@@ -32,6 +32,7 @@ import {
 } from '@/features/Discovery/cardTheme';
 import type { DiscoveryProfile } from '@/features/Discovery/ProfileCard';
 import type { CurrentUser } from '@/lib/auth-session';
+import { normalizeTags } from '@/lib/defaultTags';
 import { entitlementLimit } from '@/lib/entitlements';
 import {
   discordSupporterState,
@@ -200,9 +201,11 @@ const toDiscoveryProfile = (
     entitlementLimit('profile.targetLanguages', isPremiumAccount(user)),
   ),
   about: profile.bio,
-  tags: profile.tags.slice(
-    0,
-    entitlementLimit('profile.tags', isPremiumAccount(user)),
+  tags: normalizeTags(
+    profile.tags.slice(
+      0,
+      entitlementLimit('profile.tags', isPremiumAccount(user)),
+    ),
   ),
   country: profile.country ?? undefined,
   timezone: profile.displayTimezone

@@ -1,9 +1,10 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { MdCheck, MdClose, MdExpandMore } from 'react-icons/md';
 import { BrowseTags } from '@/features/Tags/BrowseTags';
+import { tagLabel } from '@/lib/defaultTags';
 import { chineseLang } from '@/utils/chineseLang';
 import { type DiscoveryTagCount, MAX_SELECTED_TAGS } from './discoveryTags';
 
@@ -90,6 +91,7 @@ export const TagCloud = ({
   applied = [],
 }: TagCloudProps) => {
   const t = useTranslations('Discovery');
+  const locale = useLocale();
   const cloudRef = useRef<HTMLDivElement>(null);
   const focusRevealed = useRef(false);
   const [open, setOpen] = useState(false);
@@ -252,6 +254,7 @@ export const TagCloud = ({
           );
         })}
         {ordered.map(({ tag, count }, index) => {
+          const label = tagLabel(tag, locale);
           const active = selected.includes(tag);
           const { className: foldClass, ...fold } = foldProps(
             index + applied.length,
@@ -278,7 +281,7 @@ export const TagCloud = ({
               }`}
             >
               <span
-                lang={chineseLang(tag)}
+                lang={chineseLang(label)}
                 className={`whitespace-nowrap text-[13px] ${
                   collapsible
                     ? active
@@ -289,7 +292,7 @@ export const TagCloud = ({
                       : 'text-primary-light'
                 }`}
               >
-                {tag}{' '}
+                {label}{' '}
                 <span
                   className={
                     collapsible

@@ -71,8 +71,10 @@ import {
 import { useBumpCountdown } from '@/features/Navbar/useBumpCountdown';
 import { ReturnLink } from '@/features/Navigation/ReturnLink';
 import { BrowseTags } from '@/features/Tags/BrowseTags';
+import { RelatedTags } from '@/features/Tags/RelatedTags';
 import { useFormDraft } from '@/hooks/useFormDraft';
 import { useIsMobile } from '@/hooks/useMediaQuery';
+import { isDefaultTagId, resolveTag, tagLabel } from '@/lib/defaultTags';
 import { entitlementLimit } from '@/lib/entitlements';
 import { FieldValidationError, SessionExpiredError } from '@/lib/formErrors';
 import { searchOptions } from '@/lib/searchOptions';
@@ -675,14 +677,14 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
         const currentTags = field.value ?? NO_TAGS;
 
         const handleAddTag = (rawTag: string) => {
-          const newTag = rawTag.trim();
+          const newTag = resolveTag(rawTag);
 
           if (!newTag) return;
           if (newTag.length < 2) {
             setTagError(t('tagTooShort'));
             return;
           }
-          if (newTag.length > 20) {
+          if (newTag.length > 20 && !isDefaultTagId(newTag)) {
             setTagError(t('tagTooLong'));
             return;
           }
@@ -729,9 +731,11 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                 {currentTags.slice(0, tagCap).map((tag, index) => (
                   <Chip
                     key={tag}
-                    label={tag}
+                    label={tagLabel(tag, locale)}
                     onRemove={() => handleRemoveTag(index)}
-                    removeLabel={t('removeTag', { tag })}
+                    removeLabel={t('removeTag', {
+                      tag: tagLabel(tag, locale),
+                    })}
                   />
                 ))}
               </div>
@@ -741,9 +745,11 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                 {currentTags.slice(tagCap).map((tag, offset) => (
                   <Chip
                     key={tag}
-                    label={tag}
+                    label={tagLabel(tag, locale)}
                     onRemove={() => handleRemoveTag(tagCap + offset)}
-                    removeLabel={t('removeTag', { tag })}
+                    removeLabel={t('removeTag', {
+                      tag: tagLabel(tag, locale),
+                    })}
                     className="opacity-60"
                   />
                 ))}
@@ -770,6 +776,11 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
               </button>
             </div>
             <FieldError id={`${tagsInputId}-error`}>{tagsError}</FieldError>
+            <RelatedTags
+              seeds={currentTags.slice(0, tagCap)}
+              onPick={handleAddTag}
+              disabled={currentTags.length >= tagCap}
+            />
             <p className="text-[12px] text-subtle">
               {t('tagCounterHint', {
                 count: Math.min(currentTags.length, tagCap),

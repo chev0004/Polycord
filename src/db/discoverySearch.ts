@@ -6,6 +6,8 @@ import {
   proficiencyOptions,
 } from '@/constants/languages';
 import { matchingLanguageCodes } from '@/features/Discovery/languageSearch';
+import { matchDefaultTags } from '@/lib/defaultTags';
+import { discoveryTagsSql } from './discoveryTags';
 import { activeTagsSql, activeTargetSql } from './profiles';
 import { profiles, users } from './schema';
 
@@ -56,7 +58,6 @@ const tokenMatches = (token: string, locale: string, isLoggedIn: boolean) => {
       .filter(([, label]) => matches(label))
       .map(([zone]) => zone),
   );
-
   return sql`${profiles.id} in (
     select id from profiles
       where discovery_profile_text(bio, country, tags, display_timezone, timezone) like ${pattern}
@@ -131,8 +132,12 @@ export const discoverySearch = (
   isLoggedIn: boolean,
 ) => {
   const tokens = [...new Set(query.split(' ').filter(Boolean))];
+  const defaultIds = matchDefaultTags(query).map(({ id }) => id);
   return or(
     languageMatch(query),
+    defaultIds.length
+      ? sql`${discoveryTagsSql()} && array[${valueList(defaultIds)}]::text[]`
+      : undefined,
     and(
       ...tokens
         .filter(

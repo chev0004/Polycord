@@ -1,4 +1,5 @@
 import type { ReadonlyURLSearchParams } from 'next/navigation';
+import { normalizeTags } from '@/lib/defaultTags';
 import type { DiscoveryFilterValues } from './discoveryFilters';
 import {
   DEFAULT_SORT,
@@ -86,9 +87,9 @@ export const parseDiscoveryState = (
   return {
     filterValues,
     searchQuery: (params.get(SEARCH_PARAM) ?? '').slice(0, 200),
-    selectedTags: [
-      ...new Set(params.getAll(TAGS_PARAM).map((value) => value.slice(0, 50))),
-    ].slice(0, MAX_SELECTED_TAGS),
+    selectedTags: normalizeTags(
+      params.getAll(TAGS_PARAM).map((value) => value.slice(0, 50)),
+    ).slice(0, MAX_SELECTED_TAGS),
     matchAllTags: params.get(MATCH_PARAM) === 'all',
     sortValue: isSortValue(sort) ? sort : DEFAULT_SORT,
     page: parsePage(params.get(PAGE_PARAM)),

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { isValidCountryCode } from '@/constants/countries';
 import { isValidLanguageCode } from '@/constants/languages';
+import { isDefaultTagId } from './defaultTags';
 
 export const BIO_MIN = 10;
 export const BIO_MAX = 500;
@@ -58,8 +59,12 @@ export const tagItemField = (messages: { tooShort: string; tooLong: string }) =>
   z
     .string()
     .trim()
-    .min(TAG_MIN, { message: messages.tooShort })
-    .max(TAG_MAX, { message: messages.tooLong });
+    .refine((value) => isDefaultTagId(value) || value.length >= TAG_MIN, {
+      message: messages.tooShort,
+    })
+    .refine((value) => isDefaultTagId(value) || value.length <= TAG_MAX, {
+      message: messages.tooLong,
+    });
 
 export const hasUniqueTags = (items: string[]): boolean =>
   new Set(items.map((item) => item.toLowerCase())).size === items.length;

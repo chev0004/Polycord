@@ -2058,25 +2058,94 @@ export const SupporterSavesCustomColours: Story = {
   },
 };
 
-const mockTagApi = () => {
+const mockTagApi = ({
+  parameters,
+}: {
+  parameters: { relatedTags?: string[] };
+}) => {
   const original = globalThis.fetch;
   globalThis.fetch = Object.assign(
-    async (...args: Parameters<typeof fetch>) =>
-      String(args[0]).startsWith('/api/tags')
-        ? new Response(
-            JSON.stringify({
-              tags: [
-                { tag: 'Gaming', count: 40 },
-                { tag: 'Travel', count: 27 },
+    async (...args: Parameters<typeof fetch>) => {
+      const url = String(args[0]);
+      if (!url.startsWith('/api/tags')) return original(...args);
+      return new Response(
+        JSON.stringify({
+          tags: url.includes('related=')
+            ? (parameters.relatedTags ?? [])
+            : [
+                { tag: 'gaming', count: 40 },
+                { tag: 'travel', count: 27 },
               ],
-            }),
-          )
-        : original(...args),
+        }),
+      );
+    },
     { preconnect: original.preconnect },
   );
   return () => {
     globalThis.fetch = original;
   };
+};
+
+export const TypedAliasSavesTheDefaultTag: Story = {
+  args: { initialValues: sampleProfile },
+  beforeEach: mockTagApi,
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await addTag(canvas, 'ヴァロ');
+    await waitFor(() =>
+      expect(canvas.getAllByText('VALORANT').length).toBeGreaterThanOrEqual(1),
+    );
+    await addTag(canvas, 'valo');
+    await waitFor(() =>
+      expect(canvas.getByText('This tag has already been added')).toBeVisible(),
+    );
+    fireEvent.click(await canvas.findByRole('button', { name: 'Save' }));
+
+    await waitFor(() =>
+      expect(args.onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          tags: ['Anime', 'Cooking', 'Photography', 'valorant'],
+        }),
+        null,
+      ),
+    );
+  },
+};
+
+export const AddsARelatedTag: Story = {
+  args: { initialValues: sampleProfile },
+  parameters: { relatedTags: ['cooking', 'hiking', 'karaoke'] },
+  beforeEach: mockTagApi,
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    const related = within(
+      await canvas.findByRole('group', { name: 'Related tags' }),
+    );
+    await expect(related.queryByRole('button', { name: 'Cooking' })).toBeNull();
+    await userEvent.click(related.getByRole('button', { name: 'Hiking' }));
+
+    await expect(canvas.getByText(/4\/5 tags/)).toBeInTheDocument();
+    await waitFor(() =>
+      expect(
+        within(canvas.getByRole('group', { name: 'Related tags' })).queryByRole(
+          'button',
+          { name: 'Hiking' },
+        ),
+      ).toBeNull(),
+    );
+    fireEvent.click(await canvas.findByRole('button', { name: 'Save' }));
+
+    await waitFor(() =>
+      expect(args.onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          tags: ['Anime', 'Cooking', 'Photography', 'hiking'],
+        }),
+        null,
+      ),
+    );
+  },
 };
 
 export const SuggestsExistingTags: Story = {
@@ -2101,7 +2170,7 @@ export const SuggestsExistingTags: Story = {
     await waitFor(() =>
       expect(args.onSubmit).toHaveBeenCalledWith(
         expect.objectContaining({
-          tags: ['Anime', 'Cooking', 'Photography', 'Gaming'],
+          tags: ['Anime', 'Cooking', 'Photography', 'gaming'],
         }),
         null,
       ),
@@ -2133,7 +2202,7 @@ export const MobileSuggestsExistingTags: Story = {
     await waitFor(() =>
       expect(args.onSubmit).toHaveBeenCalledWith(
         expect.objectContaining({
-          tags: ['Anime', 'Cooking', 'Photography', 'Travel'],
+          tags: ['Anime', 'Cooking', 'Photography', 'travel'],
         }),
         null,
       ),

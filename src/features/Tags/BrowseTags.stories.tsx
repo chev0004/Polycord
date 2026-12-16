@@ -17,15 +17,32 @@ const catalog = [
   ],
   ...['Valorant', 'ゲーム', 'アニメ', 'ラーメン', '写真', '音楽', 'Élan'],
   ...Array.from({ length: 40 }, (_, index) => `Topic ${index + 1}`),
-].map((tag, index) => ({ tag, count: 60 - index }));
+]
+  .map((tag, index) => ({ tag, count: 60 - index }))
+  .concat([
+    { tag: 'voice-chat', count: 30 },
+    { tag: 'valorant', count: 12 },
+    { tag: 'karaoke', count: 0 },
+  ]);
 
-const installTagApi = () => {
+const installTagApi = ({
+  parameters,
+}: {
+  parameters: { relatedTags?: string[] };
+}) => {
   const original = globalThis.fetch;
   globalThis.fetch = Object.assign(
-    async (...args: Parameters<typeof fetch>) =>
-      String(args[0]).startsWith('/api/tags')
-        ? new Response(JSON.stringify({ tags: catalog }))
-        : original(...args),
+    async (...args: Parameters<typeof fetch>) => {
+      const url = String(args[0]);
+      if (!url.startsWith('/api/tags')) return original(...args);
+      return new Response(
+        JSON.stringify({
+          tags: url.includes('related=')
+            ? (parameters.relatedTags ?? [])
+            : catalog,
+        }),
+      );
+    },
     { preconnect: original.preconnect },
   );
   return () => {
@@ -164,6 +181,104 @@ export const DiscoveryPreviewsResultCount: Story = {
     await waitFor(() =>
       expect(canvas.getByRole('status')).toHaveTextContent('Anime, Gaming'),
     );
+  },
+};
+
+export const CategoriesTab: Story = {
+  render: () => <Harness />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Browse all tags' }),
+    );
+    const panel = within(await within(document.body).findByRole('dialog'));
+    await panel.findByRole('button', { name: /^Voice chat/ });
+    await expect(panel.queryByRole('button', { name: /^Karaoke/ })).toBeNull();
+
+    await userEvent.click(panel.getByRole('tab', { name: 'Categories' }));
+    const social = within(
+      panel
+        .getByRole('heading', { name: 'Social' })
+        .closest('section') as HTMLElement,
+    );
+    await expect(
+      social.getByRole('button', { name: /^Voice chat/ }),
+    ).toBeVisible();
+    await expect(
+      social.getByRole('button', { name: /^Karaoke/ }),
+    ).toBeVisible();
+
+    const added = within(
+      panel
+        .getByRole('heading', { name: 'Added by people' })
+        .closest('section') as HTMLElement,
+    );
+    await expect(added.getByRole('button', { name: /^Anime/ })).toBeVisible();
+    await expect(
+      added.queryByRole('button', { name: /^Voice chat/ }),
+    ).toBeNull();
+  },
+};
+
+export const SearchFindsDefaultsByAlias: Story = {
+  render: () => <Harness />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Browse all tags' }),
+    );
+    const panel = within(await within(document.body).findByRole('dialog'));
+    const search = await panel.findByRole('textbox');
+    await userEvent.type(search, 'valo');
+    await expect(
+      panel.getByRole('button', { name: /^VALORANT/ }),
+    ).toBeVisible();
+    await expect(panel.queryByRole('button', { name: /^Gaming/ })).toBeNull();
+
+    await userEvent.clear(search);
+    await userEvent.type(search, 'karaoke');
+    await expect(panel.getByRole('button', { name: 'Karaoke' })).toBeVisible();
+  },
+};
+
+export const RelatedTagsFollowTheSelection: Story = {
+  render: () => <Harness limit={2} />,
+  parameters: { relatedTags: ['anime', 'valorant', 'voice-chat'] },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Browse all tags' }),
+    );
+    const panel = within(await within(document.body).findByRole('dialog'));
+    const suggestions = within(
+      await panel.findByRole('group', { name: 'Related tags' }),
+    );
+    await expect(
+      suggestions.queryByRole('button', { name: /anime/i }),
+    ).toBeNull();
+    await expect(
+      suggestions.getByRole('button', { name: 'Voice chat' }),
+    ).toBeVisible();
+
+    await userEvent.click(
+      suggestions.getByRole('button', { name: 'VALORANT' }),
+    );
+    await expect(
+      panel.queryByRole('group', { name: 'Related tags' }),
+    ).not.toBeInTheDocument();
+    await expect(
+      panel.getByRole('button', { name: /^VALORANT/, pressed: true }),
+    ).toBeVisible();
+    const refreshed = within(
+      await panel.findByRole('group', { name: 'Related tags' }),
+    );
+    await expect(
+      refreshed.queryByRole('button', { name: 'VALORANT' }),
+    ).toBeNull();
+    await expect(
+      refreshed.getByRole('button', { name: 'Voice chat' }),
+    ).toBeDisabled();
+    await expect(panel.getByText('2 of 2 selected')).toBeVisible();
   },
 };
 

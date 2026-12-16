@@ -21,6 +21,7 @@ import { ANALYTICS_EVENTS } from '@/lib/analytics/events';
 import { localeFromRequest } from '@/lib/analytics/locale';
 import { trackEvent } from '@/lib/analytics/track.server';
 import { getActiveUser } from '@/lib/auth';
+import { normalizeTags } from '@/lib/defaultTags';
 import {
   discordCardExtension,
   discordCardFilePath,
@@ -71,8 +72,8 @@ export const POST = scopedRoute(async (request: Request) => {
   const languageCap = entitlementLimit('profile.targetLanguages', premium);
   const tagCap = entitlementLimit('profile.tags', premium);
   const existingLanguages = existing?.targetLanguages ?? [];
-  const existingTags = existing?.profile.tags ?? [];
-  const tags = values.tags ?? [];
+  const existingTags = normalizeTags(existing?.profile.tags ?? []);
+  const tags = normalizeTags(values.tags ?? []);
 
   if (
     !keepsStoredOverflow(
@@ -166,7 +167,7 @@ export const POST = scopedRoute(async (request: Request) => {
     displayTimezone: values.displayTimezone,
     isPublic: values.isPublic,
     primaryLanguage: values.primaryLanguage,
-    tags: values.tags ?? [],
+    tags,
     targetLanguages: values.targetLanguages.map((targetLanguage) => ({
       language: targetLanguage.language,
       level: targetLanguage.level as ProfileTargetLanguageValue['level'],
@@ -181,7 +182,7 @@ export const POST = scopedRoute(async (request: Request) => {
     metadata: {
       isPublic: values.isPublic,
       targetLanguageCount: values.targetLanguages.length,
-      tagCount: (values.tags ?? []).length,
+      tagCount: tags.length,
     },
   });
 
@@ -193,7 +194,7 @@ export const POST = scopedRoute(async (request: Request) => {
       metadata: {
         primaryLanguage: values.primaryLanguage,
         targetLanguageCount: values.targetLanguages.length,
-        tagCount: (values.tags ?? []).length,
+        tagCount: tags.length,
       },
     });
   }
