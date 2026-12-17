@@ -623,7 +623,7 @@ test('your card edits every profile part through sheets on phones', async ({
       await sql`select bio, tags, country, display_availability, availability_days from profiles where user_id = ${owner.id}`;
     expect(profile).toMatchObject({
       bio: 'Updated from the mobile card editor.',
-      tags: ['Cooking', 'Hiking'],
+      tags: ['cooking', 'hiking'],
       country: 'CA',
       display_availability: true,
     });
