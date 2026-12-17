@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { expect, userEvent, waitFor, within } from '@storybook/test';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { TagAutocomplete } from './TagAutocomplete';
 import 'src/app/globals.css';
 
@@ -69,6 +69,7 @@ const installTagApi =
 const Harness = () => {
   const [value, setValue] = useState('');
   const [selected, setSelected] = useState<string[]>(['Anime']);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   return (
     <div className="flex w-[360px] flex-col gap-3">
@@ -83,6 +84,10 @@ const Harness = () => {
             setValue('');
           }}
           placeholder="Type a tag and press Enter"
+          suggestOnFocus
+          suppressed={false}
+          inputRef={inputRef}
+          onFocusChange={() => undefined}
         />
       </div>
       <ul aria-label="Selected tags" className="flex gap-2 text-sm">
