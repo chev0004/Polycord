@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { copyText } from '@/lib/clipboard';
 import type { CurationError } from '@/lib/tagCuration';
 import { ActionError, modButton, Spinner } from './ModerationParts';
+import { isReauthError } from './useModeration';
 
 type Problem =
   | CurationError
@@ -33,6 +34,7 @@ const post = async (url: string, body?: unknown) => {
     headers: { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
+  if (response.status === 401) throw new Error('reauth');
   const data = await response.json().catch(() => null);
   return { status: response.status, data };
 };
@@ -48,15 +50,15 @@ export const TagsPanel = ({ mobile = false }: { mobile?: boolean }) => {
   const [check, setCheck] = useState<Check>();
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState<Step>();
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<'failed' | 'reauth'>();
 
   const run = async (step: Step, action: () => Promise<void>) => {
     setBusy(step);
-    setFailed(false);
+    setFailed(undefined);
     try {
       await action();
-    } catch {
-      setFailed(true);
+    } catch (error) {
+      setFailed(isReauthError(error) ? 'reauth' : 'failed');
     } finally {
       setBusy(undefined);
     }
@@ -229,7 +231,9 @@ export const TagsPanel = ({ mobile = false }: { mobile?: boolean }) => {
         </output>
       ) : null}
 
-      {failed ? <ActionError mobile={mobile} /> : null}
+      {failed ? (
+        <ActionError mobile={mobile} reauth={failed === 'reauth'} />
+      ) : null}
     </section>
   );
 };
