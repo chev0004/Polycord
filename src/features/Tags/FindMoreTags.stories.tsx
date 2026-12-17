@@ -54,6 +54,24 @@ export const FollowsTheSelection: Story = {
   },
 };
 
+export const NoRelatedTags: Story = {
+  render: () => <Harness />,
+  parameters: { relatedTags: [] },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByText('No relevant tags. Congrats on being unique.'),
+    ).toBeVisible();
+
+    await userEvent.click(canvas.getByRole('tab', { name: 'Popular' }));
+    await waitFor(() =>
+      expect(
+        canvas.queryByText('No relevant tags. Congrats on being unique.'),
+      ).toBeNull(),
+    );
+  },
+};
+
 export const PopularTab: Story = {
   render: () => <Harness />,
   play: async ({ canvasElement }) => {
