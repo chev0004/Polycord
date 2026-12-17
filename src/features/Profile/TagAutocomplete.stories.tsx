@@ -211,14 +211,21 @@ export const TabNavigatesWithoutSelection: Story = {
 
     await expect(input).not.toHaveFocus();
     await expect(selectedTags(canvasElement)).toEqual(['Anime']);
+  },
+};
+
+export const AcceptCreateOptionWithTab: Story = {
+  play: async ({ canvasElement }) => {
+    const input = within(canvasElement).getByRole('combobox');
+    const options = body(canvasElement);
 
     await userEvent.type(input, 'Brand new');
     await options.findByRole('option', { name: 'Create tag "Brand new"' });
     await userEvent.tab();
 
-    await expect(input).not.toHaveFocus();
-    await expect(input).toHaveValue('Brand new');
-    await expect(selectedTags(canvasElement)).toEqual(['Anime']);
+    await expect(selectedTags(canvasElement)).toEqual(['Anime', 'Brand new']);
+    await expect(input).toHaveFocus();
+    await expect(input).toHaveValue('');
     await expect(options.queryByRole('listbox')).toBeNull();
   },
 };
