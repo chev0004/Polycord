@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
-import { MdCheck, MdClose } from 'react-icons/md';
+import { MdAdd, MdArrowBack, MdCheck, MdClose } from 'react-icons/md';
 import { SearchField } from '@/components/Form';
 import {
   categoryLabel,
@@ -30,6 +30,9 @@ type TagPickerProps = {
   limit: number;
   onToggle: (tag: string) => void;
   onClose?: () => void;
+  onBack?: () => void;
+  filter?: string;
+  create?: { label: string; onClick: () => void };
   footer?: ReactNode;
 };
 
@@ -40,13 +43,17 @@ export const TagPicker = ({
   limit,
   onToggle,
   onClose,
+  onBack,
+  filter,
+  create,
   footer,
 }: TagPickerProps) => {
   const t = useTranslations('Tags');
   const locale = useLocale();
   useDefaultTagsVersion();
   const all = useAllTags();
-  const [query, setQuery] = useState('');
+  const [ownQuery, setQuery] = useState('');
+  const query = filter ?? ownQuery;
   const [tab, setTab] = useState<Tab>('popular');
   const [atEnd, setAtEnd] = useState(false);
   const [visible, setVisible] = useState<string[]>([]);
@@ -131,17 +138,18 @@ export const TagPicker = ({
     );
   };
 
-  const search = (
-    <SearchField
-      value={query}
-      onChange={(event) => setQuery(event.target.value)}
-      onClear={() => setQuery('')}
-      placeholder={t('find')}
-      aria-label={t('find')}
-      className={`${page ? 'h-[46px]' : 'h-[38px] flex-1'} border-line pr-2 pl-3 focus-within:border-line-strong`}
-      inputClassName={page ? 'text-[15px]' : 'text-sm'}
-    />
-  );
+  const search =
+    filter !== undefined ? null : (
+      <SearchField
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        onClear={() => setQuery('')}
+        placeholder={t('find')}
+        aria-label={t('find')}
+        className={`${page ? 'h-[46px]' : 'h-[38px] flex-1'} border-line pr-2 pl-3 focus-within:border-line-strong`}
+        inputClassName={page ? 'text-[15px]' : 'text-sm'}
+      />
+    );
 
   const segmented = (
     <Segmented
@@ -160,7 +168,9 @@ export const TagPicker = ({
     ) : all === 'error' ? (
       <p className="py-6 text-center text-sm text-subtle">{t('error')}</p>
     ) : sections.length === 0 || sections[0].tags.length === 0 ? (
-      <p className="py-6 text-center text-sm text-subtle">{t('empty')}</p>
+      create ? null : (
+        <p className="py-6 text-center text-sm text-subtle">{t('empty')}</p>
+      )
     ) : null;
 
   const chip = ({ tag, count }: TagCount) => {
@@ -297,20 +307,32 @@ export const TagPicker = ({
   return (
     <div className="flex h-full min-h-0 flex-col gap-3">
       <div className="flex shrink-0 items-center gap-3">
+        {onBack ? (
+          <button
+            type="button"
+            onClick={onBack}
+            className="inline-flex items-center gap-1.5 font-semibold text-[13px] text-primary transition-colors duration-150 hover:text-primary-light focus-visible:text-primary-light"
+          >
+            <MdArrowBack size={16} aria-hidden />
+            {t('back')}
+          </button>
+        ) : null}
         <span className="font-medium text-muted text-sm">{t('allTags')}</span>
         {Array.isArray(all) ? (
           <span className="text-subtle text-xs">
             {t('tagCount', { count: all.length })}
           </span>
         ) : null}
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label={t('close')}
-          className="ml-auto text-muted transition-colors duration-150 hover:text-foreground focus-visible:text-foreground"
-        >
-          <MdClose size={20} aria-hidden />
-        </button>
+        {onBack ? null : (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t('close')}
+            className="ml-auto text-muted transition-colors duration-150 hover:text-foreground focus-visible:text-foreground"
+          >
+            <MdClose size={20} aria-hidden />
+          </button>
+        )}
       </div>
       <div className="flex shrink-0 items-center gap-3">
         {search}
@@ -345,7 +367,7 @@ export const TagPicker = ({
         <div
           ref={listRef}
           onScroll={syncVisible}
-          className="flex max-h-[250px] min-h-[120px] flex-col gap-3 overflow-y-auto overscroll-contain [scrollbar-width:none]"
+          className={`flex max-h-[250px] flex-col gap-3 overflow-y-auto overscroll-contain [scrollbar-width:none] ${filter === undefined ? 'min-h-[120px]' : ''}`}
         >
           {status ??
             sections.map(({ key, title, tags: group }) => (
@@ -364,6 +386,16 @@ export const TagPicker = ({
                 <div className="flex flex-wrap gap-2">{group.map(chip)}</div>
               </section>
             ))}
+          {create ? (
+            <button
+              type="button"
+              onClick={create.onClick}
+              className="inline-flex items-center gap-1.5 self-start rounded-full border border-line border-dashed px-[13px] py-1.5 text-[13px] text-soft transition-colors duration-150 hover:border-line-strong"
+            >
+              <MdAdd size={14} aria-hidden className="text-primary-light" />
+              {create.label}
+            </button>
+          ) : null}
         </div>
         <div
           aria-hidden
