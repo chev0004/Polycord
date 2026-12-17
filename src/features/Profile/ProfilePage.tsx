@@ -632,7 +632,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
         entitlementLimit('profile.voiceIntroSeconds', premium)
           ? voiceIntroSeconds
           : 0),
-      voiceIntroSrc: pendingVoice?.url,
+      voiceIntroSrc: pendingVoice?.dataUrl,
     };
   }, [
     allowAnonymousCopy,

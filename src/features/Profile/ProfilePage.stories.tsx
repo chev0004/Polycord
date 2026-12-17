@@ -1630,26 +1630,37 @@ export const RemovingVoiceIntroIsADraft: Story = {
   },
 };
 
-export const PreviewPlaysPendingVoiceClip: Story = {
-  args: { premium: true, initialValues: sampleProfile },
-  beforeEach: () => {
-    const restorePlayback = stubPlayback()();
-    const { mediaDevices } = navigator;
-    Object.defineProperty(navigator, 'mediaDevices', {
-      value: {
-        getUserMedia: async () =>
-          new AudioContext().createMediaStreamDestination().stream,
+const mockVoiceRecording = () => {
+  const restorePlayback = stubPlayback()();
+  const { mediaDevices } = navigator;
+  let audio: AudioContext | undefined;
+  Object.defineProperty(navigator, 'mediaDevices', {
+    value: {
+      getUserMedia: async () => {
+        audio = new AudioContext();
+        const destination = audio.createMediaStreamDestination();
+        const oscillator = audio.createOscillator();
+        oscillator.connect(destination);
+        oscillator.start();
+        await audio.resume();
+        return destination.stream;
       },
+    },
+    configurable: true,
+  });
+  return () => {
+    void audio?.close();
+    restorePlayback();
+    Object.defineProperty(navigator, 'mediaDevices', {
+      value: mediaDevices,
       configurable: true,
     });
-    return () => {
-      restorePlayback();
-      Object.defineProperty(navigator, 'mediaDevices', {
-        value: mediaDevices,
-        configurable: true,
-      });
-    };
-  },
+  };
+};
+
+export const PreviewPlaysPendingVoiceClip: Story = {
+  args: { premium: true, initialValues: sampleProfile },
+  beforeEach: mockVoiceRecording,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -1677,9 +1688,46 @@ export const PreviewPlaysPendingVoiceClip: Story = {
     await expect(
       canvasElement.querySelectorAll('.animate-voiceBar').length,
     ).toBeGreaterThan(0);
-    await expect([...clips].some((clip) => clip.src.startsWith('blob:'))).toBe(
-      true,
+    await expect(
+      [...clips].some((clip) => clip.src.startsWith('data:audio/')),
+    ).toBe(true);
+  },
+};
+
+export const MobileVoiceDraftSurvivesSheetClose: Story = {
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+  args: { premium: true, initialValues: sampleProfile },
+  beforeEach: mockVoiceRecording,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const openVoice = () =>
+      fireEvent.click(canvas.getByRole('button', { name: /^Voice intro/ }));
+    openVoice();
+    const dialog = await screen.findByRole('dialog', { name: 'Voice intro' });
+    const editor = within(dialog);
+    fireEvent.click(editor.getByRole('button', { name: 'Record voice intro' }));
+    const stop = await editor.findByRole('button', { name: 'Stop recording' });
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    fireEvent.click(stop);
+    await editor.findByRole('button', { name: 'Play voice intro' });
+    fireEvent.click(editor.getByRole('button', { name: 'Done' }));
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+
+    openVoice();
+    const reopened = within(
+      await screen.findByRole('dialog', { name: 'Voice intro' }),
     );
+    await userEvent.click(
+      await reopened.findByRole('button', { name: 'Play voice intro' }),
+    );
+    await expect(
+      await reopened.findByRole('button', { name: 'Pause voice intro' }),
+    ).toBeInTheDocument();
+    const [clip] = clips;
+    await waitFor(() => expect(clip.readyState).toBeGreaterThan(0));
+    const response = await fetch(clip.src);
+    await expect(response.ok).toBe(true);
+    await expect((await response.blob()).size).toBeGreaterThan(0);
   },
 };
 

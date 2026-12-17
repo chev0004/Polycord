@@ -15,7 +15,6 @@ const DOWNLOAD_NAME = 'polycord-voice-intro';
 const RECORDER_STOP_BUFFER_MS = 100;
 
 export type PendingVoiceClip = {
-  url: string;
   dataUrl: string;
   mimeType: string;
   seconds: number;
@@ -97,9 +96,8 @@ export const VoiceIntroEditor = ({
       for (const track of recorderRef.current?.stream.getTracks() ?? []) {
         track.stop();
       }
-      if (pending) URL.revokeObjectURL(pending.url);
     },
-    [pending],
+    [],
   );
 
   const startRecording = async () => {
@@ -138,7 +136,6 @@ export const VoiceIntroEditor = ({
         try {
           const dataUrl = await blobToDataUrl(blob);
           onPendingChange({
-            url: URL.createObjectURL(blob),
             dataUrl,
             mimeType,
             seconds,
@@ -240,7 +237,7 @@ export const VoiceIntroEditor = ({
         {pending ? (
           <div className="flex flex-col gap-2.5">
             <VoiceIntroPlayer
-              src={pending.url}
+              src={pending.dataUrl}
               seconds={pending.seconds}
               mimeType={pending.mimeType}
               filename={DOWNLOAD_NAME}
