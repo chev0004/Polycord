@@ -98,7 +98,9 @@ export const TagCloud = ({
   const focusRevealed = useRef(false);
   const [open, setOpen] = useState(false);
   const [layout, setLayout] = useState<CloudLayout | null>(null);
-  const [fitCount, setFitCount] = useState<number | null>(null);
+  const [fit, setFit] = useState<{ signature: string; count: number } | null>(
+    null,
+  );
   const [cloudWidth, setCloudWidth] = useState(0);
   const limitReached = selected.length >= MAX_SELECTED_TAGS;
 
@@ -108,8 +110,12 @@ export const TagCloud = ({
         ...tags.filter(({ tag }) => !selected.includes(tag)),
       ]
     : tags;
-  const shown = ordered.slice(0, fitCount ?? undefined);
   const signature = `${collapsible}|${applied.map(({ key }) => key).join()}|${ordered.map(({ tag }) => tag).join()}|${selected.join()}`;
+  let remaining = fit?.count ?? 0;
+  const shown =
+    !collapsible && fit?.signature === signature
+      ? ordered.filter(({ tag }) => selected.includes(tag) || remaining-- > 0)
+      : ordered;
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: signature captures every input that changes chip placement
   useLayoutEffect(() => {
@@ -157,12 +163,12 @@ export const TagCloud = ({
   useLayoutEffect(() => {
     const cloud = cloudRef.current;
     if (collapsible || !cloud) return;
-    setFitCount(null);
+    setFit(null);
     let width = cloud.clientWidth;
     const observer = new ResizeObserver(() => {
       if (cloud.clientWidth === width) return;
       width = cloud.clientWidth;
-      setFitCount(null);
+      setFit(null);
       setCloudWidth(width);
     });
     observer.observe(cloud);
@@ -177,9 +183,12 @@ export const TagCloud = ({
     const chips = cloud.querySelectorAll<HTMLElement>(':scope > button');
     const last = chips[chips.length - 1];
     if (chips.length > 1 && browse.offsetTop > last.offsetTop) {
-      setFitCount(chips.length - 1);
+      const unselected = cloud.querySelectorAll(
+        ':scope > button[aria-pressed="false"]',
+      ).length;
+      if (unselected > 0) setFit({ signature, count: unselected - 1 });
     }
-  }, [signature, fitCount, cloudWidth]);
+  }, [signature, fit, cloudWidth]);
 
   useLayoutEffect(() => {
     if (!open || !layout || !focusRevealed.current) return;

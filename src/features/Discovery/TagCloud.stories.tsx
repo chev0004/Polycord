@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { expect, fn, userEvent, within } from '@storybook/test';
+import { expect, fn, userEvent, waitFor, within } from '@storybook/test';
 import { useState } from 'react';
 import { type DiscoveryTagCount, MAX_SELECTED_TAGS } from './discoveryTags';
 import { type AppliedFilter, TagCloud } from './TagCloud';
@@ -197,5 +197,25 @@ export const BrowsePillEndsLastRow: Story = {
       const last = chips?.[chips.length - 1] as HTMLElement;
       await expect(pill.offsetTop).toBe(last.offsetTop);
     }
+  },
+};
+
+export const SelectedTagStaysVisible: Story = {
+  render: () => <ControlledTagCloud initial={['Photography']} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const browse = await canvas.findByRole('button', { name: /browse all/i });
+    const wrapper = canvasElement.firstElementChild as HTMLElement;
+    wrapper.style.width = '620px';
+
+    await waitFor(async () => {
+      const selected = canvas.getByRole('button', { name: 'Photography (1)' });
+      await expect(selected).toHaveAttribute('aria-pressed', 'true');
+      await expect(browse.parentElement?.offsetTop).toBe(selected.offsetTop);
+    });
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Photography (1)' }),
+    );
+    await expect(canvas.queryByText('1 selected')).not.toBeInTheDocument();
   },
 };
