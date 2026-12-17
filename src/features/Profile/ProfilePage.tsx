@@ -508,7 +508,9 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
           voiceIntroSeconds: pendingVoice?.seconds ?? data.voiceIntroSeconds,
         });
         if (pendingVoice) {
-          setPendingVoice(null);
+          setPendingVoice((current) =>
+            current === pendingVoice ? null : current,
+          );
           setVoiceRevision((revision) => revision + 1);
         }
         draft.clear();
@@ -844,6 +846,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
           voiceSeconds={field.value ?? 0}
           revision={voiceRevision}
           pending={pendingVoice}
+          saving={isSubmitting}
           onPendingChange={setPendingVoice}
           onRemove={() => field.onChange(0)}
         />

@@ -1659,7 +1659,11 @@ const mockVoiceRecording = () => {
 };
 
 export const PreviewPlaysPendingVoiceClip: Story = {
-  args: { premium: true, initialValues: sampleProfile },
+  args: {
+    premium: true,
+    initialValues: sampleProfile,
+    onSubmit: fn(() => new Promise<void>(() => {})),
+  },
   beforeEach: mockVoiceRecording,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -1691,6 +1695,17 @@ export const PreviewPlaysPendingVoiceClip: Story = {
     await expect(
       [...clips].some((clip) => clip.src.startsWith('data:audio/')),
     ).toBe(true);
+
+    const discardButtons = canvas.getAllByRole('button', { name: 'Discard' });
+    await expect(discardButtons).toHaveLength(2);
+    for (const button of discardButtons) await expect(button).toBeEnabled();
+    fireEvent.click(canvas.getByRole('button', { name: 'Save' }));
+    await waitFor(async () => {
+      for (const button of discardButtons) await expect(button).toBeDisabled();
+    });
+    await expect(
+      canvas.getByRole('button', { name: 'Record voice intro' }),
+    ).toBeDisabled();
   },
 };
 

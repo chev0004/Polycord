@@ -26,6 +26,7 @@ type VoiceIntroEditorProps = {
   voiceSeconds: number;
   revision: number;
   pending: PendingVoiceClip | null;
+  saving?: boolean;
   onPendingChange: (clip: PendingVoiceClip | null) => void;
   onRemove: () => void;
 };
@@ -77,6 +78,7 @@ export const VoiceIntroEditor = ({
   voiceSeconds,
   revision,
   pending,
+  saving = false,
   onPendingChange,
   onRemove,
 }: VoiceIntroEditorProps) => {
@@ -197,10 +199,11 @@ export const VoiceIntroEditor = ({
           <button
             type="button"
             onClick={toggleRecording}
+            disabled={saving}
             aria-label={
               recording ? t('voiceIntroStopLabel') : t('voiceIntroRecordLabel')
             }
-            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.96] ${
+            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.96] disabled:opacity-60 ${
               recording
                 ? 'bg-[#f87171] text-white'
                 : 'bg-primary text-on-primary hover:bg-primary-light focus-visible:bg-primary-light'
@@ -218,8 +221,9 @@ export const VoiceIntroEditor = ({
             <button
               type="button"
               onClick={onRemove}
+              disabled={saving}
               aria-label={t('voiceIntroDeleteLabel')}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-background-main hover:text-danger focus-visible:bg-background-main focus-visible:text-danger"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-background-main hover:text-danger focus-visible:bg-background-main focus-visible:text-danger disabled:opacity-60"
             >
               <MdDeleteOutline size={20} />
             </button>
@@ -246,6 +250,7 @@ export const VoiceIntroEditor = ({
               <Button
                 variant="outline"
                 onClick={discardClip}
+                disabled={saving}
                 className="h-9 text-[13px]"
               >
                 {t('voiceIntroDiscardLabel')}
