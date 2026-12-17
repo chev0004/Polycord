@@ -303,7 +303,9 @@ export const CreateMissingTag: Story = {
     });
     await waitFor(() =>
       expect(
-        body(canvasElement).getByText('No existing tags match.'),
+        body(canvasElement).getByText(
+          'No relevant tags. Congrats on being unique.',
+        ),
       ).toBeVisible(),
     );
 
@@ -337,7 +339,9 @@ export const SelectedTagsAreNotSuggested: Story = {
 
     await waitFor(() =>
       expect(
-        body(canvasElement).getByText('No existing tags match.'),
+        body(canvasElement).getByText(
+          'No relevant tags. Congrats on being unique.',
+        ),
       ).toBeVisible(),
     );
     await expect(
