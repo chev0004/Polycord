@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { expect, userEvent, waitFor, within } from '@storybook/test';
 import { useState } from 'react';
-import { VoiceIntroEditor } from './VoiceIntroEditor';
+import { type PendingVoiceClip, VoiceIntroEditor } from './VoiceIntroEditor';
 import { toneUrl } from './voiceTone';
 import 'src/app/globals.css';
 
@@ -9,22 +9,23 @@ const EditorHarness = ({
   premium,
   initialSeconds = 0,
   profileId,
-  saveOnPublish,
 }: {
   premium: boolean;
   initialSeconds?: number;
   profileId?: string;
-  saveOnPublish?: boolean;
 }) => {
   const [seconds, setSeconds] = useState(initialSeconds);
+  const [pending, setPending] = useState<PendingVoiceClip | null>(null);
   return (
     <div className="w-[460px] max-w-full rounded-3xl bg-background-dark p-6">
       <VoiceIntroEditor
         premium={premium}
         profileId={profileId}
         voiceSeconds={seconds}
-        saveOnPublish={saveOnPublish}
-        onChange={setSeconds}
+        revision={0}
+        pending={pending}
+        onPendingChange={setPending}
+        onRemove={() => setSeconds(0)}
       />
     </div>
   );
@@ -32,7 +33,6 @@ const EditorHarness = ({
 
 const mockRecordingApis = () => {
   const { mediaDevices } = navigator;
-  const original = globalThis.fetch;
   Object.defineProperty(navigator, 'mediaDevices', {
     value: {
       getUserMedia: async () =>
@@ -40,19 +40,11 @@ const mockRecordingApis = () => {
     },
     configurable: true,
   });
-  globalThis.fetch = Object.assign(
-    (...args: Parameters<typeof fetch>) =>
-      String(args[0]) === '/api/profile/voice'
-        ? Promise.resolve(Response.json({ durationSeconds: 12 }))
-        : original(...args),
-    { preconnect: original.preconnect },
-  );
   return () => {
     Object.defineProperty(navigator, 'mediaDevices', {
       value: mediaDevices,
       configurable: true,
     });
-    globalThis.fetch = original;
   };
 };
 
@@ -97,15 +89,17 @@ export const SupporterRecording: Story = {
       await canvas.findByRole('button', { name: 'Play voice intro' }),
     ).toBeInTheDocument();
     await expect(canvasElement.querySelector('audio')).toBeNull();
-    await userEvent.click(
-      await canvas.findByRole('button', { name: 'Save clip' }),
-    );
-
-    await waitFor(() =>
-      expect(
-        canvas.getByText('Your 12-second intro is live on your card.'),
-      ).toBeInTheDocument(),
-    );
+    await expect(
+      canvas.getByText(
+        /-second clip will go on your card with your profile\.$/,
+      ),
+    ).toBeInTheDocument();
+    await expect(
+      canvas.getByRole('button', { name: 'Discard' }),
+    ).toBeInTheDocument();
+    await expect(
+      canvas.queryByRole('button', { name: 'Save clip' }),
+    ).not.toBeInTheDocument();
   },
 };
 
@@ -168,71 +162,7 @@ export const FreeRecording: Story = {
       canvas.getByRole('button', { name: 'Stop recording' }),
     );
     await expect(
-      await canvas.findByRole('button', { name: 'Save clip' }),
-    ).toBeInTheDocument();
-  },
-};
-
-export const OnboardingRecording: Story = {
-  args: { premium: false, saveOnPublish: true },
-  beforeEach: mockRecordingApis,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    await userEvent.click(
-      canvas.getByRole('button', { name: 'Record voice intro' }),
-    );
-    await userEvent.click(
-      await canvas.findByRole('button', { name: 'Stop recording' }),
-    );
-    await expect(
-      await canvas.findByText(
-        /-second clip will be saved to your card when you publish your profile\.$/,
-      ),
-    ).toBeInTheDocument();
-    await expect(
-      canvas.getByRole('button', { name: 'Discard' }),
-    ).toBeInTheDocument();
-    await expect(
-      canvas.queryByRole('button', { name: 'Save clip' }),
-    ).not.toBeInTheDocument();
-    await expect(
-      canvas.queryByText(/takes effect immediately/),
-    ).not.toBeInTheDocument();
-  },
-};
-
-export const SaveBeforeProfile: Story = {
-  args: { premium: false },
-  beforeEach: () => {
-    const restore = mockRecordingApis();
-    const mocked = globalThis.fetch;
-    globalThis.fetch = Object.assign(
-      (...args: Parameters<typeof fetch>) =>
-        String(args[0]) === '/api/profile/voice'
-          ? Promise.resolve(Response.json({}, { status: 409 }))
-          : mocked(...args),
-      { preconnect: mocked.preconnect },
-    );
-    return restore;
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    await userEvent.click(
-      canvas.getByRole('button', { name: 'Record voice intro' }),
-    );
-    await userEvent.click(
-      await canvas.findByRole('button', { name: 'Stop recording' }),
-    );
-    await userEvent.click(
-      await canvas.findByRole('button', { name: 'Save clip' }),
-    );
-    await expect(
-      await canvas.findByText('Save your profile before adding a voice intro.'),
-    ).toBeInTheDocument();
-    await expect(
-      canvas.getByRole('button', { name: 'Save clip' }),
+      await canvas.findByRole('button', { name: 'Discard' }),
     ).toBeInTheDocument();
   },
 };
@@ -252,6 +182,24 @@ export const FreeSavedIntro: Story = {
     await expect(
       canvas.getByRole('button', { name: 'Remove voice intro' }),
     ).toBeInTheDocument();
+  },
+};
+
+export const RemovingIntroEmptiesEditor: Story = {
+  args: { premium: false, initialSeconds: 8, profileId: 'profile-1' },
+  beforeEach: routeVoiceToTone,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Remove voice intro' }),
+    );
+    await expect(
+      canvas.getByText('Record a short voice intro up to 8 seconds long.'),
+    ).toBeInTheDocument();
+    await expect(
+      canvas.queryByRole('button', { name: 'Play voice intro' }),
+    ).not.toBeInTheDocument();
   },
 };
 

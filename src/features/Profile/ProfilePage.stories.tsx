@@ -207,6 +207,7 @@ export const SaveDiscordCard: Story = {
       expect(args.onSubmit).toHaveBeenCalledWith(
         expect.objectContaining({ discordCard: 'rank' }),
         null,
+        false,
       ),
     );
   },
@@ -267,6 +268,7 @@ export const SupporterSavesSupporterDiscordCard: Story = {
       expect(args.onSubmit).toHaveBeenCalledWith(
         expect.objectContaining({ discordCard: 'metal' }),
         null,
+        false,
       ),
     );
   },
@@ -742,6 +744,7 @@ export const LanguageSearchByAnyName: Story = {
           ],
         }),
         null,
+        false,
       ),
     );
   },
@@ -793,6 +796,7 @@ export const CountrySearchAcrossLocales: Story = {
       expect(args.onSubmit).toHaveBeenCalledWith(
         expect.objectContaining({ country: 'JP' }),
         null,
+        false,
       ),
     );
   },
@@ -813,6 +817,7 @@ export const CountrySearchByJapaneseName: Story = {
       expect(args.onSubmit).toHaveBeenCalledWith(
         expect.objectContaining({ country: 'JP' }),
         null,
+        false,
       ),
     );
   },
@@ -846,6 +851,7 @@ export const MobileCountrySearchAcrossLocales: Story = {
       expect(args.onSubmit).toHaveBeenCalledWith(
         expect.objectContaining({ country: 'JP' }),
         null,
+        false,
       ),
     );
   },
@@ -891,6 +897,7 @@ export const TimezoneSearch: Story = {
       expect(args.onSubmit).toHaveBeenCalledWith(
         expect.objectContaining({ timezone: 'Europe/Paris' }),
         null,
+        false,
       ),
     );
   },
@@ -1118,6 +1125,7 @@ export const LapsedOverLimit: Story = {
           })),
         }),
         null,
+        false,
       ),
     );
   },
@@ -1362,6 +1370,7 @@ export const Mobile: Story = {
           targetLanguages: [{ language: 'en', level: 'advanced' }],
         }),
         null,
+        false,
       ),
     );
   },
@@ -1579,6 +1588,48 @@ export const PreviewVoicePlayback: Story = {
   },
 };
 
+export const RemovingVoiceIntroIsADraft: Story = {
+  args: {
+    premium: true,
+    profileId: 'voice-draft-story',
+    initialValues: { ...sampleProfile, voiceIntroSeconds: 8 },
+  },
+  beforeEach: stubPlayback(),
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+
+    await expect(
+      canvas.queryByRole('button', { name: 'Discard' }),
+    ).not.toBeInTheDocument();
+    fireEvent.click(
+      await canvas.findByRole('button', { name: 'Remove voice intro' }),
+    );
+    await expect(
+      await canvas.findByText(
+        'Record a short voice intro up to 20 seconds long.',
+      ),
+    ).toBeInTheDocument();
+    await expect(args.onSubmit).not.toHaveBeenCalled();
+
+    fireEvent.click(await canvas.findByRole('button', { name: 'Discard' }));
+    await expect(
+      await canvas.findByText('Your 8-second intro is live on your card.'),
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      await canvas.findByRole('button', { name: 'Remove voice intro' }),
+    );
+    fireEvent.click(await canvas.findByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(args.onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ voiceIntroSeconds: 0 }),
+        null,
+        true,
+      ),
+    );
+  },
+};
+
 export const PreviewPlaysPendingVoiceClip: Story = {
   args: { premium: true, initialValues: sampleProfile },
   beforeEach: () => {
@@ -1762,6 +1813,7 @@ export const MobileTimezonePicker: Story = {
           displayTimezone: true,
         }),
         null,
+        false,
       ),
     );
   },
@@ -1792,6 +1844,7 @@ export const MobileSaveDiscordCard: Story = {
       expect(args.onSubmit).toHaveBeenCalledWith(
         expect.objectContaining({ discordCard: 'rank' }),
         null,
+        false,
       ),
     );
   },
@@ -1850,6 +1903,7 @@ export const MobileSupporterSavesSupporterDiscordCard: Story = {
       expect(args.onSubmit).toHaveBeenCalledWith(
         expect.objectContaining({ discordCard: 'metal' }),
         null,
+        false,
       ),
     );
   },
@@ -1968,6 +2022,7 @@ export const FreeCustomColourPreviewBlocksSave: Story = {
           cardColor: DEFAULT_CARD_COLOR,
         }),
         null,
+        false,
       ),
     );
     const submitted = JSON.stringify(
@@ -2029,6 +2084,7 @@ export const MobileFreeCustomColourPreview: Story = {
       expect(args.onSubmit).toHaveBeenCalledWith(
         expect.objectContaining({ bio: 'A mobile edit that should be kept.' }),
         null,
+        false,
       ),
     );
   },
@@ -2053,6 +2109,7 @@ export const SupporterSavesCustomColours: Story = {
           accentOverride: '#00ffaa',
         }),
         null,
+        false,
       ),
     );
   },
@@ -2108,6 +2165,7 @@ export const TypedAliasSavesTheDefaultTag: Story = {
           tags: ['Anime', 'Cooking', 'Photography', 'valorant'],
         }),
         null,
+        false,
       ),
     );
   },
@@ -2144,6 +2202,7 @@ export const AddsARelatedTag: Story = {
           tags: ['Anime', 'Cooking', 'Photography', 'hiking'],
         }),
         null,
+        false,
       ),
     );
   },
@@ -2174,6 +2233,7 @@ export const SuggestsExistingTags: Story = {
           tags: ['Anime', 'Cooking', 'Photography', 'gaming'],
         }),
         null,
+        false,
       ),
     );
   },
@@ -2206,6 +2266,7 @@ export const MobileSuggestsExistingTags: Story = {
           tags: ['Anime', 'Cooking', 'Photography', 'travel'],
         }),
         null,
+        false,
       ),
     );
   },
