@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { expect, fn, userEvent, within } from '@storybook/test';
+import { expect, fn, userEvent, waitFor, within } from '@storybook/test';
 import { useState } from 'react';
 import { type DiscoveryTagCount, MAX_SELECTED_TAGS } from './discoveryTags';
 import { type AppliedFilter, TagCloud } from './TagCloud';
@@ -179,5 +179,43 @@ export const MobileMoreButton: Story = {
     const expandedFilters = canvas.getAllByRole('button', { name: /^Remove / });
     expect(expandedFilters).toHaveLength(appliedFilters.length);
     await expect(expandedFilters[visibleFilters.length]).toHaveFocus();
+  },
+};
+
+export const BrowsePillEndsLastRow: Story = {
+  render: () => <ControlledTagCloud />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const pill = (await canvas.findByRole('button', { name: /browse all/i }))
+      .parentElement as HTMLElement;
+    const wrapper = canvasElement.firstElementChild as HTMLElement;
+
+    for (let width = 320; width <= 760; width += 23) {
+      wrapper.style.width = `${width}px`;
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      const chips = pill.parentElement?.querySelectorAll(':scope > button');
+      const last = chips?.[chips.length - 1] as HTMLElement;
+      await expect(pill.offsetTop).toBe(last.offsetTop);
+    }
+  },
+};
+
+export const SelectedTagStaysVisible: Story = {
+  render: () => <ControlledTagCloud initial={['Photography']} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const browse = await canvas.findByRole('button', { name: /browse all/i });
+    const wrapper = canvasElement.firstElementChild as HTMLElement;
+    wrapper.style.width = '620px';
+
+    await waitFor(async () => {
+      const selected = canvas.getByRole('button', { name: 'Photography (1)' });
+      await expect(selected).toHaveAttribute('aria-pressed', 'true');
+      await expect(browse.parentElement?.offsetTop).toBe(selected.offsetTop);
+    });
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Photography (1)' }),
+    );
+    await expect(canvas.queryByText('1 selected')).not.toBeInTheDocument();
   },
 };

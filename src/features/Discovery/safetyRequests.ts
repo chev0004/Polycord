@@ -1,3 +1,4 @@
+import { invalidateAllTags } from '@/features/Tags/useAllTags';
 import { discoveryCache } from './discoveryCache';
 
 export type ReportReason =
@@ -53,4 +54,5 @@ export const blockProfileRequest = async (
   if (nextBlocked) blockedProfileIds.add(profileId);
   else blockedProfileIds.delete(profileId);
   discoveryCache.invalidate();
+  invalidateAllTags();
 };

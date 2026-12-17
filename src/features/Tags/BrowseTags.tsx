@@ -8,7 +8,7 @@ import { Button } from '@/components/Button';
 import { Sheet, SheetIconButton } from '@/components/Sheet';
 import { useIsMobile } from '@/hooks/useMediaQuery';
 import { TagPicker } from './TagPicker';
-import { useAllTags } from './useAllTags';
+import { prefetchAllTags, useAllTags } from './useAllTags';
 
 type Trigger = 'pill' | 'link' | 'row';
 
@@ -156,6 +156,8 @@ export const BrowseTags = ({
       <button
         type="button"
         onClick={mobile ? () => change(true) : undefined}
+        onPointerEnter={() => prefetchAllTags().catch(() => {})}
+        onFocus={() => prefetchAllTags().catch(() => {})}
         className={triggerClasses[trigger]}
       >
         <MdGridView size={trigger === 'pill' ? 16 : 15} aria-hidden />
