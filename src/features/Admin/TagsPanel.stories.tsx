@@ -74,3 +74,18 @@ export const Saves: Story = {
     await waitFor(() => expect(canvas.getByText(/Saved\./)).toBeVisible());
   },
 };
+
+export const NeedsReauth: Story = {
+  play: async ({ canvasElement }) => {
+    window.fetch = Object.assign(
+      async () => respond(401, { error: 'Reauthenticate' }),
+      window.fetch,
+    );
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Export tags' }));
+    await expect(await canvas.findByRole('link')).toHaveAttribute(
+      'href',
+      expect.stringContaining('/api/auth/discord'),
+    );
+  },
+};
