@@ -2,7 +2,7 @@
 
 import * as Popover from '@radix-ui/react-popover';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useId, useRef, useState } from 'react';
+import { type RefObject, useEffect, useId, useRef, useState } from 'react';
 import { MdAdd } from 'react-icons/md';
 import { TextInput } from '@/components/Form';
 import { isDefaultTagId, resolveTag, tagLabel } from '@/lib/defaultTags';
@@ -37,6 +37,9 @@ type TagAutocompleteProps = {
   onAdd: (tag: string) => void;
   placeholder: string;
   error?: boolean;
+  suggestOnFocus: boolean;
+  suppressed: boolean;
+  inputRef: RefObject<HTMLInputElement | null>;
 };
 
 const optionClasses =
@@ -52,17 +55,20 @@ export const TagAutocomplete = ({
   onAdd,
   placeholder,
   error,
+  suggestOnFocus,
+  suppressed,
+  inputRef,
 }: TagAutocompleteProps) => {
   const t = useTranslations('Profile');
   const locale = useLocale();
   useDefaultTagsVersion();
   const listboxId = useId();
-  const inputRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const [highlighted, setHighlighted] = useState(0);
   const cache = useRef(new Map<string, CachedSuggestions>());
   const [result, setResult] = useState<{ key: string; value: Suggestions }>();
   const query = value.trim().toLowerCase();
+  const shown = open && !suppressed && (suggestOnFocus || query !== '');
   const excluded = JSON.stringify(
     [...new Set(selected.map((tag) => tag.toLowerCase()))].sort(),
   );
@@ -79,7 +85,7 @@ export const TagAutocomplete = ({
       : { status: 'loading' };
 
   useEffect(() => {
-    if (!open) return;
+    if (!shown) return;
     let cancelled = false;
     const timer = setTimeout(
       () => {
@@ -115,7 +121,7 @@ export const TagAutocomplete = ({
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [open, query, excluded, key]);
+  }, [shown, query, excluded, key]);
 
   const lowered = query.toLowerCase();
   const tags = suggestions.status === 'ready' ? suggestions.tags : [];
@@ -132,11 +138,11 @@ export const TagAutocomplete = ({
   ];
   const activeOption = options[highlighted];
   useEffect(() => {
-    if (open && activeOption)
+    if (shown && activeOption)
       document
         .getElementById(`${listboxId}-${highlighted}`)
         ?.scrollIntoView({ block: 'nearest' });
-  }, [open, activeOption, highlighted, listboxId]);
+  }, [shown, activeOption, highlighted, listboxId]);
   const statusMessage =
     suggestions.status === 'loading'
       ? t('tagSuggestionsLoading')
@@ -154,7 +160,7 @@ export const TagAutocomplete = ({
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
-      if (!open) {
+      if (!shown) {
         setOpen(true);
         return;
       }
@@ -163,11 +169,11 @@ export const TagAutocomplete = ({
         (current) =>
           (current + step + options.length) % Math.max(options.length, 1),
       );
-    } else if (event.key === 'Escape' && open) {
+    } else if (event.key === 'Escape' && shown) {
       event.preventDefault();
       setOpen(false);
     } else if (event.key === 'Tab') {
-      if (!event.shiftKey && open && activeOption && !activeOption.create) {
+      if (!event.shiftKey && shown && activeOption && !activeOption.create) {
         event.preventDefault();
         choose(activeOption);
       } else {
@@ -175,14 +181,14 @@ export const TagAutocomplete = ({
       }
     } else if (event.key === 'Enter') {
       event.preventDefault();
-      if (open && activeOption) choose(activeOption);
-      else if (!(open && query && suggestions.status === 'loading'))
+      if (shown && activeOption) choose(activeOption);
+      else if (!(shown && query && suggestions.status === 'loading'))
         onAdd(value);
     }
   };
 
   return (
-    <Popover.Root open={open} onOpenChange={setOpen}>
+    <Popover.Root open={shown} onOpenChange={setOpen}>
       <Popover.Anchor asChild>
         <TextInput
           ref={inputRef}
@@ -201,10 +207,10 @@ export const TagAutocomplete = ({
           error={error}
           role="combobox"
           aria-autocomplete="list"
-          aria-expanded={open}
-          aria-controls={open && options.length > 0 ? listboxId : undefined}
+          aria-expanded={shown}
+          aria-controls={shown && options.length > 0 ? listboxId : undefined}
           aria-activedescendant={
-            open && activeOption ? `${listboxId}-${highlighted}` : undefined
+            shown && activeOption ? `${listboxId}-${highlighted}` : undefined
           }
           autoComplete="off"
         />

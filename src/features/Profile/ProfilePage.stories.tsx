@@ -2244,6 +2244,10 @@ export const AddsARelatedTag: Story = {
       within(canvas.getByRole('group', { name: 'Find more tags' }));
 
     await expect(
+      canvas.queryByRole('group', { name: 'Find more tags' }),
+    ).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole('combobox', { name: 'Tags' }));
+    await expect(
       await within(
         await canvas.findByRole('group', { name: 'Find more tags' }),
       ).findByRole('button', { name: /^Hiking/ }),
@@ -2277,8 +2281,9 @@ export const SuggestsExistingTags: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await userEvent.click(
+    await userEvent.type(
       canvas.getByPlaceholderText('Type a tag and press Enter'),
+      'gaming',
     );
     await userEvent.click(
       await screen.findByRole('option', { name: /^Gaming/ }),
@@ -2299,6 +2304,34 @@ export const SuggestsExistingTags: Story = {
         false,
       ),
     );
+  },
+};
+
+export const BrowsesTagsWithKeyboard: Story = {
+  args: { initialValues: sampleProfile },
+  beforeEach: mockTagApi,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole('combobox', { name: 'Tags' });
+    input.focus();
+
+    const browse = await canvas.findByRole('button', {
+      name: 'Browse all tags',
+    });
+    await userEvent.tab();
+    await expect(canvas.getByRole('button', { name: 'Add tag' })).toHaveFocus();
+    await userEvent.tab();
+    await expect(canvas.getByRole('tab', { name: 'Related' })).toHaveFocus();
+    await userEvent.tab();
+    await expect(canvas.getByRole('tab', { name: 'Popular' })).toHaveFocus();
+    await userEvent.tab();
+    await expect(browse).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+
+    await expect(
+      await canvas.findByRole('button', { name: 'Back' }),
+    ).toBeInTheDocument();
+    await expect(input).toHaveFocus();
   },
 };
 

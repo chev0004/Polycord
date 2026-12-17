@@ -70,7 +70,6 @@ import {
 } from '@/features/Discovery/cardTheme';
 import { useBumpCountdown } from '@/features/Navbar/useBumpCountdown';
 import { ReturnLink } from '@/features/Navigation/ReturnLink';
-import { BrowseTags } from '@/features/Tags/BrowseTags';
 import { FindMoreTags } from '@/features/Tags/FindMoreTags';
 import { useFormDraft } from '@/hooks/useFormDraft';
 import { useIsMobile } from '@/hooks/useMediaQuery';
@@ -272,6 +271,12 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
   const submittingLabel = isCreate ? t('publishing') : t('saving');
   const mobileSubmitIdleLabel = isCreate ? t('publish') : t('save');
   const [tagInput, setTagInput] = useState('');
+  const [tagBrowsing, setTagBrowsing] = useState(false);
+  const tagInputRef = useRef<HTMLInputElement>(null);
+  const browseTags = (browsing: boolean) => {
+    setTagBrowsing(browsing);
+    tagInputRef.current?.focus();
+  };
   const [tagError, setTagError] = useState<string | null>(null);
   const [saveFailed, setSaveFailed] = useState(false);
   const [voiceSaveFailed, setVoiceSaveFailed] = useState(false);
@@ -732,23 +737,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
         };
 
         return (
-          <FormGroup>
-            <div className="flex items-center justify-between gap-2">
-              <Label htmlFor={tagsInputId}>{t('tagsLabel')}</Label>
-              <span className="max-md:hidden">
-                <BrowseTags
-                  selected={currentTags}
-                  limit={tagCap}
-                  caseInsensitive
-                  live
-                  trigger="link"
-                  onApply={(tags) => {
-                    setTagError(null);
-                    field.onChange(tags);
-                  }}
-                />
-              </span>
-            </div>
+          <FormGroup className="group/tags">
+            <Label htmlFor={tagsInputId}>{t('tagsLabel')}</Label>
             {currentTags.length > 0 && (
               <div className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-background-darker p-2.5">
                 {currentTags.slice(0, tagCap).map((tag, index) => (
@@ -788,6 +778,9 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                 onAdd={handleAddTag}
                 placeholder={t('tagsPlaceholder')}
                 error={!!tagsError}
+                suggestOnFocus={mobile !== false}
+                suppressed={tagBrowsing}
+                inputRef={tagInputRef}
               />
               <button
                 type="button"
@@ -799,7 +792,17 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
               </button>
             </div>
             <FieldError id={`${tagsInputId}-error`}>{tagsError}</FieldError>
-            <div className="order-1">
+            {/* biome-ignore lint/a11y/noStaticElementInteractions: keeps focus in the tag field while the panel is clicked */}
+            <div
+              className={
+                mobile !== false || tagBrowsing
+                  ? 'order-1'
+                  : tagInput.trim()
+                    ? 'hidden'
+                    : 'order-1 hidden group-focus-within/tags:block'
+              }
+              onMouseDown={(event) => event.preventDefault()}
+            >
               <FindMoreTags
                 selected={currentTags}
                 limit={tagCap}
@@ -808,6 +811,9 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                   setTagError(null);
                   field.onChange(tags);
                 }}
+                browsing={tagBrowsing}
+                onBrowsingChange={browseTags}
+                filter={tagInput}
               />
             </div>
             <p className="text-[12px] text-subtle md:order-2">

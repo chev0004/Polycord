@@ -7,6 +7,7 @@ import 'src/app/globals.css';
 
 const Harness = () => {
   const [selected, setSelected] = useState<string[]>(['Anime']);
+  const [browsing, setBrowsing] = useState(false);
   return (
     <div className="flex min-h-[560px] w-[640px] flex-col gap-3 p-6">
       <FindMoreTags
@@ -14,6 +15,9 @@ const Harness = () => {
         limit={2}
         onAdd={(tag) => setSelected((previous) => [...previous, tag])}
         onChange={setSelected}
+        browsing={browsing}
+        onBrowsingChange={setBrowsing}
+        filter=""
       />
       <output className="text-sm">{selected.join(', ')}</output>
     </div>
@@ -69,13 +73,15 @@ export const BrowseAllUpdatesLive: Story = {
     await userEvent.click(
       await canvas.findByRole('button', { name: 'Browse all tags' }),
     );
-    const panel = within(await within(document.body).findByRole('dialog'));
     await userEvent.click(
-      await panel.findByRole('button', { name: /^Gaming/ }),
+      await canvas.findByRole('button', { name: /^Gaming/ }),
     );
-    await expect(panel.getByText('2/2 tags added')).toBeVisible();
     await waitFor(() =>
       expect(canvas.getByRole('status')).toHaveTextContent('Anime, Gaming'),
+    );
+    await userEvent.click(canvas.getByRole('button', { name: 'Back' }));
+    await waitFor(() =>
+      expect(canvas.getByRole('tab', { name: 'Related' })).toBeVisible(),
     );
   },
 };
