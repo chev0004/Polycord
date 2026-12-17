@@ -116,6 +116,12 @@ export const tagLabel = (tag: string, locale: string) => {
   return locale === 'ja' ? found.labelJa : found.labelEn;
 };
 
+export const tagSortKey = (tag: string, locale: string) => {
+  const found = registry.byId.get(tag);
+  if (!found) return tag;
+  return locale === 'ja' ? found.readingJa : found.labelEn;
+};
+
 export const tagCategory = (tag: string) => registry.byId.get(tag)?.category;
 
 export const tagSearchText = (tag: string) => {

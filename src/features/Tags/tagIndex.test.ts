@@ -19,8 +19,16 @@ describe('tagBucket', () => {
     expect(tagBucket('2048', 'en')).toBe('#');
   });
 
-  test('sends non-Latin tags to the other bucket in Japanese', () => {
-    expect(tagBucket('ゲーム', 'ja')).toBe('他');
+  test('groups kana by row in Japanese, folding katakana and voiced kana', () => {
+    expect(tagBucket('あにめ', 'ja')).toBe('あ');
+    expect(tagBucket('アニメ', 'ja')).toBe('あ');
+    expect(tagBucket('ゲーム', 'ja')).toBe('か');
+    expect(tagBucket('ヴァロ', 'ja')).toBe('あ');
+    expect(tagBucket('ぱんだ', 'ja')).toBe('は');
+    expect(tagBucket('ラーメン', 'ja')).toBe('ら');
+  });
+
+  test('sends kanji and symbols to the other bucket in Japanese', () => {
     expect(tagBucket('写真', 'ja')).toBe('他');
     expect(tagBucket('🎮', 'ja')).toBe('他');
   });
@@ -34,10 +42,10 @@ describe('tagIndex', () => {
     expect(index.at(-1)).toBe('#');
   });
 
-  test('lists A to Z then other in Japanese', () => {
+  test('lists kana rows, then A to Z, then other in Japanese', () => {
     const index = tagIndex('ja');
-    expect(index).toHaveLength(27);
-    expect(index[0]).toBe('A');
+    expect(index.slice(0, 10).join('')).toBe('あかさたなはまやらわ');
+    expect(index[10]).toBe('A');
     expect(index.at(-1)).toBe('他');
   });
 });
@@ -63,17 +71,18 @@ describe('groupTags', () => {
     ]);
   });
 
-  test('groups by a custom label', () => {
-    const labels: Record<string, string> = {
-      splatoon: 'Splatoon',
-      'league-of-legends': 'LoL',
-      anime: 'アニメ',
+  test('groups and sorts by a custom key', () => {
+    const readings: Record<string, string> = {
+      splatoon: 'すぷら',
+      'league-of-legends': 'ろる',
+      'apex-legends': 'えぺ',
     };
     const groups = groupTags(
-      Object.keys(labels).map((tag) => ({ tag })),
+      Object.keys(readings).map((tag) => ({ tag })),
       'ja',
-      (tag) => labels[tag],
+      (tag) => readings[tag],
     );
-    expect(groups.map(({ key }) => key)).toEqual(['L', 'S', '他']);
+    expect(groups.map(({ key }) => key)).toEqual(['あ', 'さ', 'ら']);
+    expect(groups[0].tags[0].tag).toBe('apex-legends');
   });
 });
