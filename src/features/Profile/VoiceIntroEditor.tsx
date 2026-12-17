@@ -25,9 +25,10 @@ type VoiceIntroEditorProps = {
   premium: boolean;
   profileId?: string;
   voiceSeconds: number;
-  saveOnPublish?: boolean;
-  onChange: (seconds: number) => void;
-  onPendingChange?: (clip: PendingVoiceClip | null) => void;
+  revision: number;
+  pending: PendingVoiceClip | null;
+  onPendingChange: (clip: PendingVoiceClip | null) => void;
+  onRemove: () => void;
 };
 
 export class VoiceIntroSaveError extends Error {
@@ -52,6 +53,17 @@ export const saveVoiceIntroRequest = async (clip: PendingVoiceClip) => {
   return (await response.json()) as { durationSeconds: number };
 };
 
+export const deleteVoiceIntroRequest = async () => {
+  const response = await fetch('/api/profile/voice', { method: 'DELETE' });
+
+  if (!response.ok) {
+    throw new VoiceIntroSaveError(response.status);
+  }
+
+  clearClips();
+  discoveryCache.expire();
+};
+
 const blobToDataUrl = (blob: Blob): Promise<string> =>
   new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -64,18 +76,16 @@ export const VoiceIntroEditor = ({
   premium,
   profileId,
   voiceSeconds,
-  saveOnPublish = false,
-  onChange,
+  revision,
+  pending,
   onPendingChange,
+  onRemove,
 }: VoiceIntroEditorProps) => {
   const t = useTranslations('Profile');
   const locale = useLocale();
   const maxSeconds = entitlementLimit('profile.voiceIntroSeconds', premium);
   const [recording, setRecording] = useState(false);
-  const [pending, setPending] = useState<PendingVoiceClip | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [revision, setRevision] = useState(0);
-  const [error, setError] = useState<'mic' | 'save' | 'profile' | null>(null);
+  const [error, setError] = useState<'mic' | 'save' | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const stopRecordingRef = useRef<() => void>(() => {});
@@ -92,17 +102,10 @@ export const VoiceIntroEditor = ({
     [pending],
   );
 
-  useEffect(() => {
-    onPendingChange?.(pending);
-  }, [pending, onPendingChange]);
-
   const startRecording = async () => {
     setError(null);
 
-    if (pending) {
-      URL.revokeObjectURL(pending.url);
-      setPending(null);
-    }
+    onPendingChange(null);
 
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
@@ -134,7 +137,7 @@ export const VoiceIntroEditor = ({
 
         try {
           const dataUrl = await blobToDataUrl(blob);
-          setPending({
+          onPendingChange({
             url: URL.createObjectURL(blob),
             dataUrl,
             mimeType,
@@ -168,8 +171,6 @@ export const VoiceIntroEditor = ({
   };
 
   const toggleRecording = () => {
-    if (busy) return;
-
     if (recording) {
       stopRecording();
     } else {
@@ -177,67 +178,12 @@ export const VoiceIntroEditor = ({
     }
   };
 
-  const saveClip = async () => {
-    if (!pending || busy) return;
-
-    setBusy(true);
-    setError(null);
-
-    try {
-      const saved = await saveVoiceIntroRequest(pending);
-      onChange(saved.durationSeconds);
-      setRevision((current) => current + 1);
-      URL.revokeObjectURL(pending.url);
-      setPending(null);
-    } catch (error) {
-      setError(
-        error instanceof VoiceIntroSaveError && error.status === 409
-          ? 'profile'
-          : 'save',
-      );
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const discardClip = () => {
-    if (!pending) return;
-    URL.revokeObjectURL(pending.url);
-    setPending(null);
-  };
-
-  const deleteClip = async () => {
-    if (busy) return;
-
-    setBusy(true);
-    setError(null);
-
-    try {
-      const response = await fetch('/api/profile/voice', { method: 'DELETE' });
-
-      if (!response.ok) {
-        throw new Error('Voice intro delete failed');
-      }
-
-      clearClips();
-      discoveryCache.expire();
-      onChange(0);
-    } catch {
-      setError('save');
-    } finally {
-      setBusy(false);
-    }
-  };
+  const discardClip = () => onPendingChange(null);
 
   const description = recording
     ? t('voiceIntroRecordingDescription', { seconds: maxSeconds })
     : pending
-      ? t(
-          saveOnPublish
-            ? 'voiceIntroPublishDescription'
-            : 'voiceIntroPendingDescription',
-          { seconds: pending.seconds },
-        )
+      ? t('voiceIntroPendingDescription', { seconds: pending.seconds })
       : voiceSeconds > maxSeconds
         ? t('voiceIntroOverLimitDescription', {
             seconds: voiceSeconds,
@@ -254,11 +200,10 @@ export const VoiceIntroEditor = ({
           <button
             type="button"
             onClick={toggleRecording}
-            disabled={busy}
             aria-label={
               recording ? t('voiceIntroStopLabel') : t('voiceIntroRecordLabel')
             }
-            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.96] disabled:opacity-60 ${
+            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.96] ${
               recording
                 ? 'bg-[#f87171] text-white'
                 : 'bg-primary text-on-primary hover:bg-primary-light focus-visible:bg-primary-light'
@@ -275,10 +220,9 @@ export const VoiceIntroEditor = ({
           {voiceSeconds && !recording && !pending ? (
             <button
               type="button"
-              onClick={deleteClip}
-              disabled={busy}
+              onClick={onRemove}
               aria-label={t('voiceIntroDeleteLabel')}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-background-main hover:text-danger focus-visible:bg-background-main focus-visible:text-danger disabled:opacity-60"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-background-main hover:text-danger focus-visible:bg-background-main focus-visible:text-danger"
             >
               <MdDeleteOutline size={20} />
             </button>
@@ -302,19 +246,9 @@ export const VoiceIntroEditor = ({
               filename={DOWNLOAD_NAME}
             />
             <div className="flex gap-2">
-              {saveOnPublish ? null : (
-                <Button
-                  onClick={saveClip}
-                  disabled={busy}
-                  className="h-9 text-[13px]"
-                >
-                  {busy ? t('voiceIntroSaving') : t('voiceIntroSaveLabel')}
-                </Button>
-              )}
               <Button
                 variant="outline"
                 onClick={discardClip}
-                disabled={busy}
                 className="h-9 text-[13px]"
               >
                 {t('voiceIntroDiscardLabel')}
@@ -325,19 +259,13 @@ export const VoiceIntroEditor = ({
 
         {error ? (
           <p className="text-[12px] text-danger">
-            {error === 'mic'
-              ? t('voiceIntroMicError')
-              : error === 'profile'
-                ? t('voiceIntroNeedsProfile')
-                : t('voiceIntroError')}
+            {error === 'mic' ? t('voiceIntroMicError') : t('voiceIntroError')}
           </p>
         ) : null}
       </div>
-      {saveOnPublish ? null : (
-        <p className="text-[13px] text-muted leading-relaxed">
-          {t('voiceIntroImmediate')}
-        </p>
-      )}
+      <p className="text-[13px] text-muted leading-relaxed">
+        {t('voiceIntroAudience')}
+      </p>
       {premium ? null : (
         <p className="text-[13px] text-muted leading-relaxed">
           {t.rich('voiceIntroUpsell', {

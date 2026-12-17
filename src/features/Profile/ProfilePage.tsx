@@ -122,6 +122,7 @@ type ProfilePageProps = {
   onSubmit?: (
     data: ProfileFormValues,
     voiceClip: PendingVoiceClip | null,
+    removeVoice: boolean,
   ) => Promise<void> | void;
   onViewPublicProfile?: () => void;
   onViewSaved?: () => void;
@@ -396,6 +397,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
   const [pendingVoice, setPendingVoice] = useState<PendingVoiceClip | null>(
     null,
   );
+  const [voiceRevision, setVoiceRevision] = useState(0);
+  const unsaved = isDirty || Boolean(pendingVoice);
 
   const restrictedBanner =
     !premium &&
@@ -495,8 +498,19 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
 
     if (onSubmitProp) {
       try {
-        await onSubmitProp(data, isCreate ? pendingVoice : null);
-        reset(data);
+        await onSubmitProp(
+          data,
+          pendingVoice,
+          Boolean(saved?.voiceIntroSeconds) && !data.voiceIntroSeconds,
+        );
+        reset({
+          ...data,
+          voiceIntroSeconds: pendingVoice?.seconds ?? data.voiceIntroSeconds,
+        });
+        if (pendingVoice) {
+          setPendingVoice(null);
+          setVoiceRevision((revision) => revision + 1);
+        }
         draft.clear();
       } catch (error) {
         if (error instanceof VoiceIntroSaveError) {
@@ -540,6 +554,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
 
   const handleDiscard = () => {
     reset();
+    setPendingVoice(null);
     draft.clear();
     setTagInput('');
     setTagError(null);
@@ -827,11 +842,10 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
           premium={premium}
           profileId={profileId}
           voiceSeconds={field.value ?? 0}
-          saveOnPublish={isCreate}
-          onChange={(seconds) =>
-            resetField('voiceIntroSeconds', { defaultValue: seconds })
-          }
+          revision={voiceRevision}
+          pending={pendingVoice}
           onPendingChange={setPendingVoice}
+          onRemove={() => field.onChange(0)}
         />
       )}
     />
@@ -992,6 +1006,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
           onSubmit={onSubmit}
           onInvalidSubmit={flagPreviewErrors}
           onDiscard={handleDiscard}
+          voiceDirty={Boolean(pendingVoice)}
           previewErrors={previewErrors}
           premium={premium}
           premiumLook={previewIsPremiumLook}
@@ -1333,7 +1348,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
             </div>
           </SectionCard>
 
-          {isDirty ? (
+          {unsaved ? (
             <div className="sticky bottom-[calc(var(--dock-space,0px)+20px)] z-[6] flex flex-col gap-3 rounded-[18px] border border-line bg-background-darker px-5 py-3 shadow-lg sm:flex-row sm:items-center sm:justify-between sm:gap-4">
               <span className="text-[13px] text-primary-light">
                 {t('unsavedChanges')}
