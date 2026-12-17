@@ -73,9 +73,7 @@ test('a voice intro recorded during onboarding is saved with the new profile', a
     await page.waitForTimeout(1500);
     await page.getByRole('button', { name: 'Stop recording' }).click();
     await expect(
-      page.getByText(
-        /-second clip will be saved to your card when you publish your profile\.$/,
-      ),
+      page.getByText(/-second clip will go on your card with your profile\.$/),
     ).toBeVisible();
     await expect(page.getByRole('button', { name: 'Save clip' })).toHaveCount(
       0,
@@ -89,7 +87,7 @@ test('a voice intro recorded during onboarding is saved with the new profile', a
       .click();
     await expect(
       page.getByText(
-        'Your profile was saved, but your voice intro was not. Publish again to retry, or discard the clip.',
+        'Your profile was saved, but your voice intro was not. Save again to retry, or discard the change.',
       ),
     ).toBeVisible();
     await expect(page).toHaveURL('/en/onboarding');
@@ -172,6 +170,19 @@ test('a saved voice intro plays, downloads and stops when removed', async ({
       .click();
     await expect(
       page.getByRole('button', { name: /^(Play|Pause) voice intro$/ }),
+    ).toHaveCount(0);
+    expect(
+      await sql`select id from voice_intros where user_id = ${user.id}`,
+    ).toHaveLength(1);
+
+    await page.getByRole('button', { name: 'Discard', exact: true }).click();
+    await expect(play).toBeVisible();
+    await page
+      .getByRole('button', { name: 'Remove voice intro', exact: true })
+      .click();
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(
+      page.getByRole('button', { name: 'Discard', exact: true }),
     ).toHaveCount(0);
     expect(
       await sql`select id from voice_intros where user_id = ${user.id}`,
