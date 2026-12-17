@@ -17,6 +17,7 @@ import { blockedProfileIds } from '@/features/Discovery/safetyRequests';
 import { useRouteProgressRouter } from '@/features/Navigation/RouteProgress';
 import { ProfileDetail } from '@/features/Profile/ProfileDetail';
 import { useProfileActions } from '@/features/Profile/useProfileActions';
+import { invalidateAllTags } from '@/features/Tags/useAllTags';
 import { useIsMobile } from '@/hooks/useMediaQuery';
 import { copyText } from '@/lib/clipboard';
 
@@ -135,6 +136,7 @@ const unblockUser = async (userId: string) => {
     signal: AbortSignal.timeout(10000),
   });
   if (!response.ok) throw new Error('Failed to unblock');
+  invalidateAllTags();
 };
 
 export const BlockedUsers = ({
