@@ -126,6 +126,7 @@ type MobileCardEditorProps = {
   optionsTrigger: RefObject<HTMLButtonElement | null>;
   cardStylePicker: ReactNode;
   voiceEditor: ReactNode;
+  voiceDirty: boolean;
   availabilityEditor: ReactNode;
   tagEditor: ReactNode;
   discordCardData: DiscordCardData;
@@ -336,6 +337,7 @@ export const MobileCardEditor = ({
   optionsTrigger,
   cardStylePicker,
   voiceEditor,
+  voiceDirty,
   availabilityEditor,
   tagEditor,
   discordCardData,
@@ -909,7 +911,7 @@ export const MobileCardEditor = ({
           </div>
         )}
 
-        {isDirty ? (
+        {isDirty || voiceDirty ? (
           <div className="fixed inset-x-2.5 bottom-[calc(var(--dock-space,0px)+12px)] z-[6] mx-auto flex max-w-xl items-center gap-2 rounded-full border border-line bg-background-darker py-2 pr-2 pl-[18px] shadow-lg">
             <span className="min-w-0 flex-1 font-semibold text-[13px] text-discord-yellow">
               {t('unsavedShort')}

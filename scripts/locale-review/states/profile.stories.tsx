@@ -6,7 +6,10 @@ import { ProfileDetail } from '@/features/Profile/ProfileDetail';
 import { ProfilePage } from '@/features/Profile/ProfilePage';
 import pageMeta from '@/features/Profile/ProfilePage.stories';
 import type { ProfileFormValues } from '@/features/Profile/schema';
-import { VoiceIntroEditor } from '@/features/Profile/VoiceIntroEditor';
+import {
+  type PendingVoiceClip,
+  VoiceIntroEditor,
+} from '@/features/Profile/VoiceIntroEditor';
 import { FieldValidationError } from '@/lib/formErrors';
 import { mockFetch } from './mockFetch';
 
@@ -144,10 +147,17 @@ export const BoostLive = boost({
 export const BoostEmpty = boost({ remaining: 0, error: 'boostErrorNone' });
 
 function Voice() {
-  const [seconds, setSeconds] = useState(0);
+  const [pending, setPending] = useState<PendingVoiceClip | null>(null);
   return (
     <div className="max-w-[460px] rounded-3xl bg-background-dark p-6">
-      <VoiceIntroEditor premium voiceSeconds={seconds} onChange={setSeconds} />
+      <VoiceIntroEditor
+        premium
+        voiceSeconds={0}
+        revision={0}
+        pending={pending}
+        onPendingChange={setPending}
+        onRemove={() => {}}
+      />
     </div>
   );
 }

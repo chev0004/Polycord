@@ -8,6 +8,10 @@ import { ProfilePage } from '@/features/Profile';
 import { boostProfileRequest } from '@/features/Profile/boostProfileRequest';
 import { profileSheetStore } from '@/features/Profile/profileSheetStore';
 import type { ProfileFormValues } from '@/features/Profile/schema';
+import {
+  deleteVoiceIntroRequest,
+  saveVoiceIntroRequest,
+} from '@/features/Profile/VoiceIntroEditor';
 import { useIsMobile } from '@/hooks/useMediaQuery';
 import { saveResponseError } from '@/lib/formErrors';
 
@@ -99,7 +103,7 @@ export const ProfileRouteClient = ({
                   )
           : undefined
       }
-      onSubmit={async (data) => {
+      onSubmit={async (data, voiceClip, removeVoice) => {
         const response = await fetch('/api/profile', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -110,6 +114,8 @@ export const ProfileRouteClient = ({
           throw await saveResponseError(response, 'Profile save failed');
         }
 
+        if (voiceClip) await saveVoiceIntroRequest(voiceClip);
+        else if (removeVoice) await deleteVoiceIntroRequest();
         discoveryCache.expire();
         router.refresh();
       }}

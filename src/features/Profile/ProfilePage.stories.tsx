@@ -207,6 +207,7 @@ export const SaveDiscordCard: Story = {
       expect(args.onSubmit).toHaveBeenCalledWith(
         expect.objectContaining({ discordCard: 'rank' }),
         null,
+        false,
       ),
     );
   },
@@ -267,6 +268,7 @@ export const SupporterSavesSupporterDiscordCard: Story = {
       expect(args.onSubmit).toHaveBeenCalledWith(
         expect.objectContaining({ discordCard: 'metal' }),
         null,
+        false,
       ),
     );
   },
@@ -742,6 +744,7 @@ export const LanguageSearchByAnyName: Story = {
           ],
         }),
         null,
+        false,
       ),
     );
   },
@@ -793,6 +796,7 @@ export const CountrySearchAcrossLocales: Story = {
       expect(args.onSubmit).toHaveBeenCalledWith(
         expect.objectContaining({ country: 'JP' }),
         null,
+        false,
       ),
     );
   },
@@ -813,6 +817,7 @@ export const CountrySearchByJapaneseName: Story = {
       expect(args.onSubmit).toHaveBeenCalledWith(
         expect.objectContaining({ country: 'JP' }),
         null,
+        false,
       ),
     );
   },
@@ -846,6 +851,7 @@ export const MobileCountrySearchAcrossLocales: Story = {
       expect(args.onSubmit).toHaveBeenCalledWith(
         expect.objectContaining({ country: 'JP' }),
         null,
+        false,
       ),
     );
   },
@@ -891,6 +897,7 @@ export const TimezoneSearch: Story = {
       expect(args.onSubmit).toHaveBeenCalledWith(
         expect.objectContaining({ timezone: 'Europe/Paris' }),
         null,
+        false,
       ),
     );
   },
@@ -1118,6 +1125,7 @@ export const LapsedOverLimit: Story = {
           })),
         }),
         null,
+        false,
       ),
     );
   },
@@ -1362,6 +1370,7 @@ export const Mobile: Story = {
           targetLanguages: [{ language: 'en', level: 'advanced' }],
         }),
         null,
+        false,
       ),
     );
   },
@@ -1579,26 +1588,83 @@ export const PreviewVoicePlayback: Story = {
   },
 };
 
-export const PreviewPlaysPendingVoiceClip: Story = {
-  args: { premium: true, initialValues: sampleProfile },
-  beforeEach: () => {
-    const restorePlayback = stubPlayback()();
-    const { mediaDevices } = navigator;
-    Object.defineProperty(navigator, 'mediaDevices', {
-      value: {
-        getUserMedia: async () =>
-          new AudioContext().createMediaStreamDestination().stream,
+export const RemovingVoiceIntroIsADraft: Story = {
+  args: {
+    premium: true,
+    profileId: 'voice-draft-story',
+    initialValues: { ...sampleProfile, voiceIntroSeconds: 8 },
+  },
+  beforeEach: stubPlayback(),
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+
+    await expect(
+      canvas.queryByRole('button', { name: 'Discard' }),
+    ).not.toBeInTheDocument();
+    fireEvent.click(
+      await canvas.findByRole('button', { name: 'Remove voice intro' }),
+    );
+    await expect(
+      await canvas.findByText(
+        'Record a short voice intro up to 20 seconds long.',
+      ),
+    ).toBeInTheDocument();
+    await expect(args.onSubmit).not.toHaveBeenCalled();
+
+    fireEvent.click(await canvas.findByRole('button', { name: 'Discard' }));
+    await expect(
+      await canvas.findByText('Your 8-second intro is live on your card.'),
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      await canvas.findByRole('button', { name: 'Remove voice intro' }),
+    );
+    fireEvent.click(await canvas.findByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(args.onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ voiceIntroSeconds: 0 }),
+        null,
+        true,
+      ),
+    );
+  },
+};
+
+const mockVoiceRecording = () => {
+  const restorePlayback = stubPlayback()();
+  const { mediaDevices } = navigator;
+  let audio: AudioContext | undefined;
+  Object.defineProperty(navigator, 'mediaDevices', {
+    value: {
+      getUserMedia: async () => {
+        audio = new AudioContext();
+        const destination = audio.createMediaStreamDestination();
+        const oscillator = audio.createOscillator();
+        oscillator.connect(destination);
+        oscillator.start();
+        await audio.resume();
+        return destination.stream;
       },
+    },
+    configurable: true,
+  });
+  return () => {
+    void audio?.close();
+    restorePlayback();
+    Object.defineProperty(navigator, 'mediaDevices', {
+      value: mediaDevices,
       configurable: true,
     });
-    return () => {
-      restorePlayback();
-      Object.defineProperty(navigator, 'mediaDevices', {
-        value: mediaDevices,
-        configurable: true,
-      });
-    };
+  };
+};
+
+export const PreviewPlaysPendingVoiceClip: Story = {
+  args: {
+    premium: true,
+    initialValues: sampleProfile,
+    onSubmit: fn(() => new Promise<void>(() => {})),
   },
+  beforeEach: mockVoiceRecording,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -1626,9 +1692,57 @@ export const PreviewPlaysPendingVoiceClip: Story = {
     await expect(
       canvasElement.querySelectorAll('.animate-voiceBar').length,
     ).toBeGreaterThan(0);
-    await expect([...clips].some((clip) => clip.src.startsWith('blob:'))).toBe(
-      true,
+    await expect(
+      [...clips].some((clip) => clip.src.startsWith('data:audio/')),
+    ).toBe(true);
+
+    const discardButtons = canvas.getAllByRole('button', { name: 'Discard' });
+    await expect(discardButtons).toHaveLength(2);
+    for (const button of discardButtons) await expect(button).toBeEnabled();
+    fireEvent.click(canvas.getByRole('button', { name: 'Save' }));
+    await waitFor(async () => {
+      for (const button of discardButtons) await expect(button).toBeDisabled();
+    });
+    await expect(
+      canvas.getByRole('button', { name: 'Record voice intro' }),
+    ).toBeDisabled();
+  },
+};
+
+export const MobileVoiceDraftSurvivesSheetClose: Story = {
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+  args: { premium: true, initialValues: sampleProfile },
+  beforeEach: mockVoiceRecording,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const openVoice = () =>
+      fireEvent.click(canvas.getByRole('button', { name: /^Voice intro/ }));
+    openVoice();
+    const dialog = await screen.findByRole('dialog', { name: 'Voice intro' });
+    const editor = within(dialog);
+    fireEvent.click(editor.getByRole('button', { name: 'Record voice intro' }));
+    const stop = await editor.findByRole('button', { name: 'Stop recording' });
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    fireEvent.click(stop);
+    await editor.findByRole('button', { name: 'Play voice intro' });
+    fireEvent.click(editor.getByRole('button', { name: 'Done' }));
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+
+    openVoice();
+    const reopened = within(
+      await screen.findByRole('dialog', { name: 'Voice intro' }),
     );
+    await userEvent.click(
+      await reopened.findByRole('button', { name: 'Play voice intro' }),
+    );
+    await expect(
+      await reopened.findByRole('button', { name: 'Pause voice intro' }),
+    ).toBeInTheDocument();
+    const [clip] = clips;
+    await waitFor(() => expect(clip.readyState).toBeGreaterThan(0));
+    const response = await fetch(clip.src);
+    await expect(response.ok).toBe(true);
+    await expect((await response.blob()).size).toBeGreaterThan(0);
   },
 };
 
@@ -1762,6 +1876,7 @@ export const MobileTimezonePicker: Story = {
           displayTimezone: true,
         }),
         null,
+        false,
       ),
     );
   },
@@ -1792,6 +1907,7 @@ export const MobileSaveDiscordCard: Story = {
       expect(args.onSubmit).toHaveBeenCalledWith(
         expect.objectContaining({ discordCard: 'rank' }),
         null,
+        false,
       ),
     );
   },
@@ -1850,6 +1966,7 @@ export const MobileSupporterSavesSupporterDiscordCard: Story = {
       expect(args.onSubmit).toHaveBeenCalledWith(
         expect.objectContaining({ discordCard: 'metal' }),
         null,
+        false,
       ),
     );
   },
@@ -1968,6 +2085,7 @@ export const FreeCustomColourPreviewBlocksSave: Story = {
           cardColor: DEFAULT_CARD_COLOR,
         }),
         null,
+        false,
       ),
     );
     const submitted = JSON.stringify(
@@ -2029,6 +2147,7 @@ export const MobileFreeCustomColourPreview: Story = {
       expect(args.onSubmit).toHaveBeenCalledWith(
         expect.objectContaining({ bio: 'A mobile edit that should be kept.' }),
         null,
+        false,
       ),
     );
   },
@@ -2053,6 +2172,7 @@ export const SupporterSavesCustomColours: Story = {
           accentOverride: '#00ffaa',
         }),
         null,
+        false,
       ),
     );
   },
@@ -2108,6 +2228,7 @@ export const TypedAliasSavesTheDefaultTag: Story = {
           tags: ['Anime', 'Cooking', 'Photography', 'valorant'],
         }),
         null,
+        false,
       ),
     );
   },
@@ -2144,6 +2265,7 @@ export const AddsARelatedTag: Story = {
           tags: ['Anime', 'Cooking', 'Photography', 'hiking'],
         }),
         null,
+        false,
       ),
     );
   },
@@ -2174,6 +2296,7 @@ export const SuggestsExistingTags: Story = {
           tags: ['Anime', 'Cooking', 'Photography', 'gaming'],
         }),
         null,
+        false,
       ),
     );
   },
@@ -2206,6 +2329,7 @@ export const MobileSuggestsExistingTags: Story = {
           tags: ['Anime', 'Cooking', 'Photography', 'travel'],
         }),
         null,
+        false,
       ),
     );
   },
