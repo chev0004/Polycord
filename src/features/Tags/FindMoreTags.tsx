@@ -43,7 +43,7 @@ const useRelatedTags = (seeds: string[]) => {
     };
   }, [key]);
 
-  return result?.key === key ? result.tags : [];
+  return result?.key === key ? result.tags : undefined;
 };
 
 const BrowseTagsLink = ({
@@ -110,7 +110,7 @@ export const FindMoreTags = ({
     names.filter((tag) => !picked.has(tag.toLowerCase()));
 
   const suggestions = (() => {
-    if (tab === 'related' && selected.length > 0) return open(related);
+    if (tab === 'related' && selected.length > 0) return open(related ?? []);
     const rest = tags.filter(({ tag }) => !picked.has(tag.toLowerCase()));
     return rest.filter(({ count }) => count > 0).map(({ tag }) => tag);
   })().slice(0, SUGGESTION_COUNT);
@@ -152,6 +152,12 @@ export const FindMoreTags = ({
       {t('tagCount', { count: all.length })}
     </span>
   ) : null;
+
+  const noRelated =
+    tab === 'related' &&
+    selected.length > 0 &&
+    related !== undefined &&
+    suggestions.length === 0;
 
   const inline = browsing && mobile === false;
   const fade = 'animate-[popoverFade_0.25s_ease-out]';
@@ -216,6 +222,9 @@ export const FindMoreTags = ({
                     ),
                   })}
                 </p>
+              ) : null}
+              {noRelated ? (
+                <p className="text-[13px] text-muted">{t('noRelated')}</p>
               ) : null}
               <div className="flex flex-wrap gap-2">
                 {suggestions.map((tag) => {
