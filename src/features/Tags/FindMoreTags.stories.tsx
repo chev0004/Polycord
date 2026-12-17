@@ -80,8 +80,8 @@ export const BrowseAllUpdatesLive: Story = {
       expect(canvas.getByRole('status')).toHaveTextContent('Anime, Gaming'),
     );
     await userEvent.click(canvas.getByRole('button', { name: 'Back' }));
-    await expect(
-      await canvas.findByRole('tab', { name: 'Related' }),
-    ).toBeVisible();
+    await waitFor(() =>
+      expect(canvas.getByRole('tab', { name: 'Related' })).toBeVisible(),
+    );
   },
 };

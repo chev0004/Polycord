@@ -2123,6 +2123,10 @@ export const AddsARelatedTag: Story = {
       within(canvas.getByRole('group', { name: 'Find more tags' }));
 
     await expect(
+      canvas.queryByRole('group', { name: 'Find more tags' }),
+    ).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole('combobox', { name: 'Tags' }));
+    await expect(
       await within(
         await canvas.findByRole('group', { name: 'Find more tags' }),
       ).findByRole('button', { name: /^Hiking/ }),
@@ -2155,8 +2159,9 @@ export const SuggestsExistingTags: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await userEvent.click(
+    await userEvent.type(
       canvas.getByPlaceholderText('Type a tag and press Enter'),
+      'gaming',
     );
     await userEvent.click(
       await screen.findByRole('option', { name: /^Gaming/ }),
