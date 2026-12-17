@@ -158,6 +158,8 @@ export const TagAutocomplete = ({
   };
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.nativeEvent.isComposing) return;
+
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       if (!shown) {
@@ -173,7 +175,7 @@ export const TagAutocomplete = ({
       event.preventDefault();
       setOpen(false);
     } else if (event.key === 'Tab') {
-      if (!event.shiftKey && shown && activeOption && !activeOption.create) {
+      if (!event.shiftKey && shown && activeOption) {
         event.preventDefault();
         choose(activeOption);
       } else {

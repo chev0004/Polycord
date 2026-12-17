@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { expect, userEvent, waitFor, within } from '@storybook/test';
+import { expect, fireEvent, userEvent, waitFor, within } from '@storybook/test';
 import { useRef, useState } from 'react';
 import { TagAutocomplete } from './TagAutocomplete';
 import 'src/app/globals.css';
@@ -212,13 +212,33 @@ export const TabNavigatesWithoutSelection: Story = {
     await expect(input).not.toHaveFocus();
     await expect(selectedTags(canvasElement)).toEqual(['Anime']);
 
-    await userEvent.type(input, 'Brand new');
-    await options.findByRole('option', { name: 'Create tag "Brand new"' });
+    await userEvent.click(input);
+    await options.findByRole('option', { name: /^Gaming/ });
+    await userEvent.keyboard('{Escape}');
     await userEvent.tab();
 
     await expect(input).not.toHaveFocus();
-    await expect(input).toHaveValue('Brand new');
     await expect(selectedTags(canvasElement)).toEqual(['Anime']);
+  },
+};
+
+export const AcceptCreateOptionWithTab: Story = {
+  play: async ({ canvasElement }) => {
+    const input = within(canvasElement).getByRole('combobox');
+    const options = body(canvasElement);
+
+    await userEvent.type(input, 'Brand new');
+    await options.findByRole('option', { name: 'Create tag "Brand new"' });
+
+    fireEvent.keyDown(input, { key: 'Tab', isComposing: true });
+    await expect(selectedTags(canvasElement)).toEqual(['Anime']);
+    await expect(input).toHaveValue('Brand new');
+
+    await userEvent.tab();
+
+    await expect(selectedTags(canvasElement)).toEqual(['Anime', 'Brand new']);
+    await expect(input).toHaveFocus();
+    await expect(input).toHaveValue('');
     await expect(options.queryByRole('listbox')).toBeNull();
   },
 };
