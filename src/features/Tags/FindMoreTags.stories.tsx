@@ -59,15 +59,12 @@ export const NoRelatedTags: Story = {
   parameters: { relatedTags: [] },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(
-      await canvas.findByText('No relevant tags. Congrats on being unique.'),
-    ).toBeVisible();
+    const message = await canvas.findByText('No relevant tags. Wow so unique.');
+    await waitFor(() => expect(message).toBeVisible());
 
     await userEvent.click(canvas.getByRole('tab', { name: 'Popular' }));
     await waitFor(() =>
-      expect(
-        canvas.queryByText('No relevant tags. Congrats on being unique.'),
-      ).toBeNull(),
+      expect(canvas.queryByText('No relevant tags. Wow so unique.')).toBeNull(),
     );
   },
 };
