@@ -658,7 +658,7 @@
     "tagSuggestionsPopular": "Popular tags",
     "tagSuggestionsLoading": "Loading tags...",
     "tagSuggestionsError": "Couldn't load tag suggestions.",
-    "tagSuggestionsNoMatch": "No existing tags match.",
+    "tagSuggestionsNoMatch": "No relevant tags. Congrats on being unique.",
     "tagSuggestionsEmpty": "No tags to suggest yet.",
     "tagCreate": "Create tag \"{tag}\"",
     "addTag": "Add tag",
