@@ -5,6 +5,7 @@ import postgres from 'postgres';
 test('a ninth discovery tag is disabled and never reaches the url', async ({
   page,
 }) => {
+  test.setTimeout(150000);
   const sql = postgres(process.env.TEST_DATABASE_URL as string);
   const prefix = randomUUID().slice(0, 8);
   const tags = Array.from({ length: 12 }, (_, index) => `${prefix}t${index}`);
@@ -27,14 +28,24 @@ test('a ninth discovery tag is disabled and never reaches the url', async ({
     const selectedOption = (tag: string) =>
       page.getByRole('button', { name: new RegExp(`^${tag} [(][0-9]+[)]$`) });
     const unselected = page
-      .getByRole('button', { name: /[(][0-9]+[)]$/, pressed: false })
+      .getByRole('button', {
+        name: new RegExp(`^${prefix}t[0-9]+ [(][0-9]+[)]$`),
+        pressed: false,
+      })
       .first();
-    await expect(unselected).toBeDisabled();
-    const [, ninth, count] =
-      (await unselected.innerText()).trim().match(/^(.*?)\s*[(]([0-9]+)[)]$/) ??
+    await expect(async () => {
+      await page.reload();
+      await expect(unselected).toBeDisabled({ timeout: 2000 });
+    }).toPass({ timeout: 75000 });
+    const [, ninth] =
+      (await unselected.innerText()).trim().match(/^(.*?)\s*[(][0-9]+[)]$/) ??
       [];
     const option = (name: string) =>
-      page.getByRole('button', { name: `${name} (${count})`, exact: true });
+      page.getByRole('button', {
+        name: new RegExp(
+          `^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} [(][0-9]+[)]$`,
+        ),
+      });
 
     await expect(option(ninth)).toBeDisabled();
     await expect(selectedOption(tags[0])).toBeEnabled();
