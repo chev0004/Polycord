@@ -39,9 +39,9 @@ export const FollowsTheSelection: Story = {
   parameters: { relatedTags: ['anime', 'valorant', 'voice-chat'] },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(
-      await canvas.findByRole('button', { name: /^VALORANT/ }),
-    ).toBeVisible();
+    await waitFor(() =>
+      expect(canvas.getByRole('button', { name: /^VALORANT/ })).toBeVisible(),
+    );
     await expect(canvas.queryByRole('button', { name: /^Anime/ })).toBeNull();
 
     await userEvent.click(canvas.getByRole('button', { name: /^VALORANT/ }));
@@ -59,9 +59,9 @@ export const PopularTab: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByRole('tab', { name: 'Popular' }));
-    await expect(
-      await canvas.findByRole('button', { name: /^Gaming/ }),
-    ).toBeVisible();
+    await waitFor(() =>
+      expect(canvas.getByRole('button', { name: /^Gaming/ })).toBeVisible(),
+    );
     await expect(canvas.queryByRole('button', { name: /^Anime/ })).toBeNull();
   },
 };
