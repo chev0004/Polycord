@@ -87,7 +87,6 @@ const Harness = () => {
           suggestOnFocus
           suppressed={false}
           inputRef={inputRef}
-          onFocusChange={() => undefined}
         />
       </div>
       <ul aria-label="Selected tags" className="flex gap-2 text-sm">

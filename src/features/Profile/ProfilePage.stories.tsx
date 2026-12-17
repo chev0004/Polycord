@@ -2184,6 +2184,34 @@ export const SuggestsExistingTags: Story = {
   },
 };
 
+export const BrowsesTagsWithKeyboard: Story = {
+  args: { initialValues: sampleProfile },
+  beforeEach: mockTagApi,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole('combobox', { name: 'Tags' });
+    input.focus();
+
+    const browse = await canvas.findByRole('button', {
+      name: 'Browse all tags',
+    });
+    await userEvent.tab();
+    await expect(canvas.getByRole('button', { name: 'Add tag' })).toHaveFocus();
+    await userEvent.tab();
+    await expect(canvas.getByRole('tab', { name: 'Related' })).toHaveFocus();
+    await userEvent.tab();
+    await expect(canvas.getByRole('tab', { name: 'Popular' })).toHaveFocus();
+    await userEvent.tab();
+    await expect(browse).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+
+    await expect(
+      await canvas.findByRole('button', { name: 'Back' }),
+    ).toBeInTheDocument();
+    await expect(input).toHaveFocus();
+  },
+};
+
 export const MobileSuggestsExistingTags: Story = {
   parameters: { viewport: { defaultViewport: 'mobile1' } },
   args: { initialValues: sampleProfile },

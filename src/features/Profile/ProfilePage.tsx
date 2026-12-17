@@ -270,7 +270,6 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
   const submittingLabel = isCreate ? t('publishing') : t('saving');
   const mobileSubmitIdleLabel = isCreate ? t('publish') : t('save');
   const [tagInput, setTagInput] = useState('');
-  const [tagFieldFocused, setTagFieldFocused] = useState(false);
   const [tagBrowsing, setTagBrowsing] = useState(false);
   const tagInputRef = useRef<HTMLInputElement>(null);
   const browseTags = (browsing: boolean) => {
@@ -721,7 +720,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
         };
 
         return (
-          <FormGroup>
+          <FormGroup className="group/tags">
             <Label htmlFor={tagsInputId}>{t('tagsLabel')}</Label>
             {currentTags.length > 0 && (
               <div className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-background-darker p-2.5">
@@ -765,7 +764,6 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                 suggestOnFocus={mobile !== false}
                 suppressed={tagBrowsing}
                 inputRef={tagInputRef}
-                onFocusChange={setTagFieldFocused}
               />
               <button
                 type="button"
@@ -780,11 +778,11 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
             {/* biome-ignore lint/a11y/noStaticElementInteractions: keeps focus in the tag field while the panel is clicked */}
             <div
               className={
-                mobile !== false ||
-                tagBrowsing ||
-                (tagFieldFocused && !tagInput.trim())
+                mobile !== false || tagBrowsing
                   ? 'order-1'
-                  : 'hidden'
+                  : tagInput.trim()
+                    ? 'hidden'
+                    : 'order-1 hidden group-focus-within/tags:block'
               }
               onMouseDown={(event) => event.preventDefault()}
             >

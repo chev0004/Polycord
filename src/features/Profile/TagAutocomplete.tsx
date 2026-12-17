@@ -40,7 +40,6 @@ type TagAutocompleteProps = {
   suggestOnFocus: boolean;
   suppressed: boolean;
   inputRef: RefObject<HTMLInputElement | null>;
-  onFocusChange: (focused: boolean) => void;
 };
 
 const optionClasses =
@@ -59,7 +58,6 @@ export const TagAutocomplete = ({
   suggestOnFocus,
   suppressed,
   inputRef,
-  onFocusChange,
 }: TagAutocompleteProps) => {
   const t = useTranslations('Profile');
   const locale = useLocale();
@@ -200,15 +198,9 @@ export const TagAutocomplete = ({
             onValueChange(event.target.value);
             setOpen(true);
           }}
-          onFocus={() => {
-            setOpen(true);
-            onFocusChange(true);
-          }}
+          onFocus={() => setOpen(true)}
           onClick={() => setOpen(true)}
-          onBlur={() => {
-            setOpen(false);
-            onFocusChange(false);
-          }}
+          onBlur={() => setOpen(false)}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
           className="flex-1"
