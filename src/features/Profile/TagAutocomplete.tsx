@@ -173,7 +173,7 @@ export const TagAutocomplete = ({
       event.preventDefault();
       setOpen(false);
     } else if (event.key === 'Tab') {
-      if (!event.shiftKey && shown && activeOption && !activeOption.create) {
+      if (!event.shiftKey && shown && activeOption) {
         event.preventDefault();
         choose(activeOption);
       } else {
