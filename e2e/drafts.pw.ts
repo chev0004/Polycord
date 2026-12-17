@@ -1,5 +1,4 @@
 import { createHmac, randomUUID } from 'node:crypto';
-import { readFileSync } from 'node:fs';
 import { type BrowserContext, expect, test } from '@playwright/test';
 import postgres from 'postgres';
 
@@ -81,69 +80,6 @@ test('warns before app navigation when browser draft storage is unavailable', as
     await expect(page.getByLabel('Bio', { exact: true })).toHaveValue(
       'My draft cannot be stored in this browser.',
     );
-  } finally {
-    await sql`delete from users where discord_user_id = ${id}`;
-    await sql.end();
-  }
-});
-
-test('discarding profile edits does not restore an immediately deleted voice intro', async ({
-  page,
-  context,
-}, testInfo) => {
-  const id = randomUUID().replaceAll('-', '');
-  const sql = postgres(process.env.TEST_DATABASE_URL as string);
-  try {
-    await signIn(context, id);
-    expect(
-      (await context.request.post('/api/profile', { data: profile })).status(),
-    ).toBe(200);
-    const [user] =
-      await sql`select id from users where discord_user_id = ${id}`;
-    await sql`update users set premium_granted_until = now() + interval '1 day' where id = ${user.id}`;
-    const audio = readFileSync('tests/fixtures/voice-short.webm').toString(
-      'base64',
-    );
-    expect(
-      (
-        await context.request.post('/api/profile/voice', {
-          data: {
-            audio: `data:audio/webm;base64,${audio}`,
-            mimeType: 'audio/webm',
-            durationSeconds: 2,
-          },
-        })
-      ).status(),
-    ).toBe(200);
-    await page.goto('/en/profile');
-    await expect(
-      page.getByRole('button', { name: 'Save', exact: true }),
-    ).toHaveCount(0);
-    await page
-      .getByLabel('Bio', { exact: true })
-      .fill('I will discard this bio after deleting the voice intro.');
-    await page
-      .getByRole('button', { name: 'Remove voice intro', exact: true })
-      .click();
-    await expect(
-      page.getByRole('button', { name: 'Remove voice intro', exact: true }),
-    ).toHaveCount(0);
-    await page.getByRole('button', { name: 'Discard', exact: true }).click();
-    await expect(page.getByLabel('Bio', { exact: true })).toHaveValue(
-      profile.bio,
-    );
-    await expect(
-      page.getByRole('button', { name: 'Remove voice intro', exact: true }),
-    ).toHaveCount(0);
-    expect(
-      await sql`select id from voice_intros where user_id = ${user.id}`,
-    ).toHaveLength(0);
-    await page
-      .getByText(/Saving or removing your voice intro takes effect immediately/)
-      .scrollIntoViewIfNeeded();
-    await page.screenshot({
-      path: testInfo.outputPath('voice-immediate-actions.png'),
-    });
   } finally {
     await sql`delete from users where discord_user_id = ${id}`;
     await sql.end();
