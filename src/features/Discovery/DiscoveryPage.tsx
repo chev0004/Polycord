@@ -465,7 +465,10 @@ export const DiscoveryPage = ({
       groupSizes.slice(0, safePage).reduce((sum, size) => sum + size, 0);
 
   const [debouncedSearch, setDebouncedSearch] = useState(searchQuery);
-  const skipInitialRefresh = useRef(Boolean(discoveryData) && !feedError);
+  const skipInitialRefresh = useRef(
+    Boolean(discoveryData) && !feedError && !discoveryCache.populated(),
+  );
+  const serverRendered = useRef(Boolean(discoveryData) && !feedError);
   const hasLoaded = useRef(Boolean(discoveryData));
   const appliedUrl = useRef<string | null>(null);
   const unmounting = useRef(false);
@@ -689,7 +692,8 @@ export const DiscoveryPage = ({
   useLayoutEffect(() => {
     if (!remote || urlQuery === null || appliedUrl.current === requestUrl)
       return;
-    if (skipInitialRefresh.current && discoveryData) {
+    if (serverRendered.current && discoveryData) {
+      serverRendered.current = false;
       appliedUrl.current = requestUrl;
       discoveryCache.set(
         requestUrl,

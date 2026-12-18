@@ -15,6 +15,7 @@ export const discoveryCache = {
   get: (url: string) => entries.get(url),
   viewer: () => viewer,
   changed: () => changed,
+  populated: () => entries.size > 0,
   begin: (url: string) => {
     const generation = (generations.get(url) ?? 0) + 1;
     generations.set(url, generation);
