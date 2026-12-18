@@ -203,8 +203,8 @@ try {
     'displayTimezone',
     'premiumGrantedUntil',
     'primaryLanguage',
-    'profileId',
     'proficiencyLevel',
+    'profileId',
     'tags',
     'targetLanguage',
     'targetLanguages',
@@ -270,6 +270,9 @@ try {
   assert.deepEqual(rows[0].config, ['search_path=pg_catalog, pg_temp']);
 
   console.log('bot card function passed');
+} catch (error) {
+  console.error(error);
+  process.exitCode = 1;
 } finally {
   await restricted.end();
   await outsider.end();
@@ -277,5 +280,5 @@ try {
   await owner.query(`drop role if exists ${reader}`);
   await owner.query(`drop role if exists ${stranger}`);
   await owner.end();
-  process.exit(0);
+  process.exit();
 }
