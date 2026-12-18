@@ -43,21 +43,43 @@ const followPointer = (list: HTMLElement, drag: Drag) => {
   drag.el.style.transform = `translate(${dx}px, ${dy}px) scale(1.06)`;
 };
 
-const nearestIndex = (list: HTMLElement, drag: Drag) => {
+const insertionIndex = (list: HTMLElement, drag: Drag) => {
+  const style = getComputedStyle(list);
+  const left = Number.parseFloat(style.paddingLeft);
+  const right = list.clientWidth - Number.parseFloat(style.paddingRight);
+  const top = Number.parseFloat(style.paddingTop);
+  const columnGap = Number.parseFloat(style.columnGap) || 0;
+  const rowGap = Number.parseFloat(style.rowGap) || 0;
   const pointer = toListSpace(list, drag.x, drag.y);
   const centerX = pointer.x - drag.grabX + drag.el.offsetWidth / 2;
   const centerY = pointer.y - drag.grabY + drag.el.offsetHeight / 2;
-  let nearest = -1;
+  const others = (Array.from(list.children) as HTMLElement[]).filter(
+    (el) => el !== drag.el,
+  );
+  let nearest = 0;
   let nearestDistance = Number.POSITIVE_INFINITY;
-  (Array.from(list.children) as HTMLElement[]).forEach((el, index) => {
+  for (let slot = 0; slot <= others.length; slot += 1) {
+    let x = left;
+    let y = top;
+    let rowHeight = 0;
+    for (const el of [...others.slice(0, slot), drag.el]) {
+      if (x > left && x + el.offsetWidth > right) {
+        x = left;
+        y += rowHeight + rowGap;
+        rowHeight = 0;
+      }
+      if (el === drag.el) break;
+      x += el.offsetWidth + columnGap;
+      rowHeight = Math.max(rowHeight, el.offsetHeight);
+    }
     const distance =
-      (el.offsetLeft + el.offsetWidth / 2 - centerX) ** 2 +
-      (el.offsetTop + el.offsetHeight / 2 - centerY) ** 2;
+      (x + drag.el.offsetWidth / 2 - centerX) ** 2 +
+      (y + drag.el.offsetHeight / 2 - centerY) ** 2;
     if (distance < nearestDistance) {
-      nearest = index;
+      nearest = slot;
       nearestDistance = distance;
     }
-  });
+  }
   return nearest;
 };
 
@@ -138,8 +160,8 @@ export const ReorderableTagList = ({
       current.frame = 0;
       followPointer(list, current);
       const from = shownRef.current.indexOf(tag);
-      const to = nearestIndex(list, current);
-      if (to === -1 || to === from) return;
+      const to = insertionIndex(list, current);
+      if (to === from) return;
       const reordered = [...shownRef.current];
       reordered.splice(to, 0, ...reordered.splice(from, 1));
       setOrder(reordered);
