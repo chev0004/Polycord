@@ -21,25 +21,38 @@ export const inkBottom = (pixels: Pixels, left = 0, width = WIDTH) => {
   return Math.ceil((last + 1) / (4 * WIDTH));
 };
 
+const sameRow = (to: Buffer, from: Buffer, y: number) => {
+  const start = y * WIDTH * 4;
+  const end = start + WIDTH * 4;
+  return to.compare(from, start, end, start, end) === 0;
+};
+
 export const changedBox = (to: Pixels, from: Pixels): Box | undefined => {
   const next = new Uint32Array(to.buffer, to.byteOffset, to.length / 4);
   const last = new Uint32Array(from.buffer, from.byteOffset, from.length / 4);
+  const nextRows = Buffer.from(to.buffer, to.byteOffset, to.length);
+  const lastRows = Buffer.from(from.buffer, from.byteOffset, from.length);
+  let top = 0;
+  while (top < HEIGHT && sameRow(nextRows, lastRows, top)) top++;
+  if (top === HEIGHT) return undefined;
+  let bottom = HEIGHT - 1;
+  while (sameRow(nextRows, lastRows, bottom)) bottom--;
   let left = WIDTH;
   let right = -1;
-  let top = HEIGHT;
-  let bottom = -1;
-  for (let y = 0, index = 0; y < HEIGHT; y++) {
-    for (let x = 0; x < WIDTH; x++, index++) {
-      if (next[index] === last[index]) continue;
-      if (x < left) left = x;
-      if (x > right) right = x;
-      if (y < top) top = y;
-      bottom = y;
-    }
+  for (let y = top; y <= bottom; y++) {
+    const row = y * WIDTH;
+    for (let x = 0; x < left; x++)
+      if (next[row + x] !== last[row + x]) {
+        left = x;
+        break;
+      }
+    for (let x = WIDTH - 1; x > right; x--)
+      if (next[row + x] !== last[row + x]) {
+        right = x;
+        break;
+      }
   }
-  return right < 0
-    ? undefined
-    : { x: left, y: top, width: right - left + 1, height: bottom - top + 1 };
+  return { x: left, y: top, width: right - left + 1, height: bottom - top + 1 };
 };
 
 export const difference = (to: Pixels, from: Pixels): Layer => {
