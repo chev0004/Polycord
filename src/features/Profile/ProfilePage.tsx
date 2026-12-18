@@ -87,6 +87,7 @@ import { DiscordCardPicker } from './DiscordCard/DiscordCardPicker';
 import { discordCardVars } from './DiscordCard/theme';
 import { useDiscordCardData } from './DiscordCard/useDiscordCardData';
 import { MobileCardEditor } from './MobileCardEditor';
+import { ReorderableTagList } from './ReorderableTagList';
 import { SectionCard } from './SectionCard';
 import {
   type ProfileFormValues,
@@ -272,8 +273,6 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
   const mobileSubmitIdleLabel = isCreate ? t('publish') : t('save');
   const [tagInput, setTagInput] = useState('');
   const [tagBrowsing, setTagBrowsing] = useState(false);
-  const draggedTagIndex = useRef<number | null>(null);
-  const [draggingTag, setDraggingTag] = useState(false);
   const tagInputRef = useRef<HTMLInputElement>(null);
   const browseTags = (browsing: boolean) => {
     setTagBrowsing(browsing);
@@ -732,17 +731,6 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
           setTagInput('');
         };
 
-        const handleMoveTag = (from: number, to: number) => {
-          const reordered = [...currentTags];
-          reordered.splice(to, 0, ...reordered.splice(from, 1));
-          field.onChange(reordered);
-        };
-
-        const stopDraggingTag = () => {
-          draggedTagIndex.current = null;
-          setDraggingTag(false);
-        };
-
         const handleRemoveTag = (indexToRemove: number) => {
           field.onChange(
             currentTags.filter((_, index) => index !== indexToRemove),
@@ -753,43 +741,21 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
           <FormGroup className="group/tags">
             <Label htmlFor={tagsInputId}>{t('tagsLabel')}</Label>
             {currentTags.length > 0 && (
-              <div className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-background-darker p-2.5">
-                {currentTags.slice(0, tagCap).map((tag, index) => (
-                  <span
-                    key={tag}
-                    data-tag-index={index}
-                    className={`touch-none select-none ${draggingTag ? 'cursor-grabbing' : 'cursor-grab'}`}
-                    onPointerDown={(event) => {
-                      if ((event.target as HTMLElement).closest('button')) {
-                        return;
-                      }
-                      event.currentTarget.setPointerCapture(event.pointerId);
-                      draggedTagIndex.current = index;
-                      setDraggingTag(true);
-                    }}
-                    onPointerMove={(event) => {
-                      if (draggedTagIndex.current === null) return;
-                      const target = document
-                        .elementFromPoint(event.clientX, event.clientY)
-                        ?.closest<HTMLElement>('[data-tag-index]');
-                      const to = Number(target?.dataset.tagIndex);
-                      if (!target || to === draggedTagIndex.current) return;
-                      handleMoveTag(draggedTagIndex.current, to);
-                      draggedTagIndex.current = to;
-                    }}
-                    onPointerUp={stopDraggingTag}
-                    onPointerCancel={stopDraggingTag}
-                  >
-                    <Chip
-                      label={tagLabel(tag, locale)}
-                      onRemove={() => handleRemoveTag(index)}
-                      removeLabel={t('removeTag', {
-                        tag: tagLabel(tag, locale),
-                      })}
-                    />
-                  </span>
-                ))}
-              </div>
+              <ReorderableTagList
+                tags={currentTags.slice(0, tagCap)}
+                onReorder={(reordered) =>
+                  field.onChange([...reordered, ...currentTags.slice(tagCap)])
+                }
+                renderTag={(tag, index) => (
+                  <Chip
+                    label={tagLabel(tag, locale)}
+                    onRemove={() => handleRemoveTag(index)}
+                    removeLabel={t('removeTag', {
+                      tag: tagLabel(tag, locale),
+                    })}
+                  />
+                )}
+              />
             )}
             {currentTags.length > tagCap && (
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">

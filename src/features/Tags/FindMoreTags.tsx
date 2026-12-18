@@ -20,20 +20,23 @@ const FETCH_DELAY_MS = 200;
 const TABS: Tab[] = ['related', 'popular'];
 
 const useRelatedTags = (seeds: string[]) => {
-  const key = JSON.stringify(seeds);
-  const [result, setResult] = useState<{ key: string; tags: string[] }>();
+  const key = JSON.stringify([...seeds].sort());
+  const [result, setResult] = useState<string[]>();
 
   useEffect(() => {
     const params = new URLSearchParams();
     for (const seed of JSON.parse(key) as string[])
       params.append('related', seed);
-    if (!params.has('related')) return;
+    if (!params.has('related')) {
+      setResult(undefined);
+      return;
+    }
     const controller = new AbortController();
     const timer = setTimeout(() => {
       fetch(`/api/tags?${params}`, { signal: controller.signal })
         .then((response) => (response.ok ? response.json() : Promise.reject()))
         .then(({ tags }: { tags: string[] }) => {
-          if (!controller.signal.aborted) setResult({ key, tags });
+          if (!controller.signal.aborted) setResult(tags);
         })
         .catch(() => undefined);
     }, FETCH_DELAY_MS);
@@ -43,7 +46,7 @@ const useRelatedTags = (seeds: string[]) => {
     };
   }, [key]);
 
-  return result?.key === key ? result.tags : undefined;
+  return result;
 };
 
 const BrowseTagsLink = ({
