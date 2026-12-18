@@ -148,7 +148,7 @@ export const ProfileSheet = ({
             onSelect: () => setBlockOpen(true),
           },
         ]),
-    ...(staff && !isOwn
+    ...(staff && (!isOwn || staff.role === 'owner')
       ? [
           {
             key: 'moderate',

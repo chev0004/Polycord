@@ -209,7 +209,9 @@ export const PublicProfileClient = ({
             onReport={isOwnProfile ? undefined : () => actions.report(profile)}
             onBlock={isOwnProfile ? undefined : () => actions.block(profile.id)}
             onModerate={
-              staff && !isOwnProfile ? setModerationTrigger : undefined
+              staff && (!isOwnProfile || staff.role === 'owner')
+                ? setModerationTrigger
+                : undefined
             }
             onEdit={
               isOwnProfile ? () => router.push(`/${locale}/profile`) : undefined
