@@ -1494,7 +1494,7 @@ export const ActionSheets = ({
   const ban = useBanReason(sheet === 'ban');
   const suspended = isSuspended(user);
   const protection = protectionOf(store, user);
-  const protectedAccount = protection !== null;
+  const ownAccount = protection === 'self';
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: reset errors only when the sheet opens
   useEffect(() => {
@@ -1532,7 +1532,9 @@ export const ActionSheets = ({
       icon={icon}
       label={label}
       danger={danger}
-      disabled={actions.busy !== null && actions.busy !== action}
+      disabled={
+        ownAccount || (actions.busy !== null && actions.busy !== action)
+      }
       chevron
       onClick={onClick}
     >
@@ -1553,7 +1555,7 @@ export const ActionSheets = ({
       >
         <div className="flex flex-col gap-3.5">
           <SheetUserInfo user={user} showSupporter={store.meRole === 'owner'} />
-          {protectedAccount ? (
+          {protection !== null && !ownAccount ? (
             <ProtectedNotice kind={protection} large />
           ) : (
             <>
