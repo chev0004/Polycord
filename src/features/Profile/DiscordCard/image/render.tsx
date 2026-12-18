@@ -1,5 +1,4 @@
 import 'server-only';
-import { ImageResponse } from 'next/og';
 import { createTranslator } from 'next-intl';
 import type { ComponentType, ReactNode } from 'react';
 import sharp from 'sharp';
@@ -49,6 +48,7 @@ import { createMeasure } from './measure';
 import { cardPalette } from './palette';
 import type { CardImageProps } from './parts';
 import { inkBottom } from './pixels';
+import { rasterize } from './raster';
 import { languageFont } from './scripts';
 import { createTextShaper } from './shape';
 import { staged } from './staging';
@@ -109,7 +109,7 @@ const prepare = async ({ layout, data, banner, accent }: DiscordCard) => {
 
   const sheet = async (element: ReactNode, width: number, height: number) => {
     const content = await text.shape(element);
-    const png = new ImageResponse(
+    return rasterize(
       <div
         style={{
           display: 'flex',
@@ -122,12 +122,6 @@ const prepare = async ({ layout, data, banner, accent }: DiscordCard) => {
         {content}
       </div>,
       { width, height, fonts },
-    );
-    return new Uint8ClampedArray(
-      await sharp(await png.arrayBuffer())
-        .ensureAlpha()
-        .raw()
-        .toBuffer(),
     );
   };
 

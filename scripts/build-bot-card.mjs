@@ -12,7 +12,7 @@ const assets = join(root, 'assets/card');
 
 const provided = {
   'image/fonts': './fonts.js',
-  'next/og': './og.js',
+  'image/raster': './og.js',
   '@/lib/loadTrace': './trace.js',
 };
 
