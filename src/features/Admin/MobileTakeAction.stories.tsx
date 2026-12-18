@@ -225,6 +225,29 @@ export const OwnerProtectedFromOwner: Story = protectedSheet(
   /Owner account/,
 );
 
+export const OwnerOwnAccount: Story = {
+  args: { profileId: 'profile-kenji', displayName: kenji.displayName },
+  beforeEach: () => {
+    clearCases();
+    subject = kenji;
+    return () => {
+      subject = flagged;
+    };
+  },
+  play: async () => {
+    await screen.findByText(`@${kenji.username}`);
+    const sheet = within(
+      screen.getByRole('dialog', { name: kenji.displayName }),
+    );
+    for (const name of [/^Warn/, /^Suspend/, /^Ban/]) {
+      await expect(sheet.getByRole('button', { name })).toBeDisabled();
+    }
+    await expect(
+      sheet.getByRole('button', { name: /^Grant Supporter/ }),
+    ).toBeEnabled();
+  },
+};
+
 export const ChainedSheets: Story = {
   play: async ({ args }) => {
     const sheet = await openedSheet();

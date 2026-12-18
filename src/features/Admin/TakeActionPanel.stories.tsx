@@ -481,14 +481,21 @@ export const OwnerProtectedFromOwner: Story = {
   },
 };
 
-export const OwnAccount: Story = {
+export const OwnerOwnAccount: Story = {
   args: { meId: 'ryan', displayName: 'Ryan Mercer' },
   beforeEach: mockPanelApi('ryan'),
   play: async () => {
     const panel = within(await screen.findByRole('dialog'));
+    const toolbar = within(await panel.findByRole('toolbar'));
+    for (const name of ['Warn', 'Hide profile', 'Suspend', 'Ban']) {
+      await expect(toolbar.getByRole('button', { name })).toBeDisabled();
+    }
     await expect(
-      await panel.findByText(/This is your account/),
+      panel.getByRole('heading', { name: 'Supporter' }),
     ).toBeInTheDocument();
+    await expect(
+      panel.getByRole('button', { name: 'Grant Supporter' }),
+    ).toBeEnabled();
   },
 };
 
