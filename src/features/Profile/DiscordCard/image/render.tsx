@@ -37,7 +37,6 @@ import { MirrorImage } from './layouts/mirror';
 import {
   NowPlayingImage,
   nowPlayingLoop,
-  nowPlayingMarkerMotion,
   nowPlayingMotion,
 } from './layouts/nowPlaying';
 import { OrbitImage, orbitMotion } from './layouts/orbit';
@@ -90,12 +89,7 @@ type DiscordCard = {
   accent: string;
 };
 
-export type NowPlayingMotion = 'record' | 'marker';
-
-const prepare = async (
-  { layout, data, banner, accent }: DiscordCard,
-  nowPlaying: NowPlayingMotion = 'record',
-) => {
+const prepare = async ({ layout, data, banner, accent }: DiscordCard) => {
   const languages = [data.native, ...data.targets];
   const zenText = languages
     .filter(({ code }) => languageFont(code) === 'Zen')
@@ -109,11 +103,7 @@ const prepare = async (
     createTextShaper(data),
   ]);
   const fonts = [...figtree, ...mono, ...zen, ...chinese];
-  const [Layout, layoutMotion] = IMAGE_LAYOUTS[layout];
-  const motion =
-    layout === 'now-playing' && nowPlaying === 'marker'
-      ? nowPlayingMarkerMotion
-      : layoutMotion;
+  const [Layout, motion] = IMAGE_LAYOUTS[layout];
   const palette = cardPalette(banner, accent);
   const measure = createMeasure(fonts, text.widths);
 
@@ -229,10 +219,9 @@ export const renderDiscordCardPart = async (
 export const renderDiscordCardAnimation = async (
   card: DiscordCard,
   measure: LoadMeasure = measureLoad,
-  nowPlaying: NowPlayingMotion = 'record',
 ) => {
   const { motion, ...stage } = await measure('prepare', () =>
-    prepare(card, nowPlaying),
+    prepare(card),
   );
   const count = Math.max(1, card.data.targets.length);
   const { frames, start } = timeline(card.layout, count);

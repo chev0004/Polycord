@@ -13,10 +13,8 @@ import {
   addColumns,
   addLayer,
   clamp,
-  drawSprite,
   type Pixels,
   rotateDisc,
-  type Sprite,
 } from '../pixels';
 import { languageFont } from '../scripts';
 
@@ -30,9 +28,6 @@ const CENTER_Y = 160;
 const RECORD = 128;
 const AVATAR = 61;
 const GROOVES = [...Array(42).keys()].map((ring) => 127 - ring * 3);
-const MARKER_ORBIT = 92;
-const MARKER_RADIUS = 3.6;
-const MARKER_SIZE = 10;
 const SHEEN = [
   { middle: 75, alpha: 0.07 },
   { middle: 255, alpha: 0.05 },
@@ -105,63 +100,6 @@ export const nowPlayingMotion: Motion = async (stage) => {
         (360 * turns * time) / loop,
       );
       shine(frame, AVATAR);
-      const { settled, turning } = rows[active];
-      const fade = turning ? ease(elapsed / FADE) : 1;
-      addLayer(frame, settled, fade);
-      if (turning) addLayer(frame, turning, 1 - fade);
-      const progress = elapsed / DISCORD_CARD_CYCLE;
-      addColumns(frame, bar, (x) => [
-        Math.floor((x + 0.5) / progress),
-        clamp(progress * bar.width - x),
-      ]);
-      return frame;
-    },
-  };
-};
-
-const MARKER: Sprite = {
-  width: MARKER_SIZE,
-  height: MARKER_SIZE,
-  pixels: Uint8ClampedArray.from({ length: MARKER_SIZE ** 2 * 4 }, (_, at) => {
-    const pixel = Math.floor(at / 4);
-    const distance = Math.hypot(
-      (pixel % MARKER_SIZE) + 0.5 - MARKER_SIZE / 2,
-      Math.floor(pixel / MARKER_SIZE) + 0.5 - MARKER_SIZE / 2,
-    );
-    return at % 4 === 3 ? 255 * clamp(MARKER_RADIUS + 0.5 - distance) : 228;
-  }),
-};
-
-export const nowPlayingMarkerMotion: Motion = async (stage) => {
-  const { count } = stage;
-  const loop = nowPlayingLoop(count);
-  const turns = Math.round(loop / SPIN);
-  const base = (await stage.shot()).slice();
-  shine(base, RECORD);
-  const page = (index: number) => Math.floor(index / PAGE);
-  const rows = await eachActive(stage, async (active) => {
-    const previous = (active + count - 1) % count;
-    return {
-      settled: await layer(stage, 'rows', { active }, {}),
-      turning:
-        count > 1 && page(previous) === page(active)
-          ? await layer(stage, 'rows', { active, lit: previous }, {})
-          : undefined,
-    };
-  });
-  const bar = await layer(stage, 'bar');
-
-  return {
-    continuous: loop,
-    paint: ({ time, active, elapsed }) => {
-      const frame = base.slice();
-      const angle = (2 * Math.PI * turns * time) / loop;
-      drawSprite(
-        frame,
-        MARKER,
-        CENTER_X + MARKER_ORBIT * Math.cos(angle) - MARKER_SIZE / 2,
-        CENTER_Y + MARKER_ORBIT * Math.sin(angle) - MARKER_SIZE / 2,
-      );
       const { settled, turning } = rows[active];
       const fade = turning ? ease(elapsed / FADE) : 1;
       addLayer(frame, settled, fade);
