@@ -21,7 +21,7 @@ import {
 } from './animation';
 import { CLOCK_PLACEHOLDER } from './clock';
 import { loadChineseFonts, loadFigtree, loadMono, loadZen } from './fonts';
-import { BASE_PARTS, encodeFrames, joinFrames } from './gif';
+import { BASE_PARTS, encodeFrames } from './gif';
 import { BleedImage, BleedName } from './layouts/bleed';
 import {
   CharacterSelectImage,
@@ -210,28 +210,22 @@ export const renderDiscordCardPart = async (
   );
 };
 
-export const renderDiscordCardAnimation = async (
+export const prepareDiscordCardAnimation = async (
   card: DiscordCard,
   measure: LoadMeasure = measureLoad,
 ) => {
-  const { motion, ...stage } = await measure('prepare', () =>
-    prepare(card),
-  );
+  const { motion, ...stage } = await measure('prepare', () => prepare(card));
   const count = Math.max(1, card.data.targets.length);
   const { frames, start } = timeline(card.layout, count);
   const { paint, continuous } = await measure('motion', () =>
     motion({ ...stage, data: card.data, t, count }),
   );
   const draw = continuous ? paint : resting(paint);
-  return joinFrames([
-    await measure('encode', async () =>
-      encodeFrames(
-        frames,
-        (index) => draw(beatAt(start(index), count)),
-        (index) => start(index + 1) - start(index),
-      ),
-    ),
-  ]);
+  return {
+    frames,
+    paint: (index: number) => draw(beatAt(start(index), count)),
+    delay: (index: number) => start(index + 1) - start(index),
+  };
 };
 
 export const renderDiscordCardStill = async (
