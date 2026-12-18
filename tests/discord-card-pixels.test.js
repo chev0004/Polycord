@@ -1,7 +1,7 @@
 import { expect, mock, test } from 'bun:test';
 
 mock.module('server-only', () => ({}));
-const { changedBox } = await import(
+const { changedBox, drawSprite } = await import(
   '../src/features/Profile/DiscordCard/image/pixels'
 );
 
@@ -56,4 +56,19 @@ test('changedBox finds the same box as a full scan', () => {
     expect(changedBox(after, before)).toEqual(scan(after, before));
   }
   expect(changedBox(frame(), frame())).toBeUndefined();
+});
+
+test('integer sprite positions keep alpha and clip at the card edge', () => {
+  const pixels = frame().fill(255);
+  const sprite = {
+    width: 2,
+    height: 1,
+    pixels: new Uint8ClampedArray([0, 0, 0, 255, 255, 0, 0, 128]),
+  };
+  drawSprite(pixels, sprite, -1, 0);
+  expect([...pixels.slice(0, 8)]).toEqual([
+    255, 127, 127, 255, 255, 255, 255, 255,
+  ]);
+  drawSprite(pixels, sprite, WIDTH - 1, HEIGHT - 1);
+  expect([...pixels.slice(-4)]).toEqual([0, 0, 0, 255]);
 });

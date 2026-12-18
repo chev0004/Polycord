@@ -135,6 +135,15 @@ const color = new Float64Array(4);
 const sample = ({ width, height, pixels }: Sprite, x: number, y: number) => {
   const left = Math.floor(x);
   const top = Math.floor(y);
+  if (x === left && y === top) {
+    const at = (top * width + left) * 4;
+    const alpha = pixels[at + 3] / 255;
+    color[0] = pixels[at] * alpha;
+    color[1] = pixels[at + 1] * alpha;
+    color[2] = pixels[at + 2] * alpha;
+    color[3] = alpha;
+    return color;
+  }
   color.fill(0);
   for (let corner = 0; corner < 4; corner++) {
     const column = left + (corner & 1);
