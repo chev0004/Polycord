@@ -1,35 +1,20 @@
 import 'server-only';
 
 import { eq, inArray, isNull, or, type SQL, sql } from 'drizzle-orm';
-import { isPremiumDiscordId } from '@/lib/entitlements';
+import {
+  hasActivePremiumGrant,
+  hasDiscordAppSubscription,
+  hasDiscordSupporter,
+  isPremiumAccount,
+} from '@/lib/premiumAccount';
 import { type GrantUnit, grantExpiry } from '@/lib/premiumGrant';
 import { db } from './client';
 import {
   discordAppSubscriptions,
   discordPurchases,
   discordSupporterRoles,
-  type User,
   users,
 } from './schema';
-
-const isUpcoming = (date: Date | null) =>
-  date !== null && date.getTime() > Date.now();
-
-export const hasActivePremiumGrant = ({
-  premiumGrantedUntil,
-}: Pick<User, 'premiumGrantedUntil'>) => isUpcoming(premiumGrantedUntil);
-
-export const hasDiscordSupporter = ({
-  discordSupporterRole,
-  discordPaidUntil,
-}: Pick<User, 'discordSupporterRole' | 'discordPaidUntil'>) =>
-  discordSupporterRole || isUpcoming(discordPaidUntil);
-
-export const hasDiscordAppSubscription = ({
-  discordAppSubscribed,
-  discordAppUntil,
-}: Pick<User, 'discordAppSubscribed' | 'discordAppUntil'>) =>
-  discordAppSubscribed || isUpcoming(discordAppUntil);
 
 export const premiumAccountSql = () => {
   const ids = (process.env.POLYCORD_PREMIUM_USER_IDS ?? '')
@@ -46,21 +31,12 @@ export const premiumAccountSql = () => {
   ) as SQL;
 };
 
-export const isPremiumAccount = (
-  user: Pick<
-    User,
-    | 'discordUserId'
-    | 'premiumGrantedUntil'
-    | 'discordSupporterRole'
-    | 'discordPaidUntil'
-    | 'discordAppSubscribed'
-    | 'discordAppUntil'
-  >,
-) =>
-  isPremiumDiscordId(user.discordUserId) ||
-  hasActivePremiumGrant(user) ||
-  hasDiscordSupporter(user) ||
-  hasDiscordAppSubscription(user);
+export {
+  hasActivePremiumGrant,
+  hasDiscordAppSubscription,
+  hasDiscordSupporter,
+  isPremiumAccount,
+};
 
 const discordAppState = (
   discordUserId: string | typeof users.discordUserId,
