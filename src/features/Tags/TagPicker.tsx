@@ -97,8 +97,8 @@ export const TagPicker = ({
     ];
   };
   const sections = sectionsFor();
-  const index = tagIndex(locale);
   const present = sections.map(({ key }) => key);
+  const index = tagIndex(locale).filter((key) => present.includes(key));
   const bandStart = Math.min(...visible.map((key) => index.indexOf(key)));
   const bandEnd = Math.max(...visible.map((key) => index.indexOf(key)));
   const full = selected.length >= limit;
@@ -280,16 +280,15 @@ export const TagPicker = ({
           {indexed ? (
             <div
               aria-hidden
-              className="absolute top-1.5 right-[-8px] bottom-1.5 flex w-[18px] flex-col justify-between"
+              className="absolute top-1.5 right-[-8px] bottom-1.5 flex w-[18px] flex-col justify-center overflow-hidden"
             >
               {index.map((key) => (
                 <button
                   key={key}
                   type="button"
                   tabIndex={-1}
-                  disabled={!present.includes(key)}
                   onClick={() => jump(key)}
-                  className={`block text-center font-semibold text-[10px] leading-none ${
+                  className={`flex min-h-0 flex-[0_1_22px] items-center justify-center font-semibold text-[11px] leading-none ${
                     letterState(key) === 'out'
                       ? 'text-subtle'
                       : 'text-primary-light'
@@ -347,7 +346,6 @@ export const TagPicker = ({
                 key={key}
                 type="button"
                 tabIndex={-1}
-                disabled={!present.includes(key)}
                 onClick={() => jump(key)}
                 className={`inline-flex h-[26px] w-[22px] items-center justify-center font-semibold text-xs transition-colors duration-150 ${
                   state === 'out'
