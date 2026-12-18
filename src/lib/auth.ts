@@ -133,16 +133,17 @@ export const clearSessionCookie = (response: NextResponse) => {
   response.cookies.set(AUTH_SESSION_COOKIE, '', getCookieOptions(0));
 };
 
-export const normalizeDiscordUser = (discordUser: DiscordUser): CurrentUser => {
-  const avatarUrl = discordUser.avatar
-    ? `https://cdn.discordapp.com/avatars/${discordUser.id}/${discordUser.avatar}.${discordUser.avatar.startsWith('a_') ? 'gif' : 'png'}?size=128`
-    : undefined;
+export const discordAvatarUrl = (id: string, hash: string) =>
+  `https://cdn.discordapp.com/avatars/${id}/${hash}.${hash.startsWith('a_') ? 'gif' : 'png'}?size=128`;
 
+export const normalizeDiscordUser = (discordUser: DiscordUser): CurrentUser => {
   return {
     id: discordUser.id,
     name: discordUser.global_name ?? discordUser.username,
     username: discordUser.username,
-    avatarUrl,
+    avatarUrl: discordUser.avatar
+      ? discordAvatarUrl(discordUser.id, discordUser.avatar)
+      : undefined,
   };
 };
 
@@ -197,7 +198,12 @@ export const getSessionIdentity = cache(async () => {
   ]);
   return {
     account:
-      user?.id === session.accountId ? { user, currentUser: session } : null,
+      user?.id === session.accountId
+        ? {
+            user,
+            currentUser: { ...session, avatarUrl: user.avatarUrl ?? undefined },
+          }
+        : null,
     restriction: identityRestriction(user, restriction),
   };
 });

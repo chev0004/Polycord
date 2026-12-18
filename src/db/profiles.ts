@@ -122,7 +122,7 @@ const toUserValues = (user: CurrentUser): NewUser => ({
   discordUserId: user.id,
   discordUsername: user.username ?? user.name,
   displayName: user.name,
-  avatarUrl: user.avatarUrl,
+  avatarUrl: user.avatarUrl ?? null,
 });
 
 const toAvailabilityPattern = (
@@ -387,6 +387,37 @@ export const publiclyVisible = () =>
     isNull(users.bannedAt),
     or(isNull(users.suspendedUntil), lt(users.suspendedUntil, new Date())),
   );
+
+export const getProfileAvatar = async (
+  profileId: string,
+  viewerId: string | null,
+) => {
+  const [row] = await db
+    .select({
+      id: users.id,
+      discordUserId: users.discordUserId,
+      avatarUrl: users.avatarUrl,
+    })
+    .from(profiles)
+    .innerJoin(users, eq(profiles.userId, users.id))
+    .where(and(eq(profiles.id, profileId), publiclyVisible()));
+  if (!row || (viewerId && (await isBlockedEitherWay(viewerId, row.id))))
+    return null;
+  return row;
+};
+
+export const replaceProfileAvatar = async (
+  userId: string,
+  previous: string,
+  avatarUrl: string | null,
+) => {
+  const [updated] = await db
+    .update(users)
+    .set({ avatarUrl, updatedAt: new Date() })
+    .where(and(eq(users.id, userId), eq(users.avatarUrl, previous)))
+    .returning({ id: users.id });
+  return Boolean(updated);
+};
 
 const isVisibleProfile = (row: { profile: Profile; user: User }) =>
   row.profile.isPublic &&
