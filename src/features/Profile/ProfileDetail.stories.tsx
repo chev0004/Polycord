@@ -115,7 +115,7 @@ export const UsernameCopyFeedback: Story = {
   args: {
     profile: {
       ...profile,
-      avatarUrl: 'https://cdn.discordapp.com/avatars/1/yuki.png',
+      avatarUrl: '/icon-192.png',
     },
   },
   render: (args) => {
@@ -153,7 +153,7 @@ export const UsernameCopyFeedback: Story = {
       ).closest('li');
       await expect(toast?.querySelector('img')).toHaveAttribute(
         'src',
-        'https://cdn.discordapp.com/avatars/1/yuki.png',
+        expect.stringContaining('/icon-192.png'),
       );
     }
   },

@@ -18,6 +18,7 @@ The owner does these steps. None of them is automated.
 | --- | --- |
 | `AUTH_SECRET` | New random value, never the staging one |
 | `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` | The Discord application's credentials |
+| `DISCORD_BOT_TOKEN` | Server-only Discord bot token for global user lookups after an avatar returns 404. Use a separate token for staging. Without it, broken avatars show the placeholder. |
 | `DISCORD_REDIRECT_URI` | `https://polycord.net/api/auth/discord/callback` |
 | `POLYCORD_PUBLIC_URL` | `https://polycord.net` |
 | `POLYCORD_ADMIN_USER_IDS` | Current administrators only |

@@ -291,7 +291,7 @@ export const ShareWithAvatar: Story = {
         {...args}
         profiles={createSampleProfiles(t).map((profile) => ({
           ...profile,
-          avatarUrl: 'https://cdn.discordapp.com/embed/avatars/0.png',
+          avatarUrl: '/icon-192.png',
         }))}
       />
     );
@@ -300,7 +300,7 @@ export const ShareWithAvatar: Story = {
     const toast = await shareFirstProfile(canvasElement);
     await expect(toast.querySelector('img')).toHaveAttribute(
       'src',
-      expect.stringContaining('embed/avatars/0.png'),
+      expect.stringContaining('/icon-192.png'),
     );
   },
 };

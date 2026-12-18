@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { expect, within } from '@storybook/test';
+import { expect, waitFor, within } from '@storybook/test';
 import { Avatar } from './Avatar';
 
 const meta: Meta<typeof Avatar> = {
@@ -30,16 +30,55 @@ export const Fallback: Story = {
 
 export const WithImage: Story = {
   args: {
-    avatarUrl: 'https://cdn.discordapp.com/embed/avatars/0.png',
+    avatarUrl: '/icon-192.png',
     size: 'md',
     alt: 'Discord avatar',
   },
-  play: async ({ args, canvasElement }) => {
+  play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
     await expect(canvas.getByAltText('Discord avatar')).toHaveAttribute(
       'src',
-      args.avatarUrl,
+      expect.stringContaining('/icon-192.png'),
+    );
+  },
+};
+
+export const Repair: Story = {
+  args: {
+    profileId: 'd13f3aef-dda1-49aa-aa0e-892ba70bed37',
+    avatarUrl: '/missing-avatar.png',
+    size: 'lg',
+    alt: 'Discord avatar',
+  },
+  beforeEach: () => {
+    const original = globalThis.fetch;
+    let pending = true;
+    globalThis.fetch = Object.assign(
+      async (...args: Parameters<typeof fetch>) => {
+        if (args[0] !== '/api/profile/avatar') return original(...args);
+        if (pending) {
+          pending = false;
+          return new Response(null, { status: 202 });
+        }
+        return Response.json({ avatarUrl: '/icon-192.png' });
+      },
+      { preconnect: original.preconnect },
+    );
+    return () => {
+      globalThis.fetch = original;
+    };
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByText('?');
+    await waitFor(
+      () => {
+        const image = canvas.getByAltText<HTMLImageElement>('Discord avatar');
+        expect(new URL(image.src).pathname).toBe('/icon-192.png');
+        expect(image.naturalWidth).toBeGreaterThan(0);
+      },
+      { timeout: 5000 },
     );
   },
 };

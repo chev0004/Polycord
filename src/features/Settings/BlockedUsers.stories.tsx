@@ -272,7 +272,7 @@ export const ShareFromPreview: Story = {
         ...accounts[0],
         profile: {
           ...kenjiProfile,
-          avatarUrl: 'https://cdn.discordapp.com/embed/avatars/0.png',
+          avatarUrl: '/icon-192.png',
         },
       },
     ],
@@ -291,7 +291,7 @@ export const ShareFromPreview: Story = {
     ) as HTMLElement;
     await expect(toast.querySelector('img')).toHaveAttribute(
       'src',
-      expect.stringContaining('embed/avatars/0.png'),
+      expect.stringContaining('/icon-192.png'),
     );
   },
 };
