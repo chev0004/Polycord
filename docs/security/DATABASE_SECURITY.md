@@ -92,8 +92,31 @@ There are intentionally no RLS policies. The app never queries as `anon` or `aut
 | --- | --- | --- | --- |
 | `set_updated_at()` | `SECURITY INVOKER` | Trigger that stamps `updated_at` | Executable by `PUBLIC` (Postgres default). Calling it directly as RPC fails because it is a trigger function |
 | `discovery_profile_text(...)` | `SECURITY INVOKER`, `IMMUTABLE` | Builds the trigram search text used by `profiles_search_idx` | Executable by `PUBLIC`. Pure function of its arguments, reads no tables |
+| `bot_card.profile_card(text)` | `SECURITY DEFINER`, `STABLE`, `search_path = pg_catalog, pg_temp` | Returns one public profile's card fields as `jsonb` for the bot's fast `/profile` path (BOT-023) | Execute revoked from `PUBLIC`, `anon` and `authenticated`; granted only to the `NOLOGIN` role `bot_card_reader`. The `bot_card` schema is outside `public`, so PostgREST and pg_graphql do not expose it |
 
-Neither function is `SECURITY DEFINER`, so neither can be used to bypass RLS or table privileges. The `pg_trgm` extension is the only extension added by migrations.
+`set_updated_at()` and `discovery_profile_text(...)` are not `SECURITY DEFINER`, so neither can be used to bypass RLS or table privileges. The `pg_trgm` extension is the only extension added by migrations.
+
+## Bot card function
+
+The bot reads a card with one call, `select bot_card.profile_card($1)`, over its own connection (`CARD_DATABASE_URL`). The function is the only thing that login can do:
+
+- It returns the fields a card draws and nothing else. `bio`, session data, email, credentials and every other table stay out of reach.
+- It returns a row only when the profile is public, not hidden by moderation, and the account is not banned or suspended, the same filter as `getPublicProfileByDiscordUserId`.
+- Every table inside it is schema-qualified and `search_path` is pinned, so a temp table or function created by the caller cannot shadow `public.users` (`tests/integration/bot-card-function.mjs`).
+- The function runs with its owner's rights, and the owner is the role that ran the migration (`postgres`). A bug inside it is therefore a bug with full table access, which is why it holds one query with one parameter and no dynamic SQL.
+
+Create the login by hand, once per environment, as a role that can create roles. Type the password yourself and never put it in a migration, a commit, a chat or a log:
+
+```sql
+create role bot_card_login login password '<typed here>' in role bot_card_reader connection limit 8;
+alter role bot_card_login set default_transaction_read_only = on;
+alter role bot_card_login set statement_timeout = '3s';
+alter role bot_card_login set idle_in_transaction_session_timeout = '5s';
+```
+
+Set `CARD_DATABASE_URL` on the bot to that login through the same Supavisor session pooler and TLS settings as the website. The bot refuses to start with `PROFILE_FAST=true` unless the login is a member of `bot_card_reader`, cannot select from `public.users`, and can run the function. Rotate the password by altering the role and updating the bot's environment. To roll back, set `PROFILE_FAST=false` on the bot, then `drop owned by bot_card_login; drop role bot_card_login;`. The function and schema can stay in place, since nothing else can call them.
+
+The bot renders the card from the returned `jsonb` with the same code as the website. Rebuild the bundle after any change under `src/features/Profile/DiscordCard`, `src/lib/cardProfile.ts` or `src/lib/premiumAccount.ts`: `bun scripts/build-bot-card.mjs <Polycord-Bot checkout>`, then commit the generated files in that repository.
 
 ## Storage
 
