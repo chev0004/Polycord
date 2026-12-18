@@ -1,6 +1,7 @@
 import {
   type PointerEvent,
   type ReactNode,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -8,17 +9,18 @@ import {
 
 type ReorderableTagListProps = {
   tags: string[];
-  onMove: (from: number, to: number) => void;
+  onReorder: (tags: string[]) => void;
   renderTag: (tag: string, index: number) => ReactNode;
 };
 
 type Drag = {
+  tag: string;
   el: HTMLElement;
-  index: number;
   grabX: number;
   grabY: number;
   x: number;
   y: number;
+  frame: number;
 };
 
 const ANIMATION = {
@@ -26,28 +28,64 @@ const ANIMATION = {
   easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
 };
 
-const followPointer = (current: Drag | null) => {
-  if (!current) return;
-  current.el.style.transform = '';
-  const { left, top } = current.el.getBoundingClientRect();
-  current.el.style.transform = `translate(${current.x - current.grabX - left}px, ${current.y - current.grabY - top}px) scale(1.06)`;
+const toListSpace = (list: HTMLElement, x: number, y: number) => {
+  const origin = list.getBoundingClientRect();
+  return {
+    x: x - origin.left - list.clientLeft,
+    y: y - origin.top - list.clientTop,
+  };
+};
+
+const followPointer = (list: HTMLElement, drag: Drag) => {
+  const pointer = toListSpace(list, drag.x, drag.y);
+  const dx = pointer.x - drag.grabX - drag.el.offsetLeft;
+  const dy = pointer.y - drag.grabY - drag.el.offsetTop;
+  drag.el.style.transform = `translate(${dx}px, ${dy}px) scale(1.06)`;
+};
+
+const nearestIndex = (list: HTMLElement, drag: Drag) => {
+  const pointer = toListSpace(list, drag.x, drag.y);
+  const centerX = pointer.x - drag.grabX + drag.el.offsetWidth / 2;
+  const centerY = pointer.y - drag.grabY + drag.el.offsetHeight / 2;
+  let nearest = -1;
+  let nearestDistance = Number.POSITIVE_INFINITY;
+  (Array.from(list.children) as HTMLElement[]).forEach((el, index) => {
+    const distance =
+      (el.offsetLeft + el.offsetWidth / 2 - centerX) ** 2 +
+      (el.offsetTop + el.offsetHeight / 2 - centerY) ** 2;
+    if (distance < nearestDistance) {
+      nearest = index;
+      nearestDistance = distance;
+    }
+  });
+  return nearest;
 };
 
 export const ReorderableTagList = ({
   tags,
-  onMove,
+  onReorder,
   renderTag,
 }: ReorderableTagListProps) => {
   const listRef = useRef<HTMLDivElement>(null);
   const positions = useRef(new Map<string, { x: number; y: number }>());
   const drag = useRef<Drag | null>(null);
+  const stopListening = useRef<(() => void) | null>(null);
+  const [order, setOrder] = useState<string[] | null>(null);
   const [draggedTag, setDraggedTag] = useState<string | null>(null);
+  const shown = order ?? tags;
+  const shownRef = useRef(shown);
+  shownRef.current = shown;
+  const onReorderRef = useRef(onReorder);
+  onReorderRef.current = onReorder;
+
+  useEffect(() => () => stopListening.current?.(), []);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the tag order changes
   useLayoutEffect(() => {
-    const items = Array.from(listRef.current?.children ?? []) as HTMLElement[];
+    const list = listRef.current;
+    if (!list) return;
     const next = new Map<string, { x: number; y: number }>();
-    for (const el of items) {
+    for (const el of Array.from(list.children) as HTMLElement[]) {
       const key = el.dataset.tag ?? '';
       const last = { x: el.offsetLeft, y: el.offsetTop };
       const first = positions.current.get(key);
@@ -69,58 +107,81 @@ export const ReorderableTagList = ({
       }
     }
     positions.current = next;
-    followPointer(drag.current);
-  }, [tags]);
+    if (drag.current) followPointer(list, drag.current);
+  }, [shown.join('\u0000')]);
 
-  const startDrag = (event: PointerEvent<HTMLElement>, index: number) => {
-    if ((event.target as HTMLElement).closest('button')) return;
+  const startDrag = (event: PointerEvent<HTMLElement>, tag: string) => {
+    const list = listRef.current;
+    if (
+      !list ||
+      drag.current ||
+      (event.target as HTMLElement).closest('button')
+    )
+      return;
     const el = event.currentTarget;
-    el.setPointerCapture(event.pointerId);
-    const { left, top } = el.getBoundingClientRect();
-    drag.current = {
+    const pointer = toListSpace(list, event.clientX, event.clientY);
+    const current: Drag = {
+      tag,
       el,
-      index,
-      grabX: event.clientX - left,
-      grabY: event.clientY - top,
+      grabX: pointer.x - el.offsetLeft,
+      grabY: pointer.y - el.offsetTop,
       x: event.clientX,
       y: event.clientY,
+      frame: 0,
     };
-    setDraggedTag(el.dataset.tag ?? null);
-    followPointer(drag.current);
-  };
+    drag.current = current;
+    setDraggedTag(tag);
+    document.body.style.userSelect = 'none';
+    followPointer(list, current);
 
-  const moveDrag = (event: PointerEvent<HTMLElement>) => {
-    const current = drag.current;
-    if (!current) return;
-    current.x = event.clientX;
-    current.y = event.clientY;
-    followPointer(current);
-    const list = listRef.current;
-    if (!list) return;
-    const origin = list.getBoundingClientRect();
-    const x = event.clientX - origin.left - list.clientLeft;
-    const y = event.clientY - origin.top - list.clientTop;
-    const to = (Array.from(list.children) as HTMLElement[]).findIndex(
-      (el) =>
-        el !== current.el &&
-        x >= el.offsetLeft &&
-        x <= el.offsetLeft + el.offsetWidth &&
-        y >= el.offsetTop &&
-        y <= el.offsetTop + el.offsetHeight,
-    );
-    if (to === -1) return;
-    onMove(current.index, to);
-    current.index = to;
-  };
+    const update = () => {
+      current.frame = 0;
+      followPointer(list, current);
+      const from = shownRef.current.indexOf(tag);
+      const to = nearestIndex(list, current);
+      if (to === -1 || to === from) return;
+      const reordered = [...shownRef.current];
+      reordered.splice(to, 0, ...reordered.splice(from, 1));
+      setOrder(reordered);
+    };
 
-  const endDrag = () => {
-    const current = drag.current;
-    if (!current) return;
-    drag.current = null;
-    setDraggedTag(null);
-    const from = current.el.style.transform;
-    current.el.style.transform = '';
-    current.el.animate([{ transform: from }, { transform: 'none' }], ANIMATION);
+    const move = (moveEvent: globalThis.PointerEvent) => {
+      current.x = moveEvent.clientX;
+      current.y = moveEvent.clientY;
+      current.frame ||= requestAnimationFrame(update);
+    };
+
+    const commit = () => {
+      if (drag.current) return;
+      const final = shownRef.current;
+      setOrder(null);
+      if (final.some((item, index) => item !== tags[index])) {
+        onReorderRef.current(final);
+      }
+    };
+
+    const end = () => {
+      stopListening.current?.();
+      drag.current = null;
+      setDraggedTag(null);
+      const from = el.style.transform;
+      el.style.transform = '';
+      el.animate([{ transform: from }, { transform: 'none' }], ANIMATION)
+        .finished.then(commit)
+        .catch(() => {});
+    };
+
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', end);
+    window.addEventListener('pointercancel', end);
+    stopListening.current = () => {
+      cancelAnimationFrame(current.frame);
+      document.body.style.userSelect = '';
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', end);
+      window.removeEventListener('pointercancel', end);
+      stopListening.current = null;
+    };
   };
 
   return (
@@ -128,15 +189,12 @@ export const ReorderableTagList = ({
       ref={listRef}
       className="relative flex flex-wrap items-center gap-2 rounded-xl border border-line bg-background-darker p-2.5"
     >
-      {tags.map((tag, index) => (
+      {shown.map((tag, index) => (
         <span
           key={tag}
           data-tag={tag}
-          className={`touch-none select-none ${draggedTag ? 'cursor-grabbing' : 'cursor-grab'} ${draggedTag === tag ? 'relative z-10 drop-shadow-lg' : ''}`}
-          onPointerDown={(event) => startDrag(event, index)}
-          onPointerMove={moveDrag}
-          onPointerUp={endDrag}
-          onPointerCancel={endDrag}
+          className={`touch-none select-none will-change-transform ${draggedTag ? 'cursor-grabbing' : 'cursor-grab'} ${draggedTag === tag ? 'z-10 [&>*]:shadow-lg' : ''}`}
+          onPointerDown={(event) => startDrag(event, tag)}
         >
           {renderTag(tag, index)}
         </span>

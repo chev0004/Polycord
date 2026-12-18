@@ -731,12 +731,6 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
           setTagInput('');
         };
 
-        const handleMoveTag = (from: number, to: number) => {
-          const reordered = [...currentTags];
-          reordered.splice(to, 0, ...reordered.splice(from, 1));
-          field.onChange(reordered);
-        };
-
         const handleRemoveTag = (indexToRemove: number) => {
           field.onChange(
             currentTags.filter((_, index) => index !== indexToRemove),
@@ -749,7 +743,9 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
             {currentTags.length > 0 && (
               <ReorderableTagList
                 tags={currentTags.slice(0, tagCap)}
-                onMove={handleMoveTag}
+                onReorder={(reordered) =>
+                  field.onChange([...reordered, ...currentTags.slice(tagCap)])
+                }
                 renderTag={(tag, index) => (
                   <Chip
                     label={tagLabel(tag, locale)}
