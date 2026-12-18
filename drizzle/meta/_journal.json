@@ -351,6 +351,13 @@
       "when": 1797399848672,
       "tag": "0049_default_tag_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1797585394928,
+      "tag": "0050_bot_card_function",
+      "breakpoints": true
     }
   ]
 }
