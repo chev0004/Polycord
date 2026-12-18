@@ -1,5 +1,8 @@
+'use client';
+
 import Image from 'next/image';
-import type { CSSProperties } from 'react';
+import { type CSSProperties, useState } from 'react';
+import { repairAvatar } from './repairAvatar';
 
 const sizeMap = {
   sm: 32,
@@ -10,11 +13,24 @@ const sizeMap = {
 
 type AvatarProps = {
   avatarUrl?: string;
+  profileId?: string;
   size: keyof typeof sizeMap;
   alt?: string;
 };
 
-export const Avatar = ({ avatarUrl, size, alt = '' }: AvatarProps) => {
+export const Avatar = (props: AvatarProps) => (
+  <AvatarImage key={props.avatarUrl} {...props} />
+);
+
+const AvatarImage = ({ avatarUrl, profileId, size, alt = '' }: AvatarProps) => {
+  const [src, setSrc] = useState(avatarUrl);
+  const [attempted, setAttempted] = useState(false);
+  const onError = () => {
+    setSrc(undefined);
+    if (attempted || !profileId || !avatarUrl) return;
+    setAttempted(true);
+    void repairAvatar(profileId, avatarUrl).then(setSrc);
+  };
   const pixelSize = sizeMap[size];
   const style: CSSProperties = {
     width: `${pixelSize}px`,
@@ -29,9 +45,10 @@ export const Avatar = ({ avatarUrl, size, alt = '' }: AvatarProps) => {
 
   return (
     <>
-      {avatarUrl ? (
+      {src ? (
         <Image
-          src={avatarUrl}
+          src={src}
+          onError={onError}
           alt={alt}
           className="flex-shrink-0 rounded-full object-cover"
           style={style}

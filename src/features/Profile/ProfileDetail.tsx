@@ -447,7 +447,11 @@ export const ProfileDetail = ({
           className="-mt-[62px] relative z-[1] justify-self-start rounded-full bg-background-dark p-2"
           style={tinted ? { background: tintedSurface } : undefined}
         >
-          <Avatar avatarUrl={profile.avatarUrl} size="xl" />
+          <Avatar
+            profileId={profile.id}
+            avatarUrl={profile.avatarUrl}
+            size="xl"
+          />
         </div>
         <div className="col-start-2 row-start-1 flex items-center justify-end gap-2 pb-1">
           {bumpPill('mr-1 hidden min-[861px]:inline')}

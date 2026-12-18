@@ -690,7 +690,11 @@ export const ProfileCard = ({
                 : undefined
             }
           >
-            <Avatar avatarUrl={profile.avatarUrl} size="md" />
+            <Avatar
+              profileId={profile.id}
+              avatarUrl={profile.avatarUrl}
+              size="md"
+            />
           </div>
         </div>
 

@@ -212,7 +212,11 @@ export const MobileProfileSheet = ({
               className="rounded-full bg-background-dark p-1.5"
               style={tinted ? { background: tintedSurface } : undefined}
             >
-              <Avatar avatarUrl={profile.avatarUrl} size="lg" />
+              <Avatar
+                profileId={profile.id}
+                avatarUrl={profile.avatarUrl}
+                size="lg"
+              />
             </div>
             {bumped ? (
               <span className="mb-2 whitespace-nowrap rounded-full bg-background-main px-[11px] py-[5px] font-semibold text-[11px] text-foreground uppercase tracking-wide">
