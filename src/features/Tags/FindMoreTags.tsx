@@ -20,7 +20,7 @@ const FETCH_DELAY_MS = 200;
 const TABS: Tab[] = ['related', 'popular'];
 
 const useRelatedTags = (seeds: string[]) => {
-  const key = JSON.stringify(seeds);
+  const key = JSON.stringify([...seeds].sort());
   const [result, setResult] = useState<{ key: string; tags: string[] }>();
 
   useEffect(() => {
