@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { createPortal } from 'react-dom';
 
 type ReorderableTagListProps = {
   tags: string[];
@@ -36,11 +37,8 @@ const toListSpace = (list: HTMLElement, x: number, y: number) => {
   };
 };
 
-const followPointer = (list: HTMLElement, drag: Drag) => {
-  const pointer = toListSpace(list, drag.x, drag.y);
-  const dx = pointer.x - drag.grabX - drag.el.offsetLeft;
-  const dy = pointer.y - drag.grabY - drag.el.offsetTop;
-  drag.el.style.transform = `translate(${dx}px, ${dy}px) scale(1.06)`;
+const followPointer = (node: HTMLElement, drag: Drag) => {
+  node.style.transform = `translate(${drag.x - drag.grabX}px, ${drag.y - drag.grabY}px) scale(1.06)`;
 };
 
 const insertionIndex = (list: HTMLElement, drag: Drag) => {
@@ -89,11 +87,12 @@ export const ReorderableTagList = ({
   renderTag,
 }: ReorderableTagListProps) => {
   const listRef = useRef<HTMLDivElement>(null);
+  const floatRef = useRef<HTMLDivElement | null>(null);
   const positions = useRef(new Map<string, { x: number; y: number }>());
   const drag = useRef<Drag | null>(null);
   const stopListening = useRef<(() => void) | null>(null);
   const [order, setOrder] = useState<string[] | null>(null);
-  const [draggedTag, setDraggedTag] = useState<string | null>(null);
+  const [floating, setFloating] = useState<string | null>(null);
   const shown = order ?? tags;
   const shownRef = useRef(shown);
   shownRef.current = shown;
@@ -112,11 +111,7 @@ export const ReorderableTagList = ({
       const last = { x: el.offsetLeft, y: el.offsetTop };
       const first = positions.current.get(key);
       next.set(key, last);
-      if (
-        first &&
-        el !== drag.current?.el &&
-        (first.x !== last.x || first.y !== last.y)
-      ) {
+      if (first && (first.x !== last.x || first.y !== last.y)) {
         el.animate(
           [
             {
@@ -129,7 +124,6 @@ export const ReorderableTagList = ({
       }
     }
     positions.current = next;
-    if (drag.current) followPointer(list, drag.current);
   }, [shown.join('\u0000')]);
 
   const startDrag = (event: PointerEvent<HTMLElement>, tag: string) => {
@@ -141,24 +135,23 @@ export const ReorderableTagList = ({
     )
       return;
     const el = event.currentTarget;
-    const pointer = toListSpace(list, event.clientX, event.clientY);
+    const rect = el.getBoundingClientRect();
     const current: Drag = {
       tag,
       el,
-      grabX: pointer.x - el.offsetLeft,
-      grabY: pointer.y - el.offsetTop,
+      grabX: event.clientX - rect.left,
+      grabY: event.clientY - rect.top,
       x: event.clientX,
       y: event.clientY,
       frame: 0,
     };
     drag.current = current;
-    setDraggedTag(tag);
+    setFloating(tag);
     document.body.style.userSelect = 'none';
-    followPointer(list, current);
 
     const update = () => {
       current.frame = 0;
-      followPointer(list, current);
+      if (floatRef.current) followPointer(floatRef.current, current);
       const from = shownRef.current.indexOf(tag);
       const to = insertionIndex(list, current);
       if (to === from) return;
@@ -176,6 +169,7 @@ export const ReorderableTagList = ({
     const commit = () => {
       if (drag.current) return;
       const final = shownRef.current;
+      setFloating(null);
       setOrder(null);
       if (final.some((item, index) => item !== tags[index])) {
         onReorderRef.current(final);
@@ -185,10 +179,20 @@ export const ReorderableTagList = ({
     const end = () => {
       stopListening.current?.();
       drag.current = null;
-      setDraggedTag(null);
-      const from = el.style.transform;
-      el.style.transform = '';
-      el.animate([{ transform: from }, { transform: 'none' }], ANIMATION)
+      const float = floatRef.current;
+      if (!float) {
+        commit();
+        return;
+      }
+      const slot = el.getBoundingClientRect();
+      float
+        .animate(
+          [
+            { transform: float.style.transform },
+            { transform: `translate(${slot.left}px, ${slot.top}px)` },
+          ],
+          { ...ANIMATION, fill: 'forwards' },
+        )
         .finished.then(commit)
         .catch(() => {});
     };
@@ -215,12 +219,25 @@ export const ReorderableTagList = ({
         <span
           key={tag}
           data-tag={tag}
-          className={`touch-none select-none will-change-transform ${draggedTag ? 'cursor-grabbing' : 'cursor-grab'} ${draggedTag === tag ? 'z-10 [&>*]:shadow-lg' : ''}`}
+          className={`touch-none select-none ${floating ? 'cursor-grabbing' : 'cursor-grab'} ${floating === tag ? 'invisible' : ''}`}
           onPointerDown={(event) => startDrag(event, tag)}
         >
           {renderTag(tag, index)}
         </span>
       ))}
+      {floating &&
+        createPortal(
+          <div
+            ref={(node) => {
+              floatRef.current = node;
+              if (node && drag.current) followPointer(node, drag.current);
+            }}
+            className="pointer-events-none fixed top-0 left-0 z-[100] font-figtree [&>*]:shadow-lg"
+          >
+            {renderTag(floating, shown.indexOf(floating))}
+          </div>,
+          document.body,
+        )}
     </div>
   );
 };
