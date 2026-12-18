@@ -27,7 +27,7 @@ export const Segmented = <
           role="tab"
           aria-selected={value === id}
           onClick={() => onChange(id)}
-          className={`rounded-full px-3.5 py-1.5 font-semibold text-[13px] transition-colors duration-150 ${full ? 'flex-1 text-center' : ''} ${
+          className={`whitespace-nowrap rounded-full px-3.5 py-1.5 font-semibold text-[13px] transition-colors duration-150 ${full ? 'flex-auto text-center' : ''} ${
             value === id
               ? 'bg-primary-dark text-foreground'
               : 'text-muted hover:text-foreground'
