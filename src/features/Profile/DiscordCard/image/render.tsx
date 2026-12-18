@@ -22,7 +22,7 @@ import {
 } from './animation';
 import { CLOCK_PLACEHOLDER } from './clock';
 import { loadChineseFonts, loadFigtree, loadMono, loadZen } from './fonts';
-import { BASE_PARTS, encodeFrames } from './gif';
+import { BASE_PARTS, encodeFrames, joinFrames } from './gif';
 import { BleedImage, BleedName } from './layouts/bleed';
 import {
   CharacterSelectImage,
@@ -37,6 +37,7 @@ import { MirrorImage } from './layouts/mirror';
 import {
   NowPlayingImage,
   nowPlayingLoop,
+  nowPlayingMarkerMotion,
   nowPlayingMotion,
 } from './layouts/nowPlaying';
 import { OrbitImage, orbitMotion } from './layouts/orbit';
@@ -89,7 +90,12 @@ type DiscordCard = {
   accent: string;
 };
 
-const prepare = async ({ layout, data, banner, accent }: DiscordCard) => {
+export type NowPlayingMotion = 'record' | 'marker';
+
+const prepare = async (
+  { layout, data, banner, accent }: DiscordCard,
+  nowPlaying: NowPlayingMotion = 'record',
+) => {
   const languages = [data.native, ...data.targets];
   const zenText = languages
     .filter(({ code }) => languageFont(code) === 'Zen')
@@ -103,7 +109,11 @@ const prepare = async ({ layout, data, banner, accent }: DiscordCard) => {
     createTextShaper(data),
   ]);
   const fonts = [...figtree, ...mono, ...zen, ...chinese];
-  const [Layout, motion] = IMAGE_LAYOUTS[layout];
+  const [Layout, layoutMotion] = IMAGE_LAYOUTS[layout];
+  const motion =
+    layout === 'now-playing' && nowPlaying === 'marker'
+      ? nowPlayingMarkerMotion
+      : layoutMotion;
   const palette = cardPalette(banner, accent);
   const measure = createMeasure(fonts, text.widths);
 
@@ -173,6 +183,15 @@ const prepare = async ({ layout, data, banner, accent }: DiscordCard) => {
 const loopOf = (layout: DiscordCardLayout, count: number) =>
   layout === 'now-playing' ? nowPlayingLoop(count) : count * DISCORD_CARD_CYCLE;
 
+const timeline = (layout: DiscordCardLayout, count: number) => {
+  const loop = loopOf(layout, count);
+  const frames = Math.round((loop * FPS) / 1000);
+  return {
+    frames,
+    start: (index: number) => Math.round((index * loop) / frames),
+  };
+};
+
 export const renderDiscordCardPart = async (
   card: DiscordCard,
   part: number,
@@ -183,9 +202,7 @@ export const renderDiscordCardPart = async (
     prepare({ ...card, data }),
   );
   const count = Math.max(1, data.targets.length);
-  const loop = loopOf(card.layout, count);
-  const frames = Math.round((loop * FPS) / 1000);
-  const start = (index: number) => Math.round((index * loop) / frames);
+  const { frames, start } = timeline(card.layout, count);
   const size = Math.ceil(frames / BASE_PARTS.length);
   const from = part * size;
   const to = Math.min(frames, from + size);
@@ -207,6 +224,31 @@ export const renderDiscordCardPart = async (
       to,
     ),
   );
+};
+
+export const renderDiscordCardAnimation = async (
+  card: DiscordCard,
+  measure: LoadMeasure = measureLoad,
+  nowPlaying: NowPlayingMotion = 'record',
+) => {
+  const { motion, ...stage } = await measure('prepare', () =>
+    prepare(card, nowPlaying),
+  );
+  const count = Math.max(1, card.data.targets.length);
+  const { frames, start } = timeline(card.layout, count);
+  const { paint, continuous } = await measure('motion', () =>
+    motion({ ...stage, data: card.data, t, count }),
+  );
+  const draw = continuous ? paint : resting(paint);
+  return joinFrames([
+    await measure('encode', async () =>
+      encodeFrames(
+        frames,
+        (index) => draw(beatAt(start(index), count)),
+        (index) => start(index + 1) - start(index),
+      ),
+    ),
+  ]);
 };
 
 export const renderDiscordCardStill = async (
