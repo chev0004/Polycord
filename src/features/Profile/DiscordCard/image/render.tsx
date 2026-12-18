@@ -1,5 +1,4 @@
 import 'server-only';
-import { ImageResponse } from 'next/og';
 import { createTranslator } from 'next-intl';
 import type { ComponentType, ReactNode } from 'react';
 import sharp from 'sharp';
@@ -49,6 +48,7 @@ import { createMeasure } from './measure';
 import { cardPalette } from './palette';
 import type { CardImageProps } from './parts';
 import { inkBottom } from './pixels';
+import { rasterize } from './raster';
 import { languageFont } from './scripts';
 import { createTextShaper } from './shape';
 import { staged } from './staging';
@@ -109,7 +109,7 @@ const prepare = async ({ layout, data, banner, accent }: DiscordCard) => {
 
   const sheet = async (element: ReactNode, width: number, height: number) => {
     const content = await text.shape(element);
-    const png = new ImageResponse(
+    return rasterize(
       <div
         style={{
           display: 'flex',
@@ -122,12 +122,6 @@ const prepare = async ({ layout, data, banner, accent }: DiscordCard) => {
         {content}
       </div>,
       { width, height, fonts },
-    );
-    return new Uint8ClampedArray(
-      await sharp(await png.arrayBuffer())
-        .ensureAlpha()
-        .raw()
-        .toBuffer(),
     );
   };
 
@@ -173,6 +167,15 @@ const prepare = async ({ layout, data, banner, accent }: DiscordCard) => {
 const loopOf = (layout: DiscordCardLayout, count: number) =>
   layout === 'now-playing' ? nowPlayingLoop(count) : count * DISCORD_CARD_CYCLE;
 
+const timeline = (layout: DiscordCardLayout, count: number) => {
+  const loop = loopOf(layout, count);
+  const frames = Math.round((loop * FPS) / 1000);
+  return {
+    frames,
+    start: (index: number) => Math.round((index * loop) / frames),
+  };
+};
+
 export const renderDiscordCardPart = async (
   card: DiscordCard,
   part: number,
@@ -183,9 +186,7 @@ export const renderDiscordCardPart = async (
     prepare({ ...card, data }),
   );
   const count = Math.max(1, data.targets.length);
-  const loop = loopOf(card.layout, count);
-  const frames = Math.round((loop * FPS) / 1000);
-  const start = (index: number) => Math.round((index * loop) / frames);
+  const { frames, start } = timeline(card.layout, count);
   const size = Math.ceil(frames / BASE_PARTS.length);
   const from = part * size;
   const to = Math.min(frames, from + size);
@@ -207,6 +208,24 @@ export const renderDiscordCardPart = async (
       to,
     ),
   );
+};
+
+export const prepareDiscordCardAnimation = async (
+  card: DiscordCard,
+  measure: LoadMeasure = measureLoad,
+) => {
+  const { motion, ...stage } = await measure('prepare', () => prepare(card));
+  const count = Math.max(1, card.data.targets.length);
+  const { frames, start } = timeline(card.layout, count);
+  const { paint, continuous } = await measure('motion', () =>
+    motion({ ...stage, data: card.data, t, count }),
+  );
+  const draw = continuous ? paint : resting(paint);
+  return {
+    frames,
+    paint: (index: number) => draw(beatAt(start(index), count)),
+    delay: (index: number) => start(index + 1) - start(index),
+  };
 };
 
 export const renderDiscordCardStill = async (

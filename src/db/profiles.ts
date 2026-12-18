@@ -18,20 +18,11 @@ import { z } from 'zod';
 import {
   type AvailabilityPattern,
   availabilityPatternToPreset,
-  availabilityPresetToPattern,
 } from '@/constants/availability';
-import { isValidAvailability } from '@/constants/languages';
 import type { ProfileField } from '@/features/Admin/types';
-import {
-  type CardTheme,
-  CUSTOM_CARD_THEME_ID,
-  findCardTheme,
-  getCustomCardTheme,
-  getFreeCardTheme,
-  PREMIUM_CARD_THEMES,
-} from '@/features/Discovery/cardTheme';
 import type { DiscoveryProfile } from '@/features/Discovery/ProfileCard';
 import type { CurrentUser } from '@/lib/auth-session';
+import { toAvailabilityPattern, toCardTheme } from '@/lib/cardProfile';
 import { normalizeTags } from '@/lib/defaultTags';
 import { entitlementLimit } from '@/lib/entitlements';
 import {
@@ -55,6 +46,8 @@ import {
   users,
   voiceIntros,
 } from './schema';
+
+export { toCardTheme };
 
 export type ProfileValues = Pick<
   NewProfile,
@@ -88,64 +81,12 @@ type ProfileWithUser = {
   user: User;
 };
 
-export const toCardTheme = (profile: Profile, premium: boolean): CardTheme => {
-  let theme: CardTheme | undefined;
-
-  if (profile.cardColor === CUSTOM_CARD_THEME_ID) {
-    theme =
-      premium && profile.customGradientFrom && profile.customGradientTo
-        ? getCustomCardTheme({
-            from: profile.customGradientFrom,
-            to: profile.customGradientTo,
-          })
-        : undefined;
-  } else if (
-    profile.cardColor &&
-    (premium ||
-      !PREMIUM_CARD_THEMES.some(
-        (candidate) => candidate.id === profile.cardColor,
-      ))
-  ) {
-    theme = findCardTheme(profile.cardColor);
-  }
-
-  theme ??= getFreeCardTheme(0);
-
-  if (premium && profile.accentOverride) {
-    return { ...theme, accent: profile.accentOverride };
-  }
-
-  return theme;
-};
-
 const toUserValues = (user: CurrentUser): NewUser => ({
   discordUserId: user.id,
   discordUsername: user.username ?? user.name,
   displayName: user.name,
   avatarUrl: user.avatarUrl ?? null,
 });
-
-const toAvailabilityPattern = (
-  profile: Profile,
-): AvailabilityPattern | undefined => {
-  if (profile.availabilityDays) {
-    return {
-      days: profile.availabilityDays as AvailabilityPattern['days'],
-      from: profile.availabilityFrom ?? '',
-      to: profile.availabilityTo ?? '',
-      anyTime: profile.availabilityAnyTime || undefined,
-    };
-  }
-
-  if (
-    isValidAvailability(profile.availability) &&
-    profile.availability !== 'flexible'
-  ) {
-    return availabilityPresetToPattern(profile.availability);
-  }
-
-  return undefined;
-};
 
 const toAvailabilityColumns = (pattern: AvailabilityPattern | null) => {
   if (!pattern) {
