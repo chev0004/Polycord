@@ -1134,6 +1134,7 @@ export const ActionBar = ({
   >(null);
   const protection = protectionOf(store, user);
   const protectedAccount = protection !== null;
+  const ownAccount = protection === 'self';
   const dismissible = canDismiss && canDismissReports(store, user);
   const suspended = isSuspended(user);
 
@@ -1204,7 +1205,7 @@ export const ActionBar = ({
         key={action}
         type="button"
         aria-label={label}
-        disabled={busy !== null}
+        disabled={busy !== null || ownAccount}
         onClick={onClick}
         className={`group relative flex h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 border-line border-l transition-colors duration-150 first:border-l-0 focus-visible:bg-background-main disabled:cursor-not-allowed disabled:opacity-40 max-md:h-[58px] ${working ? 'disabled:opacity-100' : ''} ${
           tone === 'danger'
@@ -1242,7 +1243,7 @@ export const ActionBar = ({
 
   return (
     <div className="flex flex-col border-line border-b bg-background-dark">
-      {protectedAccount ? (
+      {protectedAccount && !ownAccount ? (
         <div className="px-4 py-3 md:px-5">
           <ProtectedNotice kind={protection} />
         </div>
