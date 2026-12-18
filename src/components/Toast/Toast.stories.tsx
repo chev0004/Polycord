@@ -97,12 +97,7 @@ export const AutoDismiss: Story = {
 };
 
 export const WithAvatar: Story = {
-  render: () => (
-    <ToastDemo
-      duration={60000}
-      iconUrl="https://cdn.discordapp.com/embed/avatars/0.png"
-    />
-  ),
+  render: () => <ToastDemo duration={60000} iconUrl="/icon-192.png" />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
