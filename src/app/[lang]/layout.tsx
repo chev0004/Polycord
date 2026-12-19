@@ -35,7 +35,7 @@ export async function generateMetadata({
     description: t('description'),
     openGraph: {
       images: {
-        url: `/link-preview-${lang}.png`,
+        url: `/link-preview-${lang}.png?v=2`,
         width: 1200,
         height: 630,
         alt: t('previewAlt'),
