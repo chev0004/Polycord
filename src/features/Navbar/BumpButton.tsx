@@ -4,6 +4,7 @@ import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { MdArrowUpward, MdOutlineSchedule } from 'react-icons/md';
 import { Button } from '@/components/Button';
+import { DockBumpPill } from '@/features/Navigation/DockBumpPill';
 import { useBumpCountdown } from './useBumpCountdown';
 
 type BumpButtonProps = {
@@ -52,6 +53,13 @@ export const BumpButton = ({
     next.current?.focus();
   };
 
+  const label = cooling
+    ? wide
+      ? cooldownLabel
+      : countdown
+    : t(wide ? 'Navigation.dockBump' : 'UserMenu.bumpProfile');
+  const ring = hintOpen ? 'shadow-[0_0_0_4px_rgba(193,213,233,0.45)]' : '';
+
   return (
     <>
       {hintOpen
@@ -85,40 +93,38 @@ export const BumpButton = ({
               disabled={disabled}
               aria-disabled={tapForTime || undefined}
               aria-label={wide ? undefined : cooldownLabel}
-              className={`flex select-none items-center justify-center overflow-hidden rounded-full font-bold font-figtree transition-[background-color,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.98] disabled:cursor-not-allowed ${
-                wide ? 'h-full w-full text-base' : 'h-9 pr-3.5 pl-1 text-sm'
-              } ${
-                cooling
-                  ? `bg-white/10 ${compact ? 'text-muted' : 'text-soft'}`
-                  : 'bg-primary text-on-primary enabled:hover:bg-primary-light disabled:opacity-50'
-              } ${hintOpen ? 'shadow-[0_0_0_4px_rgba(193,213,233,0.45)]' : ''}`}
+              className={
+                wide
+                  ? `peer pointer-events-auto absolute select-none rounded-full disabled:cursor-not-allowed ${
+                      compact
+                        ? 'top-[var(--bump-drop)] left-[calc(50%-24px)] h-12 w-12'
+                        : 'inset-0'
+                    } ${ring}`
+                  : `flex h-9 select-none items-center justify-center overflow-hidden rounded-full pr-3.5 pl-1 font-bold font-figtree text-sm transition-[background-color,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.98] disabled:cursor-not-allowed ${
+                      cooling
+                        ? 'bg-white/10 text-soft'
+                        : 'bg-primary text-on-primary enabled:hover:bg-primary-light disabled:opacity-50'
+                    } ${ring}`
+              }
             >
               {wide ? (
-                <Icon size={compact ? 24 : 20} />
+                <span className="sr-only">{label}</span>
               ) : (
-                <span
-                  className={`flex h-7 w-7 items-center justify-center rounded-full bg-background-main ${cooling ? 'text-soft' : 'text-primary'}`}
-                >
-                  <Icon size={16} />
-                </span>
+                <>
+                  <span
+                    className={`flex h-7 w-7 items-center justify-center rounded-full bg-background-main ${cooling ? 'text-soft' : 'text-primary'}`}
+                  >
+                    <Icon size={16} />
+                  </span>
+                  <span className="ml-2 max-w-[14rem] overflow-hidden whitespace-nowrap">
+                    {label}
+                  </span>
+                </>
               )}
-              <span
-                className={`overflow-hidden whitespace-nowrap transition-[max-width,margin,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                  compact
-                    ? 'ml-0 max-w-0 opacity-0'
-                    : 'ml-2 max-w-[14rem] opacity-100'
-                }`}
-              >
-                {cooling
-                  ? wide
-                    ? cooldownLabel
-                    : countdown
-                  : t(wide ? 'Navigation.dockBump' : 'UserMenu.bumpProfile')}
-              </span>
             </button>
             <span
               aria-hidden
-              className={`-translate-x-1/2 pointer-events-none absolute bottom-[calc(100%+12px)] left-1/2 whitespace-nowrap rounded-full bg-primary px-2.5 py-[5px] font-bold text-on-primary text-xs transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+              className={`-translate-x-1/2 pointer-events-none absolute left-1/2 ${wide ? 'bottom-[calc(100%-var(--bump-drop)+12px)]' : 'bottom-[calc(100%+12px)]'} whitespace-nowrap rounded-full bg-primary px-2.5 py-[5px] font-bold text-on-primary text-xs transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                 tip && tapForTime
                   ? 'translate-y-0 opacity-100'
                   : 'translate-y-1.5 opacity-0'
@@ -126,6 +132,22 @@ export const BumpButton = ({
             >
               {cooldownLabel}
             </span>
+            {wide ? (
+              <DockBumpPill
+                compact={compact}
+                className={
+                  cooling
+                    ? `bg-white/10 ${compact ? 'text-muted' : 'text-soft'}`
+                    : 'bg-primary text-on-primary peer-disabled:opacity-50 peer-[:enabled:hover]:bg-primary-light'
+                }
+                icon={<Icon size={compact ? 24 : 20} />}
+                label={label}
+                readyLabel={t('Navigation.dockBump')}
+                cooldownSample={t('UserMenu.bumpProfileCooldown', {
+                  time: '01:30:00',
+                })}
+              />
+            ) : null}
           </div>
         </Popover.Anchor>
         <Popover.Portal>

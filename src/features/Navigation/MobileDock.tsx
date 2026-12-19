@@ -43,6 +43,21 @@ const routeTab = (route: string): DockTab | null => {
   return null;
 };
 
+const compactShift: Record<DockTab, number> = {
+  discover: -10,
+  inbox: -30,
+  settings: 30,
+  profile: 10,
+};
+
+const shiftEase = (compact: boolean) =>
+  compact
+    ? 'ease-[cubic-bezier(0.1335,1.0313,0.2838,0.9947)]'
+    : 'ease-[cubic-bezier(0.1921,0.9787,0.3167,1)]';
+
+const surfaceClassName =
+  'pointer-events-auto absolute inset-x-12 rounded-[32px] bg-background-darker shadow-[0_0_0_1px_var(--color-line-strong),0_14px_30px_-6px_rgba(0,0,0,0.7)]';
+
 const dockButtonClassName = (on: boolean) =>
   `relative flex h-12 w-12 items-center justify-center rounded-full transition-[color,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.92] ${
     on ? 'text-on-primary' : 'text-muted focus-visible:text-foreground'
@@ -81,7 +96,6 @@ export const MobileDock = ({
   } | null>(null);
   const [tip, setTip] = useState<DockTab | null>(null);
   const rowRef = useRef<HTMLDivElement>(null);
-  const slotRef = useRef<HTMLSpanElement>(null);
   const indicatorRef = useRef<HTMLSpanElement>(null);
   const items = useRef<Partial<Record<DockTab, HTMLElement | null>>>({});
   const previous = useRef<{ left: number; width: number } | null>(null);
@@ -98,7 +112,8 @@ export const MobileDock = ({
     }
 
     const measure = () => ({
-      left: element.offsetLeft,
+      left:
+        (element.offsetParent as HTMLElement).offsetLeft + element.offsetLeft,
       width: element.offsetWidth,
     });
     if (indicatorRef.current) indicatorRef.current.style.transition = '';
@@ -140,7 +155,6 @@ export const MobileDock = ({
       setIndicator({ ...next, stretch: false });
     });
     observer.observe(row);
-    if (slotRef.current) observer.observe(slotRef.current);
 
     return () => {
       observer.disconnect();
@@ -174,7 +188,12 @@ export const MobileDock = ({
     label = labels[id],
     menu = false,
   ) => (
-    <div className="flex flex-1 basis-0 justify-center">
+    <div
+      className={`relative z-[2] flex flex-1 basis-0 justify-center transition-transform duration-500 ${shiftEase(compact)}`}
+      style={{
+        transform: compact ? `translateX(${compactShift[id]}%)` : undefined,
+      }}
+    >
       <button
         ref={(element) => {
           items.current[id] = element;
@@ -196,22 +215,27 @@ export const MobileDock = ({
   return (
     <nav
       aria-label={t('dockLabel')}
-      className={`-translate-x-1/2 fixed bottom-[calc(env(safe-area-inset-bottom)+14px)] left-1/2 flex w-[min(320px,calc(100vw-32px))] flex-col rounded-[32px] bg-background-darker p-2 font-figtree shadow-[0_0_0_1px_var(--color-line-strong),0_14px_30px_-6px_rgba(0,0,0,0.7)] ${bumpHintOpen ? 'z-[70]' : 'z-40'}`}
+      className={`-translate-x-1/2 pointer-events-none fixed bottom-[calc(env(safe-area-inset-bottom)+14px)] left-1/2 flex w-[min(320px,calc(100vw-32px))] flex-col p-2 font-figtree [--bump-drop:58px] ${bumpHintOpen ? 'z-[70]' : 'z-40'}`}
     >
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-[-48px] top-[-48px] bottom-8 overflow-hidden"
+      >
+        <div
+          className={`${surfaceClassName} top-12 h-40 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform ${onBump && compact ? 'translate-y-[var(--bump-drop)]' : ''}`}
+        />
+      </div>
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-[-48px] top-[calc(100%-32px)] bottom-[-64px] overflow-hidden"
+      >
+        <div className={`${surfaceClassName} -top-8 h-16`} />
+      </div>
       <div className="relative">
         {onBump ? (
           <>
-            <div
-              aria-hidden
-              className={`transition-[height] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${compact ? 'h-0' : 'h-[58px]'}`}
-            />
-            <div
-              className={`absolute top-0 z-[2] transition-[width,height,left] duration-[600ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                compact
-                  ? 'left-[calc(50%-24px)] h-12 w-12'
-                  : 'left-0 h-[52px] w-full'
-              }`}
-            >
+            <div aria-hidden className="h-[var(--bump-drop)]" />
+            <div className="pointer-events-none absolute top-0 left-0 z-[2] h-[52px] w-full">
               <BumpButton
                 wide
                 compact={compact}
@@ -224,18 +248,31 @@ export const MobileDock = ({
             </div>
           </>
         ) : null}
-        <div ref={rowRef} className="relative flex items-center">
+        <div
+          ref={rowRef}
+          className="pointer-events-auto relative flex items-center"
+        >
           {indicator ? (
             <span
-              ref={indicatorRef}
-              aria-hidden
-              className={`pointer-events-none absolute top-0 z-[1] h-12 rounded-full bg-primary ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                indicator.stretch
-                  ? 'scale-y-[0.82] transition-[left,width,transform] duration-[170ms]'
-                  : 'transition-[left,width,transform] duration-[340ms]'
-              }`}
-              style={{ left: indicator.left, width: indicator.width }}
-            />
+              className={`pointer-events-none absolute inset-0 z-[1] transition-transform duration-500 ${shiftEase(compact)}`}
+              style={{
+                transform:
+                  compact && tab
+                    ? `translateX(${compactShift[tab] / 4}%)`
+                    : undefined,
+              }}
+            >
+              <span
+                aria-hidden
+                ref={indicatorRef}
+                className={`absolute top-0 h-12 rounded-full bg-primary ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                  indicator.stretch
+                    ? 'scale-y-[0.82] transition-[left,width,transform] duration-[170ms]'
+                    : 'transition-[left,width,transform] duration-[340ms]'
+                }`}
+                style={{ left: indicator.left, width: indicator.width }}
+              />
+            </span>
           ) : null}
           {dockButton(
             'discover',
@@ -269,11 +306,6 @@ export const MobileDock = ({
               ? t('dockInboxUnread', { count: unreadCount })
               : labels.inbox,
           )}
-          <span
-            ref={slotRef}
-            aria-hidden
-            className={`basis-0 transition-[flex-grow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${compact ? 'grow' : 'grow-0'}`}
-          />
           {dockButton(
             'settings',
             () => onNavigate(`/${locale}/settings`),
