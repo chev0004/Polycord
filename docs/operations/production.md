@@ -1,6 +1,6 @@
 # Production Deployment
 
-Production is a separate Netlify site and a separate Supabase project. It shares the package checks with staging but never its site, database, secrets or seed data. Releases come from the `prod` branch, and only the owner deploys them, from a clean Linux checkout with their own credentials. Owner credentials stay in the owner's Codespace secrets, outside GitHub Actions.
+Production is a separate Netlify site and a separate Supabase project. It shares the package checks with staging but never its site, database, secrets or seed data. Releases come from the `prod` branch, and only the owner deploys them, from a clean Linux checkout with their own credentials. Owner credentials stay in a private file in WSL on the owner's PC or in the owner's Codespace secrets, outside GitHub Actions.
 
 The production domain is `polycord.net` once the owner confirms its ownership. Until then, nothing points at it and staging keeps `polycord.chev.dev`.
 
@@ -10,7 +10,7 @@ The owner does these steps. None of them is automated.
 
 1. Point the confirmed domain at a new Netlify site on the same free team. Add `www.polycord.net` as a domain alias so Netlify redirects it to the apex domain. Verify HTTPS on both hosts before launch.
 2. Keep the production Netlify site unlinked from Git. If a repository is linked, stop hosted builds in the project's build settings before deploying. The owner deploy uploads a prepared package.
-3. Create a new Supabase project for production on the free plan. Local development, staging and tests must never point at it. Apply migrations from a clean checkout of the release commit using the production Session pooler URL in Codespaces. Take a [backup](readiness.md#backup) before migrating a database that holds data.
+3. Create a new Supabase project for production on the free plan. Local development, staging and tests must never point at it. Apply migrations from a clean checkout of the release commit using the production Session pooler URL, from WSL or a codespace. Take a [backup](readiness.md#backup) before migrating a database that holds data.
 4. In the Discord developer portal, add `https://polycord.net/api/auth/discord/callback` as a redirect URI. This is part of the approved release setup, not before.
 5. Set the production site's build variables in the Netlify **production** context:
 
@@ -47,15 +47,27 @@ The owner does these steps. None of them is automated.
 1. Choose a `develop` commit whose staging deploy is verified.
 2. Point `prod` at it with `git push origin <sha>:refs/heads/prod`. While Actions minutes remain, the push runs the full Tests suite on `prod`.
 3. Apply any pending migrations to the production database first, following [Migrations](readiness.md#migrations). The package build runs `scripts/check-migrations.ts` and fails if the database is behind.
-4. In a codespace set up as in [owner-run deployment](../staging-deployment.md#owner-run-deployment), run:
+4. Load the owner credentials in an environment set up as in [owner-run deployment](../staging-deployment.md#owner-run-deployment). In WSL:
+
+```sh
+set -a && . ~/.polycord-production.env && set +a
+```
+
+In a codespace:
+
+```sh
+export GITHUB_TOKEN="$POLYCORD_GITHUB_TOKEN" DATABASE_URL="$PRODUCTION_DATABASE_URL"
+unset POLYCORD_GITHUB_TOKEN STAGING_DATABASE_URL PRODUCTION_DATABASE_URL
+```
+
+5. From the checkout, run:
 
 ```sh
 git fetch origin && git switch --detach origin/prod
-export GITHUB_TOKEN="$POLYCORD_GITHUB_TOKEN" DATABASE_URL="$PRODUCTION_DATABASE_URL" \
-  NETLIFY_PRODUCTION_SITE_ID=<site ID> POLYCORD_PRODUCTION_DOMAIN=polycord.net \
+bun install --frozen-lockfile
+export NETLIFY_PRODUCTION_SITE_ID=<site ID> POLYCORD_PRODUCTION_DOMAIN=polycord.net \
   POLYCORD_PRODUCTION_SUPABASE_PROJECT_REF=<approved project ref> \
   NODE_OPTIONS=--max-old-space-size=8192
-unset POLYCORD_GITHUB_TOKEN STAGING_DATABASE_URL PRODUCTION_DATABASE_URL
 node scripts/deploy-production.mjs
 ```
 
