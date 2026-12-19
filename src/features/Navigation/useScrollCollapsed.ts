@@ -8,6 +8,9 @@ export const useScrollCollapsed = () => {
 
   useEffect(() => {
     const scroller = document.scrollingElement ?? document.documentElement;
+    const viewport = window.visualViewport;
+    const viewportHeight = () => window.innerHeight + (viewport?.height ?? 0);
+    let height = viewportHeight();
     let anchor = window.scrollY;
     let frame: number | undefined;
 
@@ -18,7 +21,13 @@ export const useScrollCollapsed = () => {
         scroller.scrollHeight - scroller.clientHeight,
       );
       const y = Math.max(0, window.scrollY);
+      const resized = viewportHeight() !== height;
+      height = viewportHeight();
       anchor = Math.min(anchor, scrollLimit);
+      if (resized && y >= TOP_ZONE) {
+        anchor = y;
+        return;
+      }
       if (y === anchor || (y >= TOP_ZONE && Math.abs(y - anchor) <= STEP))
         return;
       setCollapsed(y >= TOP_ZONE && y > anchor);
