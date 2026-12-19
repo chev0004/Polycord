@@ -112,7 +112,8 @@ export const MobileDock = ({
     }
 
     const measure = () => ({
-      left: element.offsetLeft,
+      left:
+        (element.offsetParent as HTMLElement).offsetLeft + element.offsetLeft,
       width: element.offsetWidth,
     });
     if (indicatorRef.current) indicatorRef.current.style.transition = '';
@@ -253,7 +254,6 @@ export const MobileDock = ({
         >
           {indicator ? (
             <span
-              aria-hidden
               className={`pointer-events-none absolute inset-0 z-[1] transition-transform duration-500 ${shiftEase(compact)}`}
               style={{
                 transform:
@@ -263,6 +263,7 @@ export const MobileDock = ({
               }}
             >
               <span
+                aria-hidden
                 ref={indicatorRef}
                 className={`absolute top-0 h-12 rounded-full bg-primary ease-[cubic-bezier(0.16,1,0.3,1)] ${
                   indicator.stretch
