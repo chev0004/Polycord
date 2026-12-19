@@ -93,7 +93,36 @@ catch up.
 
 The owner can publish staging without GitHub Actions, using the same script and checks. This is the only staging path once the repository is private on GitHub Free, because environment secrets then stop working and repository secrets would reach every pull request job from a branch in this repository. Deployment credentials stay with the owner and never go into GitHub.
 
-The Netlify Next adapter cannot package on Windows, so run it on Linux. The supported environment is a GitHub Codespace on this repository, which uses the separate Codespaces allowance (120 core-hours a month on Free), not Actions minutes.
+The Netlify Next adapter cannot package on Windows, so run it on Linux: Ubuntu under [WSL](#wsl) on the owner's PC, or a GitHub [Codespace](#codespace) on this repository. Codespaces uses its own allowance (120 core-hours a month on Free), not Actions minutes. When that runs out, codespaces stop starting until the monthly reset unless the Codespaces budget allows paid usage.
+
+The script refuses to run on another platform or Node version, from a checkout with local changes or from anything other than the current `develop` tip. Owner-run deploys look for a passed `Full suite` job (nightly, manual or a push to `prod`) on the exact commit. Without one, the script runs the full suite against a disposable local `TEST_DATABASE_URL` named `polycord_test` (or a database with that prefix) with the deployment tokens removed. Then it packages, checks migrations, uploads, verifies the digest, restores the previous deploy on failure and records `staging/published` exactly as the Actions job does. The summary records which validation it used.
+
+### WSL
+
+Once, in PowerShell, install Ubuntu and restart Windows if asked. `--location` puts it on a drive with at least 10 GB free:
+
+```powershell
+wsl --install Ubuntu-24.04 --name Ubuntu --location <folder>
+```
+
+Inside Ubuntu:
+
+1. In `/etc/wsl.conf`, set `appendWindowsPath=false` under `[interop]`, then run `wsl --terminate Ubuntu` from PowerShell. Otherwise the Windows `node` and `bun` can be picked up.
+2. Install Node 22, Bun 1.3.14 and the PostgreSQL 17 client.
+3. Clone the repository into the Linux home folder, not under `/mnt`, and use that checkout only for deploys.
+4. Save `NETLIFY_AUTH_TOKEN` and the production `DATABASE_URL` (Supabase, Connect, Session pooler) in `~/.polycord-production.env`, outside the checkout, and run `chmod 600` on it. Never print it or copy it into the checkout.
+
+The GitHub token comes from the GitHub CLI on Windows for each session and is not stored in Ubuntu:
+
+```powershell
+$env:GITHUB_TOKEN = gh auth token
+$env:WSLENV = 'GITHUB_TOKEN'
+wsl -d Ubuntu --cd ~
+```
+
+Then follow [Releasing a candidate](operations/production.md#releasing-a-candidate). A commit without a passed `Full suite` job also needs a local PostgreSQL 17 server with a `polycord_test` database, and Chromium from `bunx playwright install --with-deps chromium`.
+
+### Codespace
 
 Once, in GitHub, Settings, Codespaces, Secrets, add these user secrets with access limited to `chev0004/Polycord`. Codespaces secret names cannot start with `GITHUB_`:
 
@@ -120,8 +149,6 @@ node scripts/deploy-staging.mjs
 ```
 
 Codespaces puts every user secret into each shell, and the deploy script only strips the names it uses, so the `unset` keeps the original copies away from the test suite. Stop the codespace afterwards. The Postgres container is the disposable test database; it never holds staging or production data.
-
-The script refuses to run on another platform or Node version, from a checkout with local changes or from anything other than the current `develop` tip. Owner-run deploys look for a passed `Full suite` job (nightly, manual or a push to `prod`) on the exact commit. Without one, the script runs the full suite against a disposable local `TEST_DATABASE_URL` named `polycord_test` (or a database with that prefix) with the deployment tokens removed. Then it packages, checks migrations, uploads, verifies the digest, restores the previous deploy on failure and records `staging/published` exactly as the Actions job does. The summary records which validation it used.
 
 ## Making the repository private
 
