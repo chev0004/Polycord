@@ -10,6 +10,7 @@ type PlayWindow = Window & {
   };
   __viewport?: keyof typeof MINIMAL_VIEWPORTS;
   __result?: string;
+  __grown?: number;
 };
 
 const root = join(process.cwd(), 'storybook-static');
@@ -165,7 +166,73 @@ test('reports a new corner pair and rejects a known mismatch', async ({
 });
 
 const bumpScrollStory = 'navigation-mobiledock--bump-scroll';
+
+const resizeWhileScrolling = (page: Page, grow: number, scroll: number) =>
+  page.evaluate(
+    async ([grow, scroll]) => {
+      const view = window as PlayWindow;
+      const viewport = window.visualViewport;
+      if (!viewport) throw new Error('Expected a visual viewport');
+      if (view.__grown === undefined) {
+        view.__grown = 0;
+        const layout = window.innerHeight;
+        const visible = viewport.height;
+        Object.defineProperty(window, 'innerHeight', {
+          configurable: true,
+          get: () => layout + (view.__grown ?? 0),
+        });
+        Object.defineProperty(viewport, 'height', {
+          configurable: true,
+          get: () => visible + (view.__grown ?? 0),
+        });
+      }
+      view.__grown += grow;
+      window.dispatchEvent(new Event('resize'));
+      viewport.dispatchEvent(new Event('resize'));
+      window.scrollBy(0, scroll);
+      await new Promise<void>((resolve) => {
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        );
+      });
+    },
+    [grow, scroll],
+  );
+
 if (!only || only.has(bumpScrollStory)) {
+  test('keeps Bump steady when browser toolbars resize the viewport mid-scroll', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 700 });
+    await page.goto(`/iframe.html?id=${bumpScrollStory}&viewMode=story`);
+    expect(await play(page)).toBe('passed');
+
+    await page.addStyleTag({
+      content: '* { transition-duration: 0s !important }',
+    });
+    const bump = page.getByRole('button', { name: 'Bump profile' });
+    const bumpWidth = () =>
+      bump.evaluate((button) => button.getBoundingClientRect().width);
+
+    await page.evaluate(() => window.scrollTo(0, 600));
+    await expect.poll(bumpWidth).toBeLessThanOrEqual(50);
+
+    await resizeWhileScrolling(page, 120, -40);
+    expect(await bumpWidth()).toBeLessThanOrEqual(50);
+    await page.evaluate(() => window.scrollBy(0, 30));
+    expect(await bumpWidth()).toBeLessThanOrEqual(50);
+
+    await page.evaluate(() => window.scrollBy(0, -20));
+    await expect.poll(bumpWidth).toBeGreaterThan(200);
+    await resizeWhileScrolling(page, -120, 40);
+    expect(await bumpWidth()).toBeGreaterThan(200);
+    await page.evaluate(() => window.scrollBy(0, -20));
+    expect(await bumpWidth()).toBeGreaterThan(200);
+
+    await page.evaluate(() => window.scrollBy(0, 40));
+    await expect.poll(bumpWidth).toBeLessThanOrEqual(50);
+  });
+
   test('keeps Bump compact when a taller viewport clamps scroll', async ({
     page,
   }) => {
