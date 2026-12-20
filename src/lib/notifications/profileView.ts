@@ -52,7 +52,12 @@ export const notifyProfileView = async ({
 
 export type Viewer = Awaited<ReturnType<typeof getCurrentUser>>;
 
-export const interactionActor = async (viewer: NonNullable<Viewer>) => {
+type ViewerIdentity = Pick<
+  NonNullable<Viewer>,
+  'accountId' | 'name' | 'avatarUrl'
+>;
+
+export const interactionActor = async (viewer: ViewerIdentity) => {
   const settings = await getUserSettingsByUserId(viewer.accountId);
   return settings?.hideProfileVisits
     ? null
@@ -70,7 +75,7 @@ export const receiveProfileView = async ({
 }: {
   ownerUserId: string;
   synthetic: boolean;
-  viewer: Viewer;
+  viewer: ViewerIdentity | null;
 }): Promise<void> => {
   if (synthetic || viewer?.accountId === ownerUserId) {
     return;
