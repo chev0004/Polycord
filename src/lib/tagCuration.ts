@@ -149,3 +149,41 @@ export const curationAliases = (curation: Curation) =>
         }))
       : [],
   );
+
+export type Declined = {
+  groups: ReadonlySet<number>;
+  tags: ReadonlySet<string>;
+};
+
+export const noneDeclined: Declined = { groups: new Set(), tags: new Set() };
+
+export const withoutDeclined = (
+  curation: Curation,
+  declined: Declined,
+): Curation => {
+  const kept = curation.groups.flatMap((group) =>
+    group.kind === 'keep' ? group.tags : [],
+  );
+  const groups: Curation['groups'] = [];
+  curation.groups.forEach((group, index) => {
+    if (group.kind === 'keep') return;
+    if (declined.groups.has(index)) {
+      kept.push(...group.tags);
+      return;
+    }
+    kept.push(...group.tags.filter((name) => declined.tags.has(name)));
+    const tags = group.tags.filter((name) => !declined.tags.has(name));
+    if (tags.length) groups.push({ ...group, tags });
+  });
+  if (kept.length) groups.push({ kind: 'keep', tags: kept });
+  const used = new Set(
+    groups.flatMap((group) =>
+      group.kind === 'default' ? [group.category] : [],
+    ),
+  );
+  return {
+    ...curation,
+    categories: curation.categories.filter(({ id }) => used.has(id)),
+    groups,
+  };
+};
