@@ -8,16 +8,24 @@ const snapshotId = '00000000-0000-4000-8000-000000000000';
 const respond = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status });
 
+const saves: unknown[] = [];
+
 const stubFetch = (errors: unknown[]) => {
-  window.fetch = Object.assign(async (input: RequestInfo | URL) => {
-    const url = String(input);
-    if (url.endsWith('/export'))
-      return respond(200, {
-        snapshotId,
-        tags: [{ tag: 'VALO', profiles: 3, related: [] }],
-      });
-    return respond(errors.length ? 422 : 200, { errors });
-  }, window.fetch);
+  saves.length = 0;
+  window.fetch = Object.assign(
+    async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.endsWith('/save') && init?.body)
+        saves.push(JSON.parse(String(init.body)));
+      if (url.endsWith('/export'))
+        return respond(200, {
+          snapshotId,
+          tags: [{ tag: 'VALO', profiles: 3, related: [] }],
+        });
+      return respond(errors.length ? 422 : 200, { errors });
+    },
+    window.fetch,
+  );
 };
 
 const result = JSON.stringify({
@@ -67,8 +75,28 @@ const review = async (canvasElement: HTMLElement) => {
   await expect(canvas.getByText('ヴァロ')).toBeVisible();
   await userEvent.click(canvas.getByRole('button', { name: /留学/ }));
   await expect(canvas.getByText('study abroad')).toBeVisible();
-  await userEvent.click(canvas.getByRole('button', { name: /Unchanged/ }));
   await expect(canvas.getByText('Night owls')).toBeVisible();
+};
+
+const decline = async (canvasElement: HTMLElement) => {
+  stubFetch([]);
+  const canvas = within(canvasElement);
+  await userEvent.click(canvas.getByLabelText('Organized result'));
+  await userEvent.paste(reviewResult);
+  await userEvent.click(canvas.getByRole('button', { name: 'Check result' }));
+  await userEvent.click(
+    await canvas.findByRole('button', { name: "Don't change group" }),
+  );
+  await expect(canvas.getByText('Not changing (2)')).toBeVisible();
+  await expect(
+    canvas.getByText(/0 new default tags, 2 aliases, 1 merge, 1 not changing/),
+  ).toBeVisible();
+  await userEvent.click(
+    canvas.getAllByRole('button', { name: "Don't change" })[0],
+  );
+  await expect(canvas.getByText('Not changed')).toBeVisible();
+  await expect(canvas.getByText(/2 not changing/)).toBeVisible();
+  return canvas;
 };
 
 const meta: Meta<typeof TagsPanel> = {
@@ -119,6 +147,45 @@ export const ReviewMobile: Story = {
   args: { mobile: true },
   parameters: { viewport: { defaultViewport: 'mobile1' } },
   play: async ({ canvasElement }) => review(canvasElement),
+};
+
+export const ReviewDecline: Story = {
+  play: async ({ canvasElement }) => {
+    await decline(canvasElement);
+  },
+};
+
+export const ReviewDeclineMobile: Story = {
+  args: { mobile: true },
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+  play: async ({ canvasElement }) => {
+    await decline(canvasElement);
+  },
+};
+
+export const ReviewDeclineUndo: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = await decline(canvasElement);
+    await userEvent.click(canvas.getAllByRole('button', { name: 'Undo' })[0]);
+    await expect(canvas.getByText('Not changing (1)')).toBeVisible();
+    await expect(canvas.getByRole('heading', { name: 'Yoga' })).toBeVisible();
+  },
+};
+
+export const ReviewDeclineSaves: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = await decline(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(canvas.getByText(/Saved\./)).toBeVisible());
+    await expect(saves.at(-1)).toMatchObject({
+      categories: [],
+      groups: [
+        { kind: 'alias', default: 'valorant', tags: ['ヴァロ'] },
+        { kind: 'merge', into: '留学', tags: ['留学', 'study abroad'] },
+        { kind: 'keep', tags: ['Night owls', 'yoga', 'ヨガ', 'VALO'] },
+      ],
+    });
+  },
 };
 
 export const EmptyResult: Story = {
