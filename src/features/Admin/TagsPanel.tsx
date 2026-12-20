@@ -3,8 +3,9 @@
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { copyText } from '@/lib/clipboard';
-import type { CurationError } from '@/lib/tagCuration';
+import type { Curation, CurationError } from '@/lib/tagCuration';
 import { ActionError, modButton, Spinner } from './ModerationParts';
+import { TagsReview } from './TagsReview';
 import { isReauthError } from './useModeration';
 
 type Problem =
@@ -12,7 +13,7 @@ type Problem =
   | { code: 'format'; message?: string }
   | { code: 'snapshot' };
 
-type Check = { problems: Problem[]; summary?: Summary };
+type Check = { problems: Problem[]; summary?: Summary; result?: Curation };
 
 type Summary = { defaults: number; aliases: number; merges: number };
 
@@ -101,6 +102,9 @@ export const TagsPanel = ({ mobile = false }: { mobile?: boolean }) => {
       setCheck({
         problems,
         summary: problems.length ? undefined : summarize(result),
+        result: problems.length
+          ? undefined
+          : { ...result, categories: result.categories ?? [] },
       });
       setSaved(step === 'save' && status === 200);
     });
@@ -110,12 +114,7 @@ export const TagsPanel = ({ mobile = false }: { mobile?: boolean }) => {
       aria-label={t('tagsTitle')}
       className={`flex flex-col gap-5 bg-background-dark ${mobile ? 'mx-4 rounded-3xl p-[18px]' : 'max-w-[860px] rounded-3xl p-6 shadow-xl'}`}
     >
-      <div className="flex flex-col gap-2">
-        <h2 className="font-bold text-foreground text-lg">{t('tagsTitle')}</h2>
-        <p className="text-[13.5px] text-muted leading-normal">
-          {t('tagsIntro')}
-        </p>
-      </div>
+      <h2 className="font-bold text-foreground text-lg">{t('tagsTitle')}</h2>
 
       <div className="flex flex-col gap-2.5">
         <div className="flex flex-wrap items-center gap-2">
@@ -229,6 +228,10 @@ export const TagsPanel = ({ mobile = false }: { mobile?: boolean }) => {
         <output className="text-[13px] text-soft">
           {saved ? t('tagsSaved') : t('tagsValid', check.summary)}
         </output>
+      ) : null}
+
+      {check?.result ? (
+        <TagsReview key={pasted} result={check.result} mobile={mobile} />
       ) : null}
 
       {failed ? (
