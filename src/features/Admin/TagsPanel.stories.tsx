@@ -35,6 +35,42 @@ const result = JSON.stringify({
   ],
 });
 
+const reviewResult = JSON.stringify({
+  snapshotId,
+  categories: [{ id: 'wellness', labelEn: 'Wellness', labelJa: 'ウェルネス' }],
+  groups: [
+    {
+      kind: 'default',
+      id: 'yoga',
+      category: 'wellness',
+      labelEn: 'Yoga',
+      labelJa: 'ヨガ',
+      readingJa: 'よが',
+      tags: ['yoga', 'ヨガ'],
+    },
+    { kind: 'alias', default: 'valorant', tags: ['VALO', 'ヴァロ'] },
+    { kind: 'merge', into: '留学', tags: ['留学', 'study abroad'] },
+    { kind: 'keep', tags: ['Night owls'] },
+  ],
+});
+
+const review = async (canvasElement: HTMLElement) => {
+  stubFetch([]);
+  const canvas = within(canvasElement);
+  await userEvent.click(canvas.getByLabelText('Organized result'));
+  await userEvent.paste(reviewResult);
+  await userEvent.click(canvas.getByRole('button', { name: 'Check result' }));
+  await expect(
+    await canvas.findByRole('heading', { name: 'Yoga' }),
+  ).toBeVisible();
+  await userEvent.click(canvas.getByRole('button', { name: /VALORANT/ }));
+  await expect(canvas.getByText('ヴァロ')).toBeVisible();
+  await userEvent.click(canvas.getByRole('button', { name: /留学/ }));
+  await expect(canvas.getByText('study abroad')).toBeVisible();
+  await userEvent.click(canvas.getByRole('button', { name: /Unchanged/ }));
+  await expect(canvas.getByText('Night owls')).toBeVisible();
+};
+
 const meta: Meta<typeof TagsPanel> = {
   title: 'Features/Admin/TagsPanel',
   component: TagsPanel,
@@ -72,6 +108,28 @@ export const Saves: Story = {
     ).toBeVisible();
     await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(canvas.getByText(/Saved\./)).toBeVisible());
+  },
+};
+
+export const Review: Story = {
+  play: async ({ canvasElement }) => review(canvasElement),
+};
+
+export const ReviewMobile: Story = {
+  args: { mobile: true },
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+  play: async ({ canvasElement }) => review(canvasElement),
+};
+
+export const EmptyResult: Story = {
+  play: async ({ canvasElement }) => {
+    stubFetch([]);
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByLabelText('Organized result'));
+    await userEvent.paste(JSON.stringify({ snapshotId, groups: [] }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Check result' }));
+    await expect(await canvas.findByText(/0 new default tags/)).toBeVisible();
+    await expect(canvas.getByRole('button', { name: 'Save' })).toBeEnabled();
   },
 };
 
