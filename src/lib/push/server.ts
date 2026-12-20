@@ -53,7 +53,10 @@ export const sendPushForNotification = async (
   }
   const subscriptions = await listPushSubscriptionsForUser(notification.userId);
   const locale = settings.applicationLanguage === 'ja' ? 'ja' : 'en';
-  const body = (locale === 'ja' ? ja : en).Settings.pushNotificationBody;
+  const messages = locale === 'ja' ? ja : en;
+  const body = notification.fromDiscord
+    ? messages.Inbox.discordAnonymousViewed
+    : messages.Settings.pushNotificationBody;
   await Promise.all(
     subscriptions.map(async (subscription) => {
       if (!isPushEndpoint(subscription.endpoint)) return;

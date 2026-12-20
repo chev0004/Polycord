@@ -358,6 +358,13 @@
       "when": 1797585394928,
       "tag": "0050_bot_card_function",
       "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1797786263878,
+      "tag": "0051_discord_profile_views",
+      "breakpoints": true
     }
   ]
 }

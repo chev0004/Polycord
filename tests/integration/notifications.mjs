@@ -8,6 +8,7 @@ process.env.DATABASE_URL = url.href;
 process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY = '';
 process.env.POLYCORD_PREMIUM_USER_IDS = '';
 process.env.POLYCORD_ANALYTICS_DISABLED = 'true';
+process.env.POLYCORD_BOT_KEY = 'notification-integration-test';
 mock.module('server-only', () => ({}));
 let currentUser = null;
 mock.module('@/lib/auth', () => ({
@@ -25,6 +26,9 @@ const {
 const { notifyProfileView } = await import(
   '../../src/lib/notifications/profileView'
 );
+const { receiveBotProfileView } = await import(
+  '../../src/lib/notifications/botProfileView'
+);
 const { GET, POST, PATCH, DELETE } = await import(
   '../../src/app/api/notifications/route'
 );
@@ -32,14 +36,14 @@ const { eq, inArray } = await import('drizzle-orm');
 const people = await db
   .insert(users)
   .values(
-    Array.from({ length: 3 }, () => ({
+    Array.from({ length: 5 }, () => ({
       discordUserId: randomUUID().replaceAll('-', ''),
       discordUsername: 'notification-test',
       displayName: 'Same name',
     })),
   )
   .returning();
-const [owner, first, second] = people;
+const [owner, first, second, watcher, visited] = people;
 const asUser = (user) => {
   currentUser = {
     id: user.discordUserId,
@@ -108,6 +112,60 @@ try {
   );
   assert.equal(anonymous.notification.actorUserId, null);
   assert.equal(anonymous.notification.actorName, null);
+  await db
+    .insert(userSettings)
+    .values({ userId: visited.id, profileViewAlert: true });
+  const lookupViews = async () =>
+    (await listNotificationsForUser(visited.id)).filter(
+      (row) => row.notification.kind === 'view',
+    );
+  const lookup = (viewerDiscordUserId, ownerUserId = visited.id) =>
+    receiveBotProfileView({
+      ownerUserId,
+      synthetic: false,
+      viewerDiscordUserId,
+    });
+  await lookup(visited.discordUserId);
+  assert.equal((await lookupViews()).length, 0);
+  await Promise.all([
+    lookup(watcher.discordUserId),
+    lookup(watcher.discordUserId),
+  ]);
+  const [lookedUp, ...others] = await lookupViews();
+  assert.equal(others.length, 0);
+  assert.equal(lookedUp.notification.actorUserId, watcher.id);
+  assert.equal(lookedUp.notification.isGuest, false);
+  assert.equal(lookedUp.notification.fromDiscord, true);
+  assert.equal(
+    await hasRecentViewNotification(visited.id, watcher.id, new Date(0)),
+    false,
+  );
+  await db.insert(userSettings).values({
+    userId: first.id,
+    hideProfileVisits: true,
+  });
+  await lookup(first.discordUserId);
+  await db.insert(userBlocks).values({
+    blockerUserId: visited.id,
+    blockedUserId: second.id,
+  });
+  await lookup(second.discordUserId);
+  await lookup('999999999999999999');
+  await lookup('999999999999999999');
+  await lookup('999999999999999998');
+  assert.equal((await lookupViews()).length, 4);
+  assert.equal(
+    (await lookupViews()).filter((row) => row.notification.isGuest).length,
+    2,
+  );
+  asUser(visited);
+  process.env.POLYCORD_PREMIUM_USER_IDS = visited.discordUserId;
+  const discordViews = (await (await GET()).json()).notifications;
+  assert.equal(discordViews.length, 4);
+  assert.ok(discordViews.every((row) => row.fromDiscord === true));
+  assert.equal(discordViews.find((row) => row.hidden)?.actorName, undefined);
+  assert.equal(discordViews.filter((row) => row.hidden).length, 1);
+  process.env.POLYCORD_PREMIUM_USER_IDS = '';
   asUser(owner);
   const response = await GET();
   assert.equal(response.headers.get('cache-control'), 'private, no-store');

@@ -110,6 +110,8 @@
     "userViewed": "{user} viewed your profile",
     "guestViewed": "A guest viewed your profile",
     "anonymousUserViewed": "Someone viewed your profile",
+    "discordUserViewed": "{user} viewed your profile on Discord",
+    "discordAnonymousViewed": "Someone viewed your profile on Discord",
     "anonymousShareAlert": "Someone shared your profile",
     "userShared": "{user} shared your profile",
     "guestShared": "A guest shared your profile",

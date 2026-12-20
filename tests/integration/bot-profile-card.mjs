@@ -4,7 +4,27 @@ import assert from 'node:assert/strict';
 mock.module('server-only', () => ({}));
 mock.module('@/db/client', () => ({ scopedRoute: (handler) => handler }));
 
-const visible = new Map([['111', { profile: { id: 'profile-1' } }]]);
+const realServer = await import('next/server');
+mock.module('next/server', () => ({
+  ...realServer,
+  after: (task) => task(),
+}));
+
+const visible = new Map([
+  [
+    '111',
+    {
+      profile: { id: 'profile-1' },
+      user: { id: 'user-1', isSynthetic: false },
+    },
+  ],
+]);
+const views = [];
+mock.module('@/lib/notifications/botProfileView', () => ({
+  receiveBotProfileView: async (view) => {
+    views.push(view);
+  },
+}));
 const lookups = [];
 mock.module('@/db', () => ({
   getPublicProfileByDiscordUserId: async (discordUserId) => {
@@ -33,7 +53,12 @@ for (const authorization of [null, 'Bearer wrong']) {
 }
 assert.deepEqual(lookups, []);
 
-for (const query of ['', '?discordUserId=', '?discordUserId=abc']) {
+for (const query of [
+  '',
+  '?discordUserId=',
+  '?discordUserId=abc',
+  '?discordUserId=111&viewerDiscordUserId=abc',
+]) {
   const response = await call(query);
   assert.equal(response.status, 400, query);
   assert.equal(response.headers.get('cache-control'), 'no-store');
@@ -52,5 +77,16 @@ assert.deepEqual(await found.json(), {
   cardPath: '/api/discord-card/profile-1/v1/29999999.gif',
 });
 assert.deepEqual(lookups, ['222', '111']);
+assert.deepEqual(views, []);
+
+await call('?discordUserId=111&viewerDiscordUserId=111');
+await call('?discordUserId=222&viewerDiscordUserId=333');
+assert.deepEqual(views, []);
+
+const viewed = await call('?discordUserId=111&viewerDiscordUserId=333');
+assert.equal(viewed.status, 200);
+assert.deepEqual(views, [
+  { ownerUserId: 'user-1', synthetic: false, viewerDiscordUserId: '333' },
+]);
 
 console.log('bot profile card passed');
