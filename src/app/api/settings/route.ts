@@ -50,11 +50,12 @@ export const POST = scopedRoute(async (request: Request) => {
   }
 
   const payload = settingsSchema
-    .omit({ hideProfileVisits: true })
+    .omit({ hideProfileVisits: true, profileViewAlert: true })
     .extend({
       browsingPrivacy: settingsSchema.shape.hideProfileVisits
         .nullable()
         .optional(),
+      profileViewAlert: settingsSchema.shape.profileViewAlert.optional(),
     })
     .safeParse(body);
 

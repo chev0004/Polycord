@@ -44,7 +44,7 @@ export const sendPushForNotification = async (
   )
     return;
   if (notification.kind === 'view') {
-    if (!settings.profileViewAlert) return;
+    if (settings.profileViewAlert === false) return;
     const [user] = await db
       .select()
       .from(users)
