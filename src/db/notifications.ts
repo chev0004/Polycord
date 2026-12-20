@@ -13,6 +13,7 @@ import {
   sql,
 } from 'drizzle-orm';
 import { sendPushForNotification } from '@/lib/push/server';
+import { isPremiumAccount } from './billing';
 import { db } from './client';
 import {
   type NewNotificationRecord,
@@ -24,6 +25,11 @@ import {
 import { getUserSettingsByUserId } from './settings';
 
 const noticePending = sql`(${notifications.kind} = 'warning' and ${notifications.acknowledgedAt} is null)`;
+
+const isPremiumUserId = async (userId: string) => {
+  const [user] = await db.select().from(users).where(eq(users.id, userId));
+  return isPremiumAccount(user);
+};
 
 export const listNotificationsForUser = async (userId: string) =>
   db
@@ -74,7 +80,11 @@ export const createNotification = async (values: NewNotificationRecord) => {
     settings?.profileInteractionAlert === false
   )
     return null;
-  if (values.kind === 'view' && !settings?.profileViewAlert) return null;
+  if (
+    values.kind === 'view' &&
+    !(settings?.profileViewAlert ?? (await isPremiumUserId(values.userId)))
+  )
+    return null;
   const [created] = await db.insert(notifications).values(values).returning();
   try {
     await sendPushForNotification(created);
