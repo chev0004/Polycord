@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { getUserByDiscordId } from '@/db';
+import { getUserByDiscordId, isBlockedEitherWay } from '@/db';
 import { receiveProfileView } from './profileView';
 
 export const receiveBotProfileView = async ({
@@ -12,10 +12,18 @@ export const receiveBotProfileView = async ({
   synthetic: boolean;
   viewerDiscordUserId: string;
 }) => {
+  if (synthetic) return;
   const viewer = await getUserByDiscordId(viewerDiscordUserId);
+  if (
+    viewer &&
+    (viewer.id === ownerUserId ||
+      (await isBlockedEitherWay(viewer.id, ownerUserId)))
+  )
+    return;
   await receiveProfileView({
     ownerUserId,
     synthetic,
+    viewerDiscordUserId,
     viewer: viewer && {
       name: viewer.displayName,
       avatarUrl: viewer.avatarUrl ?? undefined,

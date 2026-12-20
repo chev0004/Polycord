@@ -1,0 +1,1 @@
+ALTER TABLE "notifications" ADD COLUMN "from_discord" boolean DEFAULT false NOT NULL;

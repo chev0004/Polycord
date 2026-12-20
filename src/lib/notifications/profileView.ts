@@ -7,6 +7,7 @@ import {
   recordProfileInteraction,
 } from '@/db';
 import type { getCurrentUser } from '@/lib/auth';
+import { allowDiscordViewNotification } from './interactionThrottle';
 
 const VIEW_DEDUPE_WINDOW_MS = 60 * 60 * 1000;
 
@@ -20,21 +21,29 @@ export const notifyProfileView = async ({
   ownerUserId,
   actor,
   isGuest,
+  viewerDiscordUserId,
 }: {
   ownerUserId: string;
   actor: ProfileViewActor | null;
   isGuest: boolean;
+  viewerDiscordUserId?: string;
 }): Promise<void> => {
   try {
-    const windowStart = new Date(Date.now() - VIEW_DEDUPE_WINDOW_MS);
-    const duplicate = await hasRecentViewNotification(
-      ownerUserId,
-      actor?.id ?? null,
-      windowStart,
-    );
-
-    if (duplicate) {
-      return;
+    if (viewerDiscordUserId) {
+      if (
+        !(await allowDiscordViewNotification(ownerUserId, viewerDiscordUserId))
+      )
+        return;
+    } else {
+      const windowStart = new Date(Date.now() - VIEW_DEDUPE_WINDOW_MS);
+      if (
+        await hasRecentViewNotification(
+          ownerUserId,
+          actor?.id ?? null,
+          windowStart,
+        )
+      )
+        return;
     }
 
     await createNotification({
@@ -44,6 +53,7 @@ export const notifyProfileView = async ({
       actorName: actor?.name ?? null,
       actorAvatarUrl: actor?.avatarUrl ?? null,
       isGuest,
+      fromDiscord: Boolean(viewerDiscordUserId),
     });
   } catch (error) {
     console.error('profile view notification failed', error);
@@ -72,10 +82,12 @@ export const receiveProfileView = async ({
   ownerUserId,
   synthetic,
   viewer,
+  viewerDiscordUserId,
 }: {
   ownerUserId: string;
   synthetic: boolean;
   viewer: ViewerIdentity | null;
+  viewerDiscordUserId?: string;
 }): Promise<void> => {
   if (synthetic || viewer?.accountId === ownerUserId) {
     return;
@@ -87,6 +99,7 @@ export const receiveProfileView = async ({
       ownerUserId,
       actor: viewer ? await interactionActor(viewer) : null,
       isGuest: viewer === null,
+      viewerDiscordUserId,
     });
   } catch (error) {
     console.error('profile view failed', error);

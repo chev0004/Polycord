@@ -22,6 +22,7 @@ export type Notification = {
   actorAvatarUrl?: string;
   actorProfileId?: string;
   isGuest?: boolean;
+  fromDiscord?: boolean;
   hidden?: boolean;
   message?: string;
   warningCategory?: WarningCategory;

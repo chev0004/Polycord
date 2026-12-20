@@ -419,6 +419,7 @@ export const notifications = pgTable(
     actorName: text('actor_name'),
     actorAvatarUrl: text('actor_avatar_url'),
     isGuest: boolean('is_guest').default(false).notNull(),
+    fromDiscord: boolean('from_discord').default(false).notNull(),
     message: text('message'),
     warningCategory: varchar('warning_category', { length: 32 }),
     acknowledgedAt: timestamp('acknowledged_at', { withTimezone: true }),

@@ -97,6 +97,7 @@ export const hasRecentViewNotification = async (
       and(
         eq(notifications.userId, userId),
         eq(notifications.kind, 'view'),
+        eq(notifications.fromDiscord, false),
         actorUserId === null
           ? and(
               isNull(notifications.actorUserId),

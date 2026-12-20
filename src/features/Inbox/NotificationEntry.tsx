@@ -44,6 +44,10 @@ export const getNotificationMessage = (
   if (!premium) return t('anonymousCopyAlert');
 
   if (notification.kind === 'view') {
+    if (notification.fromDiscord)
+      return notification.actorName
+        ? t('discordUserViewed', { user: notification.actorName })
+        : t('discordAnonymousViewed');
     return notification.actorName
       ? t('userViewed', { user: notification.actorName })
       : t(notification.isGuest ? 'guestViewed' : 'anonymousUserViewed');
