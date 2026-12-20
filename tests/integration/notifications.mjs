@@ -25,6 +25,9 @@ const {
 const { notifyProfileView } = await import(
   '../../src/lib/notifications/profileView'
 );
+const { receiveBotProfileView } = await import(
+  '../../src/lib/notifications/botProfileView'
+);
 const { GET, POST, PATCH, DELETE } = await import(
   '../../src/app/api/notifications/route'
 );
@@ -32,14 +35,14 @@ const { eq, inArray } = await import('drizzle-orm');
 const people = await db
   .insert(users)
   .values(
-    Array.from({ length: 3 }, () => ({
+    Array.from({ length: 5 }, () => ({
       discordUserId: randomUUID().replaceAll('-', ''),
       discordUsername: 'notification-test',
       displayName: 'Same name',
     })),
   )
   .returning();
-const [owner, first, second] = people;
+const [owner, first, second, watcher, visited] = people;
 const asUser = (user) => {
   currentUser = {
     id: user.discordUserId,
@@ -108,6 +111,33 @@ try {
   );
   assert.equal(anonymous.notification.actorUserId, null);
   assert.equal(anonymous.notification.actorName, null);
+  await db
+    .insert(userSettings)
+    .values({ userId: visited.id, profileViewAlert: true });
+  const lookupViews = async () =>
+    (await listNotificationsForUser(visited.id)).filter(
+      (row) => row.notification.kind === 'view',
+    );
+  const lookup = (viewerDiscordUserId, ownerUserId = visited.id) =>
+    receiveBotProfileView({
+      ownerUserId,
+      synthetic: false,
+      viewerDiscordUserId,
+    });
+  await lookup(visited.discordUserId);
+  assert.equal((await lookupViews()).length, 0);
+  await lookup(watcher.discordUserId);
+  await lookup(watcher.discordUserId);
+  const [lookedUp, ...others] = await lookupViews();
+  assert.equal(others.length, 0);
+  assert.equal(lookedUp.notification.actorUserId, watcher.id);
+  assert.equal(lookedUp.notification.isGuest, false);
+  await lookup('999999999999999999');
+  assert.equal((await lookupViews()).length, 2);
+  assert.equal(
+    (await lookupViews()).filter((row) => row.notification.isGuest).length,
+    1,
+  );
   asUser(owner);
   const response = await GET();
   assert.equal(response.headers.get('cache-control'), 'private, no-store');
