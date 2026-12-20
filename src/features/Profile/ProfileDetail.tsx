@@ -63,6 +63,8 @@ import { ProfileVoiceChip } from '@/features/Discovery/VoiceChip';
 import { useLanguageDisplay } from '@/features/Settings/LanguageDisplay';
 import { useTimeFormat } from '@/features/Settings/TimeFormat';
 import { useIsMobile } from '@/hooks/useMediaQuery';
+import { tagLabel } from '@/lib/defaultTags';
+import { useDefaultTagsVersion } from '@/lib/useDefaultTags';
 import { chineseLang } from '@/utils/chineseLang';
 import { buildDualDay, type TimelineRun } from './memberTimeline';
 
@@ -324,6 +326,7 @@ export const ProfileDetail = ({
   const tDiscovery = useTranslations('Discovery');
   const tProfile = useTranslations('Profile');
   const locale = useLocale();
+  useDefaultTagsVersion();
   const languageDisplay = useLanguageDisplay();
   const mobile = useIsMobile();
   const [copied, setCopied] = useState(false);
@@ -578,7 +581,7 @@ export const ProfileDetail = ({
             {profile.tags.map((tag) => (
               <Chip
                 key={tag}
-                label={tag}
+                label={tagLabel(tag, locale)}
                 onClick={() => onTagClick(tag)}
                 className="!rounded-full !px-3 !py-[5px] max-w-full break-words [&_span]:text-[13px]"
               />
