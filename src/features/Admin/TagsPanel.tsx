@@ -102,9 +102,10 @@ export const TagsPanel = ({ mobile = false }: { mobile?: boolean }) => {
       setCheck({
         problems,
         summary: problems.length ? undefined : summarize(result),
-        result: problems.length
-          ? undefined
-          : { ...result, categories: result.categories ?? [] },
+        result:
+          problems.length || !result.groups.length
+            ? undefined
+            : { ...result, categories: result.categories ?? [] },
       });
       setSaved(step === 'save' && status === 200);
     });
@@ -172,6 +173,7 @@ export const TagsPanel = ({ mobile = false }: { mobile?: boolean }) => {
           id="tags-result"
           value={pasted}
           rows={8}
+          disabled={Boolean(busy)}
           placeholder={t('tagsPastePlaceholder')}
           onChange={(event) => {
             setPasted(event.target.value);

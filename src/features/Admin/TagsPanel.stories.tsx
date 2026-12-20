@@ -65,6 +65,8 @@ const review = async (canvasElement: HTMLElement) => {
   ).toBeVisible();
   await userEvent.click(canvas.getByRole('button', { name: /VALORANT/ }));
   await expect(canvas.getByText('ヴァロ')).toBeVisible();
+  await userEvent.click(canvas.getByRole('button', { name: /留学/ }));
+  await expect(canvas.getByText('study abroad')).toBeVisible();
   await userEvent.click(canvas.getByRole('button', { name: /Unchanged/ }));
   await expect(canvas.getByText('Night owls')).toBeVisible();
 };
@@ -117,6 +119,18 @@ export const ReviewMobile: Story = {
   args: { mobile: true },
   parameters: { viewport: { defaultViewport: 'mobile1' } },
   play: async ({ canvasElement }) => review(canvasElement),
+};
+
+export const EmptyResult: Story = {
+  play: async ({ canvasElement }) => {
+    stubFetch([]);
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByLabelText('Organized result'));
+    await userEvent.paste(JSON.stringify({ snapshotId, groups: [] }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Check result' }));
+    await expect(await canvas.findByText(/0 new default tags/)).toBeVisible();
+    await expect(canvas.getByRole('button', { name: 'Save' })).toBeEnabled();
+  },
 };
 
 export const NeedsReauth: Story = {

@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { categoryLabel, getDefaultTags } from '@/lib/defaultTags';
 import type { Curation } from '@/lib/tagCuration';
+import { useDefaultTagsVersion } from '@/lib/useDefaultTags';
 
 type Group = Curation['groups'][number];
 
@@ -29,7 +30,7 @@ const kindDot: Record<Group['kind'], string> = {
 };
 
 const pill =
-  'inline-flex h-6 items-center rounded-full px-2.5 text-[12.5px] whitespace-nowrap';
+  'inline-flex min-h-6 min-w-0 items-center rounded-xl px-2.5 py-0.5 text-[12.5px] [overflow-wrap:anywhere]';
 
 const KindChip = ({ kind }: { kind: Group['kind'] }) => {
   const t = useTranslations('Admin');
@@ -51,6 +52,7 @@ type Detail = {
 
 const useDescribe = (result: Curation) => {
   const locale = useLocale();
+  useDefaultTagsVersion();
   const pick = (labels: { labelEn: string; labelJa: string }) =>
     locale === 'ja' ? labels.labelJa : labels.labelEn;
 
@@ -101,7 +103,7 @@ export const TagsReview = ({
 
   return (
     <div
-      className={`grid overflow-hidden rounded-2xl border border-white/[0.07] bg-background-darker ${mobile ? 'grid-cols-1' : 'grid-cols-[250px_1fr]'}`}
+      className={`grid overflow-hidden rounded-2xl border border-white/[0.07] bg-background-darker ${mobile ? 'grid-cols-1' : 'grid-cols-[250px_minmax(0,1fr)]'}`}
     >
       <ul
         className={`flex max-h-[420px] flex-col overflow-y-auto ${mobile ? 'border-white/[0.07] border-b' : 'border-white/[0.07] border-r'}`}
@@ -165,7 +167,9 @@ export const TagsReview = ({
                 <dt className="font-semibold text-[11px] text-subtle uppercase tracking-[0.06em]">
                   {t(key)}
                 </dt>
-                <dd className="mt-1 text-[13.5px] text-foreground">{value}</dd>
+                <dd className="mt-1 text-[13.5px] text-foreground [overflow-wrap:anywhere]">
+                  {value}
+                </dd>
               </div>
             ))}
           </dl>
