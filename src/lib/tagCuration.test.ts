@@ -9,7 +9,9 @@ import {
   curationAliases,
   curationMapping,
   curationSchema,
+  noneDeclined,
   validateCuration,
+  withoutDeclined,
 } from './tagCuration';
 
 const snapshot = ['Quiltbee', 'Quilt club', 'Zorbing', 'Chessboxing'];
@@ -206,5 +208,61 @@ describe('validateCuration against changes after export', () => {
       { ...known, spellings: new Map([...known.spellings, ['quiltbee', 'x']]) },
     );
     expect(result).toContainEqual({ code: 'mergeTarget', tag: 'Quiltbee' });
+  });
+});
+
+describe('withoutDeclined', () => {
+  test('returns the same groups when nothing is declined', () => {
+    expect(withoutDeclined(base, noneDeclined)).toEqual(base);
+  });
+
+  test('moves a declined group into the keep group', () => {
+    const result = withoutDeclined(base, {
+      groups: new Set([1]),
+      tags: new Set(),
+    });
+    expect(result.groups).toEqual([
+      base.groups[0],
+      { kind: 'keep', tags: ['Chessboxing', 'Zorbing'] },
+    ]);
+  });
+
+  test('moves a declined spelling out of its group', () => {
+    const result = withoutDeclined(base, {
+      groups: new Set(),
+      tags: new Set(['Quilt club']),
+    });
+    expect(result.groups[0]).toMatchObject({ tags: ['Quiltbee'] });
+    expect(result.groups.at(-1)).toEqual({
+      kind: 'keep',
+      tags: ['Chessboxing', 'Quilt club'],
+    });
+  });
+
+  test('drops a group left with no spellings', () => {
+    const result = withoutDeclined(base, {
+      groups: new Set(),
+      tags: new Set(['Zorbing']),
+    });
+    expect(result.groups.map(({ kind }) => kind)).toEqual(['default', 'keep']);
+  });
+
+  test('drops a new category no default uses any more', () => {
+    const withCategory = {
+      ...base,
+      categories: [
+        { id: 'wellness', labelEn: 'Wellness', labelJa: 'ウェルネス' },
+      ],
+      groups: [
+        { ...base.groups[0], category: 'wellness' },
+        ...base.groups.slice(1),
+      ],
+    } as Curation;
+    const result = withoutDeclined(withCategory, {
+      groups: new Set([0]),
+      tags: new Set(),
+    });
+    expect(result.categories).toEqual([]);
+    expect(validateCuration(snapshot, result, known)).toEqual([]);
   });
 });

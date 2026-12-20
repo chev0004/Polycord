@@ -3,7 +3,13 @@
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { copyText } from '@/lib/clipboard';
-import type { Curation, CurationError } from '@/lib/tagCuration';
+import {
+  type Curation,
+  type CurationError,
+  type Declined,
+  noneDeclined,
+  withoutDeclined,
+} from '@/lib/tagCuration';
 import { ActionError, modButton, Spinner } from './ModerationParts';
 import { TagsReview } from './TagsReview';
 import { isReauthError } from './useModeration';
@@ -49,6 +55,7 @@ export const TagsPanel = ({ mobile = false }: { mobile?: boolean }) => {
   const [copied, setCopied] = useState(false);
   const [pasted, setPasted] = useState('');
   const [check, setCheck] = useState<Check>();
+  const [declined, setDeclined] = useState<Declined>(noneDeclined);
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState<Step>();
   const [failed, setFailed] = useState<'failed' | 'reauth'>();
@@ -95,7 +102,9 @@ export const TagsPanel = ({ mobile = false }: { mobile?: boolean }) => {
       }
       const { status, data } = await post(
         `/api/admin/tags/${step === 'check' ? 'validate' : 'save'}`,
-        result,
+        step === 'save' && check?.result
+          ? withoutDeclined(check.result, declined)
+          : result,
       );
       if (status !== 200 && !data?.errors) throw new Error(step);
       const problems: Problem[] = data.errors ?? [];
@@ -178,6 +187,7 @@ export const TagsPanel = ({ mobile = false }: { mobile?: boolean }) => {
           onChange={(event) => {
             setPasted(event.target.value);
             setCheck(undefined);
+            setDeclined(noneDeclined);
             setSaved(false);
           }}
           className="w-full resize-y rounded-2xl border border-white/[0.07] bg-background-darker p-3.5 font-mono text-[12px] text-foreground outline-none placeholder:text-subtle focus:border-white/[0.14]"
@@ -228,12 +238,25 @@ export const TagsPanel = ({ mobile = false }: { mobile?: boolean }) => {
 
       {check?.summary ? (
         <output className="text-[13px] text-soft">
-          {saved ? t('tagsSaved') : t('tagsValid', check.summary)}
+          {saved
+            ? t('tagsSaved')
+            : t('tagsValid', {
+                ...(check.result
+                  ? summarize(withoutDeclined(check.result, declined))
+                  : check.summary),
+                declined: declined.groups.size + declined.tags.size,
+              })}
         </output>
       ) : null}
 
       {check?.result ? (
-        <TagsReview key={pasted} result={check.result} mobile={mobile} />
+        <TagsReview
+          key={pasted}
+          result={check.result}
+          mobile={mobile}
+          declined={declined}
+          onChange={setDeclined}
+        />
       ) : null}
 
       {failed ? (
