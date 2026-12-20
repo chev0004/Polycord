@@ -36,14 +36,15 @@ const { eq, inArray } = await import('drizzle-orm');
 const people = await db
   .insert(users)
   .values(
-    Array.from({ length: 5 }, () => ({
+    Array.from({ length: 8 }, () => ({
       discordUserId: randomUUID().replaceAll('-', ''),
       discordUsername: 'notification-test',
       displayName: 'Same name',
     })),
   )
   .returning();
-const [owner, first, second, watcher, visited] = people;
+const [owner, first, second, watcher, visited, supporter, member, optedOut] =
+  people;
 const asUser = (user) => {
   currentUser = {
     id: user.discordUserId,
@@ -292,6 +293,37 @@ try {
     null,
   );
   assert.ok(await createNotification({ userId: owner.id, kind: 'warning' }));
+  await db
+    .update(users)
+    .set({ premiumGrantedUntil: new Date(Date.now() + 86_400_000) })
+    .where(inArray(users.id, [supporter.id, optedOut.id]));
+  await db
+    .insert(userSettings)
+    .values({ userId: optedOut.id, profileViewAlert: false });
+  await lookup(watcher.discordUserId, supporter.id);
+  assert.equal(
+    (await listNotificationsForUser(supporter.id)).filter(
+      ({ notification }) =>
+        notification.kind === 'view' && notification.fromDiscord,
+    ).length,
+    1,
+  );
+  assert.equal(
+    await createNotification({ userId: member.id, kind: 'view' }),
+    null,
+  );
+  assert.equal(
+    await createNotification({ userId: optedOut.id, kind: 'view' }),
+    null,
+  );
+  await db
+    .update(users)
+    .set({ premiumGrantedUntil: new Date(0) })
+    .where(eq(users.id, supporter.id));
+  assert.equal(
+    await createNotification({ userId: supporter.id, kind: 'view' }),
+    null,
+  );
   asUser(second);
   assert.deepEqual((await (await GET()).json()).notifications, []);
   await PATCH(request('PATCH', { id: copy.id, read: true }));
