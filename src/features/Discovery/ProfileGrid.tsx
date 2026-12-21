@@ -239,6 +239,7 @@ export const ProfileGrid = ({
     if (copiedToClipboard && !mobile) {
       addToast({
         title: t('copied'),
+        variant: 'info',
         description: t('copiedToClipboard', { username }),
         iconUrl: avatarUrl,
         duration: 4000,

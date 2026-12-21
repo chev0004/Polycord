@@ -260,7 +260,7 @@ export const MobileSettings = ({
     addToast({
       title: t(saved ? 'savedTitle' : 'saveFailedTitle'),
       description: t(saved ? 'savedDescription' : 'saveError'),
-      variant: saved ? undefined : 'error',
+      variant: saved ? 'info' : 'error',
       duration: saved ? 2500 : 4000,
     });
   };
