@@ -82,7 +82,7 @@ export const MobileToast = ({
     );
   }
 
-  const [Icon, iconColor] = STATUS_ICONS[toast.variant ?? 'success'];
+  const [Icon, iconColor] = STATUS_ICONS[toast.variant ?? 'info'];
 
   return (
     <output

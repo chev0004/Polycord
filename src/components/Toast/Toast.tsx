@@ -78,7 +78,7 @@ export const Toast = ({
   timerRef,
   iconUrl,
   action,
-  variant = 'success',
+  variant = 'info',
   open = true,
   onOpenChange,
   onMouseEnter,
