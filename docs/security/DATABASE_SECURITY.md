@@ -93,17 +93,20 @@ There are intentionally no RLS policies. The app never queries as `anon` or `aut
 | `set_updated_at()` | `SECURITY INVOKER` | Trigger that stamps `updated_at` | Executable by `PUBLIC` (Postgres default). Calling it directly as RPC fails because it is a trigger function |
 | `discovery_profile_text(...)` | `SECURITY INVOKER`, `IMMUTABLE` | Builds the trigram search text used by `profiles_search_idx` | Executable by `PUBLIC`. Pure function of its arguments, reads no tables |
 | `bot_card.profile_card(text)` | `SECURITY DEFINER`, `STABLE`, `search_path = pg_catalog, pg_temp` | Returns one public profile's card fields as `jsonb` for the bot's fast `/profile` path (BOT-023) | Execute revoked from `PUBLIC`, `anon` and `authenticated`; granted only to the `NOLOGIN` role `bot_card_reader`. The `bot_card` schema is outside `public`, so PostgREST and pg_graphql do not expose it |
+| `bot_card.changed_profiles(timestamptz)` | `SECURITY DEFINER`, `STABLE`, `search_path = pg_catalog, pg_temp` | Lists the Discord IDs of public, non-synthetic profiles changed since a time, so the bot can draw their cards before anyone asks (BOT-028) | Same grants as `bot_card.profile_card` |
 
 `set_updated_at()` and `discovery_profile_text(...)` are not `SECURITY DEFINER`, so neither can be used to bypass RLS or table privileges. The `pg_trgm` extension is the only extension added by migrations.
 
 ## Bot card function
 
-The bot reads a card with one call, `select bot_card.profile_card($1)`, over its own connection (`CARD_DATABASE_URL`). The function is the only thing that login can do:
+The bot reads a card with `select bot_card.profile_card($1)`, over its own connection (`CARD_DATABASE_URL`), and finds cards to draw ahead with `select bot_card.changed_profiles($1)`. Those two functions are the only things that login can do. `profile_card`:
 
 - It returns the fields a card draws and nothing else. `bio`, session data, email, credentials and every other table stay out of reach.
 - It returns a row only when the profile is public, not hidden by moderation, and the account is not banned or suspended, the same filter as `getPublicProfileByDiscordUserId`.
 - Every table inside it is schema-qualified and `search_path` is pinned, so a temp table or function created by the caller cannot shadow `public.users` (`tests/integration/bot-card-function.mjs`).
 - The function runs with its owner's rights, and the owner is the role that ran the migration (`postgres`). A bug inside it is therefore a bug with full table access, which is why it holds one query with one parameter and no dynamic SQL.
+
+`changed_profiles` follows the same rules and returns Discord IDs only. It means this login can enumerate every public profile's Discord ID, which `profile_card` alone did not allow.
 
 Create the login by hand, once per environment, as a role that can create roles. Type the password yourself and never put it in a migration, a commit, a chat or a log:
 
