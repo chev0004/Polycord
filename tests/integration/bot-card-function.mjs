@@ -227,6 +227,28 @@ try {
   assert.equal(await lookup(restricted, `${suffix}-unknown`), null);
   assert.equal(await lookup(restricted, "' or true --"), null);
 
+  const changed = async (since) =>
+    (
+      await restricted.query('select bot_card.changed_profiles($1) as id', [
+        since,
+      ])
+    ).rows.map((row) => row.id);
+  const synthetic = await member({ user: { isSynthetic: true } });
+  const listed = await changed(new Date(0));
+  for (const [name, id] of Object.entries(eligible))
+    assert.ok(listed.includes(id), name);
+  for (const id of [synthetic, ...Object.values(refused)])
+    assert.ok(!listed.includes(id));
+
+  const { rows: clock } = await owner.query('select now() as now');
+  assert.deepEqual(await changed(clock[0].now), []);
+  const edited = eligible['legacy profile without target rows'];
+  await owner.query(
+    'update users set display_name = display_name where discord_user_id = $1',
+    [edited],
+  );
+  assert.deepEqual(await changed(clock[0].now), [edited]);
+
   const id = eligible['free member with three saved targets'];
   await owner.query(
     'update profiles set is_public = false where user_id = (select id from users where discord_user_id = $1)',
@@ -248,6 +270,10 @@ try {
     () => outsider.query("select bot_card.profile_card('1')"),
     /permission denied for schema bot_card/,
   );
+  await assert.rejects(
+    () => outsider.query('select bot_card.changed_profiles(now())'),
+    /permission denied for schema bot_card/,
+  );
 
   await restricted.query(
     'create temp table users (discord_user_id text, display_name text)',
@@ -258,16 +284,19 @@ try {
   );
 
   const { rows } = await owner.query(
-    `select has_function_privilege('public', 'bot_card.profile_card(text)', 'execute') as everyone,
+    `select has_function_privilege('public', p.oid, 'execute') as everyone,
       has_schema_privilege('public', 'bot_card', 'usage') as schema_open,
       p.prosecdef as definer, p.proconfig as config
      from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-     where n.nspname = 'bot_card' and p.proname = 'profile_card'`,
+     where n.nspname = 'bot_card'`,
   );
-  assert.equal(rows[0].everyone, false);
-  assert.equal(rows[0].schema_open, false);
-  assert.equal(rows[0].definer, true);
-  assert.deepEqual(rows[0].config, ['search_path=pg_catalog, pg_temp']);
+  assert.equal(rows.length, 2);
+  for (const row of rows) {
+    assert.equal(row.everyone, false);
+    assert.equal(row.schema_open, false);
+    assert.equal(row.definer, true);
+    assert.deepEqual(row.config, ['search_path=pg_catalog, pg_temp']);
+  }
 
   console.log('bot card function passed');
 } catch (error) {

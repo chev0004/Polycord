@@ -372,6 +372,13 @@
       "when": 1797802302040,
       "tag": "0052_profile_view_alert_default",
       "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1797887198127,
+      "tag": "0053_bot_changed_profiles",
+      "breakpoints": true
     }
   ]
 }
