@@ -19,7 +19,7 @@ export const LEGAL_DOCUMENT_IDS: LegalDocumentId[] = [
   'guidelines',
 ];
 
-const LAST_UPDATED = '2026-12-12';
+const LAST_UPDATED = '2026-12-21';
 
 const en: Record<LegalDocumentId, LegalDocumentContent> = {
   terms: {
@@ -197,7 +197,7 @@ const en: Record<LegalDocumentId, LegalDocumentContent> = {
           'Netlify: hosting of the website. It receives what you send to the website, your IP address, and browser information.',
           'Supabase: the database. It stores your account, profile, voice introduction, and the other records described in this policy.',
           'Discord: login, avatar images, Supporter payments, and the Polycord app. Discord receives your login requests, your IP address and browser information when avatars load, and the cards the app posts.',
-          'bot-hosting.net: runs the Polycord app. It receives your Discord account details, where you used a command, and what you entered.',
+          'bot-hosting.net: runs the Polycord app. It receives your Discord account details, where you used a command, and what you entered. It also keeps card images of public profiles, and deletes them when a profile is made private or deleted.',
           'Google Fonts: fonts for Discord card images. Our server sends the Japanese characters used on a card.',
           'Your browser’s push service: delivery of notifications if you enable them. It receives your push subscription and the notification delivery data.',
         ],
@@ -488,7 +488,7 @@ const ja: Record<LegalDocumentId, LegalDocumentContent> = {
           'Netlify：ウェブサイトのホスティング。ウェブサイトに送信した内容、IPアドレス、ブラウザの情報が送信されます。',
           'Supabase：データベース。アカウント、プロフィール、ボイスイントロ、その他本ポリシーに記載する記録を保存します。',
           'Discord：ログイン、アバター画像、サポーターの支払い、Polycordアプリ。ログインの情報、アバターの読み込み時のIPアドレスとブラウザの情報、アプリが投稿するカードが送信されます。',
-          'bot-hosting.net：Polycordアプリの実行。Discordのアカウント情報、コマンドを使った場所、入力した内容が送信されます。',
+          'bot-hosting.net：Polycordアプリの実行。Discordのアカウント情報、コマンドを使った場所、入力した内容が送信されます。公開プロフィールのカード画像を保存します。プロフィールが非公開になるか削除された場合、画像は削除されます。',
           'Google Fonts：Discordカード画像のフォント。カードで使う日本語の文字を運営者のサーバーから送信します。',
           'ブラウザのプッシュ通知サービス：通知を有効にした場合の配信。プッシュ通知の登録情報と配信に必要なデータが送信されます。',
         ],
