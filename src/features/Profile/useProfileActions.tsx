@@ -55,6 +55,7 @@ export const useProfileActions = (
       await reportProfileRequest(reportTarget.id, reason, details || undefined);
       addToast({
         title: t('reportSuccessTitle'),
+        variant: 'info',
         description: t('reportSuccessDescription'),
         duration: 4000,
       });
@@ -90,6 +91,7 @@ export const useProfileActions = (
       onBlocked(profileId);
       addToast({
         title: t('blockSuccessTitle'),
+        variant: 'info',
         description: t('blockSuccessDescription'),
         duration: 4000,
       });
@@ -112,7 +114,7 @@ export const useProfileActions = (
         copied ? 'shareCopiedDescription' : 'shareErrorDescription',
       ),
       iconUrl: copied ? profile.avatarUrl : undefined,
-      variant: copied ? undefined : 'error',
+      variant: copied ? 'info' : 'error',
       duration: 4000,
     });
   };
@@ -130,6 +132,7 @@ export const useProfileActions = (
     if (copiedToClipboard && !mobile) {
       addToast({
         title: t('copied'),
+        variant: 'info',
         description: t('copiedToClipboard', {
           username: discordUsername,
         }),

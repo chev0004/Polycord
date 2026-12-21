@@ -6,6 +6,7 @@ import type { ToastData } from '@/hooks/useToast';
 import { Avatar } from '../Avatar';
 
 const STATUS_ICONS = {
+  done: [MdCheckCircle, 'text-primary-light'],
   error: [MdErrorOutline, 'text-danger'],
   info: [MdInfoOutline, 'text-muted'],
   success: [MdCheckCircle, 'text-primary-light'],
@@ -81,7 +82,7 @@ export const MobileToast = ({
     );
   }
 
-  const [Icon, iconColor] = STATUS_ICONS[toast.variant ?? 'success'];
+  const [Icon, iconColor] = STATUS_ICONS[toast.variant ?? 'info'];
 
   return (
     <output

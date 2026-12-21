@@ -142,6 +142,7 @@ export const useProfileBump = ({
       if (!(await requestBump())) return;
       addToast({
         title: t('bumpSuccessTitle'),
+        variant: 'info',
         description: t('bumpSuccessDescription'),
         iconUrl: avatarUrl,
         duration: BUMP_TOAST_DURATION,

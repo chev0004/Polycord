@@ -1018,6 +1018,7 @@ export const DiscoveryPage = ({
       if (profileId !== currentProfileId) recordProfileShare(profileId);
       addToast({
         title: t('shareCopiedTitle'),
+        variant: 'info',
         description: t('shareCopiedDescription'),
         iconUrl: profile?.avatarUrl,
         duration: BUMP_TOAST_DURATION,
@@ -1091,6 +1092,7 @@ export const DiscoveryPage = ({
       await reportProfileRequest(reportTarget.id, reason, details || undefined);
       addToast({
         title: t('reportSuccessTitle'),
+        variant: 'info',
         description: t('reportSuccessDescription'),
         duration: BUMP_TOAST_DURATION,
       });
@@ -1212,6 +1214,7 @@ export const DiscoveryPage = ({
       void refillAfterBlock();
       addToast({
         title: t('blockSuccessTitle'),
+        variant: 'info',
         description: t('blockSuccessDescription'),
         action: {
           label: t('blockUndo'),

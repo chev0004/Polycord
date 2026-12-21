@@ -11,7 +11,7 @@ export const useModerationNotify = (
 
   const notify: Notify = (user, action, { days, reports, resolved, failed }) =>
     addToast({
-      variant: failed ? 'error' : undefined,
+      variant: failed ? 'error' : 'done',
       title: failed
         ? t('actionFailed')
         : t(`toast_${action}`, {
