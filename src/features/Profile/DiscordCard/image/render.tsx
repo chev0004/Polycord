@@ -53,7 +53,11 @@ import { languageFont } from './scripts';
 import { createTextShaper } from './shape';
 import { staged } from './staging';
 
-const FPS = 25;
+let FPS = 25;
+
+export const setDiscordCardFps = (fps: number) => {
+  FPS = fps;
+};
 
 const IMAGE_LAYOUTS: Record<
   DiscordCardLayout,

@@ -3,7 +3,11 @@ import { prepareDiscordCardAnimation } from '@/features/Profile/DiscordCard/imag
 import { type LoadMeasure, measureLoad } from '@/lib/loadTrace';
 import { encodeWebp } from './webp';
 
-export { renderDiscordCardStill } from '@/features/Profile/DiscordCard/image/render';
+export {
+  renderDiscordCardClock,
+  renderDiscordCardStill,
+  setDiscordCardFps,
+} from '@/features/Profile/DiscordCard/image/render';
 export {
   type BotCardLookup,
   discordCardFromLookup,
