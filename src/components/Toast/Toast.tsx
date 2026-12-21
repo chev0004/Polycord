@@ -40,6 +40,12 @@ const STATUS = {
     ring: 'shadow-[0_0_0_1px_var(--color-line-strong),0_14px_30px_-6px_rgba(0,0,0,0.7)]',
     timer: 'bg-primary',
   },
+  done: {
+    Icon: MdCheckCircle,
+    icon: 'text-primary-lighter',
+    ring: 'shadow-[0_0_0_1px_color-mix(in_srgb,var(--color-primary-lighter)_45%,transparent),0_14px_30px_-6px_rgba(0,0,0,0.7)]',
+    timer: 'bg-primary-lighter',
+  },
   success: {
     Icon: MdCheckCircle,
     icon: 'text-success',
