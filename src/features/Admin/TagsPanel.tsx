@@ -21,18 +21,25 @@ type Problem =
 
 type Check = { problems: Problem[]; summary?: Summary; result?: Curation };
 
-type Summary = { defaults: number; aliases: number; merges: number };
+type Summary = {
+  defaults: number;
+  aliases: number;
+  merges: number;
+  renames: number;
+};
 
 type Step = 'export' | 'check' | 'save';
 
 const summarize = (result: {
   groups: { kind: string; tags: string[] }[];
+  renames?: unknown[];
 }): Summary => ({
   defaults: result.groups.filter(({ kind }) => kind === 'default').length,
   aliases: result.groups
     .filter(({ kind }) => kind === 'alias')
     .reduce((total, { tags }) => total + tags.length, 0),
   merges: result.groups.filter(({ kind }) => kind === 'merge').length,
+  renames: result.renames?.length ?? 0,
 });
 
 const post = async (url: string, body?: unknown) => {
@@ -112,9 +119,13 @@ export const TagsPanel = ({ mobile = false }: { mobile?: boolean }) => {
         problems,
         summary: problems.length ? undefined : summarize(result),
         result:
-          problems.length || !result.groups.length
+          problems.length || !(result.groups.length || result.renames?.length)
             ? undefined
-            : { ...result, categories: result.categories ?? [] },
+            : {
+                ...result,
+                categories: result.categories ?? [],
+                renames: result.renames ?? [],
+              },
       });
       setSaved(step === 'save' && status === 200);
     });
@@ -244,7 +255,10 @@ export const TagsPanel = ({ mobile = false }: { mobile?: boolean }) => {
                 ...(check.result
                   ? summarize(withoutDeclined(check.result, declined))
                   : check.summary),
-                declined: declined.groups.size + declined.tags.size,
+                declined:
+                  declined.groups.size +
+                  declined.tags.size +
+                  declined.renames.size,
               })}
         </output>
       ) : null}

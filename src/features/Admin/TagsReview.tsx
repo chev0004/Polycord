@@ -127,6 +127,7 @@ export const TagsReview = ({
 
   const toggleGroup = (index: number) =>
     onChange({
+      ...declined,
       groups: toggled(declined.groups, index),
       tags: new Set(
         [...declined.tags].filter(
@@ -138,7 +139,64 @@ export const TagsReview = ({
   const toggleTag = (tag: string) =>
     onChange({ ...declined, tags: toggled(declined.tags, tag) });
 
-  return (
+  const renames = result.renames.length ? (
+    <ul className="flex flex-col rounded-2xl border border-white/[0.07] bg-background-darker px-4">
+      {result.renames.map(({ id, ...labels }) => {
+        const current = getDefaultTags().find((tag) => tag.id === id);
+        const skipped = declined.renames.has(id);
+        return (
+          <li
+            key={id}
+            className="flex items-center gap-3 border-white/[0.07] border-t py-2.5 first:border-t-0"
+          >
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="text-[#f4c35c] text-[11.5px]">
+                {t('tagsKindRename')}
+              </span>
+              {Object.entries(labels).map(([key, value]) => (
+                <span
+                  key={key}
+                  className="text-[13.5px] [overflow-wrap:anywhere]"
+                >
+                  <span
+                    className={
+                      skipped ? 'text-soft' : 'text-muted line-through'
+                    }
+                  >
+                    {current?.[key as keyof typeof labels]}
+                  </span>
+                  {skipped ? null : (
+                    <>
+                      <span aria-hidden className="text-subtle">
+                        {' → '}
+                      </span>
+                      <span className="font-semibold text-foreground">
+                        {value}
+                      </span>
+                    </>
+                  )}
+                </span>
+              ))}
+            </span>
+            <ReviewButton
+              undo={skipped}
+              label={t(skipped ? 'tagsUndo' : 'tagsDecline')}
+              onClick={() =>
+                onChange({
+                  ...declined,
+                  renames: toggled(declined.renames, id),
+                })
+              }
+            />
+          </li>
+        );
+      })}
+    </ul>
+  ) : null;
+
+  if (!result.groups.length) return renames;
+
+  const groups = (
     <div
       className={`grid overflow-hidden rounded-2xl border border-white/[0.07] bg-background-darker ${open && !mobile ? 'grid-cols-[250px_minmax(0,1fr)]' : 'grid-cols-1'}`}
     >
@@ -315,5 +373,12 @@ export const TagsReview = ({
         </div>
       ) : null}
     </div>
+  );
+
+  return (
+    <>
+      {renames}
+      {groups}
+    </>
   );
 };
