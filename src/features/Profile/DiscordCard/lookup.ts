@@ -1,6 +1,6 @@
 import { resolveDiscordCard } from '@/constants/discordCards';
 import { toAvailabilityPattern, toCardTheme } from '@/lib/cardProfile';
-import { normalizeTags } from '@/lib/defaultTags';
+import { normalizeTags, type TagSpellings } from '@/lib/defaultTags';
 import { entitlementLimit } from '@/lib/entitlements';
 import { isPremiumAccount } from '@/lib/premiumAccount';
 import { discordCardOf } from './card';
@@ -24,6 +24,7 @@ export type BotCardLookup = {
   proficiencyLevel: string;
   targetLanguages: { language: string; level: string }[];
   tags: string[];
+  tagSpellings: TagSpellings;
   country: string | null;
   timezone: string | null;
   availability: string;
@@ -73,6 +74,7 @@ export const discordCardFromLookup = (
       tags: normalizeTags(
         lookup.tags.slice(0, entitlementLimit('profile.tags', premium)),
       ),
+      tagSpellings: lookup.tagSpellings,
       country: lookup.country ?? undefined,
       timezone: lookup.displayTimezone
         ? (lookup.timezone ?? undefined)

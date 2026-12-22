@@ -47,6 +47,7 @@ import type { ModState } from '@/features/Admin/types';
 import { useLanguageDisplay } from '@/features/Settings/LanguageDisplay';
 import { useTimeFormat } from '@/features/Settings/TimeFormat';
 import { useIsMobile } from '@/hooks/useMediaQuery';
+import type { TagSpellings } from '@/lib/defaultTags';
 import { tagLabel } from '@/lib/defaultTags';
 import { useDefaultTagsVersion } from '@/lib/useDefaultTags';
 import { chineseLang } from '@/utils/chineseLang';
@@ -80,6 +81,7 @@ export type DiscoveryProfile = {
   targetLanguages: DiscoveryTargetLanguage[];
   about?: string;
   tags: string[];
+  tagSpellings?: TagSpellings;
   country?: string;
   timezone?: IANATimezone | string;
   allowAnonymousCopy?: boolean;
@@ -439,7 +441,7 @@ export const ProfileCard = ({
   const renderTag = (value: string, key?: string) => (
     <Chip
       key={key}
-      label={tagLabel(value, locale)}
+      label={tagLabel(value, locale, profile.tagSpellings)}
       onClick={() => handleTagClick(value)}
     />
   );

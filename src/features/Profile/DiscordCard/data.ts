@@ -10,6 +10,7 @@ import {
   getNativeLanguageName,
   Proficiency,
 } from '@/constants/languages';
+import type { TagSpellings } from '@/lib/defaultTags';
 import { tagLabel } from '@/lib/defaultTags';
 import en from '@/locales/en.json';
 import type {
@@ -63,6 +64,7 @@ type BuildDiscordCardDataInput = {
   primaryLanguage: string;
   targetLanguages: { language: string; level?: string }[];
   tags: string[];
+  tagSpellings?: TagSpellings;
   availability?: AvailabilityPattern | null;
   country?: string;
   time?: string;
@@ -129,6 +131,7 @@ export const buildDiscordCardData = ({
   primaryLanguage,
   targetLanguages,
   tags,
+  tagSpellings,
   availability,
   country,
   time,
@@ -148,7 +151,7 @@ export const buildDiscordCardData = ({
   targets: targetLanguages
     .filter((row) => row.language)
     .map((row) => buildTarget(row, locale, labels)),
-  tags: tags.map((tag) => tagLabel(tag, locale)),
+  tags: tags.map((tag) => tagLabel(tag, locale, tagSpellings)),
   availability: availability
     ? buildAvailability(availability, labels)
     : undefined,

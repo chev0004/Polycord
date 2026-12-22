@@ -2,6 +2,7 @@ import type { AvailabilityPattern } from '@/constants/availability';
 import type { DiscordCardLayout } from '@/constants/discordCards';
 import { formatCurrentTime } from '@/constants/languages';
 import type { CardTheme } from '@/features/Discovery/cardTheme';
+import type { TagSpellings } from '@/lib/defaultTags';
 import { buildDiscordCardData, ENGLISH_CARD_LABELS } from './data';
 
 export type CardProfile = {
@@ -11,6 +12,7 @@ export type CardProfile = {
   primaryLanguage: string;
   targetLanguages: { language: string; level?: string }[];
   tags: string[];
+  tagSpellings?: TagSpellings;
   country?: string;
   timezone?: string;
   availability?: AvailabilityPattern | null;
@@ -35,6 +37,7 @@ export const discordCardOf = (
     primaryLanguage: profile.primaryLanguage,
     targetLanguages: profile.targetLanguages,
     tags: profile.tags,
+    tagSpellings: profile.tagSpellings,
     availability: profile.availability,
     country: profile.country,
     time: profile.timezone
