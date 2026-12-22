@@ -5,7 +5,12 @@ import { useLocale, useTranslations } from 'next-intl';
 import { type RefObject, useEffect, useId, useRef, useState } from 'react';
 import { MdAdd } from 'react-icons/md';
 import { TextInput } from '@/components/Form';
-import { isDefaultTagId, resolveTag, tagLabel } from '@/lib/defaultTags';
+import {
+  isDefaultTagId,
+  isTypedSpelling,
+  resolveTag,
+  tagLabel,
+} from '@/lib/defaultTags';
 import { useDefaultTagsVersion } from '@/lib/useDefaultTags';
 import {
   fetchTagSuggestions,
@@ -27,14 +32,19 @@ type CachedSuggestions = {
   tags?: TagSuggestion[];
 };
 
-type TagOption = { tag: string; count: number; create: boolean };
+type TagOption = {
+  tag: string;
+  count: number;
+  create?: boolean;
+  asTyped?: boolean;
+};
 
 type TagAutocompleteProps = {
   id: string;
   value: string;
   onValueChange: (value: string) => void;
   selected: string[];
-  onAdd: (tag: string) => void;
+  onAdd: (tag: string, asTyped?: boolean) => void;
   placeholder: string;
   error?: boolean;
   suggestOnFocus: boolean;
@@ -132,8 +142,18 @@ export const TagAutocomplete = ({
     !isDefaultTagId(resolveTag(query)) &&
     !tags.some(({ tag }) => tag.toLowerCase() === lowered) &&
     !selected.some((tag) => tag.toLowerCase() === lowered);
+  const typedDefault =
+    suggestions.status !== 'loading' &&
+    isTypedSpelling(value, locale) &&
+    !selected.includes(resolveTag(value))
+      ? resolveTag(value)
+      : undefined;
   const options: TagOption[] = [
-    ...tags.map(({ tag, count }) => ({ tag, count, create: false })),
+    ...(typedDefault && !tags.some(({ tag }) => tag === typedDefault)
+      ? [{ tag: typedDefault, count: 0 }]
+      : []),
+    ...tags,
+    ...(typedDefault ? [{ tag: value.trim(), count: 0, asTyped: true }] : []),
     ...(creatable ? [{ tag: value.trim(), count: 0, create: true }] : []),
   ];
   const activeOption = options[highlighted];
@@ -153,7 +173,7 @@ export const TagAutocomplete = ({
           : null;
 
   const choose = (option: TagOption) => {
-    onAdd(option.tag);
+    onAdd(option.tag, option.asTyped);
     setOpen(false);
   };
 
@@ -248,7 +268,7 @@ export const TagAutocomplete = ({
             >
               {options.map((option, index) => (
                 <button
-                  key={option.create ? `create:${option.tag}` : option.tag}
+                  key={`${option.create}:${option.asTyped}:${option.tag}`}
                   type="button"
                   role="option"
                   id={`${listboxId}-${index}`}
@@ -262,11 +282,13 @@ export const TagAutocomplete = ({
                   }}
                   onMouseEnter={() => setHighlighted(index)}
                 >
-                  {option.create ? (
+                  {option.create || option.asTyped ? (
                     <span className="flex min-w-0 items-center gap-2">
                       <MdAdd size={18} aria-hidden className="shrink-0" />
                       <span className="truncate">
-                        {t('tagCreate', { tag: option.tag })}
+                        {t(option.create ? 'tagCreate' : 'tagAsTyped', {
+                          tag: option.tag,
+                        })}
                       </span>
                     </span>
                   ) : (
@@ -274,9 +296,11 @@ export const TagAutocomplete = ({
                       <span className="min-w-0 flex-1 truncate">
                         {tagLabel(option.tag, locale)}
                       </span>
-                      <span className="shrink-0 text-subtle text-xs">
-                        ({option.count})
-                      </span>
+                      {option.count ? (
+                        <span className="shrink-0 text-subtle text-xs">
+                          ({option.count})
+                        </span>
+                      ) : null}
                     </>
                   )}
                 </button>

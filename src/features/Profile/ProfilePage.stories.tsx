@@ -2234,6 +2234,38 @@ export const TypedAliasSavesTheDefaultTag: Story = {
   },
 };
 
+export const TypedSpellingCanBeKept: Story = {
+  args: { initialValues: sampleProfile },
+  beforeEach: mockTagApi,
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+
+    await userEvent.type(
+      canvas.getByRole('combobox', { name: 'Tags' }),
+      'VALO',
+    );
+    await userEvent.click(
+      await page.findByRole('option', { name: 'Use "VALO" as typed' }),
+    );
+    await expect(
+      canvas.getByRole('button', { name: 'Remove VALO' }),
+    ).toBeInTheDocument();
+    fireEvent.click(await canvas.findByRole('button', { name: 'Save' }));
+
+    await waitFor(() =>
+      expect(args.onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          tags: ['Anime', 'Cooking', 'Photography', 'valorant'],
+          tagSpellings: { valorant: { text: 'VALO', locale: 'en' } },
+        }),
+        null,
+        false,
+      ),
+    );
+  },
+};
+
 export const AddsARelatedTag: Story = {
   args: { initialValues: sampleProfile },
   parameters: { relatedTags: ['cooking', 'hiking', 'karaoke'] },

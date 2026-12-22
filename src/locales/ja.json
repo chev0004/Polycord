@@ -677,6 +677,7 @@
     "tagSuggestionsError": "タグの候補を読み込めませんでした。",
     "tagSuggestionsNoMatch": "一致する既存のタグはありません。",
     "tagSuggestionsEmpty": "表示できるタグはまだありません。",
+    "tagAsTyped": "入力どおり「{tag}」を使う",
     "tagCreate": "タグ「{tag}」を作成",
     "addTag": "タグを追加",
     "tagTooShort": "タグは2文字以上で入力してください。",
