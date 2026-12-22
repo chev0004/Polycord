@@ -100,6 +100,27 @@ export const isDefaultTagId = (tag: string) => registry.byId.has(tag);
 export const resolveTag = (input: string) =>
   registry.idsBySpelling.get(fold(input)) ?? input.trim();
 
+export type TagSpellings = Record<string, { text: string; locale: string }>;
+
+export const isTypedSpelling = (text: string, locale: string) => {
+  const id = resolveTag(text);
+  return (
+    isDefaultTagId(id) &&
+    text.trim().length <= 20 &&
+    fold(text) !== fold(tagLabel(id, locale))
+  );
+};
+
+export const keptSpellings = (tags: string[], spellings: TagSpellings) =>
+  Object.fromEntries(
+    Object.entries(spellings).filter(
+      ([id, { text, locale }]) =>
+        tags.includes(id) &&
+        resolveTag(text) === id &&
+        isTypedSpelling(text, locale),
+    ),
+  );
+
 export const normalizeTags = (tags: string[]) => {
   const seen = new Set<string>();
   return tags.map(resolveTag).filter((tag) => {
@@ -110,7 +131,12 @@ export const normalizeTags = (tags: string[]) => {
   });
 };
 
-export const tagLabel = (tag: string, locale: string) => {
+export const tagLabel = (
+  tag: string,
+  locale: string,
+  spellings?: TagSpellings,
+) => {
+  if (spellings?.[tag]?.locale === locale) return spellings[tag].text;
   const found = registry.byId.get(tag);
   if (!found) return tag;
   return locale === 'ja' ? found.labelJa : found.labelEn;

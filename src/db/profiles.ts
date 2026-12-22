@@ -64,6 +64,7 @@ export type ProfileValues = Pick<
   | 'isPublic'
   | 'primaryLanguage'
   | 'tags'
+  | 'tagSpellings'
   | 'timezone'
 > & {
   availability: AvailabilityPattern | null;
@@ -149,6 +150,7 @@ const toDiscoveryProfile = (
       entitlementLimit('profile.tags', isPremiumAccount(user)),
     ),
   ),
+  tagSpellings: profile.tagSpellings,
   country: profile.country ?? undefined,
   timezone: profile.displayTimezone
     ? (profile.timezone ?? undefined)

@@ -41,6 +41,7 @@ const toProfileFormValues = ({
   primaryLanguage: profile.primaryLanguage,
   voiceIntroSeconds: profile.voiceIntroSeconds ?? 0,
   tags: profile.tags,
+  tagSpellings: profile.tagSpellings as ProfileFormValues['tagSpellings'],
   targetLanguages,
   timezone: profile.timezone ?? '',
 });

@@ -157,6 +157,7 @@ export const getAccountExportByUserId = async (userId: string) => {
           availabilityAnyTime: profile.availabilityAnyTime,
           availabilityWindow: mapProfileAvailability(profile) ?? null,
           tags: profile.tags,
+          tagSpellings: profile.tagSpellings,
           country: profile.country,
           timezone: profile.timezone,
           cardColor: profile.cardColor,

@@ -205,6 +205,7 @@ try {
     'primaryLanguage',
     'proficiencyLevel',
     'profileId',
+    'tagSpellings',
     'tags',
     'targetLanguage',
     'targetLanguages',

@@ -80,6 +80,13 @@ export const profileSchema = z.object({
     .refine(hasUniqueTags, { message: 'duplicateTag' })
     .optional(),
 
+  tagSpellings: z
+    .record(
+      z.string().max(60),
+      z.object({ text: z.string().max(20), locale: z.enum(['en', 'ja']) }),
+    )
+    .optional(),
+
   country: optionalCountryField('countryInvalid'),
 
   voiceIntroSeconds: z.number().int().min(0).max(20).optional(),

@@ -22,7 +22,7 @@ import { ANALYTICS_EVENTS } from '@/lib/analytics/events';
 import { localeFromRequest } from '@/lib/analytics/locale';
 import { trackEvent } from '@/lib/analytics/track.server';
 import { getActiveUser } from '@/lib/auth';
-import { normalizeTags } from '@/lib/defaultTags';
+import { keptSpellings, normalizeTags } from '@/lib/defaultTags';
 import {
   discordCardExtension,
   discordCardFilePath,
@@ -170,6 +170,7 @@ export const POST = scopedRoute(async (request: Request) => {
     isPublic: values.isPublic,
     primaryLanguage: values.primaryLanguage,
     tags,
+    tagSpellings: keptSpellings(tags, values.tagSpellings ?? {}),
     targetLanguages: values.targetLanguages.map((targetLanguage) => ({
       language: targetLanguage.language,
       level: targetLanguage.level as ProfileTargetLanguageValue['level'],

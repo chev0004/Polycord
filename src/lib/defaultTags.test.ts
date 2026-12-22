@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   getDefaultTags,
   getTagCategories,
+  keptSpellings,
   matchDefaultTags,
   normalizeTags,
   resolveTag,
@@ -127,5 +128,29 @@ describe('search', () => {
   test('exposes every spelling as search text', () => {
     expect(tagSearchText('valorant')).toContain('ヴァロ');
     expect(tagSearchText('Netflix')).toBe('Netflix');
+  });
+});
+
+describe('chosen spellings', () => {
+  const spellings = { minecraft: { text: 'マインクラフト', locale: 'ja' } };
+
+  test('show only to viewers in the language they were picked in', () => {
+    expect(tagLabel('minecraft', 'ja', spellings)).toBe('マインクラフト');
+    expect(tagLabel('minecraft', 'en', spellings)).toBe('Minecraft');
+  });
+
+  test('are kept only for selected tags and real spellings', () => {
+    expect(keptSpellings(['minecraft'], spellings)).toEqual(spellings);
+    expect(keptSpellings(['valorant'], spellings)).toEqual({});
+    expect(
+      keptSpellings(['minecraft'], {
+        minecraft: { text: 'anything', locale: 'ja' },
+      }),
+    ).toEqual({});
+    expect(
+      keptSpellings(['minecraft'], {
+        minecraft: { text: 'Minecraft', locale: 'en' },
+      }),
+    ).toEqual({});
   });
 });

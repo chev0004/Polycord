@@ -34,7 +34,7 @@ currentUser = {
   name: member.displayName,
   username: member.discordUsername,
 };
-const save = (tags) =>
+const save = (tags, tagSpellings) =>
   POST(
     new Request('http://localhost/api/profile', {
       method: 'POST',
@@ -47,6 +47,7 @@ const save = (tags) =>
         targetLanguages: [{ language: 'en', level: 'intermediate' }],
         bio: 'An isolated default tag profile.',
         tags,
+        tagSpellings,
         country: 'JP',
         timezone: 'Asia/Tokyo',
       }),
@@ -70,6 +71,25 @@ try {
   const tooLong = await save(['a-custom-tag-over-twenty']);
   assert.equal(tooLong.status, 400);
   assert.deepEqual(await stored(), ['conversation-practice']);
+
+  const picked = { text: 'マインクラフト', locale: 'ja' };
+  assert.equal(
+    (
+      await save(['minecraft'], {
+        minecraft: picked,
+        valorant: { text: 'VALO', locale: 'en' },
+      })
+    ).status,
+    200,
+  );
+  const { profile } = await getProfileByDiscordUserId(member.discordUserId);
+  assert.deepEqual(profile.tags, ['minecraft']);
+  assert.deepEqual(profile.tagSpellings, { minecraft: picked });
+  const { rows } = await db.$client.query(
+    'select bot_card.profile_card($1) as card',
+    [member.discordUserId],
+  );
+  assert.deepEqual(rows[0].card.tagSpellings, { minecraft: picked });
 
   assert.equal((await save([])).status, 200);
   assert.deepEqual(await stored(), []);
