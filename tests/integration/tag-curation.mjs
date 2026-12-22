@@ -81,6 +81,7 @@ try {
   const curation = (groups, snapshotId = exported.snapshotId) => ({
     snapshotId,
     categories: [{ id: categoryId, labelEn: 'Fans', labelJa: 'ファン' }],
+    renames: [],
     groups: [...groups, ...(rest.length ? [{ kind: 'keep', tags: rest }] : [])],
   });
   const organized = [
@@ -132,6 +133,19 @@ try {
   assert.ok(getDefaultTags().some(({ id }) => id === defaultId));
   assert.equal(resolveTag(names.short), defaultId);
   assert.equal(resolveTag(names.added), names.added);
+
+  const renamed = {
+    snapshotId: exported.snapshotId,
+    categories: [],
+    groups: [{ kind: 'keep', tags: exportedNames }],
+    renames: [{ id: defaultId, labelEn: 'Fans united' }],
+  };
+  assert.deepEqual(await saveCuration(renamed), []);
+  const stored = getDefaultTags().find(({ id }) => id === defaultId);
+  assert.equal(stored.labelEn, 'Fans united');
+  assert.equal(stored.labelJa, 'ファンクラブ');
+  assert.equal(resolveTag('Fan club'), defaultId);
+  assert.equal(resolveTag('Fans united'), defaultId);
 
   const rerun = await saveCuration(curation(organized));
   assert.ok(rerun.some(({ code }) => code === 'defaultExists'));
