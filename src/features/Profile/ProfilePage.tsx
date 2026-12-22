@@ -162,6 +162,7 @@ const defaultValues: ProfileFormValues = {
   bio: '',
   availability: availabilityPresetToPattern('flexible'),
   tags: [],
+  tagSpellings: {},
   country: '',
   voiceIntroSeconds: 0,
   cardColor: DEFAULT_CARD_COLOR,
@@ -385,6 +386,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
   const bio = watch('bio');
   const availability = watch('availability');
   const tags = watch('tags') ?? [];
+  const tagSpellings = watch('tagSpellings');
   const timezone = watch('timezone');
   const cardColor = watch('cardColor') ?? DEFAULT_CARD_COLOR;
   const customGradient = watch('customGradient') ?? DEFAULT_CUSTOM_GRADIENT;
@@ -623,6 +625,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
         })),
       about: bio,
       tags: activeTags,
+      tagSpellings,
       country: getLabel(localizedCountryOptions, country),
       timezone: displayTimezone ? timezone : '',
       allowAnonymousCopy,
@@ -660,6 +663,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
     previewTheme,
     t,
     activeTags,
+    tagSpellings,
     activeTargetLanguages,
     timezone,
     userAvatarUrl,
@@ -676,6 +680,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
     primaryLanguage,
     targetLanguages: activeTargetLanguages,
     tags: activeTags,
+    tagSpellings,
     availability: displayAvailability ? availability : undefined,
     country,
     timezone: displayTimezone ? timezone : undefined,
@@ -701,7 +706,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
       render={({ field }) => {
         const currentTags = field.value ?? NO_TAGS;
 
-        const handleAddTag = (rawTag: string) => {
+        const handleAddTag = (rawTag: string, asTyped?: boolean) => {
           const newTag = resolveTag(rawTag);
 
           if (!newTag) return;
@@ -728,6 +733,20 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
 
           setTagError(null);
           field.onChange([...currentTags, newTag]);
+          const { [newTag]: _, ...spellings } = tagSpellings ?? {};
+          setValue(
+            'tagSpellings',
+            asTyped
+              ? {
+                  ...spellings,
+                  [newTag]: {
+                    text: rawTag.trim(),
+                    locale: locale as 'en' | 'ja',
+                  },
+                }
+              : spellings,
+            { shouldDirty: true },
+          );
           setTagInput('');
         };
 
@@ -748,10 +767,10 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                 }
                 renderTag={(tag, index) => (
                   <Chip
-                    label={tagLabel(tag, locale)}
+                    label={tagLabel(tag, locale, tagSpellings)}
                     onRemove={() => handleRemoveTag(index)}
                     removeLabel={t('removeTag', {
-                      tag: tagLabel(tag, locale),
+                      tag: tagLabel(tag, locale, tagSpellings),
                     })}
                   />
                 )}
@@ -762,10 +781,10 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                 {currentTags.slice(tagCap).map((tag, offset) => (
                   <Chip
                     key={tag}
-                    label={tagLabel(tag, locale)}
+                    label={tagLabel(tag, locale, tagSpellings)}
                     onRemove={() => handleRemoveTag(tagCap + offset)}
                     removeLabel={t('removeTag', {
-                      tag: tagLabel(tag, locale),
+                      tag: tagLabel(tag, locale, tagSpellings),
                     })}
                     className="opacity-60"
                   />

@@ -71,6 +71,7 @@ import {
 import { MobileProfileSheet } from '@/features/Discovery/MobileProfileSheet';
 import { SettingsToggleRow } from '@/features/Settings/MobileSettings';
 import { useTimeFormat } from '@/features/Settings/TimeFormat';
+import { tagLabel } from '@/lib/defaultTags';
 import { entitlementLimit } from '@/lib/entitlements';
 import { searchOptions } from '@/lib/searchOptions';
 import { BioCounter } from './BioCounter';
@@ -757,7 +758,7 @@ export const MobileCardEditor = ({
                     {tags.map((tag, index) => (
                       <Chip
                         key={tag}
-                        label={tag}
+                        label={tagLabel(tag, locale, values.tagSpellings)}
                         className={index >= tagCap ? 'opacity-60' : undefined}
                       />
                     ))}

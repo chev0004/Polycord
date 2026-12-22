@@ -305,7 +305,7 @@ export const MobileProfileSheet = ({
                 {profile.tags.map((tag) => (
                   <Chip
                     key={tag}
-                    label={tagLabel(tag, locale)}
+                    label={tagLabel(tag, locale, profile.tagSpellings)}
                     className="!rounded-full"
                   />
                 ))}

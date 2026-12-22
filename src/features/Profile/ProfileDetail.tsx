@@ -581,7 +581,7 @@ export const ProfileDetail = ({
             {profile.tags.map((tag) => (
               <Chip
                 key={tag}
-                label={tagLabel(tag, locale)}
+                label={tagLabel(tag, locale, profile.tagSpellings)}
                 onClick={() => onTagClick(tag)}
                 className="!rounded-full !px-3 !py-[5px] max-w-full break-words [&_span]:text-[13px]"
               />

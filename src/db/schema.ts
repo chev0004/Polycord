@@ -17,6 +17,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import type { DiscordCardLayout } from '@/constants/discordCards';
 import type { locales } from '@/utils/locales';
+import type { TagSpellings } from '../lib/defaultTags';
 
 export const proficiencyLevelEnum = pgEnum('proficiency_level', [
   'beginner',
@@ -212,6 +213,10 @@ export const profiles = pgTable(
       .default(false)
       .notNull(),
     tags: text('tags').array().default(sql`'{}'::text[]`).notNull(),
+    tagSpellings: jsonb('tag_spellings')
+      .$type<TagSpellings>()
+      .default({})
+      .notNull(),
     cardColor: varchar('card_color', { length: 32 }),
     customGradientFrom: varchar('custom_gradient_from', { length: 7 }),
     customGradientTo: varchar('custom_gradient_to', { length: 7 }),

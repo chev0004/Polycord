@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { AvailabilityPattern } from '@/constants/availability';
 import { formatCurrentTime } from '@/constants/languages';
+import type { TagSpellings } from '@/lib/defaultTags';
 import { buildDiscordCardData, ENGLISH_CARD_LABELS } from './data';
 
 const CLOCK_INTERVAL = 30000;
@@ -29,6 +30,7 @@ export const useDiscordCardData = ({
   primaryLanguage,
   targetLanguages,
   tags,
+  tagSpellings,
   availability,
   country,
   timezone,
@@ -39,6 +41,7 @@ export const useDiscordCardData = ({
   primaryLanguage: string;
   targetLanguages: { language: string; level?: string }[];
   tags: string[];
+  tagSpellings?: TagSpellings;
   availability?: AvailabilityPattern | null;
   country?: string;
   timezone?: string;
@@ -54,6 +57,7 @@ export const useDiscordCardData = ({
         primaryLanguage,
         targetLanguages,
         tags,
+        tagSpellings,
         availability,
         country,
         time,
@@ -67,6 +71,7 @@ export const useDiscordCardData = ({
       primaryLanguage,
       targetLanguages,
       tags,
+      tagSpellings,
       availability,
       country,
       time,

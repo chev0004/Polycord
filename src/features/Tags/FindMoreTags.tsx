@@ -4,7 +4,7 @@ import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { MdAdd, MdChevronRight, MdGridView } from 'react-icons/md';
 import { useIsMobile } from '@/hooks/useMediaQuery';
-import { tagLabel } from '@/lib/defaultTags';
+import { isTypedSpelling, resolveTag, tagLabel } from '@/lib/defaultTags';
 import { TAG_MAX, TAG_MIN } from '@/lib/profileFields';
 import { useDefaultTagsVersion } from '@/lib/useDefaultTags';
 import { chineseLang } from '@/utils/chineseLang';
@@ -72,7 +72,7 @@ const BrowseTagsLink = ({
 type FindMoreTagsProps = {
   selected: string[];
   limit: number;
-  onAdd: (tag: string) => void;
+  onAdd: (tag: string, asTyped?: boolean) => void;
   onChange: (tags: string[]) => void;
   browsing: boolean;
   onBrowsingChange: (browsing: boolean) => void;
@@ -150,6 +150,9 @@ export const FindMoreTags = ({
         tagLabel(tag, locale).toLowerCase() === lowered,
     );
 
+  const asTyped =
+    isTypedSpelling(typed, locale) && !picked.has(resolveTag(typed));
+
   const total = Array.isArray(all) ? (
     <span className="text-[12px] text-subtle">
       {t('tagCount', { count: all.length })}
@@ -184,10 +187,12 @@ export const FindMoreTags = ({
                 onBack={() => onBrowsingChange(false)}
                 filter={filter}
                 create={
-                  creatable
+                  asTyped || creatable
                     ? {
-                        label: tProfile('tagCreate', { tag: typed }),
-                        onClick: () => onAdd(typed),
+                        label: tProfile(asTyped ? 'tagAsTyped' : 'tagCreate', {
+                          tag: typed,
+                        }),
+                        onClick: () => onAdd(typed, asTyped),
                       }
                     : undefined
                 }

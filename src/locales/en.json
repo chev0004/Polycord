@@ -678,6 +678,7 @@
     "tagSuggestionsError": "Couldn't load tag suggestions.",
     "tagSuggestionsNoMatch": "No existing tags match.",
     "tagSuggestionsEmpty": "No tags to suggest yet.",
+    "tagAsTyped": "Use \"{tag}\" as typed",
     "tagCreate": "Create tag \"{tag}\"",
     "addTag": "Add tag",
     "tagTooShort": "Tags must be at least 2 characters.",
