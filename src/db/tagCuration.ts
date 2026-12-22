@@ -2,6 +2,7 @@ import 'server-only';
 
 import { eq, max, sql } from 'drizzle-orm';
 import {
+  fold,
   getDefaultTags,
   getTagCategories,
   isDefaultTagId,
@@ -142,6 +143,22 @@ export const saveCuration = async (curation: Curation) => {
       );
     if (aliases.length)
       await tx.insert(defaultTagAliases).values(aliases).onConflictDoNothing();
+    for (const { id, ...labels } of curation.renames) {
+      const [old] = await tx
+        .select()
+        .from(defaultTags)
+        .where(eq(defaultTags.id, id));
+      await tx.update(defaultTags).set(labels).where(eq(defaultTags.id, id));
+      await tx
+        .insert(defaultTagAliases)
+        .values(
+          [old.labelEn, old.labelJa].map((name) => ({
+            alias: fold(name),
+            tagId: id,
+          })),
+        )
+        .onConflictDoNothing();
+    }
     if (Object.keys(mapping).length)
       await tx.execute(
         sql`update profiles set tags = array(

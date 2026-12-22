@@ -214,3 +214,32 @@ export const NeedsReauth: Story = {
     );
   },
 };
+
+export const ReviewRename: Story = {
+  play: async ({ canvasElement }) => {
+    stubFetch([]);
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByLabelText('Organized result'));
+    await userEvent.paste(
+      JSON.stringify({
+        snapshotId,
+        renames: [{ id: 'murder-mystery', labelEn: 'Murder mystery' }],
+        groups: [{ kind: 'keep', tags: ['VALO'] }],
+      }),
+    );
+    await userEvent.click(canvas.getByRole('button', { name: 'Check result' }));
+    await expect(await canvas.findByText('Murder mystery')).toBeVisible();
+    await expect(canvas.getByText('Murder mystery games')).toBeVisible();
+    await userEvent.click(canvas.getByRole('button', { name: "Don't change" }));
+    await expect(canvas.queryByText('Murder mystery')).toBeNull();
+    await userEvent.click(canvas.getByRole('button', { name: 'Undo' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(saves).toEqual([
+        expect.objectContaining({
+          renames: [{ id: 'murder-mystery', labelEn: 'Murder mystery' }],
+        }),
+      ]),
+    );
+  },
+};

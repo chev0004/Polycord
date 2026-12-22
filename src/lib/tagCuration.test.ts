@@ -26,6 +26,7 @@ const known = {
 const base = {
   snapshotId: '00000000-0000-4000-8000-000000000000',
   categories: [],
+  renames: [],
   groups: [
     {
       kind: 'default' as const,
@@ -47,6 +48,28 @@ const withGroups = (groups: Curation['groups']): Curation => ({
 });
 
 describe('validateCuration', () => {
+  test('accepts a rename of an existing default', () => {
+    const result = {
+      ...base,
+      renames: [{ id: 'minecraft', labelEn: 'Block game' }],
+    };
+    expect(validateCuration(snapshot, result, known)).toEqual([]);
+  });
+
+  test('rejects renaming a missing default or taking a used label', () => {
+    const result = {
+      ...base,
+      renames: [
+        { id: 'missing-default', labelEn: 'Anything' },
+        { id: 'minecraft', labelEn: 'Chess' },
+      ],
+    };
+    expect(validateCuration(snapshot, result, known)).toEqual([
+      { code: 'defaultMissing', id: 'missing-default' },
+      { code: 'spelling', tag: 'Chess' },
+    ]);
+  });
+
   test('accepts a result that places every tag once', () => {
     expect(validateCuration(snapshot, base, known)).toEqual([]);
   });
@@ -220,6 +243,7 @@ describe('withoutDeclined', () => {
     const result = withoutDeclined(base, {
       groups: new Set([1]),
       tags: new Set(),
+      renames: new Set<string>(),
     });
     expect(result.groups).toEqual([
       base.groups[0],
@@ -231,6 +255,7 @@ describe('withoutDeclined', () => {
     const result = withoutDeclined(base, {
       groups: new Set(),
       tags: new Set(['Quilt club']),
+      renames: new Set<string>(),
     });
     expect(result.groups[0]).toMatchObject({ tags: ['Quiltbee'] });
     expect(result.groups.at(-1)).toEqual({
@@ -243,6 +268,7 @@ describe('withoutDeclined', () => {
     const result = withoutDeclined(base, {
       groups: new Set(),
       tags: new Set(['Zorbing']),
+      renames: new Set<string>(),
     });
     expect(result.groups.map(({ kind }) => kind)).toEqual(['default', 'keep']);
   });
@@ -261,6 +287,7 @@ describe('withoutDeclined', () => {
     const result = withoutDeclined(withCategory, {
       groups: new Set([0]),
       tags: new Set(),
+      renames: new Set<string>(),
     });
     expect(result.categories).toEqual([]);
     expect(validateCuration(snapshot, result, known)).toEqual([]);

@@ -8,11 +8,30 @@ const slug = z
 const label = z.string().trim().min(1).max(60);
 const tag = z.string().min(1).max(60);
 const tags = z.array(tag).min(1);
+const reading = z
+  .string()
+  .trim()
+  .regex(/^[ぁ-ゖー・]+$/)
+  .max(120);
 
 export const curationSchema = z.object({
   snapshotId: z.uuid(),
   categories: z
     .array(z.object({ id: slug, labelEn: label, labelJa: label }))
+    .default([]),
+  renames: z
+    .array(
+      z
+        .object({
+          id: slug,
+          labelEn: label.optional(),
+          labelJa: label.optional(),
+          readingJa: reading.optional(),
+        })
+        .refine(
+          ({ labelEn, labelJa, readingJa }) => labelEn ?? labelJa ?? readingJa,
+        ),
+    )
     .default([]),
   groups: z.array(
     z.discriminatedUnion('kind', [
@@ -22,11 +41,7 @@ export const curationSchema = z.object({
         category: slug,
         labelEn: label,
         labelJa: label,
-        readingJa: z
-          .string()
-          .trim()
-          .regex(/^[ぁ-ゖー・]+$/)
-          .max(120),
+        readingJa: reading,
         tags: tags,
       }),
       z.object({ kind: z.literal('alias'), default: slug, tags }),
@@ -93,6 +108,12 @@ export const validateCuration = (
   };
   const newIds = new Set<string>();
 
+  for (const { id, labelEn, labelJa } of curation.renames) {
+    if (!known.defaultIds.has(id)) errors.push({ code: 'defaultMissing', id });
+    for (const spelling of [labelEn, labelJa])
+      if (spelling) claim(spelling, id);
+  }
+
   for (const group of curation.groups) {
     if (group.kind === 'merge' && !group.tags.includes(group.into))
       errors.push({ code: 'mergeTarget', tag: group.into });
@@ -153,9 +174,14 @@ export const curationAliases = (curation: Curation) =>
 export type Declined = {
   groups: ReadonlySet<number>;
   tags: ReadonlySet<string>;
+  renames: ReadonlySet<string>;
 };
 
-export const noneDeclined: Declined = { groups: new Set(), tags: new Set() };
+export const noneDeclined: Declined = {
+  groups: new Set(),
+  tags: new Set(),
+  renames: new Set(),
+};
 
 export const withoutDeclined = (
   curation: Curation,
@@ -183,6 +209,7 @@ export const withoutDeclined = (
   );
   return {
     ...curation,
+    renames: curation.renames.filter(({ id }) => !declined.renames.has(id)),
     categories: curation.categories.filter(({ id }) => used.has(id)),
     groups,
   };
