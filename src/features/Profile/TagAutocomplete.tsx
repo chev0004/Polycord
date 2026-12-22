@@ -168,7 +168,7 @@ export const TagAutocomplete = ({
       ? t('tagSuggestionsLoading')
       : suggestions.status === 'error'
         ? t('tagSuggestionsError')
-        : tags.length === 0
+        : tags.length === 0 && !typedDefault
           ? t(query ? 'tagSuggestionsNoMatch' : 'tagSuggestionsEmpty')
           : null;
 
