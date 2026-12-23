@@ -95,6 +95,7 @@ Owner-run deploys use no Actions minutes and no Netlify build minutes. The Netli
 | --- | --- | --- |
 | Bandwidth | 100 GB a month, hard limit | 5 GB |
 | Build minutes | 300 a month, hard limit | 0 |
+| Function invocations | 125,000 a month for each site | |
 | Edge Function invocations | 1M a month | |
 | Concurrent builds | 1 | |
 

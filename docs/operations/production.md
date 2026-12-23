@@ -39,7 +39,7 @@ The owner does these steps. None of them is automated.
 
 | Service | Limit that matters | What it means for releases |
 | --- | --- | --- |
-| Netlify legacy Free (team `The Chevvy Archives`, no payment method) | 100 GB bandwidth and 300 build minutes a month, hard limits, shared by every site on the team. Deploys are not metered. | Staging and production share the bandwidth, so heavy staging use can stop production serving until the month resets. Owner deploys use no build minutes. Never switch the team to a credit-based plan; see [Actions budget](actions-budget.md#publish-cadence). |
+| Netlify legacy Free (team `The Chevvy Archives`, no payment method) | 100 GB bandwidth and 300 build minutes a month, hard limits, shared by every site on the team. 125,000 function calls a month for each site. Deploys are not metered. | Staging and production share the bandwidth, so heavy staging use can stop production serving until the month resets. A site that passes its function calls suspends every project until the month resets, so anything that runs on a timer needs its monthly calls counted first. Owner deploys use no build minutes. Never switch the team to a credit-based plan; see [Actions budget](actions-budget.md#publish-cadence). |
 | Supabase Free | 2 active projects, 500 MB database, 5 GB egress. Projects pause after a week without activity. No automatic backups. | Staging and production use both free projects. Take the [manual backup](readiness.md#backup) before every migration and on a schedule. |
 
 ## Releasing a candidate
