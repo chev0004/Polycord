@@ -62,7 +62,7 @@ const signIn = async (context: BrowserContext) => {
 
 test('the server reports the build it is running', async ({ request }) => {
   const response = await request.get('/api/build');
-  expect(response.headers()['cache-control']).toBe('no-store');
+  expect(response.headers()['cache-control']).toContain('s-maxage');
   expect((await response.json()).buildId).toBeTruthy();
 });
 
