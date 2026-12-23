@@ -36,7 +36,7 @@ const FooterLink = ({ href, children }: FooterLinkProps) => {
   return (
     <Link
       href={href}
-      prefetch={href.includes('/legal')}
+      prefetch={false}
       onNavigate={() => start(href)}
       className={linkClassName}
     >

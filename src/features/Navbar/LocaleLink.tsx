@@ -31,6 +31,7 @@ export const LocaleLink = ({
       <UrlObserver onChange={setQuery} />
       <Link
         href={href}
+        prefetch={false}
         aria-current={locale === currentLocale ? 'true' : undefined}
         aria-disabled={status === 'saving'}
         className={className}
