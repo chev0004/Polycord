@@ -307,6 +307,7 @@ export const DockBadgeFollowsPendingRead: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await screen.findByRole('button', { name: 'Inbox, 3 unread' });
+    await expect(reads).toHaveBeenCalledTimes(1);
     await userEvent.click(
       await canvas.findByRole('button', { name: /Mina copied your username/ }),
     );

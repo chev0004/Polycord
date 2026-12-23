@@ -16,7 +16,14 @@ export type StoredNotification = {
   createdAt: string;
 };
 
+type StoredInbox = {
+  notifications: StoredNotification[];
+  premium: boolean;
+};
+
 const ENDPOINT = '/api/notifications';
+
+let sharedRead: Promise<StoredInbox> | undefined;
 
 const jsonRequest = async (method: string, body: unknown) => {
   const response = await fetch(ENDPOINT, {
@@ -25,27 +32,31 @@ const jsonRequest = async (method: string, body: unknown) => {
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(10000),
   });
+  sharedRead = undefined;
 
   if (!response.ok) {
     throw new Error(`Notification request failed: ${method}`);
   }
 };
 
-export const fetchNotifications = async (
-  signal?: AbortSignal,
-): Promise<{
-  notifications: StoredNotification[];
-  premium: boolean;
-}> => {
-  const timeout = AbortSignal.timeout(10000);
+const readNotifications = async (): Promise<StoredInbox> => {
   const response = await fetch(ENDPOINT, {
     cache: 'no-store',
-    signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+    signal: AbortSignal.timeout(10000),
   });
   if (!response.ok) {
     throw new Error(`Notification request failed: ${response.status}`);
   }
   return response.json();
+};
+
+export const fetchNotifications = () => {
+  if (sharedRead) return sharedRead;
+  const read = readNotifications().finally(() => {
+    if (sharedRead === read) sharedRead = undefined;
+  });
+  sharedRead = read;
+  return read;
 };
 
 export const setNotificationReadRequest = (id: string, read: boolean) =>
