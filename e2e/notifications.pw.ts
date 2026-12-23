@@ -179,7 +179,7 @@ test('inbox honors server Supporter on every navbar and refreshes without naviga
       .click();
     await sql`insert into notifications (user_id, kind, actor_user_id, actor_name) values (${data.owner.id}, 'view', ${data.actor.id}, 'Inbox actor')`;
     await sql`insert into notifications (user_id, kind) values (${data.owner.id}, 'copy')`;
-    await page.clock.runFor(30000);
+    await page.clock.runFor(120000);
     await expect(page.getByRole('dialog')).toContainText(
       'Inbox actor viewed your profile',
     );

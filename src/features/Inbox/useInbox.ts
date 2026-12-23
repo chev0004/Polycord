@@ -26,6 +26,7 @@ export type InboxNotification = Notification & {
 };
 
 const CHANGED_EVENT = 'polycord:inbox-changed';
+const CHECK_INTERVAL_MS = 120000;
 
 const noReadUpdates: Record<string, boolean> = {};
 let sharedReadUpdates = noReadUpdates;
@@ -119,7 +120,7 @@ export const useInbox = ({
     const controller = new AbortController();
     request.current = controller;
     try {
-      const stored = await fetchNotifications(controller.signal);
+      const stored = await fetchNotifications();
       if (controller.signal.aborted) return;
       setNotifications(stored.notifications);
       setServerPremium(stored.premium);
@@ -146,7 +147,7 @@ export const useInbox = ({
       request.current = null;
       void refresh();
     };
-    const interval = window.setInterval(refreshVisible, 30000);
+    const interval = window.setInterval(refreshVisible, CHECK_INTERVAL_MS);
     const refreshPushed = (event: MessageEvent) => {
       if (event.data?.type !== 'push') return;
       request.current?.abort();
