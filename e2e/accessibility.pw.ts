@@ -104,6 +104,7 @@ test('core pages expose named controls and support keyboard navigation', async (
       '/en/inbox',
       '/en/saved',
       `/en/u/${partnerProfileId}`,
+      '/en/partners',
       '/en/advertise',
       '/en/legal/terms',
       '/en/legal/privacy',
