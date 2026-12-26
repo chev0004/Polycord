@@ -1351,6 +1351,7 @@
     "homeLink": "パートナー検索",
     "savedLink": "保存済みプロフィール",
     "settingsLink": "設定",
+    "partnersLink": "提携サーバー",
     "advertiseLink": "広告掲載",
     "legalHeading": "規約とポリシー",
     "languageHeading": "言語",
@@ -1395,6 +1396,21 @@
     "contactTitle": "申し込み",
     "contact": "お申し込みやお問い合わせは、PolycordのDiscordサーバーで、ご希望の掲載枠、期間、リンク先をお知らせください。お支払いはDiscordを通さず、直接やり取りします。",
     "contactButton": "Discordで連絡"
+  },
+  "Partners": {
+    "title": "提携サーバー",
+    "intro": "Polycordと提携している、言語交換や語学学習のDiscordサーバーです。",
+    "members": "メンバー{count, number}人",
+    "online": "オンライン{count, number}人",
+    "join": "サーバーに参加",
+    "mayonakaDescription": "英語と日本語の語学学習サーバーです。ボイスチャットもあります。",
+    "becomeTitle": "Polycordとの提携",
+    "becomeDescription": "提携していただけるクリエイターやコミュニティを募集しています。活動内容とご希望をお知らせください。",
+    "openTicket": "チケットを作成",
+    "sampleName": "サーバー名",
+    "sampleMembers": "メンバー",
+    "sampleOnline": "オンライン",
+    "sampleDescription": "サーバーの紹介文"
   },
   "Legal": {
     "eyebrow": "規約とポリシー",
@@ -1485,6 +1501,7 @@
     "terms": "利用規約",
     "privacy": "プライバシーポリシー",
     "guidelines": "コミュニティガイドライン",
+    "partners": "提携サーバー",
     "advertise": "広告掲載",
     "notFound": "ページが見つかりません"
   },
@@ -1492,7 +1509,8 @@
     "terms": "Polycordを利用する際に同意する内容。",
     "privacy": "収集する情報、その利用方法、設定できる項目。",
     "guidelines": "安心して交流するためのルール。",
-    "advertise": "PolycordはDiscordで言語交換のパートナーを探せるサービスです。パートナー検索にスポンサー枠を掲載できます。"
+    "advertise": "PolycordはDiscordで言語交換のパートナーを探せるサービスです。パートナー検索にスポンサー枠を掲載できます。",
+    "partners": "Polycordと提携している、言語交換や語学学習のDiscordサーバーです。"
   },
   "DatePicker": {
     "previousMonth": "前の月",

@@ -1351,6 +1351,7 @@
     "homeLink": "Discovery",
     "savedLink": "Saved profiles",
     "settingsLink": "Settings",
+    "partnersLink": "Partners",
     "advertiseLink": "Advertise",
     "legalHeading": "Terms and policies",
     "languageHeading": "Language",
@@ -1395,6 +1396,21 @@
     "contactTitle": "Book a spot",
     "contact": "To book a spot or ask a question, message us in the Polycord Discord server with the placement, the dates you want and the link for the ad. Payment is arranged with us directly, not through Discord.",
     "contactButton": "Message us on Discord"
+  },
+  "Partners": {
+    "title": "Polycord partners",
+    "intro": "Servers we work with to help people practice languages on Discord.",
+    "members": "{count, number} members",
+    "online": "{count, number} online",
+    "join": "Join Server",
+    "mayonakaDescription": "A language learning server for English and Japanese, with voice chats.",
+    "becomeTitle": "Become a partner",
+    "becomeDescription": "We’re looking for creators and communities to work with. Tell us about yours and what kind of partnership you have in mind.",
+    "openTicket": "Open a ticket",
+    "sampleName": "Your server",
+    "sampleMembers": "Members",
+    "sampleOnline": "Online",
+    "sampleDescription": "A line or two about your server."
   },
   "Legal": {
     "eyebrow": "Terms and policies",
@@ -1485,6 +1501,7 @@
     "terms": "Terms of Service",
     "privacy": "Privacy Policy",
     "guidelines": "Community Guidelines",
+    "partners": "Partners",
     "advertise": "Advertise",
     "notFound": "Page not found"
   },
@@ -1492,7 +1509,8 @@
     "terms": "What you agree to when you use Polycord.",
     "privacy": "What data we collect, how we use it, and what you can control.",
     "guidelines": "Rules for interacting safely with other members.",
-    "advertise": "Polycord is where people find language exchange partners on Discord. Sponsored spots are available on Discovery."
+    "advertise": "Polycord is where people find language exchange partners on Discord. Sponsored spots are available on Discovery.",
+    "partners": "Servers we work with to help people practice languages on Discord."
   },
   "DatePicker": {
     "previousMonth": "Previous month",
