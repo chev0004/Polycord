@@ -72,6 +72,7 @@ export const Footer: React.FC<FooterProps> = ({
     { id: 'home', label: t('homeLink'), href: `/${locale}` },
     { id: 'saved', label: t('savedLink'), href: `/${locale}/saved` },
     { id: 'settings', label: t('settingsLink'), href: `/${locale}/settings` },
+    { id: 'partners', label: t('partnersLink'), href: `/${locale}/partners` },
     {
       id: 'advertise',
       label: t('advertiseLink'),
