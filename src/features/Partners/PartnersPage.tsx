@@ -80,7 +80,7 @@ const PartnerCard = ({
             online={t('online', { count: guild.online })}
           />
         ) : null}
-        <p className="text-[15px] text-muted leading-normal max-sm:hidden">
+        <p className="text-balance text-[15px] text-muted leading-normal [word-break:auto-phrase] max-sm:hidden">
           {t(`${id}Description`)}
         </p>
         <a
