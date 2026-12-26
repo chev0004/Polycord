@@ -1402,25 +1402,15 @@
     "intro": "Servers we work with to help people practice languages on Discord.",
     "members": "{count, number} members",
     "online": "{count, number} online",
-    "join": "Join {server}",
-    "jeis": {
-      "name": "Japanese English International School",
-      "shortName": "JEIS",
-      "description": "A language exchange server for Japanese and English speakers, with weekly lessons, voice chats, grammar help and cultural discussions."
-    },
-    "mayonaka": {
-      "name": "Mayonaka No Spell",
-      "shortName": "Mayonaka",
-      "description": "A language learning server for English and Japanese, with voice chats."
-    },
+    "join": "Join Server",
+    "mayonakaDescription": "A language learning server for English and Japanese, with voice chats.",
     "becomeTitle": "Become a partner",
     "becomeDescription": "We’re looking for creators and communities to work with. Tell us about yours and what kind of partnership you have in mind.",
     "openTicket": "Open a ticket",
     "sampleName": "Your server",
     "sampleMembers": "Members",
     "sampleOnline": "Online",
-    "sampleDescription": "A line or two about your server.",
-    "sampleJoin": "Join"
+    "sampleDescription": "A line or two about your server."
   },
   "Legal": {
     "eyebrow": "Terms and policies",

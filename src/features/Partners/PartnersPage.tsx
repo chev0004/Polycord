@@ -15,7 +15,7 @@ import type { DiscordGuild } from '@/lib/discordGuild';
 import { PARTNERS } from './partners';
 
 const buttonClass =
-  'flex min-h-11 items-center justify-center gap-2 rounded-control px-5 py-2.5 font-semibold text-sm';
+  'flex min-h-11 items-center justify-center gap-2 rounded-control px-2 py-2.5 font-semibold text-sm sm:px-5';
 
 const Stat = ({
   dotClass,
@@ -40,14 +40,14 @@ const Stats = ({
   members: ReactNode;
   online: ReactNode;
 }) => (
-  <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-soft">
+  <div className="flex flex-col gap-1 text-sm text-soft">
     <Stat dotClass="bg-[#80848e]">{members}</Stat>
     <Stat dotClass="bg-[#23a55a]">{online}</Stat>
   </div>
 );
 
 const PartnerCard = ({
-  partner: { id, invite, tileClass, iconClass },
+  partner: { id, name, invite, tileClass, iconClass },
   guild,
 }: {
   partner: (typeof PARTNERS)[number];
@@ -55,9 +55,9 @@ const PartnerCard = ({
 }) => {
   const t = useTranslations('Partners');
   return (
-    <article className="flex min-w-0 flex-[1_1_320px] overflow-hidden rounded-[22px] bg-background-darker sm:flex-col sm:rounded-[28px]">
+    <article className="flex overflow-hidden rounded-[22px] bg-background-darker sm:min-h-60 sm:rounded-[28px]">
       <div
-        className={`flex w-[116px] shrink-0 items-center justify-center overflow-hidden sm:h-52 sm:w-full ${tileClass}`}
+        className={`flex w-[116px] shrink-0 items-center justify-center overflow-hidden sm:w-[300px] ${tileClass}`}
       >
         {guild ? (
           <Image
@@ -70,9 +70,9 @@ const PartnerCard = ({
           />
         ) : null}
       </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-2.5 p-4 sm:gap-3.5 sm:p-[22px]">
-        <h2 className="text-balance font-bold text-[17px] text-foreground leading-tight sm:text-xl">
-          {t(`${id}.name`)}
+      <div className="flex min-w-0 flex-1 flex-col justify-center gap-2.5 p-4 sm:gap-3.5 sm:px-8 sm:py-7">
+        <h2 className="text-balance font-bold text-[17px] text-foreground leading-tight sm:text-2xl">
+          {name}
         </h2>
         {guild ? (
           <Stats
@@ -81,16 +81,16 @@ const PartnerCard = ({
           />
         ) : null}
         <p className="text-[15px] text-muted leading-normal max-sm:hidden">
-          {t(`${id}.description`)}
+          {t(`${id}Description`)}
         </p>
         <a
           href={`https://discord.gg/${invite}`}
           target="_blank"
           rel="noopener noreferrer"
-          className={`mt-auto bg-discord-blue text-white transition-[filter,transform] duration-200 hover:brightness-110 active:scale-[0.98] ${buttonClass}`}
+          className={`bg-discord-blue text-white transition-[filter,transform] duration-200 hover:brightness-110 active:scale-[0.98] sm:mt-1 sm:w-fit sm:min-w-[220px] ${buttonClass}`}
         >
           <FaDiscord size={18} className="shrink-0" />
-          {t('join', { server: t(`${id}.shortName`) })}
+          {t('join')}
         </a>
       </div>
     </article>
@@ -119,7 +119,7 @@ const SampleCard = () => {
         </span>
         <span className={`mt-1 bg-discord-blue text-white ${buttonClass}`}>
           <FaDiscord size={18} className="shrink-0" />
-          {t('sampleJoin')}
+          {t('join')}
         </span>
       </div>
     </div>
@@ -146,7 +146,7 @@ export const PartnersPage = ({
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-4 sm:gap-6">
+        <div className="grid auto-rows-fr gap-4 sm:gap-6">
           {PARTNERS.map((partner, index) => (
             <PartnerCard
               key={partner.id}

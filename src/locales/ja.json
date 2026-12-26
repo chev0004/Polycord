@@ -1402,25 +1402,15 @@
     "intro": "Polycordと提携している、言語交換や語学学習のDiscordサーバーです。",
     "members": "メンバー{count, number}人",
     "online": "オンライン{count, number}人",
-    "join": "{server}に参加",
-    "jeis": {
-      "name": "日英国際学校",
-      "shortName": "JEIS",
-      "description": "日本語と英語の言語交換サーバーです。毎週のレッスンやボイスチャットがあり、文法の質問や文化の話もできます。"
-    },
-    "mayonaka": {
-      "name": "Mayonaka No Spell",
-      "shortName": "Mayonaka",
-      "description": "英語と日本語の語学学習サーバーです。ボイスチャットもあります。"
-    },
+    "join": "サーバーに参加",
+    "mayonakaDescription": "英語と日本語の語学学習サーバーです。ボイスチャットもあります。",
     "becomeTitle": "Polycordとの提携",
     "becomeDescription": "提携していただけるクリエイターやコミュニティを募集しています。活動内容とご希望をお知らせください。",
     "openTicket": "チケットを作成",
     "sampleName": "サーバー名",
     "sampleMembers": "メンバー",
     "sampleOnline": "オンライン",
-    "sampleDescription": "サーバーの紹介文",
-    "sampleJoin": "参加"
+    "sampleDescription": "サーバーの紹介文"
   },
   "Legal": {
     "eyebrow": "規約とポリシー",

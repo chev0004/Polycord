@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('the partners page opens from the footer and links to each server', async ({
+test('the partners page opens from the footer and links to the server', async ({
   page,
 }) => {
   await page.goto('/en');
@@ -13,18 +13,18 @@ test('the partners page opens from the footer and links to each server', async (
   await expect(
     page.getByRole('heading', { level: 1, name: 'Polycord partners' }),
   ).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Join JEIS' })).toHaveAttribute(
+  await expect(page.getByRole('link', { name: 'Join Server' })).toHaveAttribute(
     'href',
-    'https://discord.gg/jeis',
+    'https://discord.gg/qknwCz8rqU',
   );
-  await expect(
-    page.getByRole('link', { name: 'Join Mayonaka' }),
-  ).toHaveAttribute('href', 'https://discord.gg/qknwCz8rqU');
 
   await page.goto('/ja/partners');
   await expect(page).toHaveTitle('Polycord | 提携サーバー');
   await expect(
-    page.getByRole('heading', { level: 2, name: '日英国際学校' }),
+    page.getByRole('heading', {
+      level: 2,
+      name: 'Mayonaka No Spell',
+    }),
   ).toBeVisible();
   await expect(
     page.getByRole('heading', { name: 'Polycordとの提携' }),
