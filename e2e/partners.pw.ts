@@ -23,7 +23,7 @@ test('the partners page opens from the footer and links to the server', async ({
   await expect(
     page.getByRole('heading', {
       level: 2,
-      name: 'Mayonaka No Spell',
+      name: '~ 𝑀𝑎𝑦𝑜𝑛𝑎𝑘𝑎 𝑁𝑜 𝑆𝑝𝑒𝑙𝑙 ~',
     }),
   ).toBeVisible();
   await expect(
