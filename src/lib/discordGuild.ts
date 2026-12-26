@@ -12,7 +12,7 @@ export const loadDiscordGuild = async (
       `https://discord.com/api/v10/invites/${invite}?with_counts=true`,
       { next: { revalidate: 600 }, signal: AbortSignal.timeout(3000) },
     );
-    if (!response.ok) return null;
+    if (!response.ok) throw new Error(`Discord answered ${response.status}`);
     const { guild, approximate_member_count, approximate_presence_count } =
       await response.json();
     return {
@@ -20,7 +20,8 @@ export const loadDiscordGuild = async (
       members: approximate_member_count,
       online: approximate_presence_count,
     };
-  } catch {
+  } catch (error) {
+    console.error('Partner server lookup failed:', error);
     return null;
   }
 };
