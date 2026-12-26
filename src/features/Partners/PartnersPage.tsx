@@ -51,7 +51,7 @@ const PartnerCard = ({
   guild,
 }: {
   partner: (typeof PARTNERS)[number];
-  guild: DiscordGuild | null;
+  guild: DiscordGuild;
 }) => {
   const t = useTranslations('Partners');
   return (
@@ -59,28 +59,24 @@ const PartnerCard = ({
       <div
         className={`flex w-[116px] shrink-0 items-center justify-center overflow-hidden sm:w-[300px] ${tileClass}`}
       >
-        {guild ? (
-          <Image
-            src={guild.icon}
-            alt=""
-            width={232}
-            height={232}
-            unoptimized
-            className={`max-w-none shrink-0 ${iconClass}`}
-          />
-        ) : null}
+        <Image
+          src={guild.icon}
+          alt=""
+          width={232}
+          height={232}
+          unoptimized
+          className={`max-w-none shrink-0 ${iconClass}`}
+        />
       </div>
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-2.5 p-4 sm:gap-3.5 sm:px-8 sm:py-7">
         <h2 className="text-balance font-bold text-[17px] text-foreground leading-tight sm:text-2xl">
           {name}
         </h2>
-        {guild ? (
-          <Stats
-            members={t('members', { count: guild.members })}
-            online={t('online', { count: guild.online })}
-          />
-        ) : null}
-        <p className="text-balance text-[15px] text-muted leading-normal [word-break:auto-phrase] max-sm:hidden">
+        <Stats
+          members={t('members', { count: guild.members })}
+          online={t('online', { count: guild.online })}
+        />
+        <p className="text-balance text-[15px] text-muted leading-normal [word-break:keep-all] max-sm:hidden">
           {t(`${id}Description`)}
         </p>
         <a
@@ -130,7 +126,7 @@ export const PartnersPage = ({
   guilds,
   inviteUrl = process.env.NEXT_PUBLIC_DISCORD_INVITE_URL,
 }: {
-  guilds: (DiscordGuild | null)[];
+  guilds: DiscordGuild[];
   inviteUrl?: string;
 }) => {
   const t = useTranslations('Partners');
@@ -141,7 +137,7 @@ export const PartnersPage = ({
         <ReturnLink />
         <div className={pageHeaderClass}>
           <h1 className={pageTitleClass}>{t('title')}</h1>
-          <p className="mt-3 text-[15px] text-muted leading-relaxed">
+          <p className="mt-3 text-[15px] text-muted leading-relaxed [word-break:keep-all]">
             {t('intro')}
           </p>
         </div>
@@ -161,7 +157,7 @@ export const PartnersPage = ({
             <h2 className="font-bold text-[22px] text-foreground leading-tight md:text-[26px]">
               {t('becomeTitle')}
             </h2>
-            <p className="max-w-[50ch] text-pretty text-[15px] text-muted leading-relaxed">
+            <p className="max-w-[50ch] text-pretty text-[15px] text-muted leading-relaxed [word-break:keep-all]">
               {t('becomeDescription')}
             </p>
             {inviteUrl ? (

@@ -44,17 +44,6 @@ export const Default: Story = {
   },
 };
 
-export const CountsUnavailable: Story = {
-  args: { guilds: [null] },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.queryByText(/\d+ (members|online)/)).toBeNull();
-    await expect(
-      canvas.getByRole('link', { name: 'Join Server' }),
-    ).toHaveAttribute('href', 'https://discord.gg/qknwCz8rqU');
-  },
-};
-
 export const Mobile: Story = {
   parameters: { viewport: { defaultViewport: 'mobile1' } },
 };

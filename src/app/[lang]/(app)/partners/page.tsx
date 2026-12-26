@@ -10,7 +10,10 @@ async function PartnersRoute() {
     <PartnersPage
       guilds={
         await Promise.all(
-          PARTNERS.map(({ invite }) => loadDiscordGuild(invite)),
+          PARTNERS.map(
+            async ({ invite, savedGuild }) =>
+              (await loadDiscordGuild(invite)) ?? savedGuild,
+          ),
         )
       }
     />
