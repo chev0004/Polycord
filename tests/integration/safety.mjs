@@ -54,11 +54,15 @@ const discover = async (viewerUserId) =>
       viewerUserId,
     )
   ).profiles;
-const identities = ['Viewer', 'Target'].map((name) => ({
-  id: randomUUID().replaceAll('-', ''),
-  name,
-  username: `private-${randomUUID()}`,
-}));
+const identities = ['Viewer', 'Target'].map((name) => {
+  const id = randomUUID().replaceAll('-', '');
+  return {
+    id,
+    name,
+    username: `private-${randomUUID()}`,
+    avatarUrl: `https://cdn.discordapp.com/avatars/${id}/${'a'.repeat(32)}.png?size=128`,
+  };
+});
 const [viewer, target] = await Promise.all(identities.map(upsertDiscordUser));
 Object.assign(identities[0], { accountId: viewer.id });
 Object.assign(identities[1], { accountId: target.id });
@@ -112,16 +116,17 @@ try {
   const guest = (await discover()).find((row) => row.id === targetProfile.id);
   assert.equal(guest.discordUsername, undefined);
   assert.equal(JSON.stringify(guest).includes(identities[1].username), false);
-  assert.equal(
-    mapProfileToDiscoveryProfile(await getPublicProfileById(targetProfile.id))
-      .discordUsername,
-    undefined,
+  const guestProfile = mapProfileToDiscoveryProfile(
+    await getPublicProfileById(targetProfile.id),
   );
-  assert.equal(
-    (await discover(viewer.id)).find((row) => row.id === targetProfile.id)
-      .discordUsername,
-    identities[1].username,
+  assert.equal(guestProfile.discordUsername, undefined);
+  for (const profile of [guest, guestProfile])
+    assert.equal(JSON.stringify(profile).includes(identities[1].id), false);
+  const seen = (await discover(viewer.id)).find(
+    (row) => row.id === targetProfile.id,
   );
+  assert.equal(seen.discordUsername, identities[1].username);
+  assert.equal(seen.avatarUrl, identities[1].avatarUrl);
   assert.equal(
     (await listSavedProfiles(viewer.id))[0].discordUsername,
     identities[1].username,
@@ -130,11 +135,9 @@ try {
     .update(profiles)
     .set({ allowAnonymousCopy: true })
     .where(eq(profiles.id, targetProfile.id));
-  assert.equal(
-    (await discover()).find((row) => row.id === targetProfile.id)
-      .discordUsername,
-    identities[1].username,
-  );
+  const open = (await discover()).find((row) => row.id === targetProfile.id);
+  assert.equal(open.discordUsername, identities[1].username);
+  assert.equal(open.avatarUrl, identities[1].avatarUrl);
   assert.equal((await copy.POST(request(viewerProfile.id))).status, 200);
   assert.equal((await copy.POST(request(viewerProfile.id))).status, 200);
   for (const route of [save, report, block])

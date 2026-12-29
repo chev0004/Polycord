@@ -137,7 +137,10 @@ const toDiscoveryProfile = (
   displayName: user.displayName,
   discordUsername:
     isLoggedIn || profile.allowAnonymousCopy ? user.discordUsername : undefined,
-  avatarUrl: user.avatarUrl ?? undefined,
+  avatarUrl:
+    isLoggedIn || profile.allowAnonymousCopy
+      ? (user.avatarUrl ?? undefined)
+      : undefined,
   primaryLanguage: profile.primaryLanguage,
   targetLanguages: targetLanguages.slice(
     0,

@@ -24,7 +24,7 @@ export const discordCardFor = (row: PublicProfileRow, now = new Date()) => {
   return discordCardOf(
     resolveDiscordCard(row.profile.discordCard, Boolean(profile.premium)),
     profile.cardTheme ?? getFreeCardTheme(0),
-    profile,
+    { ...profile, avatarUrl: row.user.avatarUrl ?? undefined },
     now,
   );
 };
