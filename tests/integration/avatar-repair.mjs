@@ -101,6 +101,13 @@ try {
     .set({ isPublic: true })
     .where(eq(profiles.id, profileId));
   assert.equal((await call('https://example.com/image')).status, 400);
+  const allowGuests = (allowAnonymousCopy) =>
+    db
+      .update(profiles)
+      .set({ allowAnonymousCopy })
+      .where(eq(profiles.id, profileId));
+  await allowGuests(false);
+  assert.equal((await call(replacement)).status, 404);
   const viewerId = `9${discordUserId}`;
   await db.insert(users).values({
     id: viewer,
@@ -108,15 +115,17 @@ try {
     discordUsername: 'viewer',
     displayName: 'Viewer',
   });
-  await db
-    .insert(userBlocks)
-    .values({ blockerUserId: id, blockedUserId: viewer });
   cookies.set(AUTH_SESSION_COOKIE, {
     value: await createSessionCookieValue(
       { id: viewerId, name: 'Viewer' },
       viewer,
     ),
   });
+  assert.equal((await (await call(replacement)).json()).avatarUrl, previous);
+  await allowGuests(true);
+  await db
+    .insert(userBlocks)
+    .values({ blockerUserId: id, blockedUserId: viewer });
   assert.equal((await call()).status, 404);
   cookies.clear();
   delete process.env.DISCORD_BOT_TOKEN;

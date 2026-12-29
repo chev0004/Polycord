@@ -346,7 +346,13 @@ export const getProfileAvatar = async (
     })
     .from(profiles)
     .innerJoin(users, eq(profiles.userId, users.id))
-    .where(and(eq(profiles.id, profileId), publiclyVisible()));
+    .where(
+      and(
+        eq(profiles.id, profileId),
+        publiclyVisible(),
+        viewerId ? undefined : eq(profiles.allowAnonymousCopy, true),
+      ),
+    );
   if (!row || (viewerId && (await isBlockedEitherWay(viewerId, row.id))))
     return null;
   return row;
